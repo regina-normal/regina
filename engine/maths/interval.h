@@ -81,8 +81,66 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          * `b + size - 1` with a decreasing map).
          */
         struct Isometry {
-            // TODO: a, b, size, bool
-            // TODO: ostream operator, <=>
+            /**
+             * The lower bound of the first subinterval `[a, a + size)`.
+             * We require that `a ≤ b`.
+             */
+            T a;
+
+            /**
+             * The lower bound of the second subinterval `[b, b + size)`.
+             * We require that `a ≤ b`.
+             */
+            T b;
+
+            /**
+             * The length of each subinterval.  This must be strictly positive.
+             */
+            T size;
+
+            /**
+             * Indicates whether this isometry is orientation-preserving
+             * (`inc == true`), or orientation-reversing (`inc == false`).
+             */
+            bool inc;
+
+            /**
+             * Determines whether this and the given isometry are identical.
+             */
+            bool operator == (const Isometry&) = default;
+
+            /**
+             * Compares two isometries under a total order of all isometries.
+             * This total order is subject to change in future versions of
+             * Regina.
+             *
+             * This generates all of the usual comparison operators, including
+             * `<`, `<=`, `>`, and `>=`.
+             */
+            std::strong_ordering operator <=> (const Isometry& rhs) const {
+                if (auto c = a <=> rhs.a; c != 0)
+                    return c;
+                if (auto c = b <=> rhs.b; c != 0)
+                    return c;
+                if (auto c = size <=> rhs.size; c != 0)
+                    return c;
+
+                // Sort increasing maps before decreasing maps.
+                using ordering = std::strong_ordering;
+                if (inc)
+                    return rhs.inc ? ordering::equal : ordering::less;
+                else
+                    return rhs.inc ? ordering::greater : ordering::equal;
+            }
+
+            void writeTextShort(std::ostream& out) {
+                out << '[' a << ", " << (a + size) << ") ";
+                if (inc)
+                    out << "<=>";
+                else
+                    out << "<~>";
+                out << " [" << b << ", " << (b + size) << ')';
+            }
         };
 
         T bound_;
@@ -134,15 +192,15 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          *
          * The order of isometries does not matter, and neither does the
          * direction in which each isometry was presented.  So, for example,
-         * the presentation `[1, 3) <-> [3, 5), [3, 5) <-> [5, 7)` will be
+         * the presentation `[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)` will be
          * considered the same as the presentation
-         * `[5, 7) <-> [3, 5), [3, 5) <-> [1, 3)`.
+         * `[5, 7) <=> [3, 5), [3, 5) <=> [1, 3)`.
          *
          * However, two presentations described by genuinely different sets of
          * isometries will be considered different here, even if their orbits
          * are the same.  So, for example, the presentation
-         * `[1, 3) <-> [3, 5), [3, 5) <-> [5, 7)` will be considered different
-         * from the presentation `[1, 5) <-> [3, 7)`.
+         * `[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)` will be considered different
+         * from the presentation `[1, 5) <=> [3, 7)`.
          *
          * \return `true` if and only if this and given object have the same
          * presentation in terms of interval isometries, as described above.
@@ -201,8 +259,11 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
                 out << std::endl;
             } else {
                 out << ":\n";
-                for (const auto& i : iso_)
-                    out << "  " << i << std::endl;
+                for (const auto& i : iso_) {
+                    out << "  ";
+                    i.writeTextShort(out);
+                    out << std::endl;
+                }
             }
         }
 

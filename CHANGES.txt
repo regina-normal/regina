@@ -303,6 +303,9 @@ Version 8.0  [ TODO ]
             - New routine validate(), for use in test suites.
         Class IntegerOverflow:
             - New exception class.
+        Class IntervalIsometries:
+            - New class for implementing the Agol-Hass-Thurston orbit counting
+              algorithm.
         Class Isomorphism<dim>:
             - New routine isEven().
             - The increment operators are now available in all dimensions
