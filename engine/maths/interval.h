@@ -1,0 +1,240 @@
+
+/**************************************************************************
+ *                                                                        *
+ *  Regina - A Normal Surface Theory Calculator                           *
+ *  Computational Engine                                                  *
+ *                                                                        *
+ *  Copyright (c) 1999-2026, Ben Burton                                   *
+ *  For further details contact Ben Burton (bab@debian.org).              *
+ *                                                                        *
+ *  This program is free software; you can redistribute it and/or         *
+ *  modify it under the terms of the GNU General Public License as        *
+ *  published by the Free Software Foundation; either version 2 of the    *
+ *  License, or (at your option) any later version.                       *
+ *                                                                        *
+ *  As an exception, when this program is distributed through (i) the     *
+ *  App Store by Apple Inc.; (ii) the Mac App Store by Apple Inc.; or     *
+ *  (iii) Google Play by Google Inc., then that store may impose any      *
+ *  digital rights management, device limits and/or redistribution        *
+ *  restrictions that are required by its terms of service.               *
+ *                                                                        *
+ *  This program is distributed in the hope that it will be useful, but   *
+ *  WITHOUT ANY WARRANTY; without even the implied warranty of            *
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU     *
+ *  General Public License for more details.                              *
+ *                                                                        *
+ *  You should have received a copy of the GNU General Public License     *
+ *  along with this program. If not, see <https://www.gnu.org/licenses/>. *
+ *                                                                        *
+ **************************************************************************/
+
+/*! \file maths/interval.h
+ *  \brief Support for counting orbits of interval isometries.
+ */
+
+#ifndef __REGINA_INTERVAL_H
+#ifndef __DOXYGEN
+#define __REGINA_INTERVAL_H
+#endif
+
+#include "core/output.h"
+#include "utilities/intutils.h"
+
+ENSURE_ESSENTIAL_REGINA_HEADERS
+
+namespace regina {
+
+/**
+ * This class describes an interval of consecutive integers `[0, N)`, along
+ * with a collection of isometries between subintervals.  The main purpose of
+ * this class is to count orbits of these isometries, following the algorithm
+ * of Agol, Hass and Thurston.
+ *
+ * The main application of this class is in computing properties of normal
+ * surfaces (such as connectivity and two-sidedness) with a running time that
+ * is logarithmic in the interval size \a N (and polynomial in the number of
+ * isometries).
+ *
+ * For an overview of the underlying algorithm, see: Ian Agol, Joel Hass and
+ * William Thurston, "3-manifold knot genus is NP-complete", STOC 2002,
+ * ACM Press, pp. 761-766.  For details, see: Ian Agol, Joel Hass and William
+ * Thurston, "The computational complexity of knot genus and spanning area",
+ * Trans. Amer. Math. Soc. 358 (2006), no. 9, 3821-3850.
+ *
+ * This class implements C++ move semantics and adheres to the C++ Swappable
+ * requirement.  It is designed to avoid deep copies wherever possible,
+ * even when passing or returning objects by value.
+ *
+ * \ingroup maths
+ */
+template <AnyInteger T>
+class IntervalIsometries : public Output<IntervalIsometries<T>> {
+    private:
+        /**
+         * Holds a single isometry between subintervals.
+         *
+         * The isometry will be between the subintervals `[a, a + size)` and
+         * `[b, b + size)`, and we insist that `a ≤ b` and that `size > 0`.
+         *
+         * The isometry may either be orientation-preserving (`a` maps to `b`
+         * with an increasing map) or orientation-reversing (`a` maps to
+         * `b + size - 1` with a decreasing map).
+         */
+        struct Isometry {
+            // TODO: a, b, size, bool
+            // TODO: ostream operator, <=>
+        };
+
+        T bound_;
+            /**< The upper bound for this interval. */
+        std::set<Isometry> iso_;
+            /**< The collection of isometries between subintervals. */
+
+    public:
+        /**
+         * Creates an interval with no isometries at all.
+         *
+         * The interval will be `[0, N)`, where \a N is the given argument.
+         *
+         * \param bound the upper bound for the new interval; this must be
+         * non-negative.  It may be zero, in which case the interval will be
+         * empty.
+         */
+        IntervalIsometries(T bound) : bound_(std::move(bound)) {
+        }
+
+        /**
+         * Creates a new copy of the given object.
+         */
+        IntervalIsometries(const IntervalIsometries&) = default;
+
+        /**
+         * Moves the given object into this new object.
+         * This is a fast (constant time) operation.
+         */
+        IntervalIsometries(IntervalIsometries&&) noexcept = default;
+
+        /**
+         * Returns the upper bound for this interval.
+         *
+         * Specifically, for the interval `[0, N)`, this routine returns the
+         * integer \a N.
+         *
+         * For an empty interval, this routine returns zero.
+         *
+         * \return the upper bound for this interval.
+         */
+        const T& bound() const {
+            return bound_;
+        }
+
+        /**
+         * Determines whether this and the given object describe the same
+         * interval with the same subinterval isometries.
+         *
+         * The order of isometries does not matter, and neither does the
+         * direction in which each isometry was presented.  So, for example,
+         * the presentation `[1, 3) <-> [3, 5), [3, 5) <-> [5, 7)` will be
+         * considered the same as the presentation
+         * `[5, 7) <-> [3, 5), [3, 5) <-> [1, 3)`.
+         *
+         * However, two presentations described by genuinely different sets of
+         * isometries will be considered different here, even if their orbits
+         * are the same.  So, for example, the presentation
+         * `[1, 3) <-> [3, 5), [3, 5) <-> [5, 7)` will be considered different
+         * from the presentation `[1, 5) <-> [3, 7)`.
+         *
+         * \return `true` if and only if this and given object have the same
+         * presentation in terms of interval isometries, as described above.
+         */
+        bool operator == (const IntervalIsometries&) = default;
+
+        /**
+         * Sets this to be a copy of the given object.
+         *
+         * \return a reference to this vector.
+         */
+        IntervalIsometries& operator = (const IntervalIsometries&) = default;
+
+        /**
+         * Moves the given object into this object.
+         * This is a fast (constant time) operation.
+         *
+         * \return a reference to this vector.
+         */
+        IntervalIsometries& operator = (IntervalIsometries&&) noexcept =
+            default;
+
+        /**
+         * Writes a short text representation of this object to the given
+         * output stream.
+         *
+         * \nopython Use str() instead.
+         *
+         * \param out the output stream to which to write.
+         */
+        void writeTextShort(std::ostream& out) const {
+            if (bound_ == 0)
+                out << "Empty interval";
+            else {
+                out << "[0, " << bound_ << "), "
+                if (iso_.empty())
+                    out << "no isometries";
+                else if (iso_.size() == 1)
+                    out << "1 isometry";
+                else
+                    out << iso_.size() << " isometries";
+            }
+        }
+
+        /**
+         * Writes a detailed text representation of this object to the given
+         * output stream.
+         *
+         * \nopython Use detail() instead.
+         *
+         * \param out the output stream to which to write.
+         */
+        void writeTextLong(std::ostream& out) const {
+            writeTextShort(out);
+            if (bound_ == 0 || iso_.empty()) {
+                out << std::endl;
+            } else {
+                out << ":\n";
+                for (const auto& i : iso_)
+                    out << "  " << i << std::endl;
+            }
+        }
+
+        /**
+         * Swaps the contents of this and the given object.
+         *
+         * \param other the object whose contents are to be swapped with this.
+         */
+        inline void swap(IntervalIsometries& other) noexcept {
+            std::swap(bound_, other.bound_);
+            iso_.swap(other.iso_);
+        }
+};
+
+/**
+ * Swaps the contents of the given objects.
+ *
+ * This global routine simply calls `IntervalIsometries<T>::swap().; it is
+ * provided so that `IntervalIsometries<T>` meets the C++ Swappable
+ * requirements.
+ *
+ * \param a the first object whose contents should be swapped.
+ * \param b the second object whose contents should be swapped.
+ *
+ * \ingroup maths
+ */
+template <AnyInteger T>
+inline void swap(IntervalIsometries<T>& a, IntervalIsometries<T>& b) noexcept {
+    a.swap(b);
+}
+
+} // namespace regina
+
+#endif
+
