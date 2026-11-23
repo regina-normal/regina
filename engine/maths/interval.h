@@ -204,10 +204,13 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          * `[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)` will be considered different
          * from the presentation `[1, 5) <=> [3, 7)`.
          *
+         * \param rhs the object to compare this with.
          * \return `true` if and only if this and given object have the same
          * presentation in terms of interval isometries, as described above.
          */
-        bool operator == (const IntervalIsometries&) const = default;
+        bool operator == (const IntervalIsometries& rhs) const {
+            return bound_ == rhs.bound_ && iso_ == rhs.iso_;
+        }
 
         /**
          * Sets this to be a copy of the given object.
@@ -278,7 +281,10 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          *
          * \return the total number of orbits.
          */
-        T countOrbits();
+        T countOrbits() {
+            // TODO: Implement this
+            return 0;
+        }
 
         /**
          * Writes a short text representation of this object to the given
