@@ -94,13 +94,14 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             T b;
 
             /**
-             * The length of each subinterval.  This must be strictly positive.
+             * The size of each subinterval.  This must be strictly positive.
              */
             T size;
 
             /**
              * Indicates whether this isometry is orientation-preserving
              * (`inc == true`), or orientation-reversing (`inc == false`).
+             * If `size == 1` then this must be `true`.
              */
             bool inc;
 
@@ -222,6 +223,61 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          */
         IntervalIsometries& operator = (IntervalIsometries&&) noexcept =
             default;
+
+        /**
+         * Adds a new isometry between two subintervals.
+         *
+         * Specifically, this adds an isometry between the subintervals
+         * `[a, a + size)` and `[b, b + size)`.  If *inc* is `true` then
+         * this will be an orientation-preserving isometry (i.e., an
+         * increasing map); if *inc* is `false` then this will be
+         * orientation-reversing (i.e., a decreasing map).
+         *
+         * This routine will harmlessly do nothing at all if you pass
+         * (i) a non-positive *size*, (ii) a duplicate of an existing
+         * isometry, or (iii) an identity map.
+         *
+         * \param a the (inclusive) lower bound of the first subinterval.
+         * This must satisfy `0 ≤ a < bound()`.  It does not matter whether
+         * \a a is less than, equal to, or greater than \a b.
+         * \param b the (inclusive) lower bound of the second subinterval.
+         * This must satisfy `0 ≤ b < bound()`.  It does not matter whether
+         * \a a is less than, equal to, or greater than \a b.
+         * \param size the size of each subinterval.  If this is positive,
+         * then it must satisfy `max(a,b) + size ≤ bound()`.  (As explained
+         * above, if *size* is non-positive then this routine will do nothing.)
+         * \param inc `true` if this isometry is orientation-preserving
+         * (i.e., an increasing map), or `false` if it is orientation-reversing
+         * (i.e., a decreasing map).
+         */
+        void add(T a, T b, T size, bool inc) {
+            if (size > 0) {
+                if (size == 1)
+                    inc = true; // true vs false give identical maps
+                if (a < b)
+                    iso_.emplace(a, b, size, inc);
+                else if (a > b)
+                    iso_.emplace(b, a, size, inc);
+                else if (a == b && ! inc)
+                    iso_.emplace(a, a, size, false);
+            }
+        }
+
+        /**
+         * Returns the number of orbits in this collection of isometries,
+         * possibly modifying the isometries and/or the enclosing interval
+         * in the process.
+         *
+         * \warning This routine is destructive: it might modify this object in
+         * a mathematically significant way (as noted above), though any such
+         * changes will preserve the orbit count.  Typically this would mean
+         * that you should add your isometries first, then call countOrbits(),
+         * and then discard this object entirely without attempting to use it
+         * further.
+         *
+         * \return the total number of orbits.
+         */
+        T countOrbits();
 
         /**
          * Writes a short text representation of this object to the given

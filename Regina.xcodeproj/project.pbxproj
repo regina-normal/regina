@@ -1114,6 +1114,7 @@
 		0588F1191808D43B006BDC79 /* packettype.h in Headers */ = {isa = PBXBuildFile; fileRef = 0588F1171808D43B006BDC79 /* packettype.h */; };
 		05892E1D30AE56BE008DE7AA /* link-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E1C30AE56BE008DE7AA /* link-impl.h */; };
 		05892E1F30B24E09008DE7AA /* interval.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E1E30B24E09008DE7AA /* interval.h */; };
+		05892E2130B4BC65008DE7AA /* interval.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2030B4BC65008DE7AA /* interval.cpp */; };
 		058A343F30A27535005D8F91 /* laurent3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 058A343E30A27535005D8F91 /* laurent3.cpp */; };
 		058C305F1DCAF6F8006162D2 /* forward.h in Headers */ = {isa = PBXBuildFile; fileRef = 058C305E1DCAF6F8006162D2 /* forward.h */; };
 		058E398D1DCBC67C00D463A4 /* generic.h in Headers */ = {isa = PBXBuildFile; fileRef = 058E398C1DCBC67C00D463A4 /* generic.h */; };
@@ -3606,6 +3607,7 @@
 		05892E1B30AC78C2008DE7AA /* testone.in */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = testone.in; sourceTree = "<group>"; };
 		05892E1C30AE56BE008DE7AA /* link-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "link-impl.h"; sourceTree = "<group>"; };
 		05892E1E30B24E09008DE7AA /* interval.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = interval.h; sourceTree = "<group>"; };
+		05892E2030B4BC65008DE7AA /* interval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = interval.cpp; sourceTree = "<group>"; };
 		0589B32E2E00432E007A8F64 /* basic_alltypes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic_alltypes.cpp; sourceTree = "<group>"; };
 		058A343C30A19D4D005D8F91 /* laurent.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.out; sourceTree = "<group>"; };
 		058A343D30A19D4D005D8F91 /* laurent.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.test; sourceTree = "<group>"; };
@@ -5207,6 +5209,7 @@
 				05DADB1621928EBF00DC80E1 /* binom.cpp */,
 				050F5D2F1B9BAB9C00C1F681 /* cyclotomic.cpp */,
 				050F5D301B9BAB9C00C1F681 /* integer.cpp */,
+				05892E2030B4BC65008DE7AA /* interval.cpp */,
 				05721F011F97160200A83FFC /* laurent1.cpp */,
 				05721F021F97160200A83FFC /* laurent2.cpp */,
 				058A343E30A27535005D8F91 /* laurent3.cpp */,
@@ -9425,6 +9428,7 @@
 				05CAE68B27472264007C93F3 /* treetraversal.cpp in Sources */,
 				050F5E061B9BAB9C00C1F681 /* packet.cpp in Sources */,
 				050F5E0E1B9BAB9C00C1F681 /* progresstracker.cpp in Sources */,
+				05892E2130B4BC65008DE7AA /* interval.cpp in Sources */,
 				05870CAE1FAD24EF00835F9E /* modellinkgraph.cpp in Sources */,
 				05CAE6212744A397007C93F3 /* gluingpermsearcher4.cpp in Sources */,
 				05A0669D1DFA67D40047872E /* layeredchainpair.cpp in Sources */,
