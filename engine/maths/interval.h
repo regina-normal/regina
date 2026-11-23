@@ -135,7 +135,7 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
                     return rhs.inc ? ordering::greater : ordering::equal;
             }
 
-            void writeTextShort(std::ostream& out) {
+            void writeTextShort(std::ostream& out) const {
                 out << '[' << a << ", " << (a + size) << ") ";
                 if (inc)
                     out << "<=>";

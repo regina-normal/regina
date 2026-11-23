@@ -29,6 +29,7 @@
  **************************************************************************/
 
 #include <pybind11/pybind11.h>
+#include "maths/integer.h"
 #include "maths/interval.h"
 #include "../helpers.h"
 #include "../docstrings/maths/interval.h"
