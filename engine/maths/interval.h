@@ -39,6 +39,7 @@
 
 #include "core/output.h"
 #include "utilities/intutils.h"
+#include <set>
 
 ENSURE_ESSENTIAL_REGINA_HEADERS
 
@@ -108,7 +109,7 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             /**
              * Determines whether this and the given isometry are identical.
              */
-            bool operator == (const Isometry&) = default;
+            bool operator == (const Isometry&) const = default;
 
             /**
              * Compares two isometries under a total order of all isometries.
@@ -135,7 +136,7 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             }
 
             void writeTextShort(std::ostream& out) {
-                out << '[' a << ", " << (a + size) << ") ";
+                out << '[' << a << ", " << (a + size) << ") ";
                 if (inc)
                     out << "<=>";
                 else
@@ -206,7 +207,7 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          * \return `true` if and only if this and given object have the same
          * presentation in terms of interval isometries, as described above.
          */
-        bool operator == (const IntervalIsometries&) = default;
+        bool operator == (const IntervalIsometries&) const = default;
 
         /**
          * Sets this to be a copy of the given object.
@@ -291,7 +292,7 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             if (bound_ == 0)
                 out << "Empty interval";
             else {
-                out << "[0, " << bound_ << "), "
+                out << "[0, " << bound_ << "), ";
                 if (iso_.empty())
                     out << "no isometries";
                 else if (iso_.size() == 1)
