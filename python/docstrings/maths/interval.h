@@ -55,6 +55,9 @@ the same. So, for example, the presentation ``[1, 3) <=> [3, 5), [3,
 5) <=> [5, 7)`` will be considered different from the presentation
 ``[1, 5) <=> [3, 7)``.
 
+Parameter ``rhs``:
+    the object to compare this with.
+
 Returns:
     ``True`` if and only if this and given object have the same
     presentation in terms of interval isometries, as described above.)doc";

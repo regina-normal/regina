@@ -37,6 +37,7 @@ void addArrow(pybind11::module_& m);
 void addBinom(pybind11::module_& m);
 void addCyclotomic(pybind11::module_& m);
 void addInteger(pybind11::module_& m);
+void addIntervalIsometries(pybind11::module_& m);
 void addKaratsuba(pybind11::module_& m);
 void addLaurent(pybind11::module_& m);
 void addLaurent2(pybind11::module_& m);
@@ -87,6 +88,7 @@ void addMathsClasses(pybind11::module_& m) {
     addLaurent3(m);
     addArrow(m);
     addKaratsuba(m);
+    addIntervalIsometries(m);
 
     RDOC_SCOPE_BEGIN(Perm)
 

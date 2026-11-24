@@ -17,6 +17,7 @@ SET ( FILES
   stringutils.cpp
   tightencoding.cpp
   trieset.cpp
+  unionfind.cpp
   xmlutils.cpp
   )
 

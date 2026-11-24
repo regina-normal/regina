@@ -775,6 +775,8 @@ Version 8.0  [ TODO ]
             - The insert() and dominates() routines have been rewritten to take
               the type vector as an iterator pair (as opposed to a raw pointer
               and vector length).  The old routines are removed completely.
+        Class UnionFind<T>:
+            - New class to support union-find.
         Class Vector<T>:
             - New routines front() and back().
             - Now requires the element type T to have a RingTraits

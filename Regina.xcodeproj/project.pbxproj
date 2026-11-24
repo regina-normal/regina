@@ -1115,6 +1115,9 @@
 		05892E1D30AE56BE008DE7AA /* link-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E1C30AE56BE008DE7AA /* link-impl.h */; };
 		05892E1F30B24E09008DE7AA /* interval.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E1E30B24E09008DE7AA /* interval.h */; };
 		05892E2130B4BC65008DE7AA /* interval.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2030B4BC65008DE7AA /* interval.cpp */; };
+		05892E2330B513B6008DE7AA /* unionfind.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E2230B513B6008DE7AA /* unionfind.h */; };
+		05892E2530B53CD5008DE7AA /* unionfind.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2430B53CD5008DE7AA /* unionfind.cpp */; };
+		05892E2730B55692008DE7AA /* interval.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2630B55692008DE7AA /* interval.cpp */; };
 		058A343F30A27535005D8F91 /* laurent3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 058A343E30A27535005D8F91 /* laurent3.cpp */; };
 		058C305F1DCAF6F8006162D2 /* forward.h in Headers */ = {isa = PBXBuildFile; fileRef = 058C305E1DCAF6F8006162D2 /* forward.h */; };
 		058E398D1DCBC67C00D463A4 /* generic.h in Headers */ = {isa = PBXBuildFile; fileRef = 058E398C1DCBC67C00D463A4 /* generic.h */; };
@@ -3608,6 +3611,9 @@
 		05892E1C30AE56BE008DE7AA /* link-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "link-impl.h"; sourceTree = "<group>"; };
 		05892E1E30B24E09008DE7AA /* interval.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = interval.h; sourceTree = "<group>"; };
 		05892E2030B4BC65008DE7AA /* interval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = interval.cpp; sourceTree = "<group>"; };
+		05892E2230B513B6008DE7AA /* unionfind.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = unionfind.h; sourceTree = "<group>"; };
+		05892E2430B53CD5008DE7AA /* unionfind.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = unionfind.cpp; sourceTree = "<group>"; };
+		05892E2630B55692008DE7AA /* interval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = interval.cpp; sourceTree = "<group>"; };
 		0589B32E2E00432E007A8F64 /* basic_alltypes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic_alltypes.cpp; sourceTree = "<group>"; };
 		058A343C30A19D4D005D8F91 /* laurent.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.out; sourceTree = "<group>"; };
 		058A343D30A19D4D005D8F91 /* laurent.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.test; sourceTree = "<group>"; };
@@ -5571,6 +5577,7 @@
 				050F5DBF1B9BAB9C00C1F681 /* stringutils.cpp */,
 				057B0CA326A2ABE90017F5EA /* tightencoding.cpp */,
 				05772EE0270CFAD200D26D8A /* trieset.cpp */,
+				05892E2430B53CD5008DE7AA /* unionfind.cpp */,
 				057B0CA126A2ABE90017F5EA /* xmlutils.cpp */,
 			);
 			path = utilities;
@@ -6455,6 +6462,7 @@
 				0512E0A026DF356300DDB222 /* trieset.cpp */,
 				05199A5B25C63CCE0006B8FA /* typeutils.h */,
 				05098A6528F24CBC005E4716 /* typeutils.cpp */,
+				05892E2230B513B6008DE7AA /* unionfind.h */,
 				052F9E7F180600FB00FAE4DF /* xmlutils.cpp */,
 				052F9E80180600FB00FAE4DF /* xmlutils.h */,
 				0534FAE022DFDDA7000A96A3 /* zstr.h */,
@@ -7309,6 +7317,7 @@
 				056AED2E2A431AE200EAF4FA /* CMakeLists.txt */,
 				056AED2D2A431AE200EAF4FA /* cyclotomic.cpp */,
 				05F3DABD2A5CE3B3007A2CE2 /* integer.cpp */,
+				05892E2630B55692008DE7AA /* interval.cpp */,
 				056AED2F2A431AE200EAF4FA /* laurent1.cpp */,
 				056AED2A2A431AE200EAF4FA /* laurent2.cpp */,
 				053A0FE330A913FE00EF1E46 /* laurent3.cpp */,
@@ -8726,6 +8735,7 @@
 				0588F1191808D43B006BDC79 /* packettype.h in Headers */,
 				05431F7C1C40F3C9009BC072 /* normaliz_exception.h in Headers */,
 				05EDDA4F27E3102A001743C1 /* signed_dec.h in Headers */,
+				05892E2330B513B6008DE7AA /* unionfind.h in Headers */,
 				05431F821C40F3C9009BC072 /* simplex.h in Headers */,
 				05ACC9FA2AFC674C000CF07F /* spatiallink.h in Headers */,
 				052FA09D180600FB00FAE4DF /* stringutils-impl.h in Headers */,
@@ -9613,6 +9623,7 @@
 				054208FE1DF0DA450018AB24 /* graphloop.cpp in Sources */,
 				05A066A71DFA67D40047872E /* satblock.cpp in Sources */,
 				05CAE6132743F207007C93F3 /* qitmask.cpp in Sources */,
+				05892E2530B53CD5008DE7AA /* unionfind.cpp in Sources */,
 				05721F131F97162600A83FFC /* link.cpp in Sources */,
 				050F5E0B1B9BAB9C00C1F681 /* pypacket.cpp in Sources */,
 				050F5E131B9BAB9C00C1F681 /* signature.cpp in Sources */,
@@ -10040,6 +10051,7 @@
 				056AED652A431AE200EAF4FA /* tightencoding.cpp in Sources */,
 				056AED672A431AE200EAF4FA /* bitmask.cpp in Sources */,
 				056AED7F2A431AE200EAF4FA /* perm.cpp in Sources */,
+				05892E2730B55692008DE7AA /* interval.cpp in Sources */,
 				056AED702A431AE200EAF4FA /* gtest-typed-test.cc in Sources */,
 				056AED6C2A431AE200EAF4FA /* gtest-death-test.cc in Sources */,
 				05E62AF92FD1016E00AE1B84 /* aggregator.cpp in Sources */,

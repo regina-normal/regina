@@ -39,6 +39,7 @@
 
 #include "core/output.h"
 #include "utilities/intutils.h"
+#include "utilities/unionfind.h"
 #include <set>
 
 ENSURE_ESSENTIAL_REGINA_HEADERS
@@ -65,6 +66,8 @@ namespace regina {
  * This class implements C++ move semantics and adheres to the C++ Swappable
  * requirement.  It is designed to avoid deep copies wherever possible,
  * even when passing or returning objects by value.
+ *
+ * \python The integer type \a T is taken to be `regina::Integer`.
  *
  * \ingroup maths
  */
@@ -282,8 +285,35 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          * \return the total number of orbits.
          */
         T countOrbits() {
-            // TODO: Implement this
-            return 0;
+            // A basic union-find implementation.
+            // Will throw an IntegerOverflow exception if bound_ is too large.
+            static_assert(ArbitraryPrecisionInteger<T>);
+
+            ssize_t n = bound_.template safeValue<ssize_t>();
+            if (n <= 1)
+                return n;
+
+            UnionFind<ssize_t> uf(n);
+
+            ssize_t ans = n;
+            for (const auto& iso : iso_) {
+                ssize_t size = iso.size.template safeValue<ssize_t>();
+                ssize_t x = iso.a.template safeValue<ssize_t>();
+                ssize_t y = iso.b.template safeValue<ssize_t>();
+                if (iso.inc) {
+                    for (ssize_t i = 0; i < size; ++i)
+                        if (uf.join(x++, y++))
+                            if (--ans == 1)
+                                return 1;
+                } else {
+                    y += size;
+                    for (ssize_t i = 0; i < size; ++i)
+                        if (uf.join(x++, --y))
+                            if (--ans == 1)
+                                return 1;
+                }
+            }
+            return ans;
         }
 
         /**
