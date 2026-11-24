@@ -47,6 +47,7 @@ void addIntervalIsometries(pybind11::module_& m) {
         .def(pybind11::init<const II&>(), rdoc::__copy)
         .def("bound", &II::bound, rdoc::bound)
         .def("add", &II::add, rdoc::add)
+        .def("reduce", &II::reduce, rdoc::reduce)
         .def("countOrbits", &II::countOrbits, rdoc::countOrbits)
         .def("swap", &II::swap, rdoc::swap)
     ;

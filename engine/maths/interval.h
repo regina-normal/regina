@@ -251,6 +251,34 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
         }
 
         /**
+         * Simplifies this collection of isometries.
+         *
+         * What "simple" means is subject to change in future versions of
+         * Regina; currently this routine follows the Agol-Hass-Thurston orbit
+         * counting algorithm.
+         */
+        void reduce() {
+            // Note: our implementation of add() ensures that none of our
+            // isometries are identity maps.
+
+            // Trim orientation-reversing pairings where possible:
+            for (Isometry& iso : iso_)
+                if ((! iso.inc) && iso.b < iso.a + iso.size) {
+                    // For an orientation-reversing isometry we know size > 1.
+                    T overlap = iso.a + iso.size - iso.b;
+                    // Fact: 0 < overlap ≤ size
+                    T trim = (overlap + 1) / 2;
+                    // Fact: 0 < trim = ceil(overlap/2) ≤ ceil(size/2) < size
+                    iso.size -= trim; // => size > 0
+                    iso.b += trim; // => b > a
+
+                    // We could have just reduced the isometry to size 1.
+                    if (iso.size == 1)
+                        iso.inc = true;
+                }
+        }
+
+        /**
          * Returns the number of orbits in this collection of isometries,
          * possibly modifying the isometries and/or the enclosing interval
          * in the process.
@@ -265,6 +293,8 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          * \return the total number of orbits.
          */
         T countOrbits() {
+            reduce();
+
             // A basic union-find implementation.
             // Will throw an IntegerOverflow exception if bound_ is too large.
             static_assert(ArbitraryPrecisionInteger<T>);
