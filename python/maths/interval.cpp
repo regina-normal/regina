@@ -51,7 +51,7 @@ void addIntervalIsometries(pybind11::module_& m) {
         .def("swap", &II::swap, rdoc::swap)
     ;
     regina::python::add_output_rich(c);
-    regina::python::add_eq_operators(c, rdoc::__eq);
+    regina::python::disable_eq_operators(c);
     regina::python::add_global_swap<II, rdoc>(m);
 
     RDOC_SCOPE_END

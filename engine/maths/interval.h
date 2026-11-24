@@ -40,7 +40,7 @@
 #include "core/output.h"
 #include "utilities/intutils.h"
 #include "utilities/unionfind.h"
-#include <set>
+#include <vector>
 
 ENSURE_ESSENTIAL_REGINA_HEADERS
 
@@ -75,7 +75,8 @@ template <AnyInteger T>
 class IntervalIsometries : public Output<IntervalIsometries<T>> {
     private:
         /**
-         * Holds a single isometry between subintervals.
+         * Holds a single non-trivial isometry between subintervals.
+         * Here "non-trivial" means that the isometry is not the identity map.
          *
          * The isometry will be between the subintervals `[a, a + size)` and
          * `[b, b + size)`, and we insist that `a ≤ b` and that `size > 0`.
@@ -105,7 +106,9 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             /**
              * Indicates whether this isometry is orientation-preserving
              * (`inc == true`), or orientation-reversing (`inc == false`).
-             * If `size == 1` then this must be `true`.
+             * If `size == 1` then this must be `true` (to ensure a canonical
+             * representation for the isometry), and if `a == b` then this must
+             * be `false` (since otherwise the isometry would be trivial).
              */
             bool inc;
 
@@ -150,8 +153,9 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
 
         T bound_;
             /**< The upper bound for this interval. */
-        std::set<Isometry> iso_;
-            /**< The collection of isometries between subintervals. */
+        std::vector<Isometry> iso_;
+            /**< The collection of isometries between subintervals.
+                 These may be stored in any order. */
 
     public:
         /**
@@ -189,30 +193,6 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
          */
         const T& bound() const {
             return bound_;
-        }
-
-        /**
-         * Determines whether this and the given object describe the same
-         * interval with the same subinterval isometries.
-         *
-         * The order of isometries does not matter, and neither does the
-         * direction in which each isometry was presented.  So, for example,
-         * the presentation `[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)` will be
-         * considered the same as the presentation
-         * `[5, 7) <=> [3, 5), [3, 5) <=> [1, 3)`.
-         *
-         * However, two presentations described by genuinely different sets of
-         * isometries will be considered different here, even if their orbits
-         * are the same.  So, for example, the presentation
-         * `[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)` will be considered different
-         * from the presentation `[1, 5) <=> [3, 7)`.
-         *
-         * \param rhs the object to compare this with.
-         * \return `true` if and only if this and given object have the same
-         * presentation in terms of interval isometries, as described above.
-         */
-        bool operator == (const IntervalIsometries& rhs) const {
-            return bound_ == rhs.bound_ && iso_ == rhs.iso_;
         }
 
         /**
@@ -262,11 +242,11 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
                 if (size == 1)
                     inc = true; // true vs false give identical maps
                 if (a < b)
-                    iso_.emplace(a, b, size, inc);
+                    iso_.emplace_back(a, b, size, inc);
                 else if (a > b)
-                    iso_.emplace(b, a, size, inc);
+                    iso_.emplace_back(b, a, size, inc);
                 else if (a == b && ! inc)
-                    iso_.emplace(a, a, size, false);
+                    iso_.emplace_back(a, a, size, false);
             }
         }
 
@@ -330,11 +310,11 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
             else {
                 out << "[0, " << bound_ << "), ";
                 if (iso_.empty())
-                    out << "no isometries";
+                    out << "no non-trivial isometries";
                 else if (iso_.size() == 1)
-                    out << "1 isometry";
+                    out << "1 non-trivial isometry";
                 else
-                    out << iso_.size() << " isometries";
+                    out << iso_.size() << " non-trivial isometries";
             }
         }
 
