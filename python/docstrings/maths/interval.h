@@ -33,7 +33,10 @@ spanning area", Trans. Amer. Math. Soc. 358 (2006), no. 9, 3821-3850.
 
 This class implements C++ move semantics and adheres to the C++
 Swappable requirement. It is designed to avoid deep copies wherever
-possible, even when passing or returning objects by value.)doc";
+possible, even when passing or returning objects by value.
+
+Python:
+    The integer type *T* is taken to be ``regina::Integer``.)doc";
 
 // Docstring regina::python::doc::IntervalIsometries::__copy
 static constexpr const char __copy[] = R"doc(Creates a new copy of the given object.)doc";
