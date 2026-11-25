@@ -36,6 +36,10 @@
 using regina::Integer;
 using regina::IntervalIsometries;
 
+template <regina::AnyInteger T>
+class IntervalIsometriesTest : public testing::Test {
+};
+
 #if 0 // Reinstate this if we ever need it
 using Isometry = std::tuple<size_t, size_t, size_t, bool>;
 
@@ -62,79 +66,103 @@ static void verifyOrbits(std::initializer_list<Isometry> isometries,
     }
 
     // ... and count orbits!
-    EXPECT_EQ(tight.countOrbits(), orbits);
-    EXPECT_EQ(padded.countOrbits(), orbits + pad * 2);
+    EXPECT_EQ(tight.naiveOrbits(), orbits);
+    EXPECT_EQ(padded.naiveOrbits(), orbits + pad * 2);
+    EXPECT_EQ(tight.reduce(), orbits);
+    EXPECT_EQ(padded.reduce(), orbits + pad * 2);
 }
 #endif
 
-TEST(IntervalIsometriesTest, noIsometries) {
+#ifdef INT128_AVAILABLE
+using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
+        long, unsigned long, long long, unsigned long long,
+        regina::Int128, regina::UInt128, regina::Integer>;
+#else
+using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
+        long, unsigned long, long long, unsigned long long,
+        regina::Integer>;
+#endif
+TYPED_TEST_SUITE(IntervalIsometriesTest, IntervalIntegerTypes);
+
+TYPED_TEST(IntervalIsometriesTest, noIsometries) {
     for (size_t n = 0; n < 10; ++n) {
-        IntervalIsometries<Integer> set(n);
-        EXPECT_EQ(set.countOrbits(), n);
+        IntervalIsometries<TypeParam> set(n);
+        EXPECT_EQ(set.naiveOrbits(), n);
+        EXPECT_EQ(set.reduce(), n);
     }
 }
 
-TEST(IntervalIsometriesTest, singleIdentity) {
+TYPED_TEST(IntervalIsometriesTest, singleIdentity) {
     for (size_t pad = 0; pad < 3; ++pad)
         for (size_t len = 1; len < 6; ++len) {
-            IntervalIsometries<Integer> a(len + 2 * pad);
-            a.add(pad, pad, len, true);
-            EXPECT_EQ(a.countOrbits(), len + 2 * pad);
+            IntervalIsometries<TypeParam> set(len + 2 * pad);
+            set.add(pad, pad, len, true);
+            EXPECT_EQ(set.naiveOrbits(), len + 2 * pad);
+            EXPECT_EQ(set.reduce(), len + 2 * pad);
         }
 }
 
-TEST(IntervalIsometriesTest, singleReflection) {
+TYPED_TEST(IntervalIsometriesTest, singleReflection) {
     for (size_t pad = 0; pad < 3; ++pad)
         for (size_t len = 1; len < 6; ++len) {
-            IntervalIsometries<Integer> a(len + 2 * pad);
-            a.add(pad, pad, len, false);
-            EXPECT_EQ(a.countOrbits(), (len + 1) / 2 + 2 * pad);
+            IntervalIsometries<TypeParam> set(len + 2 * pad);
+            set.add(pad, pad, len, false);
+            EXPECT_EQ(set.naiveOrbits(), (len + 1) / 2 + 2 * pad);
+            EXPECT_EQ(set.reduce(), (len + 1) / 2 + 2 * pad);
         }
 }
 
-TEST(IntervalIsometriesTest, singleOverlap) {
+TYPED_TEST(IntervalIsometriesTest, singleOverlap) {
     for (size_t pad = 0; pad < 3; ++pad)
         for (size_t len = 1; len < 6; ++len)
             for (size_t shift = 1; shift < len; ++shift) {
                 {
-                    IntervalIsometries<Integer> a(len + shift + 2 * pad);
-                    IntervalIsometries<Integer> b(len + shift + 2 * pad);
+                    IntervalIsometries<TypeParam> a(len + shift + 2 * pad);
+                    IntervalIsometries<TypeParam> b(len + shift + 2 * pad);
                     a.add(pad, pad + shift, len, true);
                     b.add(pad + shift, pad, len, true);
-                    EXPECT_EQ(a.countOrbits(), shift + 2 * pad);
-                    EXPECT_EQ(b.countOrbits(), shift + 2 * pad);
+                    EXPECT_EQ(a.naiveOrbits(), shift + 2 * pad);
+                    EXPECT_EQ(b.naiveOrbits(), shift + 2 * pad);
+                    EXPECT_EQ(a.reduce(), shift + 2 * pad);
+                    EXPECT_EQ(b.reduce(), shift + 2 * pad);
                 }
                 {
                     size_t overlap = len - shift;
-                    IntervalIsometries<Integer> a(len + shift + 2 * pad);
-                    IntervalIsometries<Integer> b(len + shift + 2 * pad);
+                    IntervalIsometries<TypeParam> a(len + shift + 2 * pad);
+                    IntervalIsometries<TypeParam> b(len + shift + 2 * pad);
                     a.add(pad, pad + shift, len, false);
                     b.add(pad + shift, pad, len, false);
-                    EXPECT_EQ(a.countOrbits(), len - (overlap / 2) + 2 * pad);
-                    EXPECT_EQ(b.countOrbits(), len - (overlap / 2) + 2 * pad);
+                    EXPECT_EQ(a.naiveOrbits(), len - (overlap / 2) + 2 * pad);
+                    EXPECT_EQ(b.naiveOrbits(), len - (overlap / 2) + 2 * pad);
+                    EXPECT_EQ(a.reduce(), len - (overlap / 2) + 2 * pad);
+                    EXPECT_EQ(b.reduce(), len - (overlap / 2) + 2 * pad);
                 }
             }
 }
 
-TEST(IntervalIsometriesTest, singleDisjoint) {
+TYPED_TEST(IntervalIsometriesTest, singleDisjoint) {
     for (size_t pad = 0; pad < 3; ++pad)
         for (size_t len = 1; len < 6; ++len)
             for (size_t gap = 0; gap < 5; ++gap) {
                 {
-                    IntervalIsometries<Integer> a(2 * len + gap + 2 * pad);
-                    IntervalIsometries<Integer> b(2 * len + gap + 2 * pad);
+                    IntervalIsometries<TypeParam> a(2 * len + gap + 2 * pad);
+                    IntervalIsometries<TypeParam> b(2 * len + gap + 2 * pad);
                     a.add(pad, pad + len + gap, len, true);
                     b.add(pad + len + gap, pad, len, true);
-                    EXPECT_EQ(a.countOrbits(), len + gap + 2 * pad);
-                    EXPECT_EQ(b.countOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(a.naiveOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(b.naiveOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(a.reduce(), len + gap + 2 * pad);
+                    EXPECT_EQ(b.reduce(), len + gap + 2 * pad);
                 }
                 {
-                    IntervalIsometries<Integer> a(2 * len + gap + 2 * pad);
-                    IntervalIsometries<Integer> b(2 * len + gap + 2 * pad);
+                    IntervalIsometries<TypeParam> a(2 * len + gap + 2 * pad);
+                    IntervalIsometries<TypeParam> b(2 * len + gap + 2 * pad);
                     a.add(pad, pad + len + gap, len, false);
                     b.add(pad + len + gap, pad, len, false);
-                    EXPECT_EQ(a.countOrbits(), len + gap + 2 * pad);
-                    EXPECT_EQ(b.countOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(a.naiveOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(b.naiveOrbits(), len + gap + 2 * pad);
+                    EXPECT_EQ(a.reduce(), len + gap + 2 * pad);
+                    EXPECT_EQ(b.reduce(), len + gap + 2 * pad);
                 }
             }
 }

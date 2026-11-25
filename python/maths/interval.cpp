@@ -48,7 +48,7 @@ void addIntervalIsometries(pybind11::module_& m) {
         .def("bound", &II::bound, rdoc::bound)
         .def("add", &II::add, rdoc::add)
         .def("reduce", &II::reduce, rdoc::reduce)
-        .def("countOrbits", &II::countOrbits, rdoc::countOrbits)
+        .def("naiveOrbits", &II::naiveOrbits, rdoc::naiveOrbits)
         .def("swap", &II::swap, rdoc::swap)
     ;
     regina::python::add_output_rich(c);

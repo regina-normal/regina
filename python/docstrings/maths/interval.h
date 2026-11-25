@@ -20,10 +20,27 @@ along with a collection of isometries between subintervals. The main
 purpose of this class is to count orbits of these isometries,
 following the algorithm of Agol, Hass and Thurston.
 
-The main application of this class is in computing properties of
+The main _application_ of this class is in computing properties of
 normal surfaces (such as connectivity and two-sidedness) with a
 running time that is logarithmic in the interval size *N* (and
 polynomial in the number of isometries).
+
+To count orbits of isometries, you would typically:
+
+* create an IntervalIsometries object with an appropriate interval
+  size *N*;
+
+* indicate the subinterval isometries through successive calls to
+  add();
+
+* count the number of orbits by calling reduce() and collecting its
+  return value, noting that reduce() may irreversibly modify the
+  orbits and/or the overall interval size (but not the _number_ of
+  orbits);
+
+* dispose of the IntervalIsometries object entirely, since the
+  modifications made by reduce() are sufficiently opaque that the
+  object is of little further use.
 
 For an overview of the underlying algorithm, see: Ian Agol, Joel Hass
 and William Thurston, "3-manifold knot genus is NP-complete", STOC
@@ -41,39 +58,16 @@ Python:
 // Docstring regina::python::doc::IntervalIsometries::__copy
 static constexpr const char __copy[] = R"doc(Creates a new copy of the given object.)doc";
 
-// Docstring regina::python::doc::IntervalIsometries::__eq
-static constexpr const char __eq[] =
-R"doc(Determines whether this and the given object describe the same
-interval with the same subinterval isometries.
-
-The order of isometries does not matter, and neither does the
-direction in which each isometry was presented. So, for example, the
-presentation ``[1, 3) <=> [3, 5), [3, 5) <=> [5, 7)`` will be
-considered the same as the presentation ``[5, 7) <=> [3, 5), [3, 5)
-<=> [1, 3)``.
-
-However, two presentations described by genuinely different sets of
-isometries will be considered different here, even if their orbits are
-the same. So, for example, the presentation ``[1, 3) <=> [3, 5), [3,
-5) <=> [5, 7)`` will be considered different from the presentation
-``[1, 5) <=> [3, 7)``.
-
-Parameter ``rhs``:
-    the object to compare this with.
-
-Returns:
-    ``True`` if and only if this and given object have the same
-    presentation in terms of interval isometries, as described above.)doc";
-
 // Docstring regina::python::doc::IntervalIsometries::__init
 static constexpr const char __init[] =
-R"doc(Creates an interval with no isometries at all.
+R"doc(Creates an interval of the given size with no isometries at all.
 
-The interval will be ``[0, N)``, where *N* is the given argument.
+The interval will be ``[0, N)``, containing *N* integers in total,
+where *N* is the given argument.
 
 Parameter ``bound``:
-    the upper bound for the new interval; this must be non-negative.
-    It may be zero, in which case the interval will be empty.)doc";
+    the size of the new interval; this must be non-negative. It may be
+    zero, in which case the interval will be empty.)doc";
 
 // Docstring regina::python::doc::IntervalIsometries::add
 static constexpr const char add[] =
@@ -121,23 +115,6 @@ For an empty interval, this routine returns zero.
 Returns:
     the upper bound for this interval.)doc";
 
-// Docstring regina::python::doc::IntervalIsometries::countOrbits
-static constexpr const char countOrbits[] =
-R"doc(Returns the number of orbits in this collection of isometries,
-possibly modifying the isometries and/or the enclosing interval in the
-process.
-
-.. warning::
-    This routine is destructive: it might modify this object in a
-    mathematically significant way (as noted above), though any such
-    changes will preserve the orbit count. Typically this would mean
-    that you should add your isometries first, then call
-    countOrbits(), and then discard this object entirely without
-    attempting to use it further.
-
-Returns:
-    the total number of orbits.)doc";
-
 // Docstring regina::python::doc::IntervalIsometries::global_swap
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the given objects.
@@ -151,6 +128,55 @@ Parameter ``a``:
 
 Parameter ``b``:
     the second object whose contents should be swapped.)doc";
+
+// Docstring regina::python::doc::IntervalIsometries::naiveOrbits
+static constexpr const char naiveOrbits[] =
+R"doc(Uses a naive algorithm to count the number of orbits in this
+collection of isometries, without changing the interval or the
+isometries at all.
+
+This routine has two major drawbacks:
+
+* it is slow, with a running time that is polynomial (not logarithmic)
+  in the interval size;
+
+* it cannot handle enormous intervals, in that it will throw an
+  exception if the interval size cannot fit into a native C++
+  ``ssize_t``.
+
+The underlying algorithm uses union-find, and processes
+identifications between individual points one at a time (instead of
+processing subintervals "in bulk").
+
+Exception ``IntegerOverflow``:
+    The interval size is too large to fit into a native C++
+    ``ssize_t``.
+
+Returns:
+    the total number of orbits.)doc";
+
+// Docstring regina::python::doc::IntervalIsometries::reduce
+static constexpr const char reduce[] =
+R"doc(Reduces this collection of isometries in a way that might change the
+orbits and/or the overall interval size, but which will preserve the
+total number of orbits.
+
+This is the recommended method of counting orbits. Typically you would
+call reduce(), collect the number of orbits from the return value, and
+then dispose of this IntervalIsometries object entirely.
+
+Unlike naiveOrbits(), this routine is fast (logarithmic in the overall
+interval size, but polynomial in the number of subinterval isometries)
+and can handle arbitrary precision integers. The cost of this routine
+is that it is destructive (in that the orbits and/or the overall
+interval size will change, and their original values cannot be
+recovered).
+
+It is safe to call reduce() multiple times (and it will return the
+same number of orbits each time).
+
+Returns:
+    the total number of orbits.)doc";
 
 // Docstring regina::python::doc::IntervalIsometries::swap
 static constexpr const char swap[] =

@@ -52,10 +52,24 @@ namespace regina {
  * this class is to count orbits of these isometries, following the algorithm
  * of Agol, Hass and Thurston.
  *
- * The main application of this class is in computing properties of normal
+ * The main _application_ of this class is in computing properties of normal
  * surfaces (such as connectivity and two-sidedness) with a running time that
  * is logarithmic in the interval size \a N (and polynomial in the number of
  * isometries).
+ *
+ * To count orbits of isometries, you would typically:
+ *
+ * - create an IntervalIsometries object with an appropriate interval size \a N;
+ *
+ * - indicate the subinterval isometries through successive calls to add();
+ *
+ * - count the number of orbits by calling reduce() and collecting its return
+ *   value, noting that reduce() may irreversibly modify the orbits and/or
+ *   the overall interval size (but not the _number_ of orbits);
+ *
+ * - dispose of the IntervalIsometries object entirely, since the modifications
+ *   made by reduce() are sufficiently opaque that the object is of little
+ *   further use.
  *
  * For an overview of the underlying algorithm, see: Ian Agol, Joel Hass and
  * William Thurston, "3-manifold knot genus is NP-complete", STOC 2002,
@@ -149,6 +163,32 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
                     out << "<~>";
                 out << " [" << b << ", " << (b + size) << ')';
             }
+
+            /**
+             * Trims an orientation-reversing isometry, converting it into an
+             * equivalent isometry whose domain and range are disjoint.
+             *
+             * Returns `true` if this operation was successful, or `false` if
+             * this isometry cannot be trimmed.
+             */
+            bool trim() {
+                if (inc || b >= a + size)
+                    return false;
+
+                // Since inc is false, we know size > 1.
+                T overlap = a + size - b;
+                // Fact: 0 < overlap ≤ size
+                T trim = (overlap + 1) / 2;
+                // Fact: 0 < trim = ceil(overlap/2) ≤ ceil(size/2) < size
+                size -= trim; // => size > 0
+                b += trim; // => b ≥ a + size > a
+
+                // We _could_ have just reduced the isometry to size 1.
+                if (size == 1)
+                    inc = true;
+
+                return true;
+            }
         };
 
         T bound_;
@@ -159,13 +199,13 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
 
     public:
         /**
-         * Creates an interval with no isometries at all.
+         * Creates an interval of the given size with no isometries at all.
          *
-         * The interval will be `[0, N)`, where \a N is the given argument.
+         * The interval will be `[0, N)`, containing \a N integers in total,
+         * where \a N is the given argument.
          *
-         * \param bound the upper bound for the new interval; this must be
-         * non-negative.  It may be zero, in which case the interval will be
-         * empty.
+         * \param bound the size of the new interval; this must be non-negative.
+         * It may be zero, in which case the interval will be empty.
          */
         IntervalIsometries(T bound) : bound_(std::move(bound)) {
         }
@@ -251,55 +291,82 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
         }
 
         /**
-         * Simplifies this collection of isometries.
+         * Reduces this collection of isometries in a way that might change
+         * the orbits and/or the overall interval size, but which will preserve
+         * the total number of orbits.
          *
-         * What "simple" means is subject to change in future versions of
-         * Regina; currently this routine follows the Agol-Hass-Thurston orbit
-         * counting algorithm.
+         * This is the recommended method of counting orbits.  Typically you
+         * would call reduce(), collect the number of orbits from the return
+         * value, and then dispose of this IntervalIsometries object entirely.
+         *
+         * Unlike naiveOrbits(), this routine is fast (logarithmic in the
+         * overall interval size, but polynomial in the number of subinterval
+         * isometries) and can handle arbitrary precision integers.  The cost
+         * of this routine is that it is destructive (in that the orbits and/or
+         * the overall interval size will change, and their original values
+         * cannot be recovered).
+         *
+         * It is safe to call reduce() multiple times (and it will return the
+         * same number of orbits each time).
+         *
+         * \return the total number of orbits.
          */
-        void reduce() {
+        T reduce() {
             // Note: our implementation of add() ensures that none of our
             // isometries are identity maps.
 
             // Trim orientation-reversing pairings where possible:
             for (Isometry& iso : iso_)
-                if ((! iso.inc) && iso.b < iso.a + iso.size) {
-                    // For an orientation-reversing isometry we know size > 1.
-                    T overlap = iso.a + iso.size - iso.b;
-                    // Fact: 0 < overlap ≤ size
-                    T trim = (overlap + 1) / 2;
-                    // Fact: 0 < trim = ceil(overlap/2) ≤ ceil(size/2) < size
-                    iso.size -= trim; // => size > 0
-                    iso.b += trim; // => b > a
+                iso.trim();
 
-                    // We could have just reduced the isometry to size 1.
-                    if (iso.size == 1)
-                        iso.inc = true;
-                }
+            return naiveOrbits();
         }
 
         /**
-         * Returns the number of orbits in this collection of isometries,
-         * possibly modifying the isometries and/or the enclosing interval
-         * in the process.
+         * Uses a naive algorithm to count the number of orbits in this
+         * collection of isometries, without changing the interval or the
+         * isometries at all.
          *
-         * \warning This routine is destructive: it might modify this object in
-         * a mathematically significant way (as noted above), though any such
-         * changes will preserve the orbit count.  Typically this would mean
-         * that you should add your isometries first, then call countOrbits(),
-         * and then discard this object entirely without attempting to use it
-         * further.
+         * This routine has two major drawbacks:
+         *
+         * - it is slow, with a running time that is polynomial (not
+         *   logarithmic) in the interval size;
+         *
+         * - it cannot handle enormous intervals, in that it will throw an
+         *   exception if the interval size cannot fit into a native C++
+         *   `ssize_t`.
+         *
+         * The underlying algorithm uses union-find, and processes
+         * identifications between individual points one at a time (instead of
+         * processing subintervals "in bulk").
+         *
+         * \exception IntegerOverflow The interval size is too large to fit
+         * into a native C++ `ssize_t`.
          *
          * \return the total number of orbits.
          */
-        T countOrbits() {
-            reduce();
-
-            // A basic union-find implementation.
-            // Will throw an IntegerOverflow exception if bound_ is too large.
-            static_assert(ArbitraryPrecisionInteger<T>);
-
-            ssize_t n = bound_.template safeValue<ssize_t>();
+        size_t naiveOrbits() const {
+            ssize_t n;
+            if constexpr (ArbitraryPrecisionInteger<T>) {
+                n = bound_.template safeValue<ssize_t>();
+            } else if constexpr (CppInteger<T>) {
+                // We know via preconditions that bound_ >= 0.
+                if constexpr (sizeof(T) > sizeof(ssize_t) ||
+                        (sizeof(T) == sizeof(ssize_t) && UnsignedCppInteger<T>))
+                    if (bound_ > static_cast<T>(
+                            std::numeric_limits<ssize_t>::max()))
+                        throw IntegerOverflow();
+                n = static_cast<ssize_t>(bound_);
+            } else {
+                // T must be a regina::NativeInteger.
+                // Again, we know via preconditions that bound_ >= 0.
+                using Native = T::Native;
+                if constexpr (sizeof(Native) > sizeof(ssize_t))
+                    if (bound_ > static_cast<Native>(
+                            std::numeric_limits<ssize_t>::max()))
+                        throw IntegerOverflow();
+                n = static_cast<ssize_t>(bound_.nativeValue());
+            }
             if (n <= 1)
                 return n;
 
@@ -307,9 +374,24 @@ class IntervalIsometries : public Output<IntervalIsometries<T>> {
 
             ssize_t ans = n;
             for (const auto& iso : iso_) {
-                ssize_t size = iso.size.template safeValue<ssize_t>();
-                ssize_t x = iso.a.template safeValue<ssize_t>();
-                ssize_t y = iso.b.template safeValue<ssize_t>();
+                // We should have 0 ≤ iso.a, iso.b, iso.size ≤ n, and so
+                // all of the following values should fit within a ssize_t.
+                ssize_t size, x, y;
+                if constexpr (ArbitraryPrecisionInteger<T>) {
+                    size = iso.size.template safeValue<ssize_t>();
+                    x = iso.a.template safeValue<ssize_t>();
+                    y = iso.b.template safeValue<ssize_t>();
+                } else if constexpr (CppInteger<T>) {
+                    size = static_cast<ssize_t>(iso.size);
+                    x = static_cast<ssize_t>(iso.a);
+                    y = static_cast<ssize_t>(iso.b);
+                } else {
+                    // T must be a regina::NativeInteger.
+                    size = static_cast<ssize_t>(iso.size.nativeValue());
+                    x = static_cast<ssize_t>(iso.a.nativeValue());
+                    y = static_cast<ssize_t>(iso.b.nativeValue());
+                }
+
                 if (iso.inc) {
                     for (ssize_t i = 0; i < size; ++i)
                         if (uf.join(x++, y++))
