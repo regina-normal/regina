@@ -175,7 +175,7 @@ QVariant SurfaceModel::data(const QModelIndex& index, int role) const {
             } else if (s.hasRealBoundary()) {
                 if (surfaces_->isEmbeddedOnly()) {
                     try {
-                        return QString::number(s.countBoundaries());
+                        return s.countBoundaries().stringValue().c_str();
                     } catch (const regina::UnsolvedCase&) {
                         return tr("Real");
                     }

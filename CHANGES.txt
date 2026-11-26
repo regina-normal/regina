@@ -576,9 +576,9 @@ Version 8.0  [ TODO ]
               underlying algorithms encounter an impossible memory requirement
               (typically due to some normal coordinate being too large to fit
               into a size_t).
-            - Routine countBoundaries() now throws an exception if the normal
-              arc count for some arc type on the boundary is so large that it
-              cannot fit into a size_t.
+            - Routine countBoundaries() now uses Agol-Hass-Thurston, which
+              means it can deal with arbitrarily large normal coordinates.
+              Because of this, it now returns an Integer instead of a size_t.
         Class NormalSurfaces:
             - Routines saveCSVEdgeWeight() and saveCSVStandard() now throw
               exceptions if the underlying algorithms encounter an impossible

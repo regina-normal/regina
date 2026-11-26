@@ -305,7 +305,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         mutable std::optional<LargeInteger> eulerChar_;
             /**< The Euler characteristic of this surface.
                  This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<size_t> boundaries_;
+        mutable std::optional<Integer> boundaries_;
             /**< The number of disjoint boundary curves on this surface.
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> orientable_;
@@ -1377,26 +1377,20 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal arcs on the boundary of the triangulation.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
          *
-         * \warning This routine explicitly builds all of the normal arcs on
-         * the boundary.  If the normal coordinates are extremely large,
-         * this could lead to performance problems.  In extreme cases, this
-         * routine will throw an exception (see below).
-         *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some boundary
-         * edge weight at least `2^64`.
-         *
          * \return the number of disjoint boundary curves.
          *
-         * \author Alex He
+         * \author B.B. and Alex He
          */
-        size_t countBoundaries() const;
+        Integer countBoundaries() const;
 
         /**
          * Determines whether this surface represents a compressing disc
@@ -2194,7 +2188,7 @@ inline bool NormalSurface::hasRealBoundary() const {
     return *realBoundary_;
 }
 
-inline size_t NormalSurface::countBoundaries() const {
+inline Integer NormalSurface::countBoundaries() const {
     if (! boundaries_.has_value())
         calculateBoundaries();
     return *boundaries_;

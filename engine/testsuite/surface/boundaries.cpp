@@ -35,20 +35,23 @@
 #include "testhelper.h"
 
 using regina::Example;
+using regina::Integer;
 using regina::NormalSurface;
 using regina::NormalSurfaces;
 using regina::NormalCoords;
 using regina::Triangulation;
 
 static void compareBoundaryCounts(
-        NormalSurfaces surfs, std::vector<size_t> expect ) {
+        NormalSurfaces surfs, std::initializer_list<Integer> expect ) {
     surfs.sort([](const NormalSurface& a, const NormalSurface& b){
         return a < b;
     });
-    for (size_t i = 0; i < surfs.size(); ++i) {
-        SCOPED_TRACE_NUMERIC(i);
-        EXPECT_EQ( expect[i], surfs.surface(i).countBoundaries() );
-    }
+    auto i = surfs.begin();
+    auto j = expect.begin();
+    while (i != surfs.end() && j != expect.end())
+        EXPECT_EQ((i++)->countBoundaries(), *j++);
+    EXPECT_EQ(i, surfs.end());
+    EXPECT_EQ(j, expect.end());
 }
 
 TEST(BoundariesTest, countBoundaries) {
