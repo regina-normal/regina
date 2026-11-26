@@ -173,8 +173,8 @@ std::vector<NormalSurface> NormalSurface::components() const try {
 }
 
 bool NormalSurface::disjoint(const NormalSurface& other) const {
-    // Note: This calls components() and isConnected(), both of which could
-    // throw an UnsolvedCase exception.
+    // Note: This calls components(), which could throw an UnsolvedCase
+    // exception.
 
     // Some sanity tests before we begin.
     // These should all pass if the user has adhered to the preconditions.

@@ -326,8 +326,8 @@ void CompatCanvas::fillLocal(const NormalHypersurfaces& surfaces) {
 }
 
 void CompatCanvas::fillGlobal(const NormalSurfaces& surfaces) {
-    // Note: our calls to NormalSurface::isConnected() and
-    // NormalSurface::disjoint() could throw an UnsolvedCase exception.
+    // Note: our calls to NormalSurface::disjoint() could throw an UnsolvedCase
+    // exception.
 
     if (filled)
         return;

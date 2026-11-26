@@ -80,8 +80,8 @@ namespace {
      * Writes a piece of the CSV data for the given normal surface
      * corresponding to the given set of optional fields.
      *
-     * Note that the calls to isOrientable() and isTwoSided() could throw an
-     * UnsolvedCase exception.
+     * Note that the call to isOrientable() could throw an UnsolvedCase
+     * exception.
      */
     void writePropData(std::ostream& out, const NormalSurface& s,
             Flags<SurfaceExport> fields) {

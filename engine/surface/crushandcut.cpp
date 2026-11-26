@@ -1282,7 +1282,7 @@ Triangulation<3> NormalSurface::crush() const {
 }
 
 bool NormalSurface::isCompressingDisc(bool knownConnected) const {
-    // Note: Our call to isConnected() could throw an UnsolvedCase exception.
+    // Note: Our call to cutAlong() could throw an UnsolvedCase exception.
 
     // Is it even a disc?
     if (! hasRealBoundary())
@@ -1512,7 +1512,7 @@ bool NormalSurface::isIncompressible() const {
     // (ii) a twisted I-bundle over a surface that will not contain any
     // compressing discs.
 
-    // Note: Our call to isTwoSided() could throw an UnsolvedCase exception.
+    // Note: Our call to cutAlong() could throw an UnsolvedCase exception.
 
     // Rule out spheres.
     // From the preconditions, we can assume this surface to be

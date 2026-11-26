@@ -1420,8 +1420,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \pre This normal surface contains no octagonal discs.
          *
          * \todo \opt Reimplement this to avoid cutting along surfaces.
-         * \todo \prob Check for absurdly large numbers of discs and bail
-         * accordingly.
          *
          * \warning This routine might need to perform some operation(s) whose
          * time and memory requirements depend upon the number of normal discs
@@ -1475,11 +1473,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \warning This routine might need to perform some operation(s) whose
          * time and memory requirements depend upon the number of normal discs
-         * in this _or_ some other intermediate surface.  Examples of such
-         * operations include iterating through individual discs, or cutting
-         * along a surface.  If the algorithm encounters a surface with
-         * enormous normal coordinates, this could lead to performance problems.
-         * In extreme cases, this routine will throw an exception (see below).
+         * in this _or_ some other intermediate surface.  If the algorithm
+         * encounters a surface with enormous normal coordinates, this could
+         * lead to performance problems.  In extreme cases, this routine will
+         * throw an exception (see below).
          *
          * \exception UnsolvedCase This algorithm has encountered an
          * impossible memory requirement, due to the need to store more items
