@@ -529,6 +529,7 @@ NormalSurface NormalSurface::operator * (const LargeInteger& coeff) const {
     if (coeff == 0) {
         ans.octPosition_ = {};
         ans.eulerChar_ = 0;
+        ans.components_ = 0;
         ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
@@ -564,6 +565,7 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
     if (coeff == 0) {
         octPosition_ = {};
         eulerChar_ = 0;
+        components_ = 0;
         boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
@@ -578,6 +580,7 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
 
         // Some properties might change, and we will leave them to be
         // recomputed:
+        components_.reset();
         boundaries_.reset();
         orientable_.reset();
         twoSided_.reset();
@@ -599,6 +602,7 @@ LargeInteger NormalSurface::scaleDown() {
 
     // Some properties might change, and we will leave them to be
     // recomputed:
+    components_.reset();
     boundaries_.reset();
     orientable_.reset();
     twoSided_.reset();

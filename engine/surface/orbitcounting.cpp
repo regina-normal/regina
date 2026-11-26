@@ -41,6 +41,47 @@ namespace regina {
 // `[0,N)`, where edges of the triangulation correspond to subintervals, and
 // where each normal arc _type_ gives us an isometry between two subintervals.
 
+void NormalSurface::calculateComponents() const {
+    const Triangulation<3>& tri = triangulation();
+
+    // Identify the subinterval corresponding to each edge.
+    FixedArray<Integer> edgeStart(tri.countEdges() + 1);
+    Integer weight; // 0
+    size_t i = 0;
+    for (auto e : tri.edges()) {
+        edgeStart[i] = weight;
+        weight += edgeWeight(i);
+        ++i;
+    }
+    edgeStart[i] = weight;
+
+    // Identify the isometry corresponding to each normal arc type.
+    IntervalIsometries<Integer> iso(edgeStart.back());
+    i = 0;
+    for (auto f : tri.triangles()) {
+        for (int v = 0; v < 3; ++v) {
+            // Examine the arc type on triangle f that cuts off vertex v of
+            // the triangle.
+            int e0 = (v == 2 ? 0 : v + 1); // (v + 1) % 3
+            size_t index0 = f->edge(e0)->index();
+            bool reverse0 = (f->edgeMapping(e0)[0] != v);
+
+            int e1 = (e0 == 2 ? 0 : e0 + 1); // (v + 2) % 3
+            size_t index1 = f->edge(e1)->index();
+            bool reverse1 = (f->edgeMapping(e1)[0] != v);
+
+            Integer nArcs = arcs(i, v);
+            iso.add(
+                reverse0 ? edgeStart[index0 + 1] - nArcs : edgeStart[index0],
+                reverse1 ? edgeStart[index1 + 1] - nArcs : edgeStart[index1],
+                nArcs, reverse0 == reverse1);
+        }
+        ++i;
+    }
+
+    components_ = iso.reduce(); // returns the total number of orbits
+}
+
 void NormalSurface::calculateBoundaries() const {
     // Here we only consider edges and normal arc types on the boundary of the
     // triangulation.

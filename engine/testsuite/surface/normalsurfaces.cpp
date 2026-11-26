@@ -106,6 +106,7 @@ static std::vector<CompactProfile> sortedCompactProfiles(
     for (const auto& s : list) {
         EXPECT_TRUE(s.isCompact());
         EXPECT_TRUE(s.isConnected());
+        EXPECT_EQ(s.countComponents(), 1);
         auto edgeLinks = s.isThinEdgeLink();
         found.push_back({ s.eulerChar(),
             s.isOrientable(), s.isTwoSided(), s.hasRealBoundary(),
@@ -389,6 +390,7 @@ static std::vector<NonCompactProfile> sortedNonCompactProfiles(
         auto edgeLinks = s.isThinEdgeLink();
         if (s.isCompact()) {
             EXPECT_TRUE(s.isConnected());
+            EXPECT_EQ(s.countComponents(), 1);
             found.push_back({ s.eulerChar(),
                 s.isOrientable(), s.isTwoSided(),
                 true, s.hasRealBoundary(),
@@ -503,6 +505,7 @@ static void verifyLoopCtw(size_t len) {
         for (const auto& s : list) {
             EXPECT_EQ(s.eulerChar(), 0);
             EXPECT_TRUE(s.isConnected());
+            EXPECT_EQ(s.countComponents(), 1);
             EXPECT_TRUE(s.isCompact());
             EXPECT_FALSE(s.hasRealBoundary());
             EXPECT_FALSE(s.isVertexLinking());
@@ -1174,6 +1177,7 @@ static void verifyRemoveOctsDetail(NormalCoords coords,
             EXPECT_EQ(noOct.isOrientable(), s.isOrientable());
             EXPECT_EQ(noOct.isTwoSided(), s.isTwoSided());
             EXPECT_EQ(noOct.isConnected(), s.isConnected());
+            EXPECT_EQ(noOct.countComponents(), s.countComponents());
             EXPECT_EQ(noOct.eulerChar(), s.eulerChar());
             EXPECT_EQ(noOct.countBoundaries(), s.countBoundaries());
         }

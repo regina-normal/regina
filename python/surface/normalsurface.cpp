@@ -123,6 +123,10 @@ void addNormalSurface(pybind11::module_& m, pybind11::module_& internal) {
         .def("isConnected", &NormalSurface::isConnected, rdoc::isConnected)
         .def("hasRealBoundary", &NormalSurface::hasRealBoundary,
             rdoc::hasRealBoundary)
+        .def("countComponents", &NormalSurface::countComponents,
+            rdoc::countComponents)
+        .def("countBoundaries", &NormalSurface::countBoundaries,
+            rdoc::countBoundaries)
         .def("components", &NormalSurface::components, rdoc::components)
         .def("isVertexLinking", &NormalSurface::isVertexLinking,
             rdoc::isVertexLinking)
@@ -139,8 +143,6 @@ void addNormalSurface(pybind11::module_& m, pybind11::module_& internal) {
             rdoc::isNormalTriangleLink)
         .def("isSplitting", &NormalSurface::isSplitting, rdoc::isSplitting)
         .def("isCentral", &NormalSurface::isCentral, rdoc::isCentral)
-        .def("countBoundaries", &NormalSurface::countBoundaries,
-            rdoc::countBoundaries)
         .def("isCompressingDisc", &NormalSurface::isCompressingDisc,
             "knownConnected"_a = false, rdoc::isCompressingDisc)
         .def("isIncompressible", &NormalSurface::isIncompressible,

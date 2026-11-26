@@ -305,6 +305,9 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         mutable std::optional<LargeInteger> eulerChar_;
             /**< The Euler characteristic of this surface.
                  This is std::nullopt if it has not yet been computed. */
+        mutable std::optional<Integer> components_;
+            /**< The number of connected components in this surface.
+                 This is std::nullopt if it has not yet been computed. */
         mutable std::optional<Integer> boundaries_;
             /**< The number of disjoint boundary curves on this surface.
                  This is std::nullopt if it has not yet been computed. */
@@ -1117,6 +1120,45 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \return \c true if and only if this surface has real boundary.
          */
         bool hasRealBoundary() const;
+        /**
+         * Returns the number of connected components in this surface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular surface, subsequent calls return
+         * the answer immediately.
+         *
+         * The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+         * machinery, which makes it fast even in the presence of extremely
+         * large normal coordinates.  Specifically, the running time is
+         * logarithmic in the number of normal discs.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         *
+         * \return the number of connected components.
+         */
+        Integer countComponents() const;
+        /**
+         * Returns the number of disjoint boundary curves on this surface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular surface, subsequent calls return
+         * the answer immediately.
+         *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal arcs on the boundary of the triangulation.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         *
+         * \return the number of disjoint boundary curves.
+         *
+         * \author B.B. and Alex He
+         */
+        Integer countBoundaries() const;
 
         /**
          * Splits this surface into connected components.
@@ -1369,28 +1411,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * is a central surface, or 0 if it is not a central surface.
          */
         size_t isCentral() const;
-
-        /**
-         * Returns the number of disjoint boundary curves on this surface.
-         *
-         * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
-         * the answer immediately.
-         *
-         * As of Regina 8.0, the underlying algorithm now uses the
-         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
-         * even in the presence of extremely large normal coordinates.
-         * Specifically, the running time is logarithmic in the number of
-         * normal arcs on the boundary of the triangulation.
-         *
-         * \pre This normal surface is embedded (not singular or immersed).
-         * \pre This normal surface is compact (has finitely many discs).
-         *
-         * \return the number of disjoint boundary curves.
-         *
-         * \author B.B. and Alex He
-         */
-        Integer countBoundaries() const;
 
         /**
          * Determines whether this surface represents a compressing disc
@@ -1970,11 +1990,13 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateRealBoundary() const;
         /**
+         * Computes the number of connected components and stores the
+         * result as a property.
+         */
+        void calculateComponents() const;
+        /**
          * Computes the number of disjoint boundary curves and stores the
          * result as a property.
-         *
-         * \exception UnsolvedCase Some normal arc count on the boundary
-         * does not fit into a standard C++ \c size_t.
          */
         void calculateBoundaries() const;
 
@@ -2113,6 +2135,7 @@ inline void NormalSurface::swap(NormalSurface& other) noexcept {
     name_.swap(other.name_);
     octPosition_.swap(other.octPosition_);
     eulerChar_.swap(other.eulerChar_);
+    components_.swap(other.components_);
     boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
@@ -2186,6 +2209,12 @@ inline bool NormalSurface::hasRealBoundary() const {
     if (! realBoundary_.has_value())
         calculateRealBoundary();
     return *realBoundary_;
+}
+
+inline Integer NormalSurface::countComponents() const {
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_;
 }
 
 inline Integer NormalSurface::countBoundaries() const {

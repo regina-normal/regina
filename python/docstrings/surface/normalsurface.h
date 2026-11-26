@@ -457,30 +457,45 @@ This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer
 immediately.
 
+As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
+Thurston orbit counting machinery, which makes it fast even in the
+presence of extremely large normal coordinates. Specifically, the
+running time is logarithmic in the number of normal arcs on the
+boundary of the triangulation.
+
 Precondition:
     This normal surface is embedded (not singular or immersed).
 
 Precondition:
     This normal surface is compact (has finitely many discs).
 
-.. warning::
-    This routine explicitly builds all of the normal arcs on the
-    boundary. If the normal coordinates are extremely large, this
-    could lead to performance problems. In extreme cases, this routine
-    will throw an exception (see below).
-
-Exception ``UnsolvedCase``:
-    This algorithm has encountered an impossible memory requirement,
-    due to the need to store more items than can fit into a native C++
-    ``size_t``. This is rarely seen in practice: on a typical 64-bit
-    machine, this would mean that the algorithm has encountered a
-    normal surface with some boundary edge weight at least ``2^64``.
-
 Returns:
     the number of disjoint boundary curves.
 
 Author:
-    Alex He)doc";
+    B.B. and Alex He)doc";
+
+// Docstring regina::python::doc::NormalSurface::countComponents
+static constexpr const char countComponents[] =
+R"doc(Returns the number of connected components in this surface.
+
+This routine caches its results, which means that once it has been
+called for a particular surface, subsequent calls return the answer
+immediately.
+
+The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+machinery, which makes it fast even in the presence of extremely large
+normal coordinates. Specifically, the running time is logarithmic in
+the number of normal discs.
+
+Precondition:
+    This normal surface is embedded (not singular or immersed).
+
+Precondition:
+    This normal surface is compact (has finitely many discs).
+
+Returns:
+    the number of connected components.)doc";
 
 // Docstring regina::python::doc::NormalSurface::crush
 static constexpr const char crush[] =
