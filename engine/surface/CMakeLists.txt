@@ -2,7 +2,6 @@
 
 # Files to compile
 SET ( FILES
-  boundaries.cpp
   components.cpp
   crushandcut.cpp
   csv.cpp
@@ -13,6 +12,7 @@ SET ( FILES
   normalsurface.cpp
   normalsurfaces.cpp
   surfacefilter.cpp
+  orbitcounting.cpp
   orientable.cpp
   quadtostd.cpp
   stdtoquad.cpp

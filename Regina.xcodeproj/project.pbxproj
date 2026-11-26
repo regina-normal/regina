@@ -209,7 +209,7 @@
 		051AEB032AEB6F8F00960BBF /* snappea-doc-320.png in Resources */ = {isa = PBXBuildFile; fileRef = 051AEAFF2AEB6F8F00960BBF /* snappea-doc-320.png */; };
 		051AEB042AEB6F8F00960BBF /* regina-doc-320.png in Resources */ = {isa = PBXBuildFile; fileRef = 051AEB002AEB6F8F00960BBF /* regina-doc-320.png */; };
 		051AEB052AEB6F8F00960BBF /* snappea-doc-64.png in Resources */ = {isa = PBXBuildFile; fileRef = 051AEB012AEB6F8F00960BBF /* snappea-doc-64.png */; };
-		051B97F52321C91A000A2DCA /* boundaries.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051B97F42321C91A000A2DCA /* boundaries.cpp */; };
+		051B97F52321C91A000A2DCA /* orbitcounting.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051B97F42321C91A000A2DCA /* orbitcounting.cpp */; };
 		051CBE832DE561370019D73D /* arrow.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051CBE822DE561370019D73D /* arrow.cpp */; };
 		051CBE842DE561370019D73D /* arrow.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051CBE822DE561370019D73D /* arrow.cpp */; };
 		051CBE872DE561480019D73D /* arrow.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051CBE862DE561480019D73D /* arrow.cpp */; };
@@ -708,7 +708,7 @@
 		0553FB392AEBE73A00BE89A7 /* snappedball.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05A066FA1DFA68190047872E /* snappedball.cpp */; };
 		0553FB3A2AEBE73A00BE89A7 /* txicore.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05A067061DFA68190047872E /* txicore.cpp */; };
 		0553FB3B2AEBE74B00BE89A7 /* orientable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E27180600FB00FAE4DF /* orientable.cpp */; };
-		0553FB3C2AEBE74B00BE89A7 /* boundaries.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051B97F42321C91A000A2DCA /* boundaries.cpp */; };
+		0553FB3C2AEBE74B00BE89A7 /* orbitcounting.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 051B97F42321C91A000A2DCA /* orbitcounting.cpp */; };
 		0553FB3D2AEBE74B00BE89A7 /* triangles.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0512E09A26DF354500DDB222 /* triangles.cpp */; };
 		0553FB3E2AEBE74B00BE89A7 /* transform.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772ED3270CFA1900D26D8A /* transform.cpp */; };
 		0553FB3F2AEBE74B00BE89A7 /* enumerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9DFC180600FB00FAE4DF /* enumerator.cpp */; };
@@ -2519,7 +2519,7 @@
 		051AEAFF2AEB6F8F00960BBF /* snappea-doc-320.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snappea-doc-320.png"; sourceTree = "<group>"; };
 		051AEB002AEB6F8F00960BBF /* regina-doc-320.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "regina-doc-320.png"; sourceTree = "<group>"; };
 		051AEB012AEB6F8F00960BBF /* snappea-doc-64.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snappea-doc-64.png"; sourceTree = "<group>"; };
-		051B97F42321C91A000A2DCA /* boundaries.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = boundaries.cpp; sourceTree = "<group>"; };
+		051B97F42321C91A000A2DCA /* orbitcounting.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = orbitcounting.cpp; sourceTree = "<group>"; };
 		051CBE822DE561370019D73D /* arrow.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = arrow.cpp; sourceTree = "<group>"; };
 		051CBE852DE561480019D73D /* arrow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = arrow.h; sourceTree = "<group>"; };
 		051CBE862DE561480019D73D /* arrow.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = arrow.cpp; sourceTree = "<group>"; };
@@ -6334,7 +6334,6 @@
 		052F9DF3180600FB00FAE4DF /* surface */ = {
 			isa = PBXGroup;
 			children = (
-				051B97F42321C91A000A2DCA /* boundaries.cpp */,
 				052F9DF4180600FB00FAE4DF /* boundaries.fig */,
 				0591FB3D2E5C39C20061D270 /* boundaries.pdf */,
 				052F9DF5180600FB00FAE4DF /* CMakeLists.txt */,
@@ -6361,6 +6360,7 @@
 				052F9E08180600FB00FAE4DF /* normalsurface.h */,
 				052F9E09180600FB00FAE4DF /* normalsurfaces.cpp */,
 				052F9E0A180600FB00FAE4DF /* normalsurfaces.h */,
+				051B97F42321C91A000A2DCA /* orbitcounting.cpp */,
 				052F9E27180600FB00FAE4DF /* orientable.cpp */,
 				052F9E10180600FB00FAE4DF /* prism.h */,
 				052F9E28180600FB00FAE4DF /* quadtostd.cpp */,
@@ -9905,7 +9905,7 @@
 				0553FB972AEBE86300BE89A7 /* general.cpp in Sources */,
 				0553FA922AEBE3AC00BE89A7 /* subdivide.cpp in Sources */,
 				0553FB3D2AEBE74B00BE89A7 /* triangles.cpp in Sources */,
-				0553FB3C2AEBE74B00BE89A7 /* boundaries.cpp in Sources */,
+				0553FB3C2AEBE74B00BE89A7 /* orbitcounting.cpp in Sources */,
 				0553FB7A2AEBE7F700BE89A7 /* representations.cpp in Sources */,
 				0553FB462AEBE74B00BE89A7 /* surfacefilter.cpp in Sources */,
 				0553FB872AEBE86300BE89A7 /* options.cpp in Sources */,
@@ -10432,7 +10432,7 @@
 				052F9FE4180600FB00FAE4DF /* signature.cpp in Sources */,
 				05F2033420A17C1E00FC74ED /* dt.cpp in Sources */,
 				05E7DA352758760200B01C09 /* homologicaldata.cpp in Sources */,
-				051B97F52321C91A000A2DCA /* boundaries.cpp in Sources */,
+				051B97F52321C91A000A2DCA /* orbitcounting.cpp in Sources */,
 				0588C2A31FD8D1350093C2C9 /* rewrite.cpp in Sources */,
 				0568742B20C5D86B001C435B /* reidemeister-tangle.cpp in Sources */,
 				05A067081DFA68190047872E /* augtrisolidtorus.cpp in Sources */,

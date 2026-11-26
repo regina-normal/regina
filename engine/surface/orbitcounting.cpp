@@ -36,12 +36,14 @@
 
 namespace regina {
 
+// This file contains normal surface functions that use the Agol-Hass-Thurston
+// orbit counting machinery.  In all of these cases we work within an interval
+// `[0,N)`, where edges of the triangulation correspond to subintervals, and
+// where each normal arc _type_ gives us an isometry between two subintervals.
+
 void NormalSurface::calculateBoundaries() const {
-    // Here we use the Agol-Hass-Thurston orbit counting machinery.
-    // We work within an interval `[0,N)`, where N is the total weight of this
-    // surface on the triangulation boundary.  Each boundary edge corresponds
-    // to a subinterval of `[0,N)`, and each boundary arc _type_ gives us an
-    // isometry between two subintervals.
+    // Here we only consider edges and normal arc types on the boundary of the
+    // triangulation.
 
     const Triangulation<3>& tri = triangulation();
 
@@ -57,7 +59,7 @@ void NormalSurface::calculateBoundaries() const {
     }
     edgeStart[i] = weight;
 
-    // Identify the isometries corresponding to boundary arc types.
+    // Identify the isometry corresponding to each boundary arc type.
     IntervalIsometries<Integer> iso(edgeStart.back());
     for (auto f : tri.triangles()) {
         if (! f->isBoundary())
