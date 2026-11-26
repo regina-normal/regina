@@ -97,10 +97,6 @@ XMLElementReader* XMLNormalSurfaceReader::startSubElement(
             surface_->eulerChar_ = props.lookup("value");
         } else if (subTagName == "orbl") {
             surface_->orientable_ = parse<bool>(props.lookup("value"));
-        } else if (subTagName == "twosided") {
-            surface_->twoSided_ = parse<bool>(props.lookup("value"));
-        } else if (subTagName == "connected") {
-            surface_->connected_ = parse<bool>(props.lookup("value"));
         } else if (subTagName == "realbdry") {
             surface_->realBoundary_ = parse<bool>(props.lookup("value"));
         } else if (subTagName == "compact") {

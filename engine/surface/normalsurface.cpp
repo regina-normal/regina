@@ -477,10 +477,6 @@ void NormalSurface::writeXMLData(std::ostream& out, FileFormat format,
         out << "\n\t" << xmlValueTag("euler", *eulerChar_);
     if (orientable_.has_value())
         out << "\n\t" << xmlValueTag("orbl", *orientable_);
-    if (twoSided_.has_value())
-        out << "\n\t" << xmlValueTag("twosided", *twoSided_);
-    if (connected_.has_value())
-        out << "\n\t" << xmlValueTag("connected", *connected_);
     if (realBoundary_.has_value())
         out << "\n\t" << xmlValueTag("realbdry", *realBoundary_);
     if (compact_.has_value())

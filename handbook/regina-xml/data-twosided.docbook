@@ -10,7 +10,7 @@
 
  <refnamediv>
   <refname>twosided</refname>
-  <refpurpose>Is a normal surface two-sided?</refpurpose>
+  <refpurpose>No longer stored</refpurpose>
  </refnamediv>
 
  <refsynopsisdiv>
@@ -40,13 +40,16 @@ twosided ::=</synopsis>
     </tbody>
    </tgroup>
   </informaltable>
+  <para>&eltrmver;8.0</para>
  </refsynopsisdiv>
 
  <refsect1>
   <title>Description</title>
+  &eltrmdetail;
   <para>
    A &xml-twosided; element stores whether or not a normal surface is
-   two-sided.
+   two-sided.  It was removed in &regina;&nbsp;8.0 because two-sidedness is
+   now much faster to compute.
   </para>
 
   <refsect2>

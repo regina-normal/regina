@@ -247,29 +247,21 @@ dGVzdAo=
   <surface len="9" name=""> 0 1 3 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 6 1
 	<euler value="0"/>
 	<orbl value="F"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name="RP²"> 7 1
 	<euler value="1"/>
 	<orbl value="F"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 8 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </packet> <!-- Normal Surface List -->
@@ -504,29 +496,21 @@ dGVzdAo=
   <surface len="9" name=""> 0 1 3 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 6 1
 	<euler value="0"/>
 	<orbl value="F"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name="RP²"> 7 1
 	<euler value="1"/>
 	<orbl value="F"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 8 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </packet> <!-- Normal Surface List -->
@@ -759,29 +743,21 @@ dGVzdAo=
   <surface len="9" name=""> 0 1 3 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 6 1
 	<euler value="0"/>
 	<orbl value="F"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name="RP²"> 7 1
 	<euler value="1"/>
 	<orbl value="F"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 8 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </packet> <!-- Normal Surface List -->
@@ -1008,29 +984,21 @@ dGVzdAo=
   <surface len="9" name=""> 0 1 3 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 6 1
 	<euler value="0"/>
 	<orbl value="F"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name="RP²"> 7 1
 	<euler value="1"/>
 	<orbl value="F"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 8 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </packet> <!-- Normal Surface List -->
@@ -1265,29 +1233,21 @@ dGVzdAo=
   <surface len="9" name=""> 0 1 3 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 6 1
 	<euler value="0"/>
 	<orbl value="F"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name="RP²"> 7 1
 	<euler value="1"/>
 	<orbl value="F"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
   <surface len="9" name=""> 8 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="F"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </packet> <!-- Normal Surface List -->
@@ -1663,8 +1623,6 @@ CS_unknown
   <surface enc="279" len="14"> 0 1 1 1 2 1 3 1 7 1 8 1 9 1 10 1
 	<euler value="0"/>
 	<orbl value="T"/>
-	<twosided value="T"/>
-	<connected value="T"/>
 	<realbdry value="F"/>
 	<compact value="T"/> </surface>
 </surfaces>
