@@ -250,6 +250,7 @@ IntegerOverflow : exception
 IntegerVector : concept
 IntegralDomain : concept
 IntersectionForm : class -> EqualityType.ByValue
+IntervalIsometries : class -> EqualityType.Disabled
 InvalidArgument : exception
 InvalidInput : exception
 IsoSigBinary : class -> EqualityType.NeverInstantiated
@@ -678,6 +679,7 @@ TxIDiagonalCore : class -> EqualityType.ByValue
 TxIParallelCore : class -> EqualityType.ByValue
 TypeTrie4 : class -> EqualityType.ByValue
 TypeTrie7 : class -> EqualityType.ByValue
+UnionFind : class -> EqualityType.Disabled
 UnsolvedCase : exception
 ValidityConstraints : class -> EqualityType.ByValue
 Vector3D : class -> EqualityType.ByValue
