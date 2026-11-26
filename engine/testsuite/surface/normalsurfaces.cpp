@@ -827,6 +827,46 @@ TEST(NormalSurfacesTest, eulerConstraints) {
     testManualCases(verifyEulerConstraints);
 }
 
+void verifyComponents(const Triangulation<3>& tri, const char* name) {
+    SCOPED_TRACE_CSTRING(name);
+
+    {
+        // Test the empty surface:
+        NormalSurface s(tri);
+        EXPECT_EQ(s.countComponents(), 0);
+        EXPECT_TRUE(s.isConnected());
+    }
+
+    // We can generate multi-component surfaces by summing vertex surfaces.
+    NormalSurfaces all(tri, NormalCoords::Standard);
+    for (auto i = all.begin(); i != all.end(); ++i) {
+        EXPECT_EQ(i->countComponents(), 1);
+        EXPECT_TRUE(i->isConnected());
+
+        for (auto j = i; j != all.end(); ++j) {
+            if (! j->locallyCompatible(*i))
+                continue;
+            NormalSurface s = *i + *j;
+            SCOPED_TRACE_REGINA(s);
+            EXPECT_EQ(s.countComponents(), s.components().size());
+            EXPECT_EQ(s.isConnected(), s.countComponents() == 1);
+
+            for (auto k = j; k != all.end(); ++k) {
+                if (! k->locallyCompatible(s))
+                    continue;
+                NormalSurface t = s + *k;
+                SCOPED_TRACE_REGINA(t);
+                EXPECT_EQ(t.countComponents(), t.components().size());
+                EXPECT_EQ(t.isConnected(), t.countComponents() == 1);
+            }
+        }
+    }
+}
+
+TEST(NormalSurfacesTest, components) {
+    testManualCases(verifyComponents);
+}
+
 static void verifyDisjoint(const Triangulation<3>& tri, const char* name) {
     SCOPED_TRACE_CSTRING(name);
 
