@@ -3614,6 +3614,8 @@
 		05892E2230B513B6008DE7AA /* unionfind.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = unionfind.h; sourceTree = "<group>"; };
 		05892E2430B53CD5008DE7AA /* unionfind.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = unionfind.cpp; sourceTree = "<group>"; };
 		05892E2630B55692008DE7AA /* interval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = interval.cpp; sourceTree = "<group>"; };
+		05892E2830B6E6A8008DE7AA /* interval.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = interval.out; sourceTree = "<group>"; };
+		05892E2930B6E6A8008DE7AA /* interval.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = interval.test; sourceTree = "<group>"; };
 		0589B32E2E00432E007A8F64 /* basic_alltypes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic_alltypes.cpp; sourceTree = "<group>"; };
 		058A343C30A19D4D005D8F91 /* laurent.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.out; sourceTree = "<group>"; };
 		058A343D30A19D4D005D8F91 /* laurent.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.test; sourceTree = "<group>"; };
@@ -5439,6 +5441,8 @@
 				0598027E2667067C002D5D57 /* index.test */,
 				05199A3025C63B7F0006B8FA /* integer.out */,
 				05199A3625C63B7F0006B8FA /* integer.test */,
+				05892E2830B6E6A8008DE7AA /* interval.out */,
+				05892E2930B6E6A8008DE7AA /* interval.test */,
 				050F5D941B9BAB9C00C1F681 /* italian.orb */,
 				05199A3325C63B7F0006B8FA /* iterators.out */,
 				05199A3825C63B7F0006B8FA /* iterators.test */,

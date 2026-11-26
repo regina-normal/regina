@@ -36,6 +36,11 @@
 using regina::Integer;
 using regina::IntervalIsometries;
 
+/**
+ * Pairwise differences in the following set cover all integers [0..13].
+ */
+static constexpr std::array<int, 6> sparseRuler { 0, 1, 2, 6, 10, 13 };
+
 template <regina::AnyInteger T>
 class IntervalIsometriesTest : public testing::Test {
 };
@@ -164,6 +169,47 @@ TYPED_TEST(IntervalIsometriesTest, singleDisjoint) {
                     EXPECT_EQ(a.reduce(), len + gap + 2 * pad);
                     EXPECT_EQ(b.reduce(), len + gap + 2 * pad);
                 }
+            }
+}
+
+TYPED_TEST(IntervalIsometriesTest, twoIsometries) {
+    // This tests operations such as period merges and transmissions.
+    static constexpr std::array<int, 5> overlaps { 0, 1, 2, 3, 4 };
+    static constexpr std::array<int, 4> periods { 4, 6, 8, 9 };
+    for (int a1 : sparseRuler)
+        for (int p1 : periods)
+            for (int o1 : overlaps) {
+                int bound1 = a1 + 2 * p1 + o1;
+                for (int a2 : sparseRuler)
+                    for (int p2 : periods)
+                        for (int o2 : overlaps) {
+                            int bound2 = a2 + 2 * p2 + o2;
+
+                            {
+                                IntervalIsometries<TypeParam> iso(
+                                    std::max(bound1, bound2));
+                                iso.add(a1, a1 + p1, p1 + o1, true);
+                                iso.add(a2, a2 + p2, p2 + o2, true);
+                                size_t naive = iso.naiveOrbits();
+                                EXPECT_EQ(iso.reduce(), naive);
+                            }
+                            {
+                                IntervalIsometries<TypeParam> iso(
+                                    std::max(bound1, bound2));
+                                iso.add(a1, a1 + p1, p1 + o1, true);
+                                iso.add(a2, a2 + p2, p2 + o2, false);
+                                size_t naive = iso.naiveOrbits();
+                                EXPECT_EQ(iso.reduce(), naive);
+                            }
+                            {
+                                IntervalIsometries<TypeParam> iso(
+                                    std::max(bound1, bound2));
+                                iso.add(a1, a1 + p1, p1 + o1, false);
+                                iso.add(a2, a2 + p2, p2 + o2, false);
+                                size_t naive = iso.naiveOrbits();
+                                EXPECT_EQ(iso.reduce(), naive);
+                            }
+                        }
             }
 }
 
