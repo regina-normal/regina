@@ -57,7 +57,6 @@ void NormalSurface::calculateOrientable() const try {
 
     orientable_.reset();
     twoSided_.reset();
-    connected_.reset();
 
     // First check that the precondition (compactness) holds, since if
     // it doesn't we'll have a rather nasty crash (thanks Nathan).
@@ -84,8 +83,6 @@ void NormalSurface::calculateOrientable() const try {
     bool mySides, yourSides, sameSides;
     int i;
 
-    bool noComponents = true;
-
     while (true) {
         // If there's no discs to propagate from, choose the next
         // unoriented one.
@@ -94,10 +91,6 @@ void NormalSurface::calculateOrientable() const try {
                 orients.data(*it).orient = 1;
                 orients.data(*it).sides = 1;
                 discQueue.push(*it);
-                if (noComponents)
-                    noComponents = false;
-                else
-                    connected_ = false;
             }
             ++it;
         }
@@ -190,8 +183,7 @@ void NormalSurface::calculateOrientable() const try {
                     }
                 }
             }
-            if (orientable_.has_value() && twoSided_.has_value() &&
-                    connected_.has_value())
+            if (orientable_.has_value() && twoSided_.has_value())
                 return;
         }
     }
@@ -203,8 +195,6 @@ void NormalSurface::calculateOrientable() const try {
         orientable_ = true;
     if (! twoSided_.has_value())
         twoSided_ = true;
-    if (! connected_.has_value())
-        connected_ = true;
 } catch (const IntegerOverflow&) {
     throw UnsolvedCase("This surface has too many normal discs "
         "for this computation to proceed");

@@ -35,10 +35,10 @@
 namespace regina {
 
 std::vector<NormalSurface> NormalSurface::components() const try {
-    if (connected_.has_value() && *connected_) {
+    if (components_.has_value() && *components_ <= 1) {
         // We already know that either the surface is empty or it is a
         // single connected component.
-        if (isEmpty())
+        if (components_->isZero())
             return {};
         else
             return { *this };
@@ -56,7 +56,7 @@ std::vector<NormalSurface> NormalSurface::components() const try {
     // The components structure stores an integer alongside each disc;
     // that integer will be the ID of its connected component, or -1 if
     // this is unknown.  Components are numbered from 0 upwards.
-    DiscSetSurfaceData<long> components(*this, -1);
+    DiscSetSurfaceData<ssize_t> components(*this, -1);
         // Stores the component ID for each disc.
         // Could throw an IntegerOverflow.
     std::queue<DiscSpec> discQueue;
@@ -69,10 +69,9 @@ std::vector<NormalSurface> NormalSurface::components() const try {
 
     int nGluingArcs;     // The number of arcs on the current disc to
                          //     which an adjacent disc might may be glued.
-    Perm<4> arc[8];       // Holds each gluing arc for the current disc.
+    Perm<4> arc[8];      // Holds each gluing arc for the current disc.
 
-    long compID = 0;     // The current working component ID.
-    long i;
+    ssize_t compID = 0;  // The current working component ID.
 
     while (true) {
         // If there's no discs to propagate from, choose the next
@@ -96,23 +95,23 @@ std::vector<NormalSurface> NormalSurface::components() const try {
         if (use.type < 4) {
             // Current disc is a triangle.
             nGluingArcs = 3;
-            for (i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
                 arc[i] = regina::triDiscArcs[use.type][i];
         } else if (use.type < 7) {
             // Current disc is a quad.
             nGluingArcs = 4;
-            for (i = 0; i < 4; i++)
+            for (int i = 0; i < 4; i++)
                 arc[i] = regina::quadDiscArcs[use.type - 4][i];
         } else {
             // Current disc is an octagon.
             nGluingArcs = 8;
-            for (i = 0; i < 8; i++)
+            for (int i = 0; i < 8; i++)
                 arc[i] = regina::octDiscArcs[use.type - 7][i];
         }
 
         // Process any discs that might be adjacent to each of these
         // gluing arcs.
-        for (i = 0; i < nGluingArcs; ++i) {
+        for (int i = 0; i < nGluingArcs; ++i) {
             // Establish which is the adjacent disc.
             auto adjDisc = components.adjacentDisc(use, arc[i]);
             if (! adjDisc)
@@ -130,7 +129,7 @@ std::vector<NormalSurface> NormalSurface::components() const try {
 
     // Were there any discs at all?
     if (compID == 0) {
-        connected_ = true;
+        components_ = 0;
         return {};
     }
 
@@ -143,29 +142,30 @@ std::vector<NormalSurface> NormalSurface::components() const try {
     if (couldBeAlmostNormal()) {
         size_t size = 10 * triangulation_->size();
 
-        for (i = 0; i < compID; ++i)
+        for (ssize_t i = 0; i < compID; ++i)
             ans.emplace_back(size);
 
         for (const auto& disc : components)
             ++ans[components.data(disc)][10 * disc.tetIndex + disc.type];
 
-        for (i = 0; i < compID; ++i)
+        for (ssize_t i = 0; i < compID; ++i)
             dest.emplace_back(triangulation_, NormalCoords::AlmostNormal,
                 ans[i]);
     } else {
         size_t size = 7 * triangulation_->size();
 
-        for (i = 0; i < compID; ++i)
+        for (ssize_t i = 0; i < compID; ++i)
             ans.emplace_back(size);
 
         for (const auto& disc : components)
             ++ans[components.data(disc)][7 * disc.tetIndex + disc.type];
 
-        for (i = 0; i < compID; ++i)
+        for (ssize_t i = 0; i < compID; ++i)
             dest.emplace_back(triangulation_, NormalCoords::Standard, ans[i]);
     }
 
-    connected_ = (compID == 1);
+    if (! components_.has_value())
+        components_ = compID;
     return dest;
 } catch (const IntegerOverflow&) {
     throw UnsolvedCase("This surface has too many normal discs "

@@ -529,7 +529,6 @@ NormalSurface NormalSurface::operator * (const LargeInteger& coeff) const {
         ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
-        ans.connected_ = true;
         ans.realBoundary_ = false;
         ans.compact_ = true;
         ans.linkOf_ = 0; /* need to recompute */
@@ -542,11 +541,11 @@ NormalSurface NormalSurface::operator * (const LargeInteger& coeff) const {
         ans.compact_ = compact_;
         ans.linkOf_ = linkOf_;
 
-        // The following three properties can be used together to deduce how
-        // they change in the result.  However, until we sit down and check
-        // through all possible cases we'll just leave them marked unknown.
+        // The following three properties can potentially be used together to
+        // deduce how they change in the result.  However, until we sit down
+        // and check through all possible cases, we just mark them as unknown.
 
-        // TODO: ans.orientable_, ans.twoSided_, ans.connected_
+        // TODO: ans.orientable_, ans.twoSided_, ans.components_
 
         // And some other properties are best left recalculated.
     }
@@ -565,7 +564,6 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
         boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
-        connected_ = true;
         realBoundary_ = false;
         compact_ = true;
         linkOf_ = 0; /* need to recompute */
@@ -580,7 +578,6 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
         boundaries_.reset();
         orientable_.reset();
         twoSided_.reset();
-        connected_.reset();
 
         // All other properties are preserved:
         // - octPosition_, realBoundary_, compact_, linkOf_
@@ -602,7 +599,6 @@ LargeInteger NormalSurface::scaleDown() {
     boundaries_.reset();
     orientable_.reset();
     twoSided_.reset();
-    connected_.reset();
 
     // All other properties are preserved:
     // - octPosition_, realBoundary_, compact_, linkOf_

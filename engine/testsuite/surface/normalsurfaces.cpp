@@ -848,7 +848,12 @@ void verifyComponents(const Triangulation<3>& tri, const char* name) {
                 continue;
             NormalSurface s = *i + *j;
             SCOPED_TRACE_REGINA(s);
-            EXPECT_EQ(s.countComponents(), s.components().size());
+            // We evaluate components() using an independent copy of s, since
+            // the implementation of components() could both read from and/or
+            // write to the cached result of countComponents().
+            size_t sBuilt = NormalSurface(s).components().size();
+            EXPECT_EQ(s.countComponents(), sBuilt);
+            EXPECT_GT(s.countComponents(), 0);
             EXPECT_EQ(s.isConnected(), s.countComponents() == 1);
 
             for (auto k = j; k != all.end(); ++k) {
@@ -856,7 +861,9 @@ void verifyComponents(const Triangulation<3>& tri, const char* name) {
                     continue;
                 NormalSurface t = s + *k;
                 SCOPED_TRACE_REGINA(t);
-                EXPECT_EQ(t.countComponents(), t.components().size());
+                size_t tBuilt = NormalSurface(t).components().size();
+                EXPECT_EQ(t.countComponents(), tBuilt);
+                EXPECT_GT(t.countComponents(), 0);
                 EXPECT_EQ(t.isConnected(), t.countComponents() == 1);
             }
         }

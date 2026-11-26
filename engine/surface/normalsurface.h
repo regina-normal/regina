@@ -317,9 +317,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         mutable std::optional<bool> twoSided_;
             /**< Is this surface two-sided?
                  This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> connected_;
-            /**< Is this surface connected?
-                 This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> realBoundary_;
             /**< Does this surface have real boundary (i.e. does it meet
                  any boundary triangles)?
@@ -1090,20 +1087,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal discs.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
-         *
-         * \warning This routine explicitly builds all of the normal discs
-         * in this surface.  If the normal coordinates are extremely large,
-         * this could lead to performance problems.  In extreme cases, this
-         * routine will throw an exception (see below).
-         *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
          *
          * \return \c true if this surface is connected, or \c false if
          * this surface is disconnected.
@@ -2139,7 +2130,6 @@ inline void NormalSurface::swap(NormalSurface& other) noexcept {
     boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
-    connected_.swap(other.connected_);
     realBoundary_.swap(other.realBoundary_);
     compact_.swap(other.compact_);
     std::swap(linkOf_, other.linkOf_);
@@ -2200,9 +2190,9 @@ inline bool NormalSurface::isTwoSided() const {
 }
 
 inline bool NormalSurface::isConnected() const {
-    if (! connected_.has_value())
-        calculateOrientable();
-    return *connected_;
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_ <= 1;
 }
 
 inline bool NormalSurface::hasRealBoundary() const {

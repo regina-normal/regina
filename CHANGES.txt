@@ -571,13 +571,14 @@ Version 8.0  [ TODO ]
             - Almost everything in this class is now constexpr.
         Class NormalSurface:
             - Routines components(), disjoint(), isCompressingDisc(),
-              isConnected(), isIncompressible(), isOrientable() and isTwoSided()
+              isIncompressible(), isOrientable() and isTwoSided()
               now throw an exception if the underlying algorithms encounter an
               impossible memory requirement (typically due to some normal
               coordinate being too large to fit into a size_t).
-            - Routine countBoundaries() now uses Agol-Hass-Thurston, which
-              means it can deal with arbitrarily large normal coordinates.
-              Because of this, it now returns an Integer instead of a size_t.
+            - Routines isConnected() and countBoundaries() now use
+              Agol-Hass-Thurston, which means they can deal with arbitrarily
+              large normal coordinates.  Because of this, countBoundaries()
+              now returns an Integer instead of a size_t.
             - New routine countComponents(), which also uses Agol-Hass-Thurston.
             - Connectedness and two-sidedness are no longer stored in Regina
               data files (since these properties are now faster to compute).
