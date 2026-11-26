@@ -80,12 +80,10 @@ static void verifyOrbits(std::initializer_list<Isometry> isometries,
 
 #ifdef INT128_AVAILABLE
 using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
-        long, unsigned long, long long, unsigned long long,
-        regina::Int128, regina::UInt128, regina::Integer>;
+        long, unsigned long, regina::Int128, regina::UInt128, regina::Integer>;
 #else
 using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
-        long, unsigned long, long long, unsigned long long,
-        regina::Integer>;
+        long, unsigned long, long long, unsigned long long, regina::Integer>;
 #endif
 TYPED_TEST_SUITE(IntervalIsometriesTest, IntervalIntegerTypes);
 

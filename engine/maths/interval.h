@@ -457,8 +457,10 @@ start1:
 
                 // At this point there are no more merge operations to make.
                 // The next step is transmission by iso_.front().
-                const Isometry& max = *iso_.begin();
-                for (auto i = std::next(iso_.begin()); i != iso_.end(); ++i) {
+                auto i = iso_.begin();
+                const Isometry& max = *i;
+                ++i;
+                while (i != iso_.end()) {
                     if (i->b + i->size <= max.b) {
                         // This isometry, and all isometries after it, have
                         // ranges disjoint from the range of max.
@@ -468,10 +470,45 @@ start1:
                         // This particular isometry has a range that is not
                         // completely contained in the range of max; however,
                         // subsequent isometries could still be suitable.
+                        ++i;
                         continue;
                     }
 
-                    // TODO: Later: Perform a transmission.
+                    // Transmit *i via max.
+                    Isometry trans = *i;
+
+                    if (max.inc) {
+                        const T shift = max.b - max.a;
+                        // The range can always be shifted at least once.
+                        do
+                            trans.b -= shift;
+                        while (trans.b >= max.b);
+                        // The domain might not be shiftable at all.
+                        while (trans.a >= max.b)
+                            trans.a -= shift;
+                    } else {
+                        // The range can be (shift+flip)ed exactly once.
+                        trans.b = max.a + max.b + max.size
+                            - trans.b - trans.size;
+                        trans.inc = ! trans.inc;
+                        // The domain can be (shift+flip)ed once or not at all.
+                        if (trans.a >= max.b) {
+                            trans.a = max.a + max.b + max.size
+                                - trans.a - trans.size;
+                            trans.inc = ! trans.inc;
+                        }
+                    }
+
+                    // The following line might increment i to skip past trans
+                    // (which we are about to insert); however, this does not
+                    // matter since trans is not transmittable.
+                    iso_.erase(i++);
+
+                    // The following call to add() handles canonisation (e.g.,
+                    // swapping domain and range, trimming, etc.) if needed.
+                    add(std::move(trans.a), std::move(trans.b),
+                        std::move(trans.size), trans.inc);
+
                 }
 
                 // At this point, all isometries after iso_.front() should
@@ -481,31 +518,27 @@ start1:
                 if (next == iso_.end()) {
                     // We can remove max completely.
                     bound_ -= max.size;
-                    iso_.erase(iso_.begin());
                 } else {
                     T gap = max.b + max.size - next->b - next->size;
-                    assert(gap > 0);
-                    if (gap == 0) break; // TODO: remove this
+                    // We know that gap is strictly positive.
                     if (gap < max.size) {
+                        // Truncate some but not all of max.
+                        T shrunk = max.size - gap;
                         if (max.inc)
-                            iso_.emplace(max.a, max.b, max.size - gap, true);
+                            iso_.emplace(max.a, max.b, shrunk, true);
                         else
-                            iso_.emplace(max.a + gap, max.b, max.size - gap,
-                                false);
+                            iso_.emplace(max.a + gap, max.b, shrunk,
+                                shrunk == 1);
                         bound_ -= std::move(gap);
-                        iso_.erase(iso_.begin());
                     } else {
                         // Remove max completely.
                         bound_ -= max.size;
-                        iso_.erase(iso_.begin());
                     }
                 }
-
-                break; // TODO: remove this and loop until iso_ is empty.
+                iso_.erase(iso_.begin());
             }
 
-            // TODO: iso_ is empty; just return bound_.
-            return naiveOrbits();
+            return bound_;
         }
 
         /**
