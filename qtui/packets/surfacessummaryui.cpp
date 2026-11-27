@@ -179,7 +179,7 @@ void SurfacesSummaryUI::refresh() {
 
             try {
                 if (surfaces->isEmbeddedOnly() || s.embedded()) {
-                    // These tests could throw an UnsolvedCase exception.
+                    // isOrientable() could throw an UnsolvedCase exception.
                     int twoSided = boolIndex(s.isTwoSided());
                     int orientable = boolIndex(s.isOrientable());
                     allTypesBounded.emplace(twoSided, orientable);
@@ -198,7 +198,7 @@ void SurfacesSummaryUI::refresh() {
 
             try {
                 if (surfaces->isEmbeddedOnly() || s.embedded()) {
-                    // These tests could throw an UnsolvedCase exception.
+                    // isOrientable() could throw an UnsolvedCase exception.
                     int twoSided = boolIndex(s.isTwoSided());
                     int orientable = boolIndex(s.isOrientable());
                     allTypesClosed.emplace(twoSided, orientable);

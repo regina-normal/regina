@@ -1059,20 +1059,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal discs.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
-         *
-         * \warning This routine explicitly builds all of the normal discs
-         * in this surface.  If the normal coordinates are extremely large,
-         * this could lead to performance problems.  In extreme cases, this
-         * routine will throw an exception (see below).
-         *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
          *
          * \return \c true if this surface is two-sided, or \c false if
          * this surface is one-sided.
@@ -1962,8 +1956,8 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateEulerChar() const;
         /**
-         * Calculates whether this surface is orientable, two-sided and/or
-         * connected, and stores the results as properties.
+         * Calculates whether this surface is orientable and stores the result
+         * as a property.
          *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
@@ -1973,6 +1967,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateOrientable() const;
         /**
+         * Calculates whether this surface is one-sided or two-sided and
+         * stores the result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         */
+        void calculateTwoSided() const;
+        /**
          * Calculates whether this surface has any real boundary and
          * stores the result as a property.
          */
@@ -1980,11 +1982,17 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         /**
          * Computes the number of connected components and stores the
          * result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateComponents() const;
         /**
          * Computes the number of disjoint boundary curves and stores the
          * result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateBoundaries() const;
 
@@ -2182,7 +2190,7 @@ inline bool NormalSurface::isOrientable() const {
 
 inline bool NormalSurface::isTwoSided() const {
     if (! twoSided_.has_value())
-        calculateOrientable();
+        calculateTwoSided();
     return *twoSided_;
 }
 

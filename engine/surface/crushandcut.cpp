@@ -1517,7 +1517,7 @@ bool NormalSurface::isIncompressible() const {
     // Rule out spheres.
     // From the preconditions, we can assume this surface to be
     // closed, compact and connected.
-    if (eulerChar() == 2 || ((! isTwoSided()) && eulerChar() == 1))
+    if (eulerChar() == 2 || (eulerChar() == 1 && ! isTwoSided()))
         return false;
 
     if (isThinEdgeLink().first) {

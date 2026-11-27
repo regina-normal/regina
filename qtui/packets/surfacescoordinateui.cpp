@@ -148,14 +148,10 @@ QVariant SurfaceModel::data(const QModelIndex& index, int role) const {
             if (! s.isCompact())
                 return QVariant();
 
-            try {
-                if (s.isTwoSided())
-                    return "2";
-                else
-                    return "1";
-            } catch (const regina::UnsolvedCase&) {
-                return OVERFLOW_RESULT;
-            }
+            if (s.isTwoSided())
+                return "2";
+            else
+                return "1";
         } else if ((surfaces_->isEmbeddedOnly() && index.column() == 5) ||
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 3)) {
             if (! s.isCompact()) {
@@ -304,14 +300,10 @@ QVariant SurfaceModel::data(const QModelIndex& index, int role) const {
             if (! s.isCompact())
                 return QVariant();
 
-            try {
-                if (s.isTwoSided())
-                    return QColor(Qt::darkGreen);
-                else
-                    return QColor(Qt::darkRed);
-            } catch (const regina::UnsolvedCase&) {
-                return QColor(Qt::darkYellow); // could not compute
-            }
+            if (s.isTwoSided())
+                return QColor(Qt::darkGreen);
+            else
+                return QColor(Qt::darkRed);
         } else if ((surfaces_->isEmbeddedOnly() && index.column() == 5) ||
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 3)) {
             if (! s.isCompact())

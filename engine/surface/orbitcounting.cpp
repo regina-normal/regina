@@ -82,6 +82,58 @@ void NormalSurface::calculateComponents() const {
     components_ = iso.reduce(); // returns the total number of orbits
 }
 
+void NormalSurface::calculateTwoSided() const {
+    // We count components of double the surface (following code very similar
+    // to computeComponents() above), and then check whether this doubles the
+    // number of components.
+
+    const Triangulation<3>& tri = triangulation();
+
+    // Identify the subinterval corresponding to each edge.
+    FixedArray<Integer> edgeStart(tri.countEdges() + 1);
+    Integer weight; // 0
+    size_t i = 0;
+    for (auto e : tri.edges()) {
+        edgeStart[i] = weight;
+        weight += edgeWeight(i) * 2; // double the edge weight
+        ++i;
+    }
+    edgeStart[i] = weight;
+
+    // Identify the isometry corresponding to each normal arc type.
+    IntervalIsometries<Integer> iso(edgeStart.back());
+    i = 0;
+    for (auto f : tri.triangles()) {
+        for (int v = 0; v < 3; ++v) {
+            // Examine the arc type on triangle f that cuts off vertex v of
+            // the triangle.
+            int e0 = (v == 2 ? 0 : v + 1); // (v + 1) % 3
+            size_t index0 = f->edge(e0)->index();
+            bool reverse0 = (f->edgeMapping(e0)[0] != v);
+
+            int e1 = (e0 == 2 ? 0 : e0 + 1); // (v + 2) % 3
+            size_t index1 = f->edge(e1)->index();
+            bool reverse1 = (f->edgeMapping(e1)[0] != v);
+
+            Integer nArcs = arcs(i, v) * 2; // double the arc count
+            iso.add(
+                reverse0 ? edgeStart[index0 + 1] - nArcs : edgeStart[index0],
+                reverse1 ? edgeStart[index1 + 1] - nArcs : edgeStart[index1],
+                nArcs, reverse0 == reverse1);
+        }
+        ++i;
+    }
+
+    Integer componentsOfDouble = iso.reduce(); // counts orbits
+
+    // Check the parity first (which is very cheap), before calling
+    // countComponents() (which requires real work if not already cached).
+    if (! (componentsOfDouble % 2).isZero())
+        twoSided_ = false;
+    else
+        twoSided_ = (componentsOfDouble == countComponents() * 2);
+}
+
 void NormalSurface::calculateBoundaries() const {
     // Here we only consider edges and normal arc types on the boundary of the
     // triangulation.
