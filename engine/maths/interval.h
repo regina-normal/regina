@@ -480,12 +480,10 @@ start1:
                     if (max.inc) {
                         const T shift = max.b - max.a;
                         // The range can always be shifted at least once.
-                        do
-                            trans.b -= shift;
-                        while (trans.b >= max.b);
+                        trans.b = max.b + (trans.b - max.b) % shift - shift;
                         // The domain might not be shiftable at all.
-                        while (trans.a >= max.b)
-                            trans.a -= shift;
+                        if (trans.a >= max.b)
+                            trans.a = max.b + (trans.a - max.b) % shift - shift;
                     } else {
                         // The range can be (shift+flip)ed exactly once.
                         trans.b = max.a + max.b + max.size
