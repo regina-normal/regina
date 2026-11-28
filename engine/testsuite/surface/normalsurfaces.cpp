@@ -38,6 +38,10 @@
 #include "testhelper.h"
 #include "triangulation/exhaustive-tri.h"
 
+// An odd integer that cannot fit into 128 bits.
+// We split the digits into chunks to not break syntax highlighting.
+#define BIG "5421309874" "5789403215" "6654013103" "5798756432" "1035741817"
+
 using regina::Example;
 using regina::Integer;
 using regina::NormalAlg;
@@ -1262,6 +1266,79 @@ TEST(NormalSurfacesTest, removeOcts) {
     runCensusAllClosed(verifyRemoveOcts, true);
     runCensusAllBounded(verifyRemoveOcts, true);
     runCensusAllIdeal(verifyRemoveOcts, true);
+}
+
+TEST(NormalSurfacesTest, enormous) {
+    // Create a normal surface with enormous coordinates and ensure that
+    // things work and/or fail as expected.
+    NormalSurfaces list(Example<3>::s2xs1(), NormalCoords::Quad);
+
+    // This list should contain a non-separating sphere, a 1-sided Klein bottle,
+    // and a 2-sided torus.  Currently the enumeration algorithm
+    // (deterministically) produces them in that order, so we assume that here.
+    ASSERT_EQ(list.size(), 3);
+    auto sphere = list[0];
+    auto kb = list[1];
+    auto torus = list[2];
+
+    ASSERT_EQ(sphere.eulerChar(), 2);
+    ASSERT_EQ(kb.eulerChar(), 0);
+    ASSERT_EQ(torus.eulerChar(), 0);
+    ASSERT_TRUE(sphere.isOrientable());
+    ASSERT_FALSE(kb.isOrientable());
+    ASSERT_TRUE(torus.isOrientable());
+    ASSERT_TRUE(sphere.isTwoSided());
+    ASSERT_FALSE(kb.isTwoSided());
+    ASSERT_TRUE(torus.isTwoSided());
+
+    // Create some enormous surfaces.
+    static const Integer big(BIG); // note: big is odd
+    auto bigSphere = sphere * BIG;
+    auto bigKB = kb * BIG;
+    auto bigTorus = torus * BIG;
+
+    EXPECT_EQ(bigSphere.eulerChar(), big * 2);
+    EXPECT_EQ(kb.eulerChar(), 0);
+    EXPECT_EQ(torus.eulerChar(), 0);
+
+    EXPECT_EQ(bigSphere.countComponents(), big);
+    EXPECT_EQ(bigKB.countComponents(), (big + 1) / 2);
+    EXPECT_EQ(bigTorus.countComponents(), big);
+
+    EXPECT_TRUE(bigSphere.isTwoSided());
+    EXPECT_FALSE(bigKB.isTwoSided());
+    EXPECT_TRUE(bigTorus.isTwoSided());
+
+    EXPECT_THROW({ bigSphere.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ bigKB.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ bigTorus.isOrientable(); }, regina::UnsolvedCase);
+
+    EXPECT_THROW({ bigSphere.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ bigKB.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ bigTorus.cutAlong(); }, regina::UnsolvedCase);
+
+    // We do not test disjointness for now, because that requires connected
+    // surfaces and this is enforced by the implementation.
+    // TODO: Build connected surfaces with large coordinates to test disjoint().
+
+    // In all three cases below, isCompressingDisc() does not throw because the
+    // result can be deduced via cheap tests.  TODO: Add tests that throw.
+    EXPECT_FALSE(bigSphere.isCompressingDisc());
+    EXPECT_FALSE(bigKB.isCompressingDisc());
+    EXPECT_FALSE(bigTorus.isCompressingDisc());
+
+    // As for isIncompressible(): the enclosing manifold needs to be irreducible
+    // and the surface needs to be connected as preconditions (both of which we
+    // fail here).  But the implementation should throw the right exception
+    // anyway, and so for now we still test for this.
+    //
+    // Note that some of these tests do not throw because the implementation
+    // detects them to be thin edge links (or in our case multiples of thin
+    // edge links, since our surfaces are disconnected), and so returns false
+    // immediately.
+    EXPECT_THROW({ bigSphere.isIncompressible(); }, regina::UnsolvedCase);
+    EXPECT_FALSE(bigKB.isIncompressible());
+    EXPECT_FALSE(bigTorus.isIncompressible());
 }
 
 static void testCopyMove(const Triangulation<3>& tri, const char* name) {
