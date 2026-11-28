@@ -1117,6 +1117,7 @@
 		05892E2330B513B6008DE7AA /* unionfind.h in Headers */ = {isa = PBXBuildFile; fileRef = 05892E2230B513B6008DE7AA /* unionfind.h */; };
 		05892E2530B53CD5008DE7AA /* unionfind.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2430B53CD5008DE7AA /* unionfind.cpp */; };
 		05892E2730B55692008DE7AA /* interval.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2630B55692008DE7AA /* interval.cpp */; };
+		05892E2D30BB870E008DE7AA /* normalhypersurfaces.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05892E2B30BB870E008DE7AA /* normalhypersurfaces.cpp */; };
 		058A343F30A27535005D8F91 /* laurent3.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 058A343E30A27535005D8F91 /* laurent3.cpp */; };
 		058C305F1DCAF6F8006162D2 /* forward.h in Headers */ = {isa = PBXBuildFile; fileRef = 058C305E1DCAF6F8006162D2 /* forward.h */; };
 		058E398D1DCBC67C00D463A4 /* generic.h in Headers */ = {isa = PBXBuildFile; fileRef = 058E398C1DCBC67C00D463A4 /* generic.h */; };
@@ -3614,6 +3615,8 @@
 		05892E2630B55692008DE7AA /* interval.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = interval.cpp; sourceTree = "<group>"; };
 		05892E2830B6E6A8008DE7AA /* interval.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = interval.out; sourceTree = "<group>"; };
 		05892E2930B6E6A8008DE7AA /* interval.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = interval.test; sourceTree = "<group>"; };
+		05892E2A30BB870E008DE7AA /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		05892E2B30BB870E008DE7AA /* normalhypersurfaces.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = normalhypersurfaces.cpp; sourceTree = "<group>"; };
 		0589B32E2E00432E007A8F64 /* basic_alltypes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic_alltypes.cpp; sourceTree = "<group>"; };
 		058A343C30A19D4D005D8F91 /* laurent.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.out; sourceTree = "<group>"; };
 		058A343D30A19D4D005D8F91 /* laurent.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = laurent.test; sourceTree = "<group>"; };
@@ -7129,6 +7132,7 @@
 				056AED442A431AE200EAF4FA /* compile-time */,
 				0547513E2FFD30D0002150C4 /* enumerate */,
 				056AECF72A431AE200EAF4FA /* gtest */,
+				05892E2C30BB870E008DE7AA /* hypersurface */,
 				056AED232A431AE200EAF4FA /* link */,
 				056AED432A431AE200EAF4FA /* main.cpp */,
 				056AECF42A431AE200EAF4FA /* manifold */,
@@ -7538,6 +7542,15 @@
 				057FDAF82EE7E2B4000C706E /* maths.h */,
 			);
 			path = concepts;
+			sourceTree = "<group>";
+		};
+		05892E2C30BB870E008DE7AA /* hypersurface */ = {
+			isa = PBXGroup;
+			children = (
+				05892E2A30BB870E008DE7AA /* CMakeLists.txt */,
+				05892E2B30BB870E008DE7AA /* normalhypersurfaces.cpp */,
+			);
+			path = hypersurface;
 			sourceTree = "<group>";
 		};
 		0591E7831C4F749400793A9C /* hypersurface */ = {
@@ -9999,6 +10012,7 @@
 				056AED782A431AE200EAF4FA /* permconv.cpp in Sources */,
 				056AED742A431AE200EAF4FA /* link.cpp in Sources */,
 				056AED692A431AE200EAF4FA /* gtest-test-part.cc in Sources */,
+				05892E2D30BB870E008DE7AA /* normalhypersurfaces.cpp in Sources */,
 				056AED602A431AE200EAF4FA /* standardsubcomplex.cpp in Sources */,
 				056AED922A431AE200EAF4FA /* grouppresentation.cpp in Sources */,
 				05329E4D2F0D35190048C8C6 /* flags.cpp in Sources */,
