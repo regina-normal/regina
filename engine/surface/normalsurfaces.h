@@ -521,6 +521,12 @@ class NormalSurfaces :
          * NormalList::Custom flag, and algorithm() will include the
          * NormalAlg::Custom flag.
          *
+         * \exception UnsolvedCase The filter was unable to perform its test(s).
+         * See SurfaceFilter::accept() for further details on when/how this
+         * exception could occur; an example is if you are filtering on
+         * orientability but some surface in the list \a src has normal
+         * coordinates that are too large to test this.
+         *
          * \param src the normal surface list that we wish to filter;
          * this will not be modified.
          * \param filter the filter to apply to the given list.
@@ -912,12 +918,11 @@ class NormalSurfaces :
          * this could lead to performance problems.  In extreme cases, this
          * routine will throw an exception (see below).
          *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
+         * \exception UnsolvedCase Some surface in this list has normal
+         * coordinates so large that it is not possible to compute all of the
+         * chosen export fields.  This is rarely seen in practice; see
+         * NormalSurface::isOrientable() for further discussion on when and
+         * why this could occur.
          *
          * \exception FileError An error occurred whilst writing the file.
          *
@@ -970,12 +975,11 @@ class NormalSurfaces :
          * this could lead to performance problems.  In extreme cases, this
          * routine will throw an exception (see below).
          *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
+         * \exception UnsolvedCase Some surface in this list has normal
+         * coordinates so large that it is not possible to compute all of the
+         * chosen export fields.  This is rarely seen in practice; see
+         * NormalSurface::isOrientable() for further discussion on when and
+         * why this could occur.
          *
          * \exception FileError An error occurred whilst writing the file.
          *

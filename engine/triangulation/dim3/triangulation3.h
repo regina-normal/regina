@@ -3439,12 +3439,12 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * responsibility of the programmer to ensure that it holds before
          * this routine is called.
          *
-         * \warning This routine can be infeasibly slow for large
+         * \warning This routine could be infeasibly slow for large
          * triangulations (particularly those that are non-orientable
-         * or have multiple vertices), since it may need to perform a
-         * full enumeration of vertex normal surfaces, and since it might
-         * perform "large" operations on these surfaces such as cutting along
-         * them.  See hasSimpleCompressingDisc() for a "heuristic shortcut"
+         * or have multiple vertices), since in the worst case it _might_
+         * need to perform a full enumeration of vertex normal surfaces and
+         * perform "large" operations (such as cutting the triangulation open)
+         * upon them.  See hasSimpleCompressingDisc() for a "heuristic shortcut"
          * that is faster but might not give a definitive answer.
          *
          * \exception FailedPrecondition This triangulation is invalid
@@ -3516,7 +3516,10 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \pre This triangulation is valid, closed, orientable, and connected.
          *
-         * \warning This routine could be very slow for larger triangulations.
+         * \warning This routine could be infeasibly slow for large
+         * triangulations, since it may need to perform a full enumeration of
+         * vertex normal surfaces and perform "large" operations (such as
+         * cutting the triangulation open) upon these surfaces.
          *
          * \exception FailedPrecondition This triangulation is not valid,
          * closed, orientable, and connected.

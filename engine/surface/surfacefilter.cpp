@@ -87,15 +87,20 @@ LargeInteger SurfaceFilterProperties::eulerChar(size_t index) const {
 }
 
 bool SurfaceFilterProperties::accept(const NormalSurface& surface) const {
-    if (! realBoundary_.contains(surface.hasRealBoundary()))
-        return false;
-    if (! compactness_.contains(surface.isCompact()))
-        return false;
+    // Note that the call to isOrientable() could throw an UnsolvedCase
+    // exception.
+    if (! realBoundary_.full())
+        if (! realBoundary_.contains(surface.hasRealBoundary()))
+            return false;
+    if (! compactness_.full())
+        if (! compactness_.contains(surface.isCompact()))
+            return false;
 
     // Some properties may only be calculated for compact surfaces.
     if (surface.isCompact()) {
-        if (! orientability_.contains(surface.isOrientable()))
-            return false;
+        if (! orientability_.full())
+            if (! orientability_.contains(surface.isOrientable()))
+                return false;
 
         if (! eulerChar_.empty())
             if (! eulerChar_.count(surface.eulerChar()))

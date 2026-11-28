@@ -1512,8 +1512,19 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * triangulation will be left safely unchanged).  The triangulation
          * that is returned will not have any locks at all.
          *
-         * \warning The number of tetrahedra in the new triangulation
-         * can be _very_ large.
+         * \warning The number of tetrahedra in the new triangulation is
+         * proportional to the number of normal _discs_ in this surface.
+         * If your surface has large normal coordinates, then the resulting
+         * triangulation could be enormous.  You _will_ want to simplify the
+         * resulting triangulation.  In extreme cases, this routine could even
+         * throw an exception (see below).
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal surface with some coordinate
+         * at least `2^64`.
          *
          * \pre This normal surface is compact and embedded.
          *

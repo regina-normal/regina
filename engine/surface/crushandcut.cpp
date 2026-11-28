@@ -34,6 +34,7 @@
 #include "surface/normalsurface.h"
 #include "surface/prism.h"
 #include "triangulation/dim3.h"
+#include "utilities/fixedarray.h"
 
 namespace regina {
 
@@ -495,13 +496,13 @@ namespace {
      */
     class TetBlockSet {
         private:
-            unsigned long triCount_[4];
+            size_t triCount_[4];
                 /**< The number of triangular normal discs of each type
                      within this outer tetrahedron.  This does _not_
                      include the "extra" vertex links that we add to
                      slice off a neighbourhood of each vertex of the
                      original triangulation. */
-            unsigned long quadCount_;
+            size_t quadCount_;
                 /**< The number of quadrilateral normal discs (of any type)
                      within this outer tetrahedron.  The _type_ of these
                      quadrilaterals is stored in the separate data
@@ -568,6 +569,11 @@ namespace {
              * from the triangulated blocks and also the small
              * tetrahedra in the vertex neighbourhoods) will be automatically
              * inserted into the given triangulation.
+             *
+             * \exception IntegerOverflow The normal cordinates of \a s are too
+             * large to carry out this construction (specifically, one of the
+             * normal coordinates involving the given tetrahedron cannot fit
+             * into a native C++ `size_t`).
              */
             TetBlockSet(const NormalSurface* s, size_t tetIndex,
                 Triangulation<3>& insertInto);
@@ -590,7 +596,7 @@ namespace {
              *
              * It is assumed that \a face and \a fromVertex are not equal.
              */
-            unsigned long numQuadBlocks(int face, int fromVertex);
+            size_t numQuadBlocks(int face, int fromVertex);
             /**
              * Returns the requested block that provides a quadrilateral
              * boundary on some particular face of the outer tetrahedron,
@@ -610,7 +616,7 @@ namespace {
              * numQuadBlocks(\a face, \a fromVertex), where \a face is
              * the relevant face of the outer tetrahedron.
              */
-            Block* quadBlock(int fromVertex, unsigned long whichBlock);
+            Block* quadBlock(int fromVertex, size_t whichBlock);
             /**
              * Returns the (unique) block that provides a hexagon
              * boundary on the given face of the outer tetrahedron, or
@@ -1002,23 +1008,28 @@ namespace {
 
     TetBlockSet::TetBlockSet(const NormalSurface* s, size_t tetIndex,
             Triangulation<3>& insertInto) {
+        // Begin by fetching the relevant normal coordinates.
+        // This is where we throw our IntegerOverflow exception if the
+        // coordinates are too large.
         for (int i = 0; i < 4; ++i)
-            triCount_[i] = s->triangles(tetIndex, i).longValue();
+            triCount_[i] = s->triangles(tetIndex, i).safeValue<size_t>();
 
         LargeInteger coord;
         if ((coord = s->quads(tetIndex, 0)) > 0) {
-            quadCount_ = coord.longValue();
+            quadCount_ = coord.safeValue<size_t>();
             quadType_ = 0;
         } else if ((coord = s->quads(tetIndex, 1)) > 0) {
-            quadCount_ = coord.longValue();
+            quadCount_ = coord.safeValue<size_t>();
             quadType_ = 1;
         } else if ((coord = s->quads(tetIndex, 2)) > 0) {
-            quadCount_ = coord.longValue();
+            quadCount_ = coord.safeValue<size_t>();
             quadType_ = 2;
         } else {
             quadCount_ = 0;
             quadType_ = -1;
         }
+
+        // From here on we should not be throwing exceptions.
 
         const Tetrahedron<3>* tet = s->triangulation().tetrahedron(tetIndex);
 
@@ -1031,7 +1042,7 @@ namespace {
                 triPrism_[i] = nullptr;
             else {
                 triPrism_[i] = new Block*[triCount_[i]];
-                for (unsigned long j = 0; j < triCount_[i]; ++j)
+                for (size_t j = 0; j < triCount_[i]; ++j)
                     triPrism_[i][j] = new TriPrism(tet, i, insertInto);
             }
         }
@@ -1043,7 +1054,7 @@ namespace {
         } else {
             if (quadCount_ > 1) {
                 quadPrism_ = new Block*[quadCount_ - 1];
-                for (unsigned long j = 0; j < quadCount_ - 1; ++j)
+                for (size_t j = 0; j < quadCount_ - 1; ++j)
                     quadPrism_[j] = new QuadPrism(tet, quadType_, insertInto);
             } else
                 quadPrism_ = nullptr;
@@ -1072,7 +1083,7 @@ namespace {
     TetBlockSet::~TetBlockSet() {
         for (int i = 0; i < 4; ++i)
             if (triPrism_[i]) {
-                for (unsigned long j = 0; j < triCount_[i]; ++j)
+                for (size_t j = 0; j < triCount_[i]; ++j)
                     delete triPrism_[i][j];
                 delete[] triPrism_[i];
             }
@@ -1081,7 +1092,7 @@ namespace {
             delete truncTet_;
         } else {
             if (quadPrism_) {
-                for (unsigned long j = 0; j < quadCount_ - 1; ++j)
+                for (size_t j = 0; j < quadCount_ - 1; ++j)
                     delete quadPrism_[j];
                 delete[] quadPrism_;
             }
@@ -1091,9 +1102,9 @@ namespace {
         }
     }
 
-    unsigned long TetBlockSet::numQuadBlocks(int face, int fromVertex) {
+    size_t TetBlockSet::numQuadBlocks(int face, int fromVertex) {
         // We see all triangular discs surrounding fromVertex.
-        unsigned long ans = triCount_[fromVertex];
+        size_t ans = triCount_[fromVertex];
 
         if (quadType_ == regina::quadSeparating[face][fromVertex]) {
             // We also see the quadrilateral discs.
@@ -1103,8 +1114,7 @@ namespace {
         return ans;
     }
 
-    Block* TetBlockSet::quadBlock(int fromVertex,
-            unsigned long whichBlock) {
+    Block* TetBlockSet::quadBlock(int fromVertex, size_t whichBlock) {
         // First come the triangular prisms.
         if (whichBlock < triCount_[fromVertex])
             return triPrism_[fromVertex][whichBlock];
@@ -1160,9 +1170,16 @@ Triangulation<3> NormalSurface::cutAlong() const {
     if (nTet == 0)
         return ans;
 
-    auto* sets = new TetBlockSet*[nTet];
-    for (size_t i = 0; i < nTet; ++i)
-        sets[i] = new TetBlockSet(this, i, ans);
+    FixedArray<TetBlockSet*> sets(nTet, nullptr);
+    try {
+        for (size_t i = 0; i < nTet; ++i)
+            sets[i] = new TetBlockSet(this, i, ans);
+    } catch (const IntegerOverflow&) {
+        for (auto& s : sets)
+            delete s;
+        throw UnsolvedCase("This surface has too many normal discs "
+            "for this construction to proceed");
+    }
 
     for (Triangle<3>* f : triangulation().triangles()) {
         if (f->isBoundary())
@@ -1180,9 +1197,8 @@ Triangulation<3> NormalSurface::cutAlong() const {
                 continue;
             int fromVertex1 = gluing[fromVertex0];
 
-            unsigned long quadBlocks = sets[tet0]->numQuadBlocks(
-                face0, fromVertex0);
-            for (unsigned long i = 0; i < quadBlocks; ++i)
+            size_t quadBlocks = sets[tet0]->numQuadBlocks(face0, fromVertex0);
+            for (size_t i = 0; i < quadBlocks; ++i)
                 sets[tet0]->quadBlock(fromVertex0, i)->join(
                     face0, sets[tet1]->quadBlock(fromVertex1, i));
 
@@ -1193,9 +1209,8 @@ Triangulation<3> NormalSurface::cutAlong() const {
     }
 
     // All done!  Clean up.
-    for (size_t i = 0; i < nTet; ++i)
-        delete sets[i];
-    delete[] sets;
+    for (auto& s : sets)
+        delete s;
 
     return ans;
 }
@@ -1211,7 +1226,7 @@ Triangulation<3> NormalSurface::crush() const {
         return ans;
 
     // Work out which tetrahedra contain which quad types.
-    int* quadTypes = new int[nTet];
+    FixedArray<int> quadTypes(nTet);
     for (size_t whichTet = 0; whichTet < nTet; whichTet++) {
         if (quads(whichTet, 0) != 0)
             quadTypes[whichTet] = 0;
@@ -1277,7 +1292,6 @@ Triangulation<3> NormalSurface::crush() const {
         if (quadTypes[whichTet] >= 0)
             ans.removeTetrahedronAt(whichTet);
 
-    delete[] quadTypes;
     return ans;
 }
 
@@ -1512,7 +1526,8 @@ bool NormalSurface::isIncompressible() const {
     // (ii) a twisted I-bundle over a surface that will not contain any
     // compressing discs.
 
-    // Note: Our call to cutAlong() could throw an UnsolvedCase exception.
+    // Note: Our calls to cutAlong() (below) and hasCompressingDisc()
+    // (via SharedSearch) could throw an UnsolvedCase exception.
 
     // Rule out spheres.
     // From the preconditions, we can assume this surface to be
