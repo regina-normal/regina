@@ -1268,7 +1268,56 @@ TEST(NormalSurfacesTest, removeOcts) {
     runCensusAllIdeal(verifyRemoveOcts, true);
 }
 
-TEST(NormalSurfacesTest, enormous) {
+TEST(NormalSurfacesTest, enormousDisc) {
+    // Create a layered solid torus with a meridian disc whose coordinates are
+    // exponential in size.  This example comes from Theorem 3.3 of
+    // B. A. Burton, J. Paixão and J. Spreer, "Computational topology and
+    // normal surfaces: Theoretical and experimental complexity bounds",
+    // ALENEX 2013.
+
+    // First, create a large Fibonacci number:
+    Integer fib[2] = { 0, 1 }; // F_0, F_1
+    constexpr int steps = 50;
+    for (int i = 0; i < steps; ++i) {
+        // Move the pair two steps forward in the Fibonacci sequence:
+        fib[0] += fib[1];
+        fib[1] += fib[0];
+    }
+    // Now we have F_100, F_101, both of which are greater than 2^64.
+
+    Triangulation<3> tri = Example<3>::lst(fib[0], fib[1]);
+    EXPECT_EQ(tri.size(), 2 * steps - 1);
+
+    // This triangulation is quite large, but it has very few quad vertex
+    // surfaces, and the double description method can cope with it well.
+    NormalSurfaces list(tri, NormalCoords::Quad, NormalList::Vertex,
+        NormalAlg::VertexDD);
+    ASSERT_EQ(list.size(), 4 * steps - 3);
+
+    // Locate the meridional disc.
+    size_t index;
+    for (index = 0; index < list.size(); ++index)
+        if (list[index].eulerChar() == 1 && list[index].quads(0, 2) > 0)
+            break;
+    ASSERT_LT(index, list.size());
+    const auto& disc = list[index];
+
+    // Verify that we have enormous coordinates:
+    EXPECT_FALSE(disc.quads(0, 2).isNative());
+
+    // And.. test everything.
+    EXPECT_EQ(disc.eulerChar(), 1);
+    EXPECT_TRUE(disc.isConnected());
+    EXPECT_EQ(disc.countComponents(), 1);
+    EXPECT_TRUE(disc.isTwoSided());
+    EXPECT_THROW({ disc.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ disc.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ disc.disjoint(disc); }, regina::UnsolvedCase);
+    EXPECT_THROW({ disc.isCompressingDisc(); }, regina::UnsolvedCase);
+    // isIncompressible() is not relevant for triangulations with boundary.
+}
+
+TEST(NormalSurfacesTest, enormousParallel) {
     // Create a normal surface with enormous coordinates and ensure that
     // things work and/or fail as expected.
     NormalSurfaces list(Example<3>::s2xs1(), NormalCoords::Quad);
@@ -1293,39 +1342,43 @@ TEST(NormalSurfacesTest, enormous) {
 
     // Create some enormous surfaces.
     static const Integer big(BIG); // note: big is odd
-    auto bigSphere = sphere * BIG;
-    auto bigKB = kb * BIG;
-    auto bigTorus = torus * BIG;
+    auto manySpheres = sphere * BIG; // many parallel spheres
+    auto manyKB = kb * BIG; // many parallel tori + one Klein bottle
+    auto manyTori = torus * BIG; // many parallel tori
 
-    EXPECT_EQ(bigSphere.eulerChar(), big * 2);
-    EXPECT_EQ(kb.eulerChar(), 0);
-    EXPECT_EQ(torus.eulerChar(), 0);
+    EXPECT_EQ(manySpheres.eulerChar(), big * 2);
+    EXPECT_EQ(manyKB.eulerChar(), 0);
+    EXPECT_EQ(manyTori.eulerChar(), 0);
 
-    EXPECT_EQ(bigSphere.countComponents(), big);
-    EXPECT_EQ(bigKB.countComponents(), (big + 1) / 2);
-    EXPECT_EQ(bigTorus.countComponents(), big);
+    EXPECT_FALSE(manySpheres.isConnected());
+    EXPECT_FALSE(manyKB.isConnected());
+    EXPECT_FALSE(manyTori.isConnected());
 
-    EXPECT_TRUE(bigSphere.isTwoSided());
-    EXPECT_FALSE(bigKB.isTwoSided());
-    EXPECT_TRUE(bigTorus.isTwoSided());
+    EXPECT_EQ(manySpheres.countComponents(), big);
+    EXPECT_EQ(manyKB.countComponents(), (big + 1) / 2);
+    EXPECT_EQ(manyTori.countComponents(), big);
 
-    EXPECT_THROW({ bigSphere.isOrientable(); }, regina::UnsolvedCase);
-    EXPECT_THROW({ bigKB.isOrientable(); }, regina::UnsolvedCase);
-    EXPECT_THROW({ bigTorus.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_TRUE(manySpheres.isTwoSided());
+    EXPECT_FALSE(manyKB.isTwoSided());
+    EXPECT_TRUE(manyTori.isTwoSided());
 
-    EXPECT_THROW({ bigSphere.cutAlong(); }, regina::UnsolvedCase);
-    EXPECT_THROW({ bigKB.cutAlong(); }, regina::UnsolvedCase);
-    EXPECT_THROW({ bigTorus.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manySpheres.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyKB.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyTori.isOrientable(); }, regina::UnsolvedCase);
+
+    EXPECT_THROW({ manySpheres.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyKB.cutAlong(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyTori.cutAlong(); }, regina::UnsolvedCase);
 
     // We do not test disjointness for now, because that requires connected
     // surfaces and this is enforced by the implementation.
-    // TODO: Build connected surfaces with large coordinates to test disjoint().
 
     // In all three cases below, isCompressingDisc() does not throw because the
-    // result can be deduced via cheap tests.  TODO: Add tests that throw.
-    EXPECT_FALSE(bigSphere.isCompressingDisc());
-    EXPECT_FALSE(bigKB.isCompressingDisc());
-    EXPECT_FALSE(bigTorus.isCompressingDisc());
+    // result can be deduced via cheap tests.  (In contrast, we do get an
+    // example that throws in the separate test case enormousDisc.)
+    EXPECT_FALSE(manySpheres.isCompressingDisc());
+    EXPECT_FALSE(manyKB.isCompressingDisc());
+    EXPECT_FALSE(manyTori.isCompressingDisc());
 
     // As for isIncompressible(): the enclosing manifold needs to be irreducible
     // and the surface needs to be connected as preconditions (both of which we
@@ -1336,9 +1389,9 @@ TEST(NormalSurfacesTest, enormous) {
     // detects them to be thin edge links (or in our case multiples of thin
     // edge links, since our surfaces are disconnected), and so returns false
     // immediately.
-    EXPECT_THROW({ bigSphere.isIncompressible(); }, regina::UnsolvedCase);
-    EXPECT_FALSE(bigKB.isIncompressible());
-    EXPECT_FALSE(bigTorus.isIncompressible());
+    EXPECT_THROW({ manySpheres.isIncompressible(); }, regina::UnsolvedCase);
+    EXPECT_FALSE(manyKB.isIncompressible());
+    EXPECT_FALSE(manyTori.isIncompressible());
 }
 
 static void testCopyMove(const Triangulation<3>& tri, const char* name) {
