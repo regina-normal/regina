@@ -170,6 +170,9 @@ Version 8.0  [ TODO ]
             - New exception class.
         Struct Empty:
             - New empty type, to support conditional member variables.
+        Class Example<3>:
+            - Routine lst() now takes arguments of any integer type, including
+              the arbitrary-precision Integer or LargeInteger.
         Class Face<dim, subdim>, FaceNumbering<dim, subdim>, :
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
@@ -749,6 +752,9 @@ Version 8.0  [ TODO ]
         Class Triangulation<3>:
             - New routines knowsHomologyRel() and knowsHomologyH2Z2().
             - Routine layerOn() now preserves orientation (thanks to Alex He).
+            - Routine insertLayeredSolidTorus() now takes arguments of any
+              integer type, including the arbitrary-precision Integer or
+              LargeInteger.
             - Routines hasCompressingDisc() and isHaken() now throw an
               UnsolvedCase exception if the underlying algorithms encounter an
               impossible memory requirement (typically due to some normal

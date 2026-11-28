@@ -82,7 +82,9 @@ class Example<3> : public detail::ExampleBase<3> {
          *
          * \return a one-tetrahedron 3-sphere.
          */
-        static Triangulation<3> threeSphere();
+        static Triangulation<3> threeSphere() {
+            return lens(1, 0);
+        }
 
         /**
          * Returns the two-tetrahedron triangulation of the 3-sphere
@@ -99,7 +101,9 @@ class Example<3> : public detail::ExampleBase<3> {
          *
          * \return the product space `S² × S¹`.
          */
-        static Triangulation<3> s2xs1();
+        static Triangulation<3> s2xs1() {
+            return sphereBundle();
+        }
 
         /**
          * Returns a three-tetrahedron triangulation of the non-orientable
@@ -335,16 +339,37 @@ class Example<3> : public detail::ExampleBase<3> {
          * triangulation (due to the specific choice of labelling); this may
          * change in a future version of Regina.
          *
-         * \pre gcd(\a a, \a b) = 1.
+         * We allow arbitrary-precision integers for the arguments \a a and
+         * \a b, since the number of tetrahedra required _could_ in the best
+         * case be merely logarithmic in these arguments (i.e., the construction
+         * could be genuinely feasible even for enormous values of \a a and
+         * \a b that do not fit into any native C++ integer type).  Of course,
+         * if you attempt to build a layered solid torus that requires too many
+         * tetrahedra, you will eventually exhaust the available memory on your
+         * machine.
+         *
+         * \pre The arguments \a and \a b are non-negative and coprime.
+         *
+         * \python The supported argument types are `long` and regina::Integer.
          *
          * \exception InvalidArgument The preconditions above do not hold;
-         * that is, \a a and \a b are not coprime.
+         * that is, \a a and \a b are not both non-negative and coprime.
          *
          * \param a the first parameter of the layered solid torus.
          * \param b the second parameter of the layered solid torus.
          * \return the layered solid torus `LST(a,b,c)`.
          */
-        static Triangulation<3> lst(size_t a, size_t b);
+        template <AnyInteger IntType>
+        static Triangulation<3> lst(IntType a, IntType b) {
+            if (a > b) {
+                using std::swap;
+                swap(a, b);
+            }
+
+            Triangulation<3> ans;
+            ans.insertLayeredSolidTorus(std::move(a), std::move(b));
+            return ans;
+        }
 
         /**
          * Returns a triangulation of the orientable handlebody with the
@@ -379,7 +404,9 @@ class Example<3> : public detail::ExampleBase<3> {
          *
          * \return the solid Klein bottle.
          */
-        static Triangulation<3> solidKleinBottle();
+        static Triangulation<3> solidKleinBottle() {
+            return twistedBallBundle();
+        }
 
         /**
          * Returns a triangulation of the Martelli-Petronio brick B5.
@@ -439,7 +466,9 @@ class Example<3> : public detail::ExampleBase<3> {
          *
          * \return the Whitehead link complement.
          */
-        [[deprecated]] static Triangulation<3> whiteheadLink();
+        [[deprecated]] static Triangulation<3> whiteheadLink() {
+            return whitehead();
+        }
 
         /**
          * Returns the one-tetrahedron ideal triangulation of the
@@ -475,30 +504,12 @@ class Example<3> : public detail::ExampleBase<3> {
          *
          * \return the solid genus two handlebody with ideal boundary.
          */
-        [[deprecated]] static Triangulation<3> cuspedGenusTwoTorus();
+        [[deprecated]] static Triangulation<3> cuspedGenusTwoTorus() {
+            return idealGenusTwoHandlebody();
+        }
 
         /*@}*/
 };
-
-inline Triangulation<3> Example<3>::threeSphere() {
-    return lens(1, 0);
-}
-
-inline Triangulation<3> Example<3>::s2xs1() {
-    return sphereBundle();
-}
-
-inline Triangulation<3> Example<3>::solidKleinBottle() {
-    return twistedBallBundle();
-}
-
-inline Triangulation<3> Example<3>::whiteheadLink() {
-    return whitehead();
-}
-
-inline Triangulation<3> Example<3>::cuspedGenusTwoTorus() {
-    return idealGenusTwoHandlebody();
-}
 
 } // namespace regina
 

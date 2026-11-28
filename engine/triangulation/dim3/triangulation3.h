@@ -4153,12 +4153,23 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * The new tetrahedra will be inserted at the end of the list of
          * tetrahedra in the triangulation.
          *
-         * \pre 0 ≤ \a cuts0 ≤ \a cuts1;
-         * \pre gcd(\a cuts0, \a cuts1) = 1.
+         * We allow arbitrary-precision integers for the arguments \a cuts0
+         * and \a cuts1, since the number of tetrahedra required _could_ in
+         * the best case be merely logarithmic in the intersection numbers
+         * (i.e., the construction could be genuinely feasible even for
+         * enormous intersection numbers that do not fit into any native
+         * C++ integer type).  Of course, if you attempt to build a layered
+         * solid torus that requires too many tetrahedra, you will eventually
+         * exhaust the available memory on your machine.
+         *
+         * \pre The given arguments satisfy `0 ≤ cuts0 ≤ cuts1` and
+         * `gcd(cuts0, cuts1) = 1`.
+         *
+         * \python The supported argument types are `long` and regina::Integer.
          *
          * \exception InvalidArgument The preconditions above do not hold;
-         * that is, either \a cuts0 > \a cuts1, and/or \a cuts0 and \a cuts1
-         * are not coprime.
+         * that is, either `cuts0 < 0`, `cuts1 < cuts0`, and/or
+         * \a cuts0 and \a cuts1 are not coprime.
          *
          * \param cuts0 the smallest of the three desired intersection numbers.
          * \param cuts1 the second smallest of the three desired intersection
@@ -4167,7 +4178,8 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \see LayeredSolidTorus
          */
-        Tetrahedron<3>* insertLayeredSolidTorus(size_t cuts0, size_t cuts1);
+        template <AnyInteger IntType>
+        Tetrahedron<3>* insertLayeredSolidTorus(IntType cuts0, IntType cuts1);
         /**
          * Forms the connected sum of this triangulation with the given
          * triangulation.  This triangulation will be altered directly.
@@ -5483,6 +5495,100 @@ inline const TreeDecomposition& Triangulation<3>::niceTreeDecomposition()
     prop_.niceTreeDecomposition_ = ans;
 
     return *prop_.niceTreeDecomposition_;
+}
+
+template <AnyInteger IntType>
+Tetrahedron<3>* Triangulation<3>::insertLayeredSolidTorus(IntType cuts0,
+        IntType cuts1) {
+    if (cuts0 < 0 || cuts1 < cuts0)
+        throw InvalidArgument("insertLayeredSolidTorus() requires "
+            "0 ≤ cuts0 ≤ cuts1");
+
+    // Note: we use the "raw" routines (joinRaw, newSimplexRaw, etc.),
+    // mainly so that deleting tetrahedra is easy in the case where
+    // the arguments were not coprime and we have to unwind the operation.
+    // This means that the ChangeAndClearSpan here is vital.
+    ChangeAndClearSpan<> span(*this);
+
+    IntType cuts2 = cuts0 + cuts1;
+
+    if (cuts2 < 3) {
+        // These are the degenerate cases.
+        // Valid options: 0-1-1, 1-1-2
+        // Invalid options: 0-0-0, 0-2-2
+
+        if (cuts1 != 1)
+            throw InvalidArgument("insertLayeredSolidTorus() requires "
+                "cuts0 and cuts1 to be coprime");
+
+        if (cuts2 == 2) {
+            auto [top, base] = newSimplicesRaw<2>();
+            base->joinRaw(0, base, {1,2,3,0});
+            base->joinRaw(2, top, {2,3,0,1});
+            base->joinRaw(3, top, {2,3,0,1});
+            return top;
+        } else {
+            auto [top, middle, base] = newSimplicesRaw<3>();
+            base->joinRaw(0, base, {1,2,3,0});
+            base->joinRaw(2, middle, {2,3,0,1});
+            base->joinRaw(3, middle, {2,3,0,1});
+            middle->joinRaw(2, top, {0,2,1,3});
+            middle->joinRaw(3, top, {3,1,2,0});
+            return top;
+        }
+    }
+
+    // This is a standard case that begins with a 1-2-3 LST and works up.
+
+    Tetrahedron<3>* top = newSimplexRaw();
+    Tetrahedron<3>* curr = top;
+    while (cuts0 > 0 && cuts2 > 3) {
+        // Work our way down to the 1-2-3 case.
+        Tetrahedron<3>* next = newSimplexRaw();
+        if (cuts1 - cuts0 > cuts0) {
+            next->joinRaw(2, curr, {0,2,1,3});
+            next->joinRaw(3, curr, {3,1,2,0});
+
+            // Remaining to build: (cuts0, cuts1 - cuts0, cuts1)
+            cuts2 = cuts1;
+            cuts1 -= cuts0;
+        } else {
+            next->joinRaw(2, curr, {3,1,0,2});
+            next->joinRaw(3, curr, {0,2,3,1});
+
+            // Remaining to build: (cuts1 - cuts0, cuts0, cuts1)
+            using std::swap;
+            cuts2 = cuts1;
+            cuts1 -= cuts0;
+            swap(cuts0, cuts1);
+        }
+        curr = next;
+    }
+
+    // One of two things happens at this point:
+    // - we successfully worked our way down to 1-2-3; or
+    // - we worked our way down to 0-k-k for some k > 1, which means that
+    //   the arguments were not coprime.
+    // Note that the (valid) 0-1-1 case was already handled earlier, in the
+    // section for degenerate cases.
+
+    if (cuts0 == 0) {
+        // The arguments were not coprime.
+        // Unwind the operation that we performed thus far, and throw.
+        // We don't bother with isolating the tetrahedra before removal,
+        // since we are deleting an entire connected component.
+        auto deleteFrom = simplices_.begin() + top->markedIndex();
+        for (auto it = deleteFrom; it != simplices_.end(); ++it)
+            delete *it;
+        simplices_.erase(deleteFrom, simplices_.end());
+
+        throw InvalidArgument("insertLayeredSolidTorus() requires "
+            "cuts0 and cuts1 to be coprime");
+    }
+
+    // Finalise the 1-2-3 LST at the base, and return.
+    curr->joinRaw(0, curr, {1,2,3,0});
+    return top;
 }
 
 inline void Triangulation<3>::recognizer(std::ostream& out) const {
