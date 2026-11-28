@@ -949,6 +949,61 @@ TEST(NormalSurfacesTest, disjoint) {
     }
 }
 
+static void compareBoundaryCounts(
+        NormalSurfaces surfs, std::initializer_list<Integer> expect ) {
+    surfs.sort([](const NormalSurface& a, const NormalSurface& b){
+        return a < b;
+    });
+    auto i = surfs.begin();
+    auto j = expect.begin();
+    while (i != surfs.end() && j != expect.end())
+        EXPECT_EQ((i++)->countBoundaries(), *j++);
+    EXPECT_EQ(i, surfs.end());
+    EXPECT_EQ(j, expect.end());
+}
+
+TEST(NormalSurfacesTest, boundaries) {
+    {
+        SCOPED_TRACE("One-tetrahedron layered solid torus");
+
+        // The expected boundary-counts for this example have been checked by
+        // hand.
+        auto solidTorus = Triangulation<3>::fromSig("b3Na");
+        compareBoundaryCounts({ solidTorus, NormalCoords::Quad },
+            { 1, 2, 1 } );
+    }
+
+    {
+        SCOPED_TRACE("Solid torus with an internal vertex");
+
+        // The point of this example is that, if we enumerate in standard
+        // coordinates, then we include a sanity check that countBoundaries()
+        // returns 0 for a closed surface.
+        //
+        // Because this example has minimal (two-triangle) torus boundary, the
+        // number of boundary components of a normal surface can be
+        // independently calculated from the GCD of the normal arcs on the
+        // boundary. The expected boundary-counts have been manually checked
+        // to coincide with these GCDs.
+        auto extraVertex = Triangulation<3>::fromSig("eNAA8hteh");
+        compareBoundaryCounts({ extraVertex, NormalCoords::Standard },
+            { 1, 2, 0, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 } );
+    }
+
+    {
+        SCOPED_TRACE("Genus two handlebody");
+
+        // Example with more than two boundary triangles.
+        //
+        // The expected boundary-counts haven't been checked manually, but this
+        // test at least ensures that countBoundaries() returns consistent
+        // (presumably correct) answers even if the implementation is modified.
+        auto handle2 = Triangulation<3>::fromSig("epKKJ81Le");
+        compareBoundaryCounts({ handle2, NormalCoords::Quad },
+            { 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1 } );
+    }
+}
+
 /**
  * Returns \c false if tri is definitely not a twisted product Sx~I, or
  * \c true if it might be.
