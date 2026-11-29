@@ -1353,6 +1353,13 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * \pre This normal hypersurface is compact and embedded.
          */
         void calculateComponents() const;
+        /**
+         * Calculates whether this hypersurface is one-sided or two-sided and
+         * stores the result as a property.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         */
+        void calculateTwoSided() const;
 
         /**
          * Determines whether or not a positive rational multiple of this
@@ -1529,7 +1536,7 @@ inline bool NormalHypersurface::isOrientable() const {
 
 inline bool NormalHypersurface::isTwoSided() const {
     if (! twoSided_.has_value())
-        calculateFromTriangulation();
+        calculateTwoSided();
     return *twoSided_;
 }
 

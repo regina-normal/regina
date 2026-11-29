@@ -307,9 +307,6 @@ void NormalHypersurface::calculateFromTriangulation() const {
 
     orientable_ = me.isOrientable();
     H1_ = me.homology();
-
-    twoSided_ = (((*this) * 2).triangulate().countComponents() ==
-        2 * me.countComponents());
 }
 
 NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)

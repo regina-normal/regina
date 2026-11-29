@@ -1978,14 +1978,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateOrientable() const;
         /**
-         * Calculates whether this surface is one-sided or two-sided and
-         * stores the result as a property.
-         *
-         * \pre This normal surface is embedded (not singular or immersed).
-         * \pre This normal surface is compact (has finitely many discs).
-         */
-        void calculateTwoSided() const;
-        /**
          * Calculates whether this surface has any real boundary and
          * stores the result as a property.
          */
@@ -1998,6 +1990,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateComponents() const;
+        /**
+         * Calculates whether this surface is one-sided or two-sided and
+         * stores the result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         */
+        void calculateTwoSided() const;
         /**
          * Computes the number of disjoint boundary curves and stores the
          * result as a property.
