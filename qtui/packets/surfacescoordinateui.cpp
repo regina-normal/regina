@@ -74,7 +74,7 @@ void SurfaceModel::rebuild(regina::NormalCoords coordSystem) {
     endResetModel();
 }
 
-void SurfaceModel::rebuild(regina::NormalCoords coordSystem,
+bool SurfaceModel::rebuild(regina::NormalCoords coordSystem,
         regina::SurfaceFilter* filter) {
     beginResetModel();
 
@@ -85,13 +85,25 @@ void SurfaceModel::rebuild(regina::NormalCoords coordSystem,
     if (surfaces_->size() == 0)
         realIndex = nullptr;
     else {
+        // Beware: SurfaceFilter::accept() could throw an exception.
         realIndex = new unsigned[surfaces_->size()];
-        for (unsigned i = 0; i < surfaces_->size(); ++i)
-            if ((! filter) || filter->accept((*surfaces_)[i]))
-                realIndex[nFiltered++] = i;
+        try {
+            for (unsigned i = 0; i < surfaces_->size(); ++i)
+                if ((! filter) || filter->accept((*surfaces_)[i]))
+                    realIndex[nFiltered++] = i;
+        } catch (const regina::UnsolvedCase&) {
+            // Remove the filter from the model and notify the caller of the
+            // problem.
+            nFiltered = surfaces_->size();
+            for (unsigned i = 0; i < nFiltered; ++i)
+                realIndex[i] = i;
+            endResetModel();
+            return false;
+        }
     }
 
     endResetModel();
+    return true;
 }
 
 void SurfaceModel::rebuildUnicode() {
@@ -652,9 +664,21 @@ void SurfacesCoordinateUI::refresh() {
     // Rebuild the underlying data model.
     regina::NormalCoords selectedSystem = coords->getCurrentSystem();
     bool coordsChanged = (model->coordSystem() != selectedSystem);
-    if (filterChanged)
-        model->rebuild(selectedSystem, appliedFilter);
-    else
+    if (filterChanged) {
+        if (! model->rebuild(selectedSystem, appliedFilter)) {
+            // It was not possible to apply the filter.
+            if (appliedFilter) {
+                appliedFilter->unlisten(this);
+                appliedFilter = nullptr;
+                filter->selectPacket({});
+                ReginaSupport::warn(ui,
+                    QObject::tr("I could not apply the chosen filter."),
+                    QObject::tr("Typically this means that some surface has "
+                        "normal coordinates so enormous that the necessary "
+                        "test(s) could not be performed."));
+            }
+        }
+    } else
         model->rebuild(selectedSystem); // Faster if the filter is the same.
 
     // Tidy up.
@@ -699,11 +723,19 @@ void SurfacesCoordinateUI::cutAlong() {
 
     // Go ahead and cut along the surface.
     // Be nice and simplify the triangulation, which could be very large.
-    auto ans = regina::make_packet(toCutAlong.cutAlong(),
-        "Cut #" + std::to_string(whichSurface));
-    ans->simplify();
-    surfaces->append(ans);
-    enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    try {
+        auto ans = regina::make_packet(toCutAlong.cutAlong(),
+            "Cut #" + std::to_string(whichSurface));
+        ans->simplify();
+        surfaces->append(ans);
+        enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    } catch (const regina::UnsolvedCase&) {
+        ReginaSupport::warn(ui,
+            QObject::tr("This surface is too large to cut along."),
+            QObject::tr("Its normal coordinates are so enormous that "
+                "attempting to cut along it would create an impossible "
+                "memory requirement."));
+    }
 }
 
 void SurfacesCoordinateUI::crush() {

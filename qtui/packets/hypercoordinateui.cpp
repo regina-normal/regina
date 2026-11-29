@@ -96,10 +96,14 @@ QVariant HyperModel::data(const QModelIndex& index, int role) const {
         else if (surfaces_->isEmbeddedOnly() && index.column() == 2) {
             if (! s.isCompact())
                 return QVariant();
-            if (ReginaPrefSet::global().displayUnicode)
-                return s.homology().utf8().c_str();
-            else
-                return s.homology().str().c_str();
+            try {
+                if (ReginaPrefSet::global().displayUnicode)
+                    return s.homology().utf8().c_str();
+                else
+                    return s.homology().str().c_str();
+            } catch (const regina::UnsolvedCase&) {
+                return OVERFLOW_RESULT;
+            }
         } else if (surfaces_->isEmbeddedOnly() && index.column() == 3) {
             if (! s.isCompact())
                 return QVariant();
@@ -543,10 +547,18 @@ void HyperCoordinateUI::triangulate() {
     }
 
     // Go ahead and triangulate it.
-    auto ans = make_packet(use.triangulate(),
-        "Hypersurface #" + std::to_string(whichSurface));
-    surfaces->append(ans);
-    enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    try {
+        auto ans = make_packet(use.triangulate(),
+            "Hypersurface #" + std::to_string(whichSurface));
+        surfaces->append(ans);
+        enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    } catch (const regina::UnsolvedCase&) {
+        ReginaSupport::warn(ui,
+            QObject::tr("This hypersurface is too large to triangulate."),
+            QObject::tr("Its normal coordinates are so enormous that "
+                "attempting to triangulate it would create an impossible "
+                "memory requirement."));
+    }
 }
 
 void HyperCoordinateUI::updateActionStates() {

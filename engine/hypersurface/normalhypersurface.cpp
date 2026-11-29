@@ -305,6 +305,7 @@ void NormalHypersurface::calculateRealBoundary() const {
 }
 
 void NormalHypersurface::calculateFromTriangulation() const {
+    // Note: the call to triangulate() could throw an UnsolvedCase exception.
     Triangulation<3> me = triangulate();
 
     orientable_ = me.isOrientable();

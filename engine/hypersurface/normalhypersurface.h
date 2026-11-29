@@ -773,9 +773,17 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \pre This normal hypersurface is compact and embedded.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \warning This routine explicitly builds all of the normal pieces
+         * in this hypersurface.  If the normal coordinates are extremely large,
+         * this could lead to performance problems.  In extreme cases, this
+         * routine will throw an exception (see below).
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return \c true if this hypersurface is orientable, or \c false if
          * this hypersurface is non-orientable.
@@ -791,11 +799,13 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
-         * \pre This normal hypersurface is compact and embedded.
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal pieces.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \pre This normal hypersurface is compact and embedded.
          *
          * \return \c true if this hypersurface is two-sided, or \c false if
          * this hypersurface is one-sided.
@@ -1171,9 +1181,17 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \pre This normal hypersurface is compact and embedded.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \warning This routine explicitly builds all of the normal pieces
+         * in this hypersurface.  If the normal coordinates are extremely large,
+         * this could lead to performance problems.  In extreme cases, this
+         * routine will throw an exception (see below).
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return the first homology group.
          */
@@ -1189,10 +1207,20 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * correspond to any particular tetrahedron/prism pieces of
          * this normal hypersurface.
          *
-         * \todo \prob Check for absurdly large numbers of pieces and
-         * return \c null accordingly.
+         * \warning The number of tetrahedra in the new triangulation is
+         * proportional to the number of normal _pieces_ in this hypersurface.
+         * If your hypersurface has large normal coordinates, then the resulting
+         * triangulation could be enormous.  In extreme cases, this routine
+         * could even throw an exception (see below).
          *
          * \pre This normal hypersurface is compact and embedded.
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return a triangulation of this normal hypersurface.
          */
@@ -1371,6 +1399,9 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
         /**
          * Calculate and store all properties that we derive from the
          * 3-manifold triangulation of this hypersurface.
+         *
+         * \exception UnsolvedCase Some normal piece count does not fit into a
+         * standard C++ \c size_t.
          */
         void calculateFromTriangulation() const;
         /**

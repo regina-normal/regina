@@ -227,343 +227,341 @@ Triangulation<3> NormalHypersurface::triangulate() const {
     // relevant DiscData maps.  We don't actually need this for the
     // boundary tetrahedra, but for now we'll just do everything.
     size_t nTets = outer.countTetrahedra();
-    FixedArray<DiscSetTetData<DiscData>*> tetData(nTets);
+    FixedArray<DiscSetTetData<DiscData>*> tetData(nTets, nullptr);
+    try {
+        for (size_t tet = 0; tet < nTets; ++tet) {
+            auto* outerTet = outer.tetrahedron(tet);
+            const auto* outerPent = outerTet->front().pentachoron();
+            auto outerTetEmb = outerTet->front().vertices();
+            size_t pent = outerPent->index();
 
-    const Pentachoron<4>* outerPent;
-    Tetrahedron<4>* outerTet;
-    Perm<5> outerTetEmb;
-
-    size_t tet;
-    size_t pent;
-    for (tet = 0; tet < nTets; ++tet) {
-        outerTet = outer.tetrahedron(tet);
-        outerPent = outerTet->front().pentachoron();
-        outerTetEmb = outerTet->front().vertices();
-        pent = outerPent->index();
-
-        tetData[tet] = new DiscSetTetData<DiscData>(
-            tetrahedra(pent, outerTetEmb[0]).longValue() +
-                prisms(pent,
-                    Edge<4>::edgeNumber[outerTetEmb[0]][outerTetEmb[4]]).
-                    longValue(),
-            tetrahedra(pent, outerTetEmb[1]).longValue() +
-                prisms(pent,
-                    Edge<4>::edgeNumber[outerTetEmb[1]][outerTetEmb[4]]).
-                    longValue(),
-            tetrahedra(pent, outerTetEmb[2]).longValue() +
-                prisms(pent,
-                    Edge<4>::edgeNumber[outerTetEmb[2]][outerTetEmb[4]]).
-                    longValue(),
-            tetrahedra(pent, outerTetEmb[3]).longValue() +
-                prisms(pent,
-                    Edge<4>::edgeNumber[outerTetEmb[3]][outerTetEmb[4]]).
-                    longValue(),
-            prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[0][0]]]
-                    [outerTetEmb[quadDefn[0][1]]]).longValue() +
+            tetData[tet] = new DiscSetTetData<DiscData>(
+                tetrahedra(pent, outerTetEmb[0]).safeValue<size_t>() +
+                    prisms(pent,
+                        Edge<4>::edgeNumber[outerTetEmb[0]][outerTetEmb[4]]).
+                        safeValue<size_t>(),
+                tetrahedra(pent, outerTetEmb[1]).safeValue<size_t>() +
+                    prisms(pent,
+                        Edge<4>::edgeNumber[outerTetEmb[1]][outerTetEmb[4]]).
+                        safeValue<size_t>(),
+                tetrahedra(pent, outerTetEmb[2]).safeValue<size_t>() +
+                    prisms(pent,
+                        Edge<4>::edgeNumber[outerTetEmb[2]][outerTetEmb[4]]).
+                        safeValue<size_t>(),
+                tetrahedra(pent, outerTetEmb[3]).safeValue<size_t>() +
+                    prisms(pent,
+                        Edge<4>::edgeNumber[outerTetEmb[3]][outerTetEmb[4]]).
+                        safeValue<size_t>(),
                 prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[0][2]]]
-                    [outerTetEmb[quadDefn[0][3]]]).longValue(),
-            prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[1][0]]]
-                    [outerTetEmb[quadDefn[1][1]]]).longValue() +
+                        [outerTetEmb[quadDefn[0][0]]]
+                        [outerTetEmb[quadDefn[0][1]]]).safeValue<size_t>() +
+                    prisms(pent, Edge<4>::edgeNumber
+                        [outerTetEmb[quadDefn[0][2]]]
+                        [outerTetEmb[quadDefn[0][3]]]).safeValue<size_t>(),
                 prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[1][2]]]
-                    [outerTetEmb[quadDefn[1][3]]]).longValue(),
-            prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[2][0]]]
-                    [outerTetEmb[quadDefn[2][1]]]).longValue() +
+                        [outerTetEmb[quadDefn[1][0]]]
+                        [outerTetEmb[quadDefn[1][1]]]).safeValue<size_t>() +
+                    prisms(pent, Edge<4>::edgeNumber
+                        [outerTetEmb[quadDefn[1][2]]]
+                        [outerTetEmb[quadDefn[1][3]]]).safeValue<size_t>(),
                 prisms(pent, Edge<4>::edgeNumber
-                    [outerTetEmb[quadDefn[2][2]]]
-                    [outerTetEmb[quadDefn[2][3]]]).longValue());
-    }
+                        [outerTetEmb[quadDefn[2][0]]]
+                        [outerTetEmb[quadDefn[2][1]]]).safeValue<size_t>() +
+                    prisms(pent, Edge<4>::edgeNumber
+                        [outerTetEmb[quadDefn[2][2]]]
+                        [outerTetEmb[quadDefn[2][3]]]).safeValue<size_t>());
+        }
 
-    // Run through normal tetrahedra, setting up DiscData maps as we go.
-    size_t nPents = outer.size();
+        // Run through normal tetrahedra, setting up DiscData maps as we go.
+        size_t nPents = outer.size();
 
-    int type;
-    long pieceNumber;
+        DiscSpec outerTetDisc;
+        for (size_t pent = 0; pent < nPents; ++pent) {
+            const auto* outerPent = outer.pentachoron(pent);
+            for (int type = 0; type < 5; ++type)
+                for (size_t pieceNumber = 0; pieceNumber < tetrahedra(
+                            pent, type).safeValue<size_t>(); ++pieceNumber) {
+                    // Create a new tetrahedron for the final 3-manifold
+                    // triangulation.
+                    auto innerTet = inner.newTetrahedron();
 
-    DiscData* discData;
-    TriangleData* triData;
-    DiscSpec outerTetDisc;
+                    for (int facet = 0; facet < 5; ++facet) {
+                        if (facet == type)
+                            continue;
 
-    for (pent = 0; pent < nPents; ++pent) {
-        outerPent = outer.pentachoron(pent);
-        for (type = 0; type < 5; ++type)
-            for (pieceNumber = 0;
-                    pieceNumber < tetrahedra(pent, type).longValue();
-                    ++pieceNumber) {
-                // Create a new tetrahedron for the final 3-manifold
-                // triangulation.
-                auto innerTet = inner.newTetrahedron();
+                        // See how this tetrahedron meets facet i of the
+                        // pentachoron.
+                        auto* outerTet = outerPent->tetrahedron(facet);
+                        auto outerTetEmb = outerPent->tetrahedronMapping(facet);
 
-                for (int facet = 0; facet < 5; ++facet) {
-                    if (facet == type)
-                        continue;
+                        outerTetDisc.tetIndex = outerTet->index();
+                        outerTetDisc.type = outerTetEmb.pre(type);
+                        outerTetDisc.number = pieceNumber;
 
-                    // See how this tetrahedron meets facet i of the
-                    // pentachoron.
+                        auto* discData = &tetData[outerTetDisc.tetIndex]->data(
+                            outerTetDisc.type, outerTetDisc.number);
+
+                        auto* triData = discData->data; // Only one triangle.
+                        triData->map[triData->nMaps].dest = innerTet;
+                        triData->map[triData->nMaps].vertexMap =
+                            Perm<4>::contract(
+                                Perm<5>(4, type) *
+                                outerTetEmb *
+                                Perm<5>(3, outerTetDisc.type) *
+                                Perm<5>(3, 4));
+                        ++triData->nMaps;
+                        assert(triData->nMaps <= 2);
+                    }
+                }
+        }
+
+        // Similarly for normal prisms.
+        Perm<5> roles;
+        for (size_t pent = 0; pent < nPents; ++pent) {
+            const auto* outerPent = outer.pentachoron(pent);
+            for (int type = 0; type < 10; ++type) {
+                int e0 = Edge<4>::edgeVertex[type][0];
+                int e1 = Edge<4>::edgeVertex[type][1];
+                int f0 = Triangle<4>::triangleVertex[type][0];
+                int f1 = Triangle<4>::triangleVertex[type][1];
+                int f2 = Triangle<4>::triangleVertex[type][2];
+
+                for (size_t pieceNumber = 0;
+                        pieceNumber < prisms(pent, type).safeValue<size_t>();
+                        ++pieceNumber) {
+                    // Triangulate the normal prism with three tetrahedra.
+                    auto innerTet = inner.newTetrahedra<3>();
+                    innerTet[0]->join(0, innerTet[1], Perm<4>());
+                    innerTet[2]->join(1, innerTet[1], Perm<4>());
+
+                    // First pick off the triangles at the ends of the prism.
+
+                    // Tetrahedron #1:
+                    int facet = e0;
+
+                    auto* outerTet = outerPent->tetrahedron(facet);
+                    auto outerTetEmb = outerPent->tetrahedronMapping(facet);
+                    outerTetDisc.tetIndex = outerTet->index();
+                    outerTetDisc.type = outerTetEmb.pre(e1);
+                    outerTetDisc.number = pieceNumber +
+                        tetrahedra(pent, e1).safeValue<size_t>();
+
+                    auto* discData = &tetData[outerTetDisc.tetIndex]->data(
+                        outerTetDisc.type, outerTetDisc.number);
+
+                    auto* triData = discData->data; // Only one triangle.
+                    triData->map[triData->nMaps].dest = innerTet[0];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>::contract(
+                            Perm<5>(f0, f1, f2, e1, e0).inverse() *
+                            outerTetEmb *
+                            Perm<5>(3, outerTetDisc.type));
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    // Tetrahedron #2:
+                    facet = e1;
+
                     outerTet = outerPent->tetrahedron(facet);
                     outerTetEmb = outerPent->tetrahedronMapping(facet);
-
                     outerTetDisc.tetIndex = outerTet->index();
-                    outerTetDisc.type = outerTetEmb.pre(type);
-                    outerTetDisc.number = pieceNumber;
+                    outerTetDisc.type = outerTetEmb.pre(e0);
+                    outerTetDisc.number = pieceNumber +
+                        tetrahedra(pent, e0).safeValue<size_t>();
 
                     discData = &tetData[outerTetDisc.tetIndex]->data(
                         outerTetDisc.type, outerTetDisc.number);
 
                     triData = discData->data; // Only one triangle.
-                    triData->map[triData->nMaps].dest = innerTet;
+                    triData->map[triData->nMaps].dest = innerTet[2];
                     triData->map[triData->nMaps].vertexMap = Perm<4>::contract(
-                        Perm<5>(4, type) *
-                        outerTetEmb *
-                        Perm<5>(3, outerTetDisc.type) *
-                        Perm<5>(3, 4));
+                            Perm<5>(f1, f2, e0, f0, e1).inverse() *
+                            outerTetEmb *
+                            Perm<5>(3, outerTetDisc.type));
                     ++triData->nMaps;
                     assert(triData->nMaps <= 2);
+
+                    // Now pick off the quadrilaterals that run along the
+                    // sides of the prism.
+
+                    // Quadrilateral #1:
+                    facet = f0;
+
+                    outerTet = outerPent->tetrahedron(facet);
+                    outerTetEmb = outerPent->tetrahedronMapping(facet);
+                    outerTetDisc.tetIndex = outerTet->index();
+                    outerTetDisc.type = 4 + quadSeparating
+                        [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
+                    // Quadrilaterals are numbered away from vertex 0 of the
+                    // outer tetrahedron.  Prisms are numbered away from
+                    // edge e0-e1 of the pentachoron.
+                    if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
+                        outerTetDisc.number = pieceNumber;
+                    else
+                        outerTetDisc.number =
+                            prisms(pent, type).safeValue<size_t>()
+                            + prisms(pent, Edge<4>::edgeNumber[f1][f2])
+                                .safeValue<size_t>()
+                            - pieceNumber - 1;
+
+                    discData = &tetData[outerTetDisc.tetIndex]->data(
+                        outerTetDisc.type, outerTetDisc.number);
+
+                    // Map (A,B,C,D) of the outer tetrahedron to vertices of
+                    // the pentachoron.
+                    roles = outerTetEmb * Perm<5>(
+                        quadDefn[outerTetDisc.type - 4][0],
+                        quadDefn[outerTetDisc.type - 4][1],
+                        quadDefn[outerTetDisc.type - 4][2],
+                        quadDefn[outerTetDisc.type - 4][3],
+                        4);
+
+                    // Set things up to be correct if A,B,C,D == e0,e1,f1,f2.
+                    triData = discData->data; // First triangle.
+                    triData->map[triData->nMaps].dest = innerTet[2];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>();
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    triData = discData->data + 1; // Second triangle.
+                    triData->map[triData->nMaps].dest = innerTet[1];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>();
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    // Adjust according to the real arrangement of A,B,C,D.
+                    adjustQuadMaps(
+                        discData->data[0].map[discData->data[0].nMaps - 1],
+                        discData->data[1].map[discData->data[1].nMaps - 1],
+                        Perm<4>::contract(
+                            Perm<5>(e0, e1, f1, f2, f0).inverse() * roles),
+                        inner);
+
+                    // Quadrilateral #2:
+                    facet = f1;
+
+                    outerTet = outerPent->tetrahedron(facet);
+                    outerTetEmb = outerPent->tetrahedronMapping(facet);
+                    outerTetDisc.tetIndex = outerTet->index();
+                    outerTetDisc.type = 4 + quadSeparating
+                        [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
+                    // Quadrilaterals are numbered away from vertex 0 of the
+                    // outer tetrahedron.  Prisms are numbered away from
+                    // edge e0-e1 of the pentachoron.
+                    if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
+                        outerTetDisc.number = pieceNumber;
+                    else
+                        outerTetDisc.number =
+                            prisms(pent, type).safeValue<size_t>()
+                            + prisms(pent, Edge<4>::edgeNumber[f0][f2])
+                                .safeValue<size_t>()
+                            - pieceNumber - 1;
+
+                    discData = &tetData[outerTetDisc.tetIndex]->data(
+                        outerTetDisc.type, outerTetDisc.number);
+
+                    // Map (A,B,C,D) of the outer tetrahedron to vertices of
+                    // the pentachoron.
+                    roles = outerTetEmb * Perm<5>(
+                        quadDefn[outerTetDisc.type - 4][0],
+                        quadDefn[outerTetDisc.type - 4][1],
+                        quadDefn[outerTetDisc.type - 4][2],
+                        quadDefn[outerTetDisc.type - 4][3],
+                        4);
+
+                    // Set things up to be correct if A,B,C,D == e0,e1,f0,f2.
+                    triData = discData->data; // First triangle.
+                    triData->map[triData->nMaps].dest = innerTet[2];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>(0,3);
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    triData = discData->data + 1; // Second triangle.
+                    triData->map[triData->nMaps].dest = innerTet[0];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>(3,0,2,1);
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    // Adjust according to the real arrangement of A,B,C,D.
+                    adjustQuadMaps(
+                        discData->data[0].map[discData->data[0].nMaps - 1],
+                        discData->data[1].map[discData->data[1].nMaps - 1],
+                        Perm<4>::contract(
+                            Perm<5>(e0, e1, f0, f2, f1).inverse() * roles),
+                        inner);
+
+                    // Quadrilateral #3:
+                    facet = f2;
+
+                    outerTet = outerPent->tetrahedron(facet);
+                    outerTetEmb = outerPent->tetrahedronMapping(facet);
+                    outerTetDisc.tetIndex = outerTet->index();
+                    outerTetDisc.type = 4 + quadSeparating
+                        [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
+                    // Quadrilaterals are numbered away from vertex 0 of the
+                    // outer tetrahedron.  Prisms are numbered away from
+                    // edge e0-e1 of the pentachoron.
+                    if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
+                        outerTetDisc.number = pieceNumber;
+                    else
+                        outerTetDisc.number =
+                            prisms(pent, type).safeValue<size_t>()
+                            + prisms(pent, Edge<4>::edgeNumber[f0][f1])
+                                .safeValue<size_t>()
+                            - pieceNumber - 1;
+
+                    discData = &tetData[outerTetDisc.tetIndex]->data(
+                        outerTetDisc.type, outerTetDisc.number);
+
+                    // Map (A,B,C,D) of the outer tetrahedron to vertices of
+                    // the pentachoron.
+                    roles = outerTetEmb * Perm<5>(
+                        quadDefn[outerTetDisc.type - 4][0],
+                        quadDefn[outerTetDisc.type - 4][1],
+                        quadDefn[outerTetDisc.type - 4][2],
+                        quadDefn[outerTetDisc.type - 4][3],
+                        4);
+
+                    // Set things up to be correct if A,B,C,D == e0,e1,f0,f1.
+                    triData = discData->data; // First triangle.
+                    triData->map[triData->nMaps].dest = innerTet[1];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>(3,0,1,2);
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    triData = discData->data + 1; // Second triangle.
+                    triData->map[triData->nMaps].dest = innerTet[0];
+                    triData->map[triData->nMaps].vertexMap = Perm<4>(3,0,1,2);
+                    ++triData->nMaps;
+                    assert(triData->nMaps <= 2);
+
+                    // Adjust according to the real arrangement of A,B,C,D.
+                    adjustQuadMaps(
+                        discData->data[0].map[discData->data[0].nMaps - 1],
+                        discData->data[1].map[discData->data[1].nMaps - 1],
+                        Perm<4>::contract(
+                            Perm<5>(e0, e1, f0, f1, f2).inverse() * roles),
+                        inner);
                 }
             }
-    }
-
-    // Similarly for normal prisms.
-    Perm<5> roles;
-    int e0, e1, f0, f1, f2; // Vertices of the pentachoron that play
-                            // various roles in the location of the prism.
-    for (pent = 0; pent < nPents; ++pent) {
-        outerPent = outer.pentachoron(pent);
-        for (type = 0; type < 10; ++type) {
-            e0 = Edge<4>::edgeVertex[type][0];
-            e1 = Edge<4>::edgeVertex[type][1];
-            f0 = Triangle<4>::triangleVertex[type][0];
-            f1 = Triangle<4>::triangleVertex[type][1];
-            f2 = Triangle<4>::triangleVertex[type][2];
-
-            for (pieceNumber = 0; pieceNumber < prisms(pent, type).longValue();
-                    ++pieceNumber) {
-                // Triangulate the normal prism with three tetrahedra.
-                auto innerTet = inner.newTetrahedra<3>();
-                innerTet[0]->join(0, innerTet[1], Perm<4>());
-                innerTet[2]->join(1, innerTet[1], Perm<4>());
-
-                // First pick off the triangles at the ends of the prism.
-
-                // Tetrahedron #1:
-                int facet = e0;
-
-                outerTet = outerPent->tetrahedron(facet);
-                outerTetEmb = outerPent->tetrahedronMapping(facet);
-                outerTetDisc.tetIndex = outerTet->index();
-                outerTetDisc.type = outerTetEmb.pre(e1);
-                outerTetDisc.number = pieceNumber +
-                    tetrahedra(pent, e1).longValue();
-
-                discData = &tetData[outerTetDisc.tetIndex]->data(
-                    outerTetDisc.type, outerTetDisc.number);
-
-                triData = discData->data; // Only one triangle.
-                triData->map[triData->nMaps].dest = innerTet[0];
-                triData->map[triData->nMaps].vertexMap = Perm<4>::contract(
-                        Perm<5>(f0, f1, f2, e1, e0).inverse() *
-                        outerTetEmb *
-                        Perm<5>(3, outerTetDisc.type));
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                // Tetrahedron #2:
-                facet = e1;
-
-                outerTet = outerPent->tetrahedron(facet);
-                outerTetEmb = outerPent->tetrahedronMapping(facet);
-                outerTetDisc.tetIndex = outerTet->index();
-                outerTetDisc.type = outerTetEmb.pre(e0);
-                outerTetDisc.number = pieceNumber +
-                    tetrahedra(pent, e0).longValue();
-
-                discData = &tetData[outerTetDisc.tetIndex]->data(
-                    outerTetDisc.type, outerTetDisc.number);
-
-                triData = discData->data; // Only one triangle.
-                triData->map[triData->nMaps].dest = innerTet[2];
-                triData->map[triData->nMaps].vertexMap = Perm<4>::contract(
-                        Perm<5>(f1, f2, e0, f0, e1).inverse() *
-                        outerTetEmb *
-                        Perm<5>(3, outerTetDisc.type));
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                // Now pick off the quadrilaterals that run along the
-                // sides of the prism.
-
-                // Quadrilateral #1:
-                facet = f0;
-
-                outerTet = outerPent->tetrahedron(facet);
-                outerTetEmb = outerPent->tetrahedronMapping(facet);
-                outerTetDisc.tetIndex = outerTet->index();
-                outerTetDisc.type = 4 + quadSeparating
-                    [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
-                // Quadrilaterals are numbered away from vertex 0 of the
-                // outer tetrahedron.  Prisms are numbered away from
-                // edge e0-e1 of the pentachoron.
-                if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
-                    outerTetDisc.number = pieceNumber;
-                else
-                    outerTetDisc.number = prisms(pent, type).longValue()
-                        + prisms(pent, Edge<4>::edgeNumber[f1][f2])
-                            .longValue()
-                        - pieceNumber - 1;
-
-                discData = &tetData[outerTetDisc.tetIndex]->data(
-                    outerTetDisc.type, outerTetDisc.number);
-
-                // Map (A,B,C,D) of the outer tetrahedron to vertices of
-                // the pentachoron.
-                roles = outerTetEmb * Perm<5>(
-                    quadDefn[outerTetDisc.type - 4][0],
-                    quadDefn[outerTetDisc.type - 4][1],
-                    quadDefn[outerTetDisc.type - 4][2],
-                    quadDefn[outerTetDisc.type - 4][3],
-                    4);
-
-                // Set things up to be correct if A,B,C,D == e0,e1,f1,f2.
-                triData = discData->data; // First triangle.
-                triData->map[triData->nMaps].dest = innerTet[2];
-                triData->map[triData->nMaps].vertexMap = Perm<4>();
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                triData = discData->data + 1; // Second triangle.
-                triData->map[triData->nMaps].dest = innerTet[1];
-                triData->map[triData->nMaps].vertexMap = Perm<4>();
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                // Adjust according to the real arrangement of A,B,C,D.
-                adjustQuadMaps(
-                    discData->data[0].map[discData->data[0].nMaps - 1],
-                    discData->data[1].map[discData->data[1].nMaps - 1],
-                    Perm<4>::contract(
-                        Perm<5>(e0, e1, f1, f2, f0).inverse() * roles),
-                    inner);
-
-                // Quadrilateral #2:
-                facet = f1;
-
-                outerTet = outerPent->tetrahedron(facet);
-                outerTetEmb = outerPent->tetrahedronMapping(facet);
-                outerTetDisc.tetIndex = outerTet->index();
-                outerTetDisc.type = 4 + quadSeparating
-                    [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
-                // Quadrilaterals are numbered away from vertex 0 of the
-                // outer tetrahedron.  Prisms are numbered away from
-                // edge e0-e1 of the pentachoron.
-                if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
-                    outerTetDisc.number = pieceNumber;
-                else
-                    outerTetDisc.number = prisms(pent, type).longValue()
-                        + prisms(pent, Edge<4>::edgeNumber[f0][f2]).longValue()
-                        - pieceNumber - 1;
-
-                discData = &tetData[outerTetDisc.tetIndex]->data(
-                    outerTetDisc.type, outerTetDisc.number);
-
-                // Map (A,B,C,D) of the outer tetrahedron to vertices of
-                // the pentachoron.
-                roles = outerTetEmb * Perm<5>(
-                    quadDefn[outerTetDisc.type - 4][0],
-                    quadDefn[outerTetDisc.type - 4][1],
-                    quadDefn[outerTetDisc.type - 4][2],
-                    quadDefn[outerTetDisc.type - 4][3],
-                    4);
-
-                // Set things up to be correct if A,B,C,D == e0,e1,f0,f2.
-                triData = discData->data; // First triangle.
-                triData->map[triData->nMaps].dest = innerTet[2];
-                triData->map[triData->nMaps].vertexMap = Perm<4>(0, 3);
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                triData = discData->data + 1; // Second triangle.
-                triData->map[triData->nMaps].dest = innerTet[0];
-                triData->map[triData->nMaps].vertexMap = Perm<4>(3, 0, 2, 1);
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                // Adjust according to the real arrangement of A,B,C,D.
-                adjustQuadMaps(
-                    discData->data[0].map[discData->data[0].nMaps - 1],
-                    discData->data[1].map[discData->data[1].nMaps - 1],
-                    Perm<4>::contract(
-                        Perm<5>(e0, e1, f0, f2, f1).inverse() * roles),
-                    inner);
-
-                // Quadrilateral #3:
-                facet = f2;
-
-                outerTet = outerPent->tetrahedron(facet);
-                outerTetEmb = outerPent->tetrahedronMapping(facet);
-                outerTetDisc.tetIndex = outerTet->index();
-                outerTetDisc.type = 4 + quadSeparating
-                    [outerTetEmb.pre(e0)][outerTetEmb.pre(e1)];
-                // Quadrilaterals are numbered away from vertex 0 of the
-                // outer tetrahedron.  Prisms are numbered away from
-                // edge e0-e1 of the pentachoron.
-                if (outerTetEmb[0] == e0 || outerTetEmb[0] == e1)
-                    outerTetDisc.number = pieceNumber;
-                else
-                    outerTetDisc.number = prisms(pent, type).longValue()
-                        + prisms(pent, Edge<4>::edgeNumber[f0][f1])
-                            .longValue()
-                        - pieceNumber - 1;
-
-                discData = &tetData[outerTetDisc.tetIndex]->data(
-                    outerTetDisc.type, outerTetDisc.number);
-
-                // Map (A,B,C,D) of the outer tetrahedron to vertices of
-                // the pentachoron.
-                roles = outerTetEmb * Perm<5>(
-                    quadDefn[outerTetDisc.type - 4][0],
-                    quadDefn[outerTetDisc.type - 4][1],
-                    quadDefn[outerTetDisc.type - 4][2],
-                    quadDefn[outerTetDisc.type - 4][3],
-                    4);
-
-                // Set things up to be correct if A,B,C,D == e0,e1,f0,f1.
-                triData = discData->data; // First triangle.
-                triData->map[triData->nMaps].dest = innerTet[1];
-                triData->map[triData->nMaps].vertexMap = Perm<4>(3, 0, 1, 2);
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                triData = discData->data + 1; // Second triangle.
-                triData->map[triData->nMaps].dest = innerTet[0];
-                triData->map[triData->nMaps].vertexMap = Perm<4>(3, 0, 1, 2);
-                ++triData->nMaps;
-                assert(triData->nMaps <= 2);
-
-                // Adjust according to the real arrangement of A,B,C,D.
-                adjustQuadMaps(
-                    discData->data[0].map[discData->data[0].nMaps - 1],
-                    discData->data[1].map[discData->data[1].nMaps - 1],
-                    Perm<4>::contract(
-                        Perm<5>(e0, e1, f0, f1, f2).inverse() * roles),
-                    inner);
-            }
         }
+    } catch (const IntegerOverflow&) {
+        for (auto& d : tetData)
+            delete d;
+        throw UnsolvedCase("This hypersurface has too many normal pieces "
+            "for this construction to proceed");
     }
+
+    // We should be safe from IntegerOverflow exceptions at this point.
 
     // Run through individual triangles from normal triangles/quadrilaterals,
     // and glue together tetrahedra from the 3-dimensional normal pieces on
     // each side.
-    int which;
-    for (tet = 0; tet < nTets; ++tet)
-        for (type = 0; type < 7; ++type)
+    for (size_t tet = 0; tet < nTets; ++tet)
+        for (int type = 0; type < 7; ++type)
             for (size_t d = 0; d < tetData[tet]->nDiscs(type); ++d) {
-                discData = &tetData[tet]->data(type, d);
-                for (which = 0; which < (type < 4 ? 1 : 2); ++which) {
-                    triData = discData->data + which;
+                auto* discData = &tetData[tet]->data(type, d);
+                for (int which = 0; which < (type < 4 ? 1 : 2); ++which) {
+                    auto* triData = discData->data + which;
                     assert(triData->nMaps == 1 || triData->nMaps == 2);
                     if (triData->nMaps > 1) {
                         triData->map[0].dest->join(

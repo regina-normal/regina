@@ -1521,14 +1521,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * resulting triangulation.  In extreme cases, this routine could even
          * throw an exception (see below).
          *
+         * \pre This normal surface is compact and embedded.
+         *
          * \exception UnsolvedCase This algorithm has encountered an
          * impossible memory requirement, due to the need to store more items
          * than can fit into a native C++ \c size_t.  This is rarely seen in
          * practice: on a typical 64-bit machine, this would mean that the
          * algorithm has encountered a normal surface with some coordinate
          * at least `2^64`.
-         *
-         * \pre This normal surface is compact and embedded.
          *
          * \return the resulting cut-open triangulation.
          */
