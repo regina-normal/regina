@@ -574,7 +574,11 @@ Version 8.0  [ TODO ]
             - Almost everything in this class is now constexpr.
         Class NormalHypersurface:
             - New routine arcs().
-            - New routine countBoundaries().
+            - Routines isConnected() and isTwoSided() now use
+              Agol-Hass-Thurston, which means they can deal with arbitrarily
+              large normal coordinates.
+            - New routines countComponents() and countBoundaries(), which also
+              use Agol-Hass-Thurston.
             - Real boundary is no longer stored in Regina data files (since
               this property is fast to compute).
         Class NormalSurface:
