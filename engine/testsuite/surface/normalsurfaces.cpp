@@ -93,7 +93,7 @@ TEST(NormalSurfacesTest, defaultArgs) {
 }
 
 // Use std::tuple for the free comparison operators.
-using CompactProfile = std::tuple<
+using CompactSurfaceProfile = std::tuple<
     regina::Integer /* euler char */,
     bool    /* orientable? */,
     bool    /* two-sided? */,
@@ -103,9 +103,9 @@ using CompactProfile = std::tuple<
     size_t  /* central (number of discs) */,
     bool    /* splitting? */ >;
 
-static std::vector<CompactProfile> sortedCompactProfiles(
+static std::vector<CompactSurfaceProfile> sortedCompactProfiles(
         const NormalSurfaces& list) {
-    std::vector<CompactProfile> found;
+    std::vector<CompactSurfaceProfile> found;
     found.reserve(list.size());
     for (const auto& s : list) {
         EXPECT_TRUE(s.isCompact());
@@ -124,12 +124,12 @@ static std::vector<CompactProfile> sortedCompactProfiles(
 
 template <bool checkIndividualProfiles>
 using CompactProfilesOrCount = std::conditional_t<checkIndividualProfiles,
-    std::initializer_list<CompactProfile> /* individual surface profiles */,
+    std::initializer_list<CompactSurfaceProfile> /* individual profiles */,
     size_t /* number of surfaces only */>;
 
 template <bool individualStd = true, bool individualANStd = true>
 static void compareCompactProfiles(const Triangulation<3>& tri,
-        std::initializer_list<CompactProfile> expectQuad,
+        std::initializer_list<CompactSurfaceProfile> expectQuad,
         CompactProfilesOrCount<individualStd> extraStd,
         CompactProfilesOrCount<individualANStd> extraANStd) {
     // individualANStd should imply individualStd.
@@ -138,7 +138,7 @@ static void compareCompactProfiles(const Triangulation<3>& tri,
     // We assume all surfaces should be compact and connected.
     // All hard-coded "expected solution" lists passed to this function
     // should already be in sorted order.
-    std::vector<CompactProfile> expect;
+    std::vector<CompactSurfaceProfile> expect;
     auto dest = std::back_inserter(expect);
     if constexpr (individualANStd)
         expect.reserve(expectQuad.size() + extraStd.size() + extraANStd.size());
@@ -151,8 +151,7 @@ static void compareCompactProfiles(const Triangulation<3>& tri,
     {
         SCOPED_TRACE("Quad coordinates");
         NormalSurfaces list(tri, NormalCoords::Quad);
-        std::vector<CompactProfile> found = sortedCompactProfiles(list);
-        EXPECT_EQ(found, expect);
+        EXPECT_EQ(sortedCompactProfiles(list), expect);
     }
     {
         SCOPED_TRACE("Standard coordinates");
@@ -162,8 +161,7 @@ static void compareCompactProfiles(const Triangulation<3>& tri,
             std::inplace_merge(expect.begin(), split, expect.end());
             {
                 NormalSurfaces list(tri, NormalCoords::Standard);
-                std::vector<CompactProfile> found = sortedCompactProfiles(list);
-                EXPECT_EQ(found, expect);
+                EXPECT_EQ(sortedCompactProfiles(list), expect);
             }
         } else {
             NormalSurfaces list(tri, NormalCoords::Standard);
@@ -178,8 +176,7 @@ static void compareCompactProfiles(const Triangulation<3>& tri,
             std::inplace_merge(expect.begin(), split, expect.end());
             {
                 NormalSurfaces list(tri, NormalCoords::AlmostNormal);
-                std::vector<CompactProfile> found = sortedCompactProfiles(list);
-                EXPECT_EQ(found, expect);
+                EXPECT_EQ(sortedCompactProfiles(list), expect);
             }
         } else {
             NormalSurfaces list(tri, NormalCoords::AlmostNormal);
@@ -200,182 +197,168 @@ TEST(NormalSurfacesTest, empty) {
     EXPECT_EQ(NormalSurfaces(tri, NormalCoords::AlmostNormal).size(), 0);
 }
 
-TEST(NormalSurfacesTest, singleTetrahedron) {
-    SCOPED_TRACE("Single tetrahedron");
+TEST(NormalSurfacesTest, profilesCompact) {
+    {
+        SCOPED_TRACE("Single tetrahedron");
+        compareCompactProfiles(Example<3>::ball(), {
+            { 1, true, true, true, false, 2, 1, true },
+            { 1, true, true, true, false, 2, 1, true },
+            { 1, true, true, true, false, 2, 1, true }
+        }, {
+            { 1, true, true, true, true, 0, 1, false },
+            { 1, true, true, true, true, 0, 1, false },
+            { 1, true, true, true, true, 0, 1, false },
+            { 1, true, true, true, true, 0, 1, false }
+        }, {
+            { 1, true, true, true, false, 0, 1, false },
+            { 1, true, true, true, false, 0, 1, false },
+            { 1, true, true, true, false, 0, 1, false },
+        });
+    }
+    {
+        // This is a one-tetrahedron, two-vertex three-sphere.
+        SCOPED_TRACE("Sphere");
+        compareCompactProfiles(Example<3>::layeredLoop(1, false), {
+            { 0, true, true, false, false, 2, 1, true }
+        }, {
+            { 2, true, true, false, true, 0, 0, false },
+            { 2, true, true, false, true, 0, 0, false }
+        }, {
+            { 2, true, true, false, false, 0, 1, false }
+        });
+    }
+    {
+        SCOPED_TRACE("C(2)");
+        compareCompactProfiles(Example<3>::layeredLoop(2, false), {
+            { 0, true, true, false, false, 2, 2, true },
+            { 1, false, false, false, false, 1, 2, true },
+            { 1, false, false, false, false, 1, 2, true }
+        }, {
+            { 2, true, true, false, true, 0, 0, false },
+            { 2, true, true, false, true, 0, 0, false }
+        }, {
+            // No additional almost normal surfaces.
+        });
+    }
+    {
+        SCOPED_TRACE("C~(3)");
+        compareCompactProfiles(Example<3>::layeredLoop(3, true), {
+            { 0, false, false, false, false, 1, 3, true },
+            { 0, true, true, false, false, 1, 0, false },
+            { 0, true, true, false, false, 1, 0, false },
+            { 0, true, true, false, false, 1, 0, false }
+        }, {
+            { 2, true, true, false, true, 0, 0, false }
+        }, {
+            // No additional almost normal surfaces.
+        });
+    }
+    {
+        // A three-vertex five-tetrahedron triangulation of the three-sphere.
+        SCOPED_TRACE("Large S3");
 
-    Triangulation<3> tri = Example<3>::ball();
-    compareCompactProfiles(tri, {
-        { 1, true, true, true, false, 2, 1, true },
-        { 1, true, true, true, false, 2, 1, true },
-        { 1, true, true, true, false, 2, 1, true }
-    }, {
-        { 1, true, true, true, true, 0, 1, false },
-        { 1, true, true, true, true, 0, 1, false },
-        { 1, true, true, true, true, 0, 1, false },
-        { 1, true, true, true, true, 0, 1, false }
-    }, {
-        { 1, true, true, true, false, 0, 1, false },
-        { 1, true, true, true, false, 0, 1, false },
-        { 1, true, true, true, false, 0, 1, false },
-    });
-}
+        // Too many almost normal surfaces to check individually.
+        auto tri = regina::Signature("abcd.abe.c.d.e").triangulate();
+        compareCompactProfiles<true, false>(tri, {
+            { 0, true, true, false, false, 1, 0, false },
+            { 2, true, true, false, false, 0, 0, false },
+            { 2, true, true, false, false, 1, 0, false },
+            { 2, true, true, false, false, 1, 0, false }
+        }, {
+            { -2, true, true, false, false, 0, 5, true },
+            { 0, true, true, false, false, 0, 0, false },
+            { 0, true, true, false, false, 0, 0, false },
+            { 0, true, true, false, false, 0, 0, false },
+            { 0, true, true, false, false, 1, 0, false },
+            { 0, true, true, false, false, 1, 5, false },
+            { 2, true, true, false, false, 0, 0, false },
+            { 2, true, true, false, false, 0, 0, false },
+            { 2, true, true, false, true, 0, 0, false },
+            { 2, true, true, false, true, 0, 0, false },
+            { 2, true, true, false, true, 0, 2, false }
+        }, 12);
+    }
+    {
+        // A two-vertex five-tetrahedron triangulation of real projective space.
+        SCOPED_TRACE("Large RP3");
 
-TEST(NormalSurfacesTest, sphere) {
-    // This is a one-tetrahedron, two-vertex three-sphere.
-    SCOPED_TRACE("Sphere");
+        // Too many standard and almost normal surfaces to check individually.
+        auto tri = regina::Signature("aabcd.be.c.d.e").triangulate();
+        compareCompactProfiles<false, false>(tri, {
+            { 0, true, true, false, false, 1, 0, false },
+            { 1, false, false, false, false, 0, 0, false },
+            { 2, true, true, false, false, 0, 0, false },
+            { 2, true, true, false, false, 1, 0, false },
+            { 2, true, true, false, false, 1, 0, false }
+        }, 24, 30);
+    }
+    {
+        // A three-tetrahedron non-orientable twisted I-bundle over the Klein
+        // bottle.  For the triangulation, see Chapter 3 of Burton's PhD thesis.
+        SCOPED_TRACE("Twisted KxI");
 
-    Triangulation<3> tri = Example<3>::layeredLoop(1, false);
-    compareCompactProfiles(tri, {
-        { 0, true, true, false, false, 2, 1, true }
-    }, {
-        { 2, true, true, false, true, 0, 0, false },
-        { 2, true, true, false, true, 0, 0, false }
-    }, {
-        { 2, true, true, false, false, 0, 1, false }
-    });
-}
+        auto tri = Triangulation<3>::fromGluings(3, {
+            { 0, 0, 1, {0,1,2,3} }, { 0, 1, 2, {2,1,0,3} },
+            { 0, 2, 2, {1,3,2,0} }, { 1, 1, 2, {0,3,2,1} },
+            { 1, 2, 2, {3,1,0,2} }});
+        compareCompactProfiles(tri, {
+            { 0, false, false, false, false, 0, 3, false },
+            { 0, false, false, true, false, 0, 0, false },
+            { 0, false, false, true, false, 0, 0, false },
+            { 0, false, true, true, false, 0, 3, false },
+            { 0, true, false, true, false, 0, 0, false },
+            { 0, true, true, true, false, 1, 0, false }
+        }, {
+            { -1, true, false, true, false, 0, 3, true },
+            { 1, true, true, true, true, 0, 0, false }
+        }, {
+            { -2, false, false, true, false, 0, 0, false },
+            { -2, false, false, true, false, 0, 0, false },
+            { -1, false, false, true, false, 0, 0, false },
+            { -1, false, false, true, false, 0, 0, false },
+            { -1, true, false, true, false, 0, 0, false }
+        });
+    }
+    {
+        // A 9-tetrahedron triangulation of SFS [RP2: (2,1) (2,1) (2,1)].
+        // Specifically, this is triangulation #5 of this space from the
+        // non-orientable census as it was shipped with Regina 4.5.
+        SCOPED_TRACE("Twisted KxI");
 
-TEST(NormalSurfacesTest, loopC2) {
-    SCOPED_TRACE("C(2)");
-
-    Triangulation<3> tri = Example<3>::layeredLoop(2, false);
-    compareCompactProfiles(tri, {
-        { 0, true, true, false, false, 2, 2, true },
-        { 1, false, false, false, false, 1, 2, true },
-        { 1, false, false, false, false, 1, 2, true }
-    }, {
-        { 2, true, true, false, true, 0, 0, false },
-        { 2, true, true, false, true, 0, 0, false }
-    }, {
-        // No additional almost normal surfaces.
-    });
-}
-
-TEST(NormalSurfacesTest, loopCtw3) {
-    SCOPED_TRACE("C~(3)");
-
-    Triangulation<3> tri = Example<3>::layeredLoop(3, true);
-    compareCompactProfiles(tri, {
-        { 0, false, false, false, false, 1, 3, true },
-        { 0, true, true, false, false, 1, 0, false },
-        { 0, true, true, false, false, 1, 0, false },
-        { 0, true, true, false, false, 1, 0, false }
-    }, {
-        { 2, true, true, false, true, 0, 0, false }
-    }, {
-        // No additional almost normal surfaces.
-    });
-}
-
-TEST(NormalSurfacesTest, largeS3) {
-    // A three-vertex five-tetrahedron triangulation of the three-sphere.
-    SCOPED_TRACE("Large S3");
-
-    // Too many almost normal surfaces to check individually.
-    Triangulation<3> tri = regina::Signature("abcd.abe.c.d.e").triangulate();
-    compareCompactProfiles<true, false>(tri, {
-        { 0, true, true, false, false, 1, 0, false },
-        { 2, true, true, false, false, 0, 0, false },
-        { 2, true, true, false, false, 1, 0, false },
-        { 2, true, true, false, false, 1, 0, false }
-    }, {
-        { -2, true, true, false, false, 0, 5, true },
-        { 0, true, true, false, false, 0, 0, false },
-        { 0, true, true, false, false, 0, 0, false },
-        { 0, true, true, false, false, 0, 0, false },
-        { 0, true, true, false, false, 1, 0, false },
-        { 0, true, true, false, false, 1, 5, false },
-        { 2, true, true, false, false, 0, 0, false },
-        { 2, true, true, false, false, 0, 0, false },
-        { 2, true, true, false, true, 0, 0, false },
-        { 2, true, true, false, true, 0, 0, false },
-        { 2, true, true, false, true, 0, 2, false }
-    }, 12);
-}
-
-TEST(NormalSurfacesTest, largeRP3) {
-    // A two-vertex five-tetrahedron triangulation of real projective space.
-    SCOPED_TRACE("Large RP3");
-
-    // Too many standard and almost normal surfaces to check individually.
-    Triangulation<3> tri = regina::Signature("aabcd.be.c.d.e").triangulate();
-    compareCompactProfiles<false, false>(tri, {
-        { 0, true, true, false, false, 1, 0, false },
-        { 1, false, false, false, false, 0, 0, false },
-        { 2, true, true, false, false, 0, 0, false },
-        { 2, true, true, false, false, 1, 0, false },
-        { 2, true, true, false, false, 1, 0, false }
-    }, 24, 30);
-}
-
-TEST(NormalSurfacesTest, twistedKxI) {
-    // A three-tetrahedron non-orientable twisted I-bundle over the Klein
-    // bottle.  For the triangulation, see Chapter 3 of Burton's PhD thesis.
-    SCOPED_TRACE("Twisted KxI");
-
-    Triangulation<3> tri = Triangulation<3>::fromGluings(3, {
-        { 0, 0, 1, {0,1,2,3} }, { 0, 1, 2, {2,1,0,3} }, { 0, 2, 2, {1,3,2,0} },
-        { 1, 1, 2, {0,3,2,1} }, { 1, 2, 2, {3,1,0,2} }});
-    compareCompactProfiles(tri, {
-        { 0, false, false, false, false, 0, 3, false },
-        { 0, false, false, true, false, 0, 0, false },
-        { 0, false, false, true, false, 0, 0, false },
-        { 0, false, true, true, false, 0, 3, false },
-        { 0, true, false, true, false, 0, 0, false },
-        { 0, true, true, true, false, 1, 0, false }
-    }, {
-        { -1, true, false, true, false, 0, 3, true },
-        { 1, true, true, true, true, 0, 0, false }
-    }, {
-        { -2, false, false, true, false, 0, 0, false },
-        { -2, false, false, true, false, 0, 0, false },
-        { -1, false, false, true, false, 0, 0, false },
-        { -1, false, false, true, false, 0, 0, false },
-        { -1, true, false, true, false, 0, 0, false }
-    });
-}
-
-TEST(NormalSurfacesTest, norSFS) {
-    // A 9-tetrahedron triangulation of the space SFS [RP2: (2,1) (2,1) (2,1)].
-    // Specifically, this is triangulation #5 of this space from the
-    // non-orientable census as it was shipped with Regina 4.5.
-    SCOPED_TRACE("Twisted KxI");
-
-    Triangulation<3> tri = Triangulation<3>::rehydrate(
-        "jnnafaabcfighhihimgbpqpepbr");
-
-    compareCompactProfiles<true, false>(tri, {
-        { -2, false, false, false, false, 0, 0, false },
-        { -2, true, true, false, false, 0, 0, false },
-        { 0, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, 0, 6, false },
-        { 0, false, false, false, false, 0, 8, false },
-        { 0, false, false, false, false, 0, 8, false },
-        { 0, false, false, false, false, 0, 8, false },
-        { 0, false, false, false, false, 0, 8, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, false, true, false, false, 1, 0, false },
-        { 0, true, false, false, false, 0, 0, false },
-        { 0, true, false, false, false, 0, 0, false },
-        { 0, true, false, false, false, 0, 0, false },
-        { 0, true, false, false, false, 0, 9, false }
-    }, {
-        { -2, false, false, false, false, 0, 0, false },
-        { -2, false, false, false, false, 0, 9, false },
-        { -2, false, true, false, false, 0, 0, false },
-        { 2, true, true, false, true, 0, 0, false },
-    }, 36);
+        auto tri = Triangulation<3>::rehydrate("jnnafaabcfighhihimgbpqpepbr");
+        compareCompactProfiles<true, false>(tri, {
+            { -2, false, false, false, false, 0, 0, false },
+            { -2, true, true, false, false, 0, 0, false },
+            { 0, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, 0, 6, false },
+            { 0, false, false, false, false, 0, 8, false },
+            { 0, false, false, false, false, 0, 8, false },
+            { 0, false, false, false, false, 0, 8, false },
+            { 0, false, false, false, false, 0, 8, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, false, true, false, false, 1, 0, false },
+            { 0, true, false, false, false, 0, 0, false },
+            { 0, true, false, false, false, 0, 0, false },
+            { 0, true, false, false, false, 0, 0, false },
+            { 0, true, false, false, false, 0, 9, false }
+        }, {
+            { -2, false, false, false, false, 0, 0, false },
+            { -2, false, false, false, false, 0, 9, false },
+            { -2, false, true, false, false, 0, 0, false },
+            { 2, true, true, false, true, 0, 0, false },
+        }, 36);
+    }
 }
 
 // Use std::tuple for the free comparison operators.
-using NonCompactProfile = std::tuple<
+using NonCompactSurfaceProfile = std::tuple<
     regina::Integer /* euler char, or always 0 for non-compact surfaces */,
     bool    /* orientable?, or always false for non-compact surfaces */,
     bool    /* two-sided?, or always false for non-compact surfaces */,
@@ -386,9 +369,9 @@ using NonCompactProfile = std::tuple<
     size_t  /* central (number of discs) */,
     bool    /* splitting? */ >;
 
-static std::vector<NonCompactProfile> sortedNonCompactProfiles(
+static std::vector<NonCompactSurfaceProfile> sortedNonCompactProfiles(
         const NormalSurfaces& list) {
-    std::vector<NonCompactProfile> found;
+    std::vector<NonCompactSurfaceProfile> found;
     found.reserve(list.size());
     for (const auto& s : list) {
         auto edgeLinks = s.isThinEdgeLink();
@@ -414,14 +397,14 @@ static std::vector<NonCompactProfile> sortedNonCompactProfiles(
 }
 
 static void compareNonCompactProfiles(const Triangulation<3>& tri,
-        std::initializer_list<NonCompactProfile> expectQuad,
-        std::initializer_list<NonCompactProfile> expectStd,
-        std::initializer_list<NonCompactProfile> extraANStd) {
+        std::initializer_list<NonCompactSurfaceProfile> expectQuad,
+        std::initializer_list<NonCompactSurfaceProfile> expectStd,
+        std::initializer_list<NonCompactSurfaceProfile> extraANStd) {
     // We assume all surfaces should be compact and connected.
     // All hard-coded "expected solution" lists passed to this function
     // should already be in sorted order.
     {
-        std::vector<NonCompactProfile> expect;
+        std::vector<NonCompactSurfaceProfile> expect;
         auto dest = std::back_inserter(expect);
         expect.reserve(expectQuad.size());
 
@@ -429,12 +412,11 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
 
         SCOPED_TRACE("Quad coordinates");
         NormalSurfaces list(tri, NormalCoords::Quad);
-        std::vector<NonCompactProfile> found = sortedNonCompactProfiles(list);
-        EXPECT_EQ(found, expect);
+        EXPECT_EQ(sortedNonCompactProfiles(list), expect);
     }
 
     {
-        std::vector<NonCompactProfile> expect;
+        std::vector<NonCompactSurfaceProfile> expect;
         auto dest = std::back_inserter(expect);
         expect.reserve(expectStd.size() + extraANStd.size());
 
@@ -442,9 +424,7 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         {
             SCOPED_TRACE("Standard coordinates");
             NormalSurfaces list(tri, NormalCoords::Standard);
-            std::vector<NonCompactProfile> found =
-                sortedNonCompactProfiles(list);
-            EXPECT_EQ(found, expect);
+            EXPECT_EQ(sortedNonCompactProfiles(list), expect);
         }
 
         auto split = expect.end();
@@ -453,40 +433,35 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         {
             SCOPED_TRACE("Standard almost normal coordinates");
             NormalSurfaces list(tri, NormalCoords::AlmostNormal);
-            std::vector<NonCompactProfile> found =
-                sortedNonCompactProfiles(list);
-            EXPECT_EQ(found, expect);
+            EXPECT_EQ(sortedNonCompactProfiles(list), expect);
         }
     }
 }
 
-TEST(NormalSurfacesTest, gieseking) {
-    SCOPED_TRACE("Gieseking");
-
-    Triangulation<3> tri = Example<3>::gieseking();
-    compareNonCompactProfiles(tri, {
-        // No quad normal surfaces at all.
-    }, {
-        { 0, false, true, true, false, true, 0, 0, false }
-    }, {
-        // No additional almost normal surfaces.
-    });
-}
-
-TEST(NormalSurfacesTest, figureEight) {
-    SCOPED_TRACE("Figure eight");
-
-    Triangulation<3> tri = Example<3>::figureEight();
-    compareNonCompactProfiles(tri, {
-        { 0, false, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, false, 0, 0, false },
-        { 0, false, false, false, false, false, 0, 0, false }
-    }, {
-        { 0, true, true, true, false, true, 0, 0, false }
-    }, {
-        // No additional almost normal surfaces.
-    });
+TEST(NormalSurfacesTest, profilesNonCompact) {
+    {
+        SCOPED_TRACE("Gieseking");
+        compareNonCompactProfiles(Example<3>::gieseking(), {
+            // No quad normal surfaces at all.
+        }, {
+            { 0, false, true, true, false, true, 0, 0, false }
+        }, {
+            // No additional almost normal surfaces.
+        });
+    }
+    {
+        SCOPED_TRACE("Figure eight");
+        compareNonCompactProfiles(Example<3>::figureEight(), {
+            { 0, false, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, false, 0, 0, false },
+            { 0, false, false, false, false, false, 0, 0, false }
+        }, {
+            { 0, true, true, true, false, true, 0, 0, false }
+        }, {
+            // No additional almost normal surfaces.
+        });
+    }
 }
 
 static void verifyLoopCtw(size_t len) {

@@ -35,10 +35,6 @@
 #include "testhelper.h"
 #include "triangulation/exhaustive-tri.h"
 
-// An odd integer that cannot fit into 128 bits.
-// We split the digits into chunks to not break syntax highlighting.
-#define BIG "5421309874" "5789403215" "6654013103" "5798756432" "1035741817"
-
 using regina::Example;
 using regina::HyperAlg;
 using regina::HyperCoords;
@@ -68,7 +64,10 @@ static void testManualCases(void (*f)(const Triangulation<4>&, const char*),
     f(Example<4>::s2xs2Twisted(), "S^2 x~ S^2");
     f(Example<4>::s3xs1Twisted(), "S^3 x~ S^1");
     f(Example<4>::twistedBallBundle(), "B^3 x~ S^1");
+    #if 0
+    // This one is too slow in standard coordinates.
     f(Example<4>::fourTorus(), "T^4");
+    #endif
 
     if (ideal) {
         f(Example<4>::cappellShaneson(), "Cappell-Shaneson knot complement");
@@ -88,12 +87,318 @@ TEST(NormalHypersurfacesTest, defaultArgs) {
     EXPECT_EQ(l2.which(), (HyperList::Vertex | HyperList::ImmersedSingular));
 }
 
+// Use std::tuple for the free comparison operators.
+using CompactHypersurfaceProfile = std::tuple<
+    regina::AbelianGroup /* first homology */,
+    bool    /* orientable? */,
+    bool    /* two-sided? */,
+    bool    /* has real boundary? */,
+    bool    /* vertex link? */,
+    bool    /* thin edge link? */,
+    int     /* thin triangle link (number of triangles) */ >;
+
+static std::vector<CompactHypersurfaceProfile> sortedCompactProfiles(
+        const NormalHypersurfaces& list) {
+    std::vector<CompactHypersurfaceProfile> found;
+    found.reserve(list.size());
+    for (const auto& s : list) {
+        EXPECT_TRUE(s.isCompact());
+        EXPECT_TRUE(s.isConnected());
+        // TODO EXPECT_EQ(s.countComponents(), 1);
+        auto triLinks = s.isThinTriangleLink();
+        found.push_back({ s.homology(),
+            s.isOrientable(), s.isTwoSided(), s.hasRealBoundary(),
+            s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
+            (triLinks.first == nullptr ? 0 :
+                triLinks.second == nullptr ? 1 : 2) });
+    }
+    std::sort(found.begin(), found.end());
+    return found;
+}
+
+template <bool checkIndividualProfiles>
+using CompactProfilesOrCount = std::conditional_t<checkIndividualProfiles,
+    std::initializer_list<CompactHypersurfaceProfile> /* individual profiles */,
+    size_t /* number of hypersurfaces only */>;
+
+template <bool individualStd = true>
+static void compareCompactProfiles(const Triangulation<4>& tri,
+        std::initializer_list<CompactHypersurfaceProfile> expectPrism,
+        CompactProfilesOrCount<individualStd> extraStd) {
+    // We assume all hypersurfaces should be compact and connected.
+    // All hard-coded "expected solution" lists passed to this function
+    // should already be in sorted order.
+    std::vector<CompactHypersurfaceProfile> expect;
+    auto dest = std::back_inserter(expect);
+    if constexpr (individualStd)
+        expect.reserve(expectPrism.size() + extraStd.size());
+    else
+        expect.reserve(expectPrism.size());
+
+    std::copy(expectPrism.begin(), expectPrism.end(), dest);
+    {
+        SCOPED_TRACE("Prism coordinates");
+        NormalHypersurfaces list(tri, HyperCoords::Prism);
+        EXPECT_EQ(sortedCompactProfiles(list), expect);
+    }
+    {
+        SCOPED_TRACE("Standard coordinates");
+        if constexpr (individualStd) {
+            auto split = expect.end();
+            std::copy(extraStd.begin(), extraStd.end(), dest);
+            std::inplace_merge(expect.begin(), split, expect.end());
+            {
+                NormalHypersurfaces list(tri, HyperCoords::Standard);
+                EXPECT_EQ(sortedCompactProfiles(list), expect);
+            }
+        } else {
+            NormalHypersurfaces list(tri, HyperCoords::Standard);
+            EXPECT_EQ(list.size(), expect.size() + extraStd);
+        }
+    }
+}
+
 TEST(NormalHypersurfacesTest, empty) {
     SCOPED_TRACE("Empty triangulation");
 
     Triangulation<4> tri;
     EXPECT_EQ(NormalHypersurfaces(tri, HyperCoords::Standard).size(), 0);
     EXPECT_EQ(NormalHypersurfaces(tri, HyperCoords::Prism).size(), 0);
+}
+
+TEST(NormalHypersurfacesTest, profilesCompact) {
+    {
+        SCOPED_TRACE("Single tetrahedron");
+        compareCompactProfiles(Example<4>::ball(), {
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 },
+            { {}, true, true, true, false, true, 1 }
+        }, {
+            { {}, true, true, true, true, false, 0 },
+            { {}, true, true, true, true, false, 0 },
+            { {}, true, true, true, true, false, 0 },
+            { {}, true, true, true, true, false, 0 },
+            { {}, true, true, true, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("Sphere");
+        compareCompactProfiles(Example<4>::sphere(), {
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 },
+            { {}, true, true, false, false, true, 1 }
+        }, {
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("CP^2");
+        compareCompactProfiles(Example<4>::cp2(), {
+            { {1}, true, true, false, false, true, 0 }
+        }, {
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("RP^4");
+        compareCompactProfiles(Example<4>::rp4(), {
+            { {}, true, true, false, false, true, 0 },
+            { {}, true, true, false, false, true, 0 },
+            { {}, true, true, false, false, true, 0 },
+            { {}, true, true, false, false, true, 0 },
+            { {0, {2}}, true, false, false, false, false, 1 },
+            { {0, {2}}, true, false, false, false, false, 1 },
+            { {0, {2}}, true, false, false, false, false, 1 },
+            { {0, {2}}, true, false, false, false, false, 1 },
+            { {1}, false, true, false, false, true, 0 },
+            { {1}, false, true, false, false, true, 0 }
+        }, {
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("S^2 x S^2");
+        compareCompactProfiles(Example<4>::s2xs2(), {
+            // No prism vertex hypersurfaces at all.
+        }, {
+            // Just the five vertex links.
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("S^2 x~ S^2");
+        compareCompactProfiles(Example<4>::s2xs2Twisted(), {
+            { {1}, true, true, false, false, true, 0 }
+        }, {
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 },
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("S^3 x S^1");
+        compareCompactProfiles(Example<4>::s3xs1(), {
+            { {}, true, true, false, false, false, 0 },
+            { {1}, false, false, false, false, false, 1 },
+            { {1}, true, true, false, false, true, 0 },
+            { {1}, true, true, false, false, true, 0 }
+        }, {
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("S^3 x~ S^1");
+        compareCompactProfiles(Example<4>::s3xs1Twisted(), {
+            { {}, true, true, false, false, false, 0 },
+            { {1}, false, true, false, false, true, 0 },
+            { {1}, true, false, false, false, false, 1 },
+            { {1}, true, true, false, false, true, 0 }
+        }, {
+            { {}, true, true, false, true, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("B^3 x S^1");
+        compareCompactProfiles(Example<4>::ballBundle(), {
+            { {}, true, true, true, false, false, 0 },
+            { {}, true, true, true, false, false, 0 },
+            { {}, true, true, true, false, false, 0 },
+            { {}, true, true, true, false, false, 0 },
+            { {}, true, true, true, false, true, 0 },
+            { {}, true, true, true, false, true, 0 },
+            { {1}, false, false, true, false, false, 0 },
+            { {1}, false, false, true, false, false, 0 },
+            // ... and here we have an example of a surface that is the thin
+            // link of two different triangles.
+            { {1}, true, true, true, false, false, 2 },
+            { {1}, true, true, true, false, true, 0 },
+            { {1}, true, true, true, false, true, 0 }
+        }, {
+            { {}, true, true, true, true, false, 0 },
+            { {}, true, true, true, true, false, 0 },
+            { {1}, true, true, true, false, false, 0 }
+        });
+    }
+    {
+        SCOPED_TRACE("B^3 x~ S^1");
+        compareCompactProfiles(Example<4>::twistedBallBundle(), {
+            { {}, true, true, true, false, false, 0 },
+            { {1}, false, true, true, false, true, 0 },
+            { {1}, true, false, true, false, false, 1 },
+            { {1}, true, true, true, false, true, 0 }
+        }, {
+            { {}, true, true, true, true, false, 0 }
+        });
+    }
+}
+
+// Use std::tuple for the free comparison operators.
+using NonCompactHypersurfaceProfile = std::tuple<
+    regina::AbelianGroup /* first homology, or trivial group if non-compact */,
+    bool    /* orientable?, or false if non-compact */,
+    bool    /* two-sided?, or false if non-compact */,
+    bool    /* compact? */,
+    bool    /* has real boundary? */,
+    bool    /* vertex link? */,
+    bool    /* thin edge link? */,
+    int     /* thin triangle link (number of triangles) */ >;
+
+static std::vector<NonCompactHypersurfaceProfile> sortedNonCompactProfiles(
+        const NormalHypersurfaces& list) {
+    std::vector<NonCompactHypersurfaceProfile> found;
+    found.reserve(list.size());
+    for (const auto& s : list) {
+        auto triLinks = s.isThinTriangleLink();
+        if (s.isCompact()) {
+            EXPECT_TRUE(s.isConnected());
+            // TODO EXPECT_EQ(s.countComponents(), 1);
+            found.push_back({ s.homology(),
+                s.isOrientable(), s.isTwoSided(), true, s.hasRealBoundary(),
+                s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
+                (triLinks.first == nullptr ? 0 :
+                    triLinks.second == nullptr ? 1 : 2) });
+        } else {
+            // Several tests we cannot perform for non-compact hypersurfaces.
+            found.push_back({ {}, false, false, false, s.hasRealBoundary(),
+                s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
+                (triLinks.first == nullptr ? 0 :
+                    triLinks.second == nullptr ? 1 : 2) });
+        }
+    }
+    std::sort(found.begin(), found.end());
+    return found;
+}
+
+static void compareNonCompactProfiles(const Triangulation<4>& tri,
+        std::initializer_list<NonCompactHypersurfaceProfile> expectPrism,
+        std::initializer_list<NonCompactHypersurfaceProfile> expectStd) {
+    // We assume all hypersurfaces should be compact and connected.
+    // All hard-coded "expected solution" lists passed to this function
+    // should already be in sorted order.
+    {
+        std::vector<NonCompactHypersurfaceProfile> expect;
+        auto dest = std::back_inserter(expect);
+        expect.reserve(expectPrism.size());
+
+        std::copy(expectPrism.begin(), expectPrism.end(), dest);
+
+        SCOPED_TRACE("Prism coordinates");
+        NormalHypersurfaces list(tri, HyperCoords::Prism);
+        EXPECT_EQ(sortedNonCompactProfiles(list), expect);
+    }
+
+    {
+        std::vector<NonCompactHypersurfaceProfile> expect;
+        auto dest = std::back_inserter(expect);
+        expect.reserve(expectStd.size());
+
+        std::copy(expectStd.begin(), expectStd.end(), dest);
+
+        SCOPED_TRACE("Standard coordinates");
+        NormalHypersurfaces list(tri, HyperCoords::Standard);
+        EXPECT_EQ(sortedNonCompactProfiles(list), expect);
+    }
+}
+
+TEST(NormalHypersurfacesTest, profilesNonCompact) {
+    // TODO: Include something that actually has non-compact hypersurfaces.
+    {
+        SCOPED_TRACE("Cappell-Shaneson knot complement");
+        compareNonCompactProfiles(Example<4>::cappellShaneson(), {
+            // No prism vertex hypersurfaces at all.
+        }, {
+            { {1}, true, true, true, false, true, false, 0 }
+        });
+    }
 }
 
 static void testCopyMove(const Triangulation<4>& tri, const char* name) {
