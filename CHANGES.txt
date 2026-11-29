@@ -575,6 +575,8 @@ Version 8.0  [ TODO ]
         Class NormalHypersurface:
             - New routine arcs().
             - New routine countBoundaries().
+            - Real boundary is no longer stored in Regina data files (since
+              this property is fast to compute).
         Class NormalSurface:
             - Routines components(), disjoint(), isCompressingDisc(),
               isIncompressible() and isOrientable() now throw an exception
@@ -586,8 +588,9 @@ Version 8.0  [ TODO ]
               large normal coordinates.  Because of this, countBoundaries()
               now returns an Integer instead of a size_t.
             - New routine countComponents(), which also uses Agol-Hass-Thurston.
-            - Connectedness and two-sidedness are no longer stored in Regina
-              data files (since these properties are now faster to compute).
+            - Connectedness, two-sidedness and real boundary are no longer
+              stored in Regina data files (since these properties are now
+              faster to compute).
         Class NormalSurfaces:
             - Routines saveCSVEdgeWeight() and saveCSVStandard() now throw
               exceptions if the underlying algorithms encounter an impossible

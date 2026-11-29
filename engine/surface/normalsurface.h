@@ -310,16 +310,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<Integer> boundaries_;
             /**< The number of disjoint boundary curves on this surface.
-                 This is std::nullopt if it has not yet been computed. */
+                 This is std::nullopt if it has not yet been computed,
+                 and will be negative if we have the partial knowledge that
+                 there _are_ boundary curves but we do not know how many. */
         mutable std::optional<bool> orientable_;
             /**< Is this surface orientable?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> twoSided_;
             /**< Is this surface two-sided?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> realBoundary_;
-            /**< Does this surface have real boundary (i.e. does it meet
-                 any boundary triangles)?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> compact_;
             /**< Is this surface compact (i.e. does it only contain
@@ -1097,6 +1095,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         /**
          * Determines if this surface has any real boundary, that is,
          * whether it meets any boundary triangles of the triangulation.
+         *
+         * For compact embedded surfaces, this is equivalent to testing
+         * whether `countBoundaries() > 0` (but in some circumstances this
+         * routine can be considerably faster).
          *
          * This routine caches its results, which means that once it has
          * been called for a particular surface, subsequent calls return
@@ -1978,8 +1980,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateOrientable() const;
         /**
-         * Calculates whether this surface has any real boundary and
-         * stores the result as a property.
+         * Calculates whether this surface has any real boundary, and
+         * stores either 0 or -1 in the \a boundaries_ property as a result.
+         *
+         * \pre \a boundaries_ currently has no value.
          */
         void calculateRealBoundary() const;
         /**
@@ -2146,7 +2150,6 @@ inline void NormalSurface::swap(NormalSurface& other) noexcept {
     boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
-    realBoundary_.swap(other.realBoundary_);
     compact_.swap(other.compact_);
     std::swap(linkOf_, other.linkOf_);
 }
@@ -2212,9 +2215,9 @@ inline bool NormalSurface::isConnected() const {
 }
 
 inline bool NormalSurface::hasRealBoundary() const {
-    if (! realBoundary_.has_value())
+    if (! boundaries_.has_value())
         calculateRealBoundary();
-    return *realBoundary_;
+    return *boundaries_ != 0;
 }
 
 inline Integer NormalSurface::countComponents() const {
@@ -2224,7 +2227,7 @@ inline Integer NormalSurface::countComponents() const {
 }
 
 inline Integer NormalSurface::countBoundaries() const {
-    if (! boundaries_.has_value())
+    if ((! boundaries_.has_value()) || *boundaries_ < 0)
         calculateBoundaries();
     return *boundaries_;
 }

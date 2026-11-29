@@ -127,17 +127,16 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
             /**< The number of connected components in this hypersurface.
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<Integer> boundaries_;
-            /**< The number of real boundary components of this hypersurface.
-                 This is std::nullopt if it has not yet been computed. */
+            /**< The number of disjoint boundary components of this
+                 hypersurface.
+                 This is std::nullopt if it has not yet been computed,
+                 and will be negative if we have the partial knowledge that
+                 there _are_ boundary components but we do not know how many. */
         mutable std::optional<bool> orientable_;
             /**< Is this hypersurface orientable?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> twoSided_;
             /**< Is this hypersurface two-sided?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> realBoundary_;
-            /**< Does this hypersurface have real boundary (i.e. does it meet
-                 any boundary facets)?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> compact_;
             /**< Is this hypersurface compact (i.e., does it only
@@ -828,6 +827,10 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * Determines if this hypersurface has any real boundary, that is,
          * whether it meets any boundary tetrahedra of the triangulation.
          *
+         * For compact embedded hypersurfaces, this is equivalent to testing
+         * whether `countBoundaries() > 0` (but in some circumstances this
+         * routine can be considerably faster).
+         *
          * This routine caches its results, which means that once it has
          * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
@@ -853,7 +856,8 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          */
         Integer countComponents() const;
         /**
-         * Returns the number of real boundary components of this hypersurface.
+         * Returns the number of disjoint boundary components of this
+         * hypersurface.
          *
          * This routine caches its results, which means that once it has
          * been called for a particular hypersurface, subsequent calls return
@@ -867,7 +871,7 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \pre This normal hypersurface is compact and embedded.
          *
-         * \return the number of real boundary components.
+         * \return the number of disjoint boundary components.
          */
         Integer countBoundaries() const;
         /**
@@ -1358,8 +1362,10 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
 
     private:
         /**
-         * Calculates whether this hypersurface has any real boundary and
-         * stores the result as a property.
+         * Calculates whether this hypersurface has any real boundary, and
+         * stores either 0 or -1 in the \a boundaries_ property as a result.
+         *
+         * \pre \a boundaries_ currently has no value.
          */
         void calculateRealBoundary() const;
         /**
@@ -1382,7 +1388,7 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          */
         void calculateTwoSided() const;
         /**
-         * Computes the number of real boundary components and stores the
+         * Computes the number of disjoint boundary components and stores the
          * result as a property.
          *
          * \pre This normal hypersurface is compact and embedded.
@@ -1526,7 +1532,6 @@ inline void NormalHypersurface::swap(NormalHypersurface& other) noexcept {
     boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
-    realBoundary_.swap(other.realBoundary_);
     compact_.swap(other.compact_);
     H1_.swap(other.H1_);
     std::swap(linkOf_, other.linkOf_);
@@ -1576,9 +1581,9 @@ inline bool NormalHypersurface::isConnected() const {
 }
 
 inline bool NormalHypersurface::hasRealBoundary() const {
-    if (! realBoundary_.has_value())
+    if (! boundaries_.has_value())
         calculateRealBoundary();
-    return *realBoundary_;
+    return *boundaries_ != 0;
 }
 
 inline Integer NormalHypersurface::countComponents() const {
@@ -1588,7 +1593,7 @@ inline Integer NormalHypersurface::countComponents() const {
 }
 
 inline Integer NormalHypersurface::countBoundaries() const {
-    if (! boundaries_.has_value())
+    if ((! boundaries_.has_value()) || *boundaries_ < 0)
         calculateBoundaries();
     return *boundaries_;
 }

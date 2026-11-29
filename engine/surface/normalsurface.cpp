@@ -336,8 +336,12 @@ void NormalSurface::calculateEulerChar() const {
 }
 
 void NormalSurface::calculateRealBoundary() const {
+    // Precondition: boundaries_ currently holds no value.
+    // This means that, if we do detect boundary, it is safe to set boundaries_
+    // to -1 (indicating the presence of real boundary but an unknown number of
+    // boundary components).
     if (triangulation_->isClosed()) {
-        realBoundary_ = false;
+        boundaries_ = 0;
         return;
     }
 
@@ -351,13 +355,13 @@ void NormalSurface::calculateRealBoundary() const {
             // Check for disk types with boundary
             for (int type=0; type<3; type++)
                 if (quads(index, type) > 0) {
-                    realBoundary_ = true;
+                    boundaries_ = -1;
                     return;
                 }
             if (enc_.storesOctagons())
                 for (int type=0; type<3; type++)
                     if (octs(index, type) > 0) {
-                        realBoundary_ = true;
+                        boundaries_ = -1;
                         return;
                     }
             for (int type=0; type<4; type++)
@@ -368,14 +372,14 @@ void NormalSurface::calculateRealBoundary() const {
                         if (face == type)
                             continue;
                         if (! tet->adjacentTetrahedron(face)) {
-                            realBoundary_ = true;
+                            boundaries_ = -1;
                             return;
                         }
                     }
                 }
         }
     }
-    realBoundary_ = false;
+    boundaries_ = 0;
 }
 
 Matrix<Integer> NormalSurface::boundaryIntersections() const {
@@ -477,8 +481,6 @@ void NormalSurface::writeXMLData(std::ostream& out, FileFormat format,
         out << "\n\t" << xmlValueTag("euler", *eulerChar_);
     if (orientable_.has_value())
         out << "\n\t" << xmlValueTag("orbl", *orientable_);
-    if (realBoundary_.has_value())
-        out << "\n\t" << xmlValueTag("realbdry", *realBoundary_);
     if (compact_.has_value())
         out << "\n\t" << xmlValueTag("compact", *compact_);
 
@@ -529,7 +531,6 @@ NormalSurface NormalSurface::operator * (const LargeInteger& coeff) const {
         ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
-        ans.realBoundary_ = false;
         ans.compact_ = true;
         ans.linkOf_ = 0; /* need to recompute */
     } else {
@@ -537,9 +538,12 @@ NormalSurface NormalSurface::operator * (const LargeInteger& coeff) const {
         ans.octPosition_ = octPosition_;
         if (eulerChar_.has_value())
             ans.eulerChar_ = (*eulerChar_) * coeff;
-        ans.realBoundary_ = realBoundary_;
         ans.compact_ = compact_;
         ans.linkOf_ = linkOf_;
+
+        // For some properties we can deduce partial information.
+        if (boundaries_.has_value())
+            ans.boundaries_ = (*boundaries_ == 0 ? 0 : -1);
 
         // The following three properties can potentially be used together to
         // deduce how they change in the result.  However, until we sit down
@@ -564,7 +568,6 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
         boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
-        realBoundary_ = false;
         compact_ = true;
         linkOf_ = 0; /* need to recompute */
     } else {
@@ -575,12 +578,15 @@ NormalSurface& NormalSurface::operator *= (const LargeInteger& coeff) {
         // Some properties might change, and we will leave them to be
         // recomputed:
         components_.reset();
-        boundaries_.reset();
         orientable_.reset();
         twoSided_.reset();
 
+        // For some properties we can preserve partial information.
+        if (boundaries_.has_value() && *boundaries_ > 0)
+            boundaries_ = -1;
+
         // All other properties are preserved:
-        // - octPosition_, realBoundary_, compact_, linkOf_
+        // - octPosition_, compact_, linkOf_
     }
 
     return *this;
@@ -596,12 +602,15 @@ LargeInteger NormalSurface::scaleDown() {
     // Some properties might change, and we will leave them to be
     // recomputed:
     components_.reset();
-    boundaries_.reset();
     orientable_.reset();
     twoSided_.reset();
 
+    // For some properties we can preserve partial information.
+    if (boundaries_.has_value() && *boundaries_ > 0)
+        boundaries_ = -1;
+
     // All other properties are preserved:
-    // - octPosition_, realBoundary_, compact_, linkOf_
+    // - octPosition_, compact_, linkOf_
 
     return ans;
 }

@@ -105,10 +105,14 @@ static std::vector<CompactHypersurfaceProfile> sortedCompactProfiles(
         EXPECT_TRUE(s.isCompact());
         EXPECT_TRUE(s.isConnected());
         EXPECT_EQ(s.countComponents(), 1);
-        auto triLinks = s.isThinTriangleLink();
-        Integer boundaries = s.countBoundaries();
+
+        // We count boundaries using a deep copy of s, since otherwise
+        // s.hasRealBoundary() will simply use this cached value.
+        Integer boundaries = NormalHypersurface(s).countBoundaries();
         EXPECT_GE(boundaries, 0);
         EXPECT_EQ(s.hasRealBoundary(), boundaries > 0);
+
+        auto triLinks = s.isThinTriangleLink();
         found.push_back({ s.homology(),
             s.isOrientable(), s.isTwoSided(), boundaries,
             s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
@@ -455,12 +459,9 @@ TEST(NormalHypersurfacesTest, components) {
 void verifyBoundaries(const Triangulation<4>& tri, const char* name) {
     SCOPED_TRACE_CSTRING(name);
 
-    {
-        // Test the empty hypersurface:
-        NormalHypersurface s(tri);
-        EXPECT_EQ(s.countBoundaries(), 0);
-        EXPECT_FALSE(s.hasRealBoundary());
-    }
+    // Test the empty hypersurface:
+    EXPECT_EQ(NormalHypersurface(tri).countBoundaries(), 0);
+    EXPECT_FALSE(NormalHypersurface(tri).hasRealBoundary());
 
     // Now run through all vertex hypersurfaces:
     NormalHypersurfaces all(tri, HyperCoords::Standard);

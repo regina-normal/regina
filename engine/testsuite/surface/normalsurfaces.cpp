@@ -111,6 +111,13 @@ static std::vector<CompactSurfaceProfile> sortedCompactProfiles(
         EXPECT_TRUE(s.isCompact());
         EXPECT_TRUE(s.isConnected());
         EXPECT_EQ(s.countComponents(), 1);
+
+        // We count boundaries using a deep copy of s, since otherwise
+        // s.hasRealBoundary() will simply use this cached value.
+        Integer boundaries = NormalSurface(s).countBoundaries();
+        EXPECT_GE(boundaries, 0);
+        EXPECT_EQ(s.hasRealBoundary(), boundaries > 0);
+
         auto edgeLinks = s.isThinEdgeLink();
         found.push_back({ s.eulerChar(),
             s.isOrientable(), s.isTwoSided(), s.hasRealBoundary(),

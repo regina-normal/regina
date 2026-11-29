@@ -81,7 +81,6 @@
  &data-node;
  &data-oneeff;
  &data-orbl-surface;
- &data-realbdry-surface;
  &data-regina;
  &data-reln;
  &data-script;
@@ -157,6 +156,7 @@
  &data-pentachora;
  &data-pdf;
  &data-realbdry-filter;
+ &data-realbdry-surface;
  &data-reginadata;
  &data-simplices;
  &data-snappea;

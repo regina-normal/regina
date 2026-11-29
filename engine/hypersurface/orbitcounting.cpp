@@ -136,6 +136,12 @@ void NormalHypersurface::calculateTwoSided() const {
 }
 
 void NormalHypersurface::calculateBoundaries() const {
+    // Note: it is possible that boundaries_ already holds a value but that
+    // value is -1 (indicating the existence of boundary components but
+    // no knowledge of how many).  In this scenario we want to act as though
+    // boundaries_ has no value at all (i.e., compute it precisely and store
+    // the result).
+
     // Here we only consider edges and normal arc types on the boundary of the
     // triangulation.
 

@@ -160,8 +160,6 @@ void NormalHypersurface::writeXMLData(std::ostream& out, FileFormat format,
     }
 
     // Write properties.
-    if (realBoundary_.has_value())
-        out << "\n\t" << xmlValueTag("realbdry", *realBoundary_);
     if (compact_.has_value())
         out << "\n\t" << xmlValueTag("compact", *compact_);
 
@@ -264,8 +262,12 @@ bool NormalHypersurface::locallyCompatible(const NormalHypersurface& other)
 }
 
 void NormalHypersurface::calculateRealBoundary() const {
+    // Precondition: boundaries_ currently holds no value.
+    // This means that, if we do detect boundary, it is safe to set boundaries_
+    // to -1 (indicating the presence of real boundary but an unknown number of
+    // boundary components).
     if (triangulation_->isClosed()) {
-        realBoundary_ = false;
+        boundaries_ = 0;
         return;
     }
 
@@ -280,7 +282,7 @@ void NormalHypersurface::calculateRealBoundary() const {
             // Check for piece types with boundary
             for (int type = 0; type < 10; type++) {
                 if (prisms(index, type) > 0) {
-                    realBoundary_ = true;
+                    boundaries_ = -1;
                     return;
                 }
             }
@@ -292,14 +294,14 @@ void NormalHypersurface::calculateRealBoundary() const {
                         if (facet == type)
                             continue;
                         if (! pent->adjacentPentachoron(facet)) {
-                            realBoundary_ = true;
+                            boundaries_ = -1;
                             return;
                         }
                     }
                 }
         }
     }
-    realBoundary_ = false;
+    boundaries_ = 0;
 }
 
 void NormalHypersurface::calculateFromTriangulation() const {
@@ -318,15 +320,17 @@ NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)
         ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
-        ans.realBoundary_ = false;
         ans.compact_ = true;
         ans.H1_ = {};
         ans.linkOf_ = 0; /* need to recompute */
     } else {
         // Deduce some basic properties.
-        ans.realBoundary_ = realBoundary_;
         ans.compact_ = compact_;
         ans.linkOf_ = linkOf_;
+
+        // For some properties we can deduce partial information.
+        if (boundaries_.has_value())
+            ans.boundaries_ = (*boundaries_ == 0 ? 0 : -1);
 
         // And some other properties are best left recalculated.
     }
@@ -344,7 +348,6 @@ NormalHypersurface& NormalHypersurface::operator *= (
         boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
-        realBoundary_ = false;
         compact_ = true;
         H1_ = {};
         linkOf_ = 0; /* need to recompute */
@@ -352,13 +355,16 @@ NormalHypersurface& NormalHypersurface::operator *= (
         // Some properties might change, and we will leave them to be
         // recomputed:
         components_.reset();
-        boundaries_.reset();
         orientable_.reset();
         twoSided_.reset();
         H1_.reset();
 
+        // For some properties we can preserve partial information.
+        if (boundaries_.has_value() && *boundaries_ > 0)
+            boundaries_ = -1;
+
         // All other properties are preserved:
-        // - realBoundary_, compact_, linkOf_
+        // - compact_, linkOf_
     }
 
     return *this;
@@ -370,13 +376,16 @@ LargeInteger NormalHypersurface::scaleDown() {
     // Some properties might change, and we will leave them to be
     // recomputed:
     components_.reset();
-    boundaries_.reset();
     orientable_.reset();
     twoSided_.reset();
     H1_.reset();
 
+    // For some properties we can preserve partial information.
+    if (boundaries_.has_value() && *boundaries_ > 0)
+        boundaries_ = -1;
+
     // All other properties are preserved:
-    // - realBoundary_, compact_, linkOf_
+    // - compact_, linkOf_
 
     return ans;
 }
