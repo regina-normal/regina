@@ -293,6 +293,44 @@ Parameter ``coeff``:
 Returns:
     the resulting multiple of this hypersurface.)doc";
 
+// Docstring regina::python::doc::NormalHypersurface::arcs
+static constexpr const char arcs[] =
+R"doc(Returns the number of arcs in which this normal hypersurface
+intersects the given triangle in the given direction.
+
+Parameter ``triIndex``:
+    the index in the triangulation of the triangle in which we are
+    interested; this should be between 0 and
+    ``Triangulation<4>::countTriangles()-1`` inclusive.
+
+Parameter ``triVertex``:
+    the vertex of the triangle (0, 1 or 2) around which the arcs of
+    intersection that we are interested in lie; only these arcs will
+    be counted.
+
+Returns:
+    the number of times this normal hypersurface intersect the given
+    triangle with the given arc type.)doc";
+
+// Docstring regina::python::doc::NormalHypersurface::countComponents
+static constexpr const char countComponents[] =
+R"doc(Returns the number of connected components in this hypersurface.
+
+This routine caches its results, which means that once it has been
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
+
+The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+machinery, which makes it fast even in the presence of extremely large
+normal coordinates. Specifically, the running time is logarithmic in
+the number of normal pieces.
+
+Precondition:
+    This normal hypersurface is compact and embedded.
+
+Returns:
+    the number of connected components.)doc";
+
 // Docstring regina::python::doc::NormalHypersurface::doubleHypersurface
 static constexpr const char doubleHypersurface[] =
 R"doc(Deprecated routine that returns the double of this hypersurface.
@@ -313,7 +351,7 @@ edge.
 Parameter ``edgeIndex``:
     the index in the triangulation of the edge in which we are
     interested; this should be between 0 and
-    Triangulation<4>::countEdges()-1 inclusive.
+    ``Triangulation<4>::countEdges()-1`` inclusive.
 
 Returns:
     the number of times this normal hypersurface crosses the given
@@ -360,8 +398,8 @@ R"doc(Determines if this hypersurface has any real boundary, that is,
 whether it meets any boundary tetrahedra of the triangulation.
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
 
 Returns:
     ``True`` if and only if this hypersurface has real boundary.)doc";
@@ -379,8 +417,8 @@ effectively truncating ideal points of the hypersurface (which may
 arise where the hypersurface meets an invalid edge).
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
 
 Precondition:
     This normal hypersurface is compact and embedded.
@@ -398,8 +436,8 @@ R"doc(Determines if this normal hypersurface is compact (has finitely many
 pieces).
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
 
 Returns:
     ``True`` if and only if this normal hypersurface is compact.)doc";
@@ -412,15 +450,16 @@ For our purposes, the empty hypersurface is considered to be
 connected.
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
+
+As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
+Thurston orbit counting machinery, which makes it fast even in the
+presence of extremely large normal coordinates. Specifically, the
+running time is logarithmic in the number of normal pieces.
 
 Precondition:
     This normal hypersurface is compact and embedded.
-
-.. warning::
-    This routine explicitly builds the normal pieces, and so may run
-    out of memory if the normal coordinates are extremely large.
 
 Returns:
     ``True`` if this hypersurface is connected, or ``False`` if this
@@ -580,8 +619,8 @@ For our purposes, the empty hypersurface is considered to be
 orientable.
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
 
 Precondition:
     This normal hypersurface is compact and embedded.
@@ -696,8 +735,8 @@ For our purposes, the empty hypersurface is considered to be two-
 sided.
 
 This routine caches its results, which means that once it has been
-called for a particular surface, subsequent calls return the answer
-immediately.
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
 
 Precondition:
     This normal hypersurface is compact and embedded.
@@ -798,7 +837,7 @@ pentachoron.
 Parameter ``pentIndex``:
     the index in the triangulation of the pentachoron in which the
     requested prisms reside; this should be between 0 and
-    Triangulation<4>::size()-1 inclusive.
+    ``Triangulation<4>::size()-1`` inclusive.
 
 Parameter ``prismType``:
     specifies the edge of the given pentachoron that this prism
@@ -887,7 +926,7 @@ tetrahedron surrounds.
 Parameter ``pentIndex``:
     the index in the triangulation of the pentachoron in which the
     requested pieces reside; this should be between 0 and
-    Triangulation<4>::size()-1 inclusive.
+    ``Triangulation<4>::size()-1`` inclusive.
 
 Parameter ``vertex``:
     the vertex of the given pentachoron around which the requested

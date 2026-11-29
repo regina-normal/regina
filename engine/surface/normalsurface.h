@@ -798,7 +798,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested triangles reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param vertex the vertex of the given tetrahedron around
          * which the requested triangles lie; this should be between 0
          * and 3 inclusive.
@@ -822,7 +822,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested quadrilaterals reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param quadType the type of this quadrilateral in the given
          * tetrahedron; this should be 0, 1 or 2, as described above.
          * \return the number of quadrilateral discs of the given type.
@@ -844,7 +844,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested octagons reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param octType the type of this octagon in the given tetrahedron;
          * this should be 0, 1 or 2, as described above.
          * \return the number of octagonal discs of the given type.
@@ -856,7 +856,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param edgeIndex the index in the triangulation of the edge
          * in which we are interested; this should be between 0 and
-         * Triangulation<3>::countEdges()-1 inclusive.
+         * `Triangulation<3>::countEdges()-1` inclusive.
          * \return the number of times this normal surface crosses the
          * given edge.
          */
@@ -867,7 +867,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param triIndex the index in the triangulation of the triangle
          * in which we are interested; this should be between 0 and
-         * Triangulation<3>::countTriangles()-1 inclusive.
+         * `Triangulation<3>::countTriangles()-1` inclusive.
          * \param triVertex the vertex of the triangle (0, 1 or 2) around
          * which the arcs of intersection that we are interested in lie;
          * only these arcs will be counted.

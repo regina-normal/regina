@@ -401,6 +401,53 @@ TEST(NormalHypersurfacesTest, profilesNonCompact) {
     }
 }
 
+void verifyComponents(const Triangulation<4>& tri, const char* name) {
+    SCOPED_TRACE_CSTRING(name);
+
+    {
+        // Test the empty hypersurface:
+        NormalHypersurface s(tri);
+        EXPECT_EQ(s.countComponents(), 0);
+        EXPECT_TRUE(s.isConnected());
+    }
+
+    // We can generate multi-component surfaces by summing vertex surfaces.
+    NormalHypersurfaces all(tri, HyperCoords::Standard);
+    for (auto i = all.begin(); i != all.end(); ++i) {
+        EXPECT_EQ(i->countComponents(), 1);
+        EXPECT_TRUE(i->isConnected());
+
+        for (auto j = i; j != all.end(); ++j) {
+            if (! j->locallyCompatible(*i))
+                continue;
+            NormalHypersurface s = *i + *j;
+            SCOPED_TRACE_REGINA(s);
+            // We triangulate using an independent copy of s, in case future
+            // version of Regina use the triangulation to cache properties
+            // such as the number of components.
+            EXPECT_EQ(s.countComponents(),
+                NormalHypersurface(s).triangulate().countComponents());
+            EXPECT_GT(s.countComponents(), 0);
+            EXPECT_EQ(s.isConnected(), s.countComponents() == 1);
+
+            for (auto k = j; k != all.end(); ++k) {
+                if (! k->locallyCompatible(s))
+                    continue;
+                NormalHypersurface t = s + *k;
+                SCOPED_TRACE_REGINA(t);
+                EXPECT_EQ(t.countComponents(),
+                    NormalHypersurface(t).triangulate().countComponents());
+                EXPECT_GT(t.countComponents(), 0);
+                EXPECT_EQ(t.isConnected(), t.countComponents() == 1);
+            }
+        }
+    }
+}
+
+TEST(NormalHypersurfacesTest, components) {
+    testManualCases(verifyComponents);
+}
+
 static void testCopyMove(const Triangulation<4>& tri, const char* name) {
     SCOPED_TRACE_CSTRING(name);
 

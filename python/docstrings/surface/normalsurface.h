@@ -299,7 +299,7 @@ given triangle in the given direction.
 Parameter ``triIndex``:
     the index in the triangulation of the triangle in which we are
     interested; this should be between 0 and
-    Triangulation<3>::countTriangles()-1 inclusive.
+    ``Triangulation<3>::countTriangles()-1`` inclusive.
 
 Parameter ``triVertex``:
     the vertex of the triangle (0, 1 or 2) around which the arcs of
@@ -575,8 +575,19 @@ will be left safely unchanged). The triangulation that is returned
 will not have any locks at all.
 
 .. warning::
-    The number of tetrahedra in the new triangulation can be _very_
-    large.
+    The number of tetrahedra in the new triangulation is proportional
+    to the number of normal _discs_ in this surface. If your surface
+    has large normal coordinates, then the resulting triangulation
+    could be enormous. You _will_ want to simplify the resulting
+    triangulation. In extreme cases, this routine could even throw an
+    exception (see below).
+
+Exception ``UnsolvedCase``:
+    This algorithm has encountered an impossible memory requirement,
+    due to the need to store more items than can fit into a native C++
+    ``size_t``. This is rarely seen in practice: on a typical 64-bit
+    machine, this would mean that the algorithm has encountered a
+    normal surface with some coordinate at least ``2^64``.
 
 Precondition:
     This normal surface is compact and embedded.
@@ -645,7 +656,7 @@ edge.
 Parameter ``edgeIndex``:
     the index in the triangulation of the edge in which we are
     interested; this should be between 0 and
-    Triangulation<3>::countEdges()-1 inclusive.
+    ``Triangulation<3>::countEdges()-1`` inclusive.
 
 Returns:
     the number of times this normal surface crosses the given edge.)doc";
@@ -818,24 +829,16 @@ This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer
 immediately.
 
+As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
+Thurston orbit counting machinery, which makes it fast even in the
+presence of extremely large normal coordinates. Specifically, the
+running time is logarithmic in the number of normal discs.
+
 Precondition:
     This normal surface is embedded (not singular or immersed).
 
 Precondition:
     This normal surface is compact (has finitely many discs).
-
-.. warning::
-    This routine explicitly builds all of the normal discs in this
-    surface. If the normal coordinates are extremely large, this could
-    lead to performance problems. In extreme cases, this routine will
-    throw an exception (see below).
-
-Exception ``UnsolvedCase``:
-    This algorithm has encountered an impossible memory requirement,
-    due to the need to store more items than can fit into a native C++
-    ``size_t``. This is rarely seen in practice: on a typical 64-bit
-    machine, this would mean that the algorithm has encountered a
-    normal surface with some coordinate at least ``2^64``.
 
 Returns:
     ``True`` if this surface is connected, or ``False`` if this
@@ -877,12 +880,10 @@ Precondition:
 .. warning::
     This routine might need to perform some operation(s) whose time
     and memory requirements depend upon the number of normal discs in
-    this _or_ some other intermediate surface. Examples of such
-    operations include iterating through individual discs, or cutting
-    along a surface. If the algorithm encounters a surface with
-    enormous normal coordinates, this could lead to performance
-    problems. In extreme cases, this routine will throw an exception
-    (see below).
+    this _or_ some other intermediate surface. If the algorithm
+    encounters a surface with enormous normal coordinates, this could
+    lead to performance problems. In extreme cases, this routine will
+    throw an exception (see below).
 
 Exception ``UnsolvedCase``:
     This algorithm has encountered an impossible memory requirement,
@@ -1105,24 +1106,16 @@ This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer
 immediately.
 
+As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
+Thurston orbit counting machinery, which makes it fast even in the
+presence of extremely large normal coordinates. Specifically, the
+running time is logarithmic in the number of normal discs.
+
 Precondition:
     This normal surface is embedded (not singular or immersed).
 
 Precondition:
     This normal surface is compact (has finitely many discs).
-
-.. warning::
-    This routine explicitly builds all of the normal discs in this
-    surface. If the normal coordinates are extremely large, this could
-    lead to performance problems. In extreme cases, this routine will
-    throw an exception (see below).
-
-Exception ``UnsolvedCase``:
-    This algorithm has encountered an impossible memory requirement,
-    due to the need to store more items than can fit into a native C++
-    ``size_t``. This is rarely seen in practice: on a typical 64-bit
-    machine, this would mean that the algorithm has encountered a
-    normal surface with some coordinate at least ``2^64``.
 
 Returns:
     ``True`` if this surface is two-sided, or ``False`` if this
@@ -1268,7 +1261,7 @@ edges once each. This means:
 Parameter ``tetIndex``:
     the index in the triangulation of the tetrahedron in which the
     requested octagons reside; this should be between 0 and
-    Triangulation<3>::size()-1 inclusive.
+    ``Triangulation<3>::size()-1`` inclusive.
 
 Parameter ``octType``:
     the type of this octagon in the given tetrahedron; this should be
@@ -1296,7 +1289,7 @@ edge *i* of the tetrahedron from edge (5-*i*). That is:
 Parameter ``tetIndex``:
     the index in the triangulation of the tetrahedron in which the
     requested quadrilaterals reside; this should be between 0 and
-    Triangulation<3>::size()-1 inclusive.
+    ``Triangulation<3>::size()-1`` inclusive.
 
 Parameter ``quadType``:
     the type of this quadrilateral in the given tetrahedron; this
@@ -1425,7 +1418,7 @@ surrounds.
 Parameter ``tetIndex``:
     the index in the triangulation of the tetrahedron in which the
     requested triangles reside; this should be between 0 and
-    Triangulation<3>::size()-1 inclusive.
+    ``Triangulation<3>::size()-1`` inclusive.
 
 Parameter ``vertex``:
     the vertex of the given tetrahedron around which the requested

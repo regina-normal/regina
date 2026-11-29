@@ -51,7 +51,7 @@ NormalHypersurface::NormalHypersurface(
 
 LargeInteger NormalHypersurface::edgeWeight(size_t edgeIndex) const {
     // Find a pentachoron next to the edge in question.
-    const EdgeEmbedding<4>& emb = triangulation_->edge(edgeIndex)->front();
+    const auto& emb = triangulation_->edge(edgeIndex)->front();
     const size_t pentPos = enc_.block() * emb.pentachoron()->index();
     int start = emb.vertices()[0];
     int end = emb.vertices()[1];
@@ -60,14 +60,30 @@ LargeInteger NormalHypersurface::edgeWeight(size_t edgeIndex) const {
     // Tetrahedra:
     LargeInteger ans = vector_[pentPos + start] + vector_[pentPos + end];
     // Prisms:
-    int e = Edge<4>::edgeNumber[start][end];
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 2; i < 5; ++i) {
         ans += vector_[pentPos + 5 +
-            Edge<4>::edgeNumber[start][Triangle<4>::triangleVertex[e][i]]];
+            Edge<4>::edgeNumber[start][emb.vertices()[i]]];
         ans += vector_[pentPos + 5 +
-            Edge<4>::edgeNumber[end][Triangle<4>::triangleVertex[e][i]]];
+            Edge<4>::edgeNumber[end][emb.vertices()[i]]];
     }
     return ans;
+}
+
+LargeInteger NormalHypersurface::arcs(size_t triIndex, int triVertex) const {
+    // Find a pentachoron next to the triangle in question.
+    const auto& emb = triangulation_->triangle(triIndex)-> front();
+    const size_t pentPos = enc_.block() * emb.pentachoron()->index();
+    int vertex = emb.vertices()[triVertex];
+
+    // Add up the pieces meeting that triangle in that required arc.
+    return
+        // Tetrahedra:
+        vector_[pentPos + vertex] +
+        // Prisms:
+        vector_[pentPos + 5 + Edge<4>::edgeNumber[vertex][emb.vertices()[3]]] +
+        vector_[pentPos + 5 + Edge<4>::edgeNumber[vertex][emb.vertices()[4]]] +
+        vector_[pentPos + 5 + Triangle<4>::triangleNumber
+            [vertex][emb.vertices()[3]][emb.vertices()[4]]];
 }
 
 bool NormalHypersurface::isCompact() const {
@@ -290,7 +306,6 @@ void NormalHypersurface::calculateFromTriangulation() const {
     Triangulation<3> me = triangulate();
 
     orientable_ = me.isOrientable();
-    connected_ = me.isConnected();
     H1_ = me.homology();
 
     twoSided_ = (((*this) * 2).triangulate().countComponents() ==
@@ -302,9 +317,9 @@ NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)
     NormalHypersurface ans(triangulation_, enc_, vector_ * coeff);
 
     if (coeff == 0) {
+        ans.components_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
-        ans.connected_ = true;
         ans.realBoundary_ = false;
         ans.compact_ = true;
         ans.H1_ = {};
@@ -327,9 +342,9 @@ NormalHypersurface& NormalHypersurface::operator *= (
 
     // Update properties of the hypersurface where necessary:
     if (coeff == 0) {
+        components_ = 0;
         orientable_ = true;
         twoSided_ = true;
-        connected_ = true;
         realBoundary_ = false;
         compact_ = true;
         H1_ = {};
@@ -337,9 +352,9 @@ NormalHypersurface& NormalHypersurface::operator *= (
     } else {
         // Some properties might change, and we will leave them to be
         // recomputed:
+        components_.reset();
         orientable_.reset();
         twoSided_.reset();
-        connected_.reset();
         H1_.reset();
 
         // All other properties are preserved:
@@ -354,9 +369,9 @@ LargeInteger NormalHypersurface::scaleDown() {
 
     // Some properties might change, and we will leave them to be
     // recomputed:
+    components_.reset();
     orientable_.reset();
     twoSided_.reset();
-    connected_.reset();
     H1_.reset();
 
     // All other properties are preserved:

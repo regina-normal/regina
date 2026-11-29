@@ -572,6 +572,8 @@ Version 8.0  [ TODO ]
               preconditions that require exact divisibiliy, just like their
               counterparts in the Integer and LargeInteger classes.
             - Almost everything in this class is now constexpr.
+        Class NormalHypersurface:
+            - New routine arcs().
         Class NormalSurface:
             - Routines components(), disjoint(), isCompressingDisc(),
               isIncompressible() and isOrientable() now throw an exception
