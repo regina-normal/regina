@@ -35,6 +35,10 @@
 #include "testhelper.h"
 #include "triangulation/exhaustive-tri.h"
 
+// An odd integer that cannot fit into 128 bits.
+// We split the digits into chunks to not break syntax highlighting.
+#define BIG "5421309874" "5789403215" "6654013103" "5798756432" "1035741817"
+
 using regina::Example;
 using regina::HyperAlg;
 using regina::HyperCoords;
@@ -473,6 +477,72 @@ void verifyBoundaries(const Triangulation<4>& tri, const char* name) {
 
 TEST(NormalHypersurfacesTest, boundaries) {
     testManualCases(verifyBoundaries);
+}
+
+TEST(NormalHypersurfacesTest, enormousParallel) {
+    // Create some hypersurfaces with enormous coordinates and ensure that
+    // things work and/or fail as expected.
+    NormalHypersurfaces list(Example<4>::s3xs1(), HyperCoords::Prism);
+
+    // This list should contain a 1-sided (S2 x~ S1), a pair of 2-sided
+    // (S2 x S1)s, and a non-separating 3-sphere.  Currently the enumeration
+    // algorithm (deterministically) produces them in that order, so we assume
+    // that here.
+    ASSERT_EQ(list.size(), 4);
+    auto twisted = list[0];
+    auto untwisted1 = list[1];
+    auto untwisted2 = list[2];
+    auto sphere = list[3];
+
+    ASSERT_TRUE(twisted.homology().isZ());
+    ASSERT_TRUE(untwisted1.homology().isZ());
+    ASSERT_TRUE(untwisted2.homology().isZ());
+    ASSERT_TRUE(sphere.homology().isTrivial());
+    ASSERT_FALSE(twisted.isOrientable());
+    ASSERT_TRUE(untwisted1.isOrientable());
+    ASSERT_TRUE(untwisted2.isOrientable());
+    ASSERT_TRUE(sphere.isOrientable());
+    ASSERT_FALSE(twisted.isTwoSided());
+    ASSERT_TRUE(untwisted1.isTwoSided());
+    ASSERT_TRUE(untwisted2.isTwoSided());
+    ASSERT_TRUE(sphere.isTwoSided());
+
+    // Create some enormous surfaces.
+    static const Integer big(BIG); // note: big is odd
+    auto manyTwisted = twisted * BIG; // many parallel (S2 x S1)s + one S2 x~ S1
+    auto manyUntwisted1 = untwisted1 * BIG; // many parallel (S2 x S1)s
+    auto manyUntwisted2 = untwisted2 * BIG; // many parallel (S2 x S1)s
+    auto manySpheres = sphere * BIG; // many parallel spheres
+
+    EXPECT_FALSE(manyTwisted.isConnected());
+    EXPECT_FALSE(manyUntwisted1.isConnected());
+    EXPECT_FALSE(manyUntwisted2.isConnected());
+    EXPECT_FALSE(manySpheres.isConnected());
+
+    EXPECT_EQ(manyTwisted.countComponents(), (big + 1) / 2);
+    EXPECT_EQ(manyUntwisted1.countComponents(), big);
+    EXPECT_EQ(manyUntwisted2.countComponents(), big);
+    EXPECT_EQ(manySpheres.countComponents(), big);
+
+    EXPECT_FALSE(manyTwisted.isTwoSided());
+    EXPECT_TRUE(manyUntwisted1.isTwoSided());
+    EXPECT_TRUE(manyUntwisted2.isTwoSided());
+    EXPECT_TRUE(manySpheres.isTwoSided());
+
+    EXPECT_THROW({ manyTwisted.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted1.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted2.isOrientable(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manySpheres.isOrientable(); }, regina::UnsolvedCase);
+
+    EXPECT_THROW({ manyTwisted.homology(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted1.homology(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted2.homology(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manySpheres.homology(); }, regina::UnsolvedCase);
+
+    EXPECT_THROW({ manyTwisted.triangulate(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted1.triangulate(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manyUntwisted2.triangulate(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ manySpheres.triangulate(); }, regina::UnsolvedCase);
 }
 
 static void testCopyMove(const Triangulation<4>& tri, const char* name) {
