@@ -119,6 +119,8 @@ void addNormalHypersurface(pybind11::module_& m) {
             rdoc::hasRealBoundary)
         .def("countComponents", &NormalHypersurface::countComponents,
             rdoc::countComponents)
+        .def("countBoundaries", &NormalHypersurface::countBoundaries,
+            rdoc::countBoundaries)
         .def("isVertexLinking", &NormalHypersurface::isVertexLinking,
             rdoc::isVertexLinking)
         .def("isVertexLink", &NormalHypersurface::isVertexLink,

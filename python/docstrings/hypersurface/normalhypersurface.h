@@ -312,6 +312,25 @@ Returns:
     the number of times this normal hypersurface intersect the given
     triangle with the given arc type.)doc";
 
+// Docstring regina::python::doc::NormalHypersurface::countBoundaries
+static constexpr const char countBoundaries[] =
+R"doc(Returns the number of real boundary components of this hypersurface.
+
+This routine caches its results, which means that once it has been
+called for a particular hypersurface, subsequent calls return the
+answer immediately.
+
+The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+machinery, which makes it fast even in the presence of extremely large
+normal coordinates. Specifically, the running time is logarithmic in
+the number of normal discs on the boundary of the triangulation.
+
+Precondition:
+    This normal hypersurface is compact and embedded.
+
+Returns:
+    the number of real boundary components.)doc";
+
 // Docstring regina::python::doc::NormalHypersurface::countComponents
 static constexpr const char countComponents[] =
 R"doc(Returns the number of connected components in this hypersurface.

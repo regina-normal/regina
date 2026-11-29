@@ -126,6 +126,9 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
         mutable std::optional<Integer> components_;
             /**< The number of connected components in this hypersurface.
                  This is std::nullopt if it has not yet been computed. */
+        mutable std::optional<Integer> boundaries_;
+            /**< The number of real boundary components of this hypersurface.
+                 This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> orientable_;
             /**< Is this hypersurface orientable?
                  This is std::nullopt if it has not yet been computed. */
@@ -850,6 +853,24 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          */
         Integer countComponents() const;
         /**
+         * Returns the number of real boundary components of this hypersurface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular hypersurface, subsequent calls return
+         * the answer immediately.
+         *
+         * The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+         * machinery, which makes it fast even in the presence of extremely
+         * large normal coordinates.  Specifically, the running time is
+         * logarithmic in the number of normal discs on the boundary of the
+         * triangulation.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         *
+         * \return the number of real boundary components.
+         */
+        Integer countBoundaries() const;
+        /**
          * Determines whether or not this hypersurface is vertex linking.
          * A _vertex linking_ hypersurface contains only tetrahedra.
          *
@@ -1360,6 +1381,13 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * \pre This normal hypersurface is compact and embedded.
          */
         void calculateTwoSided() const;
+        /**
+         * Computes the number of real boundary components and stores the
+         * result as a property.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         */
+        void calculateBoundaries() const;
 
         /**
          * Determines whether or not a positive rational multiple of this
@@ -1495,6 +1523,7 @@ inline void NormalHypersurface::swap(NormalHypersurface& other) noexcept {
 
     name_.swap(other.name_);
     components_.swap(other.components_);
+    boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
     realBoundary_.swap(other.realBoundary_);
@@ -1556,6 +1585,12 @@ inline Integer NormalHypersurface::countComponents() const {
     if (! components_.has_value())
         calculateComponents();
     return *components_;
+}
+
+inline Integer NormalHypersurface::countBoundaries() const {
+    if (! boundaries_.has_value())
+        calculateBoundaries();
+    return *boundaries_;
 }
 
 inline const AbelianGroup& NormalHypersurface::homology() const {

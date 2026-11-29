@@ -92,7 +92,7 @@ using CompactHypersurfaceProfile = std::tuple<
     regina::AbelianGroup /* first homology */,
     bool    /* orientable? */,
     bool    /* two-sided? */,
-    bool    /* has real boundary? */,
+    Integer /* number of real boundary components */,
     bool    /* vertex link? */,
     bool    /* thin edge link? */,
     int     /* thin triangle link (number of triangles) */ >;
@@ -104,10 +104,13 @@ static std::vector<CompactHypersurfaceProfile> sortedCompactProfiles(
     for (const auto& s : list) {
         EXPECT_TRUE(s.isCompact());
         EXPECT_TRUE(s.isConnected());
-        // TODO EXPECT_EQ(s.countComponents(), 1);
+        EXPECT_EQ(s.countComponents(), 1);
         auto triLinks = s.isThinTriangleLink();
+        Integer boundaries = s.countBoundaries();
+        EXPECT_GE(boundaries, 0);
+        EXPECT_EQ(s.hasRealBoundary(), boundaries > 0);
         found.push_back({ s.homology(),
-            s.isOrientable(), s.isTwoSided(), s.hasRealBoundary(),
+            s.isOrientable(), s.isTwoSided(), boundaries,
             s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
             (triLinks.first == nullptr ? 0 :
                 triLinks.second == nullptr ? 1 : 2) });
@@ -167,76 +170,77 @@ TEST(NormalHypersurfacesTest, empty) {
 }
 
 TEST(NormalHypersurfacesTest, profilesCompact) {
+    // TODO: Find examples of hypersurfaces with multiple boundary components.
     {
         SCOPED_TRACE("Single tetrahedron");
         compareCompactProfiles(Example<4>::ball(), {
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 },
-            { {}, true, true, true, false, true, 1 }
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 },
+            { {}, true, true, 1, false, true, 1 }
         }, {
-            { {}, true, true, true, true, false, 0 },
-            { {}, true, true, true, true, false, 0 },
-            { {}, true, true, true, true, false, 0 },
-            { {}, true, true, true, true, false, 0 },
-            { {}, true, true, true, true, false, 0 }
+            { {}, true, true, 1, true, false, 0 },
+            { {}, true, true, 1, true, false, 0 },
+            { {}, true, true, 1, true, false, 0 },
+            { {}, true, true, 1, true, false, 0 },
+            { {}, true, true, 1, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("Sphere");
         compareCompactProfiles(Example<4>::sphere(), {
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 },
-            { {}, true, true, false, false, true, 1 }
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 },
+            { {}, true, true, 0, false, true, 1 }
         }, {
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("CP^2");
         compareCompactProfiles(Example<4>::cp2(), {
-            { {1}, true, true, false, false, true, 0 }
+            { {1}, true, true, 0, false, true, 0 }
         }, {
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("RP^4");
         compareCompactProfiles(Example<4>::rp4(), {
-            { {}, true, true, false, false, true, 0 },
-            { {}, true, true, false, false, true, 0 },
-            { {}, true, true, false, false, true, 0 },
-            { {}, true, true, false, false, true, 0 },
-            { {0, {2}}, true, false, false, false, false, 1 },
-            { {0, {2}}, true, false, false, false, false, 1 },
-            { {0, {2}}, true, false, false, false, false, 1 },
-            { {0, {2}}, true, false, false, false, false, 1 },
-            { {1}, false, true, false, false, true, 0 },
-            { {1}, false, true, false, false, true, 0 }
+            { {}, true, true, 0, false, true, 0 },
+            { {}, true, true, 0, false, true, 0 },
+            { {}, true, true, 0, false, true, 0 },
+            { {}, true, true, 0, false, true, 0 },
+            { {0, {2}}, true, 0, false, false, false, 1 },
+            { {0, {2}}, true, 0, false, false, false, 1 },
+            { {0, {2}}, true, 0, false, false, false, 1 },
+            { {0, {2}}, true, 0, false, false, false, 1 },
+            { {1}, false, true, 0, false, true, 0 },
+            { {1}, false, true, 0, false, true, 0 }
         }, {
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
@@ -245,78 +249,78 @@ TEST(NormalHypersurfacesTest, profilesCompact) {
             // No prism vertex hypersurfaces at all.
         }, {
             // Just the five vertex links.
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("S^2 x~ S^2");
         compareCompactProfiles(Example<4>::s2xs2Twisted(), {
-            { {1}, true, true, false, false, true, 0 }
+            { {1}, true, true, 0, false, true, 0 }
         }, {
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 },
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 },
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("S^3 x S^1");
         compareCompactProfiles(Example<4>::s3xs1(), {
-            { {}, true, true, false, false, false, 0 },
-            { {1}, false, false, false, false, false, 1 },
-            { {1}, true, true, false, false, true, 0 },
-            { {1}, true, true, false, false, true, 0 }
+            { {}, true, true, 0, false, false, 0 },
+            { {1}, false, false, 0, false, false, 1 },
+            { {1}, true, true, 0, false, true, 0 },
+            { {1}, true, true, 0, false, true, 0 }
         }, {
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("S^3 x~ S^1");
         compareCompactProfiles(Example<4>::s3xs1Twisted(), {
-            { {}, true, true, false, false, false, 0 },
-            { {1}, false, true, false, false, true, 0 },
-            { {1}, true, false, false, false, false, 1 },
-            { {1}, true, true, false, false, true, 0 }
+            { {}, true, true, 0, false, false, 0 },
+            { {1}, false, true, 0, false, true, 0 },
+            { {1}, true, false, 0, false, false, 1 },
+            { {1}, true, true, 0, false, true, 0 }
         }, {
-            { {}, true, true, false, true, false, 0 }
+            { {}, true, true, 0, true, false, 0 }
         });
     }
     {
         SCOPED_TRACE("B^3 x S^1");
         compareCompactProfiles(Example<4>::ballBundle(), {
-            { {}, true, true, true, false, false, 0 },
-            { {}, true, true, true, false, false, 0 },
-            { {}, true, true, true, false, false, 0 },
-            { {}, true, true, true, false, false, 0 },
-            { {}, true, true, true, false, true, 0 },
-            { {}, true, true, true, false, true, 0 },
-            { {1}, false, false, true, false, false, 0 },
-            { {1}, false, false, true, false, false, 0 },
+            { {}, true, true, 1, false, false, 0 },
+            { {}, true, true, 1, false, false, 0 },
+            { {}, true, true, 1, false, false, 0 },
+            { {}, true, true, 1, false, false, 0 },
+            { {}, true, true, 1, false, true, 0 },
+            { {}, true, true, 1, false, true, 0 },
+            { {1}, false, false, 1, false, false, 0 },
+            { {1}, false, false, 1, false, false, 0 },
             // ... and here we have an example of a surface that is the thin
             // link of two different triangles.
-            { {1}, true, true, true, false, false, 2 },
-            { {1}, true, true, true, false, true, 0 },
-            { {1}, true, true, true, false, true, 0 }
+            { {1}, true, true, 1, false, false, 2 },
+            { {1}, true, true, 1, false, true, 0 },
+            { {1}, true, true, 1, false, true, 0 }
         }, {
-            { {}, true, true, true, true, false, 0 },
-            { {}, true, true, true, true, false, 0 },
-            { {1}, true, true, true, false, false, 0 }
+            { {}, true, true, 1, true, false, 0 },
+            { {}, true, true, 1, true, false, 0 },
+            { {1}, true, true, 1, false, false, 0 }
         });
     }
     {
         SCOPED_TRACE("B^3 x~ S^1");
         compareCompactProfiles(Example<4>::twistedBallBundle(), {
-            { {}, true, true, true, false, false, 0 },
-            { {1}, false, true, true, false, true, 0 },
-            { {1}, true, false, true, false, false, 1 },
-            { {1}, true, true, true, false, true, 0 }
+            { {}, true, true, 1, false, false, 0 },
+            { {1}, false, true, 1, false, true, 0 },
+            { {1}, true, false, 1, false, false, 1 },
+            { {1}, true, true, 1, false, true, 0 }
         }, {
-            { {}, true, true, true, true, false, 0 }
+            { {}, true, true, 1, true, false, 0 }
         });
     }
 }
@@ -340,7 +344,7 @@ static std::vector<NonCompactHypersurfaceProfile> sortedNonCompactProfiles(
         auto triLinks = s.isThinTriangleLink();
         if (s.isCompact()) {
             EXPECT_TRUE(s.isConnected());
-            // TODO EXPECT_EQ(s.countComponents(), 1);
+            EXPECT_EQ(s.countComponents(), 1);
             found.push_back({ s.homology(),
                 s.isOrientable(), s.isTwoSided(), true, s.hasRealBoundary(),
                 s.isVertexLinking(), s.isThinEdgeLink() != nullptr,
@@ -446,6 +450,28 @@ void verifyComponents(const Triangulation<4>& tri, const char* name) {
 
 TEST(NormalHypersurfacesTest, components) {
     testManualCases(verifyComponents);
+}
+
+void verifyBoundaries(const Triangulation<4>& tri, const char* name) {
+    SCOPED_TRACE_CSTRING(name);
+
+    {
+        // Test the empty hypersurface:
+        NormalHypersurface s(tri);
+        EXPECT_EQ(s.countBoundaries(), 0);
+        EXPECT_FALSE(s.hasRealBoundary());
+    }
+
+    // Now run through all vertex hypersurfaces:
+    NormalHypersurfaces all(tri, HyperCoords::Standard);
+    for (const auto& s : all) {
+        EXPECT_EQ(s.countBoundaries(),
+            s.triangulate().countBoundaryComponents());
+    }
+}
+
+TEST(NormalHypersurfacesTest, boundaries) {
+    testManualCases(verifyBoundaries);
 }
 
 static void testCopyMove(const Triangulation<4>& tri, const char* name) {

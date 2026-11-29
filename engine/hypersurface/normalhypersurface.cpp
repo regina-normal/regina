@@ -315,6 +315,7 @@ NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)
 
     if (coeff == 0) {
         ans.components_ = 0;
+        ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
         ans.realBoundary_ = false;
@@ -340,6 +341,7 @@ NormalHypersurface& NormalHypersurface::operator *= (
     // Update properties of the hypersurface where necessary:
     if (coeff == 0) {
         components_ = 0;
+        boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
         realBoundary_ = false;
@@ -350,6 +352,7 @@ NormalHypersurface& NormalHypersurface::operator *= (
         // Some properties might change, and we will leave them to be
         // recomputed:
         components_.reset();
+        boundaries_.reset();
         orientable_.reset();
         twoSided_.reset();
         H1_.reset();
@@ -367,6 +370,7 @@ LargeInteger NormalHypersurface::scaleDown() {
     // Some properties might change, and we will leave them to be
     // recomputed:
     components_.reset();
+    boundaries_.reset();
     orientable_.reset();
     twoSided_.reset();
     H1_.reset();

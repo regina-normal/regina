@@ -574,6 +574,7 @@ Version 8.0  [ TODO ]
             - Almost everything in this class is now constexpr.
         Class NormalHypersurface:
             - New routine arcs().
+            - New routine countBoundaries().
         Class NormalSurface:
             - Routines components(), disjoint(), isCompressingDisc(),
               isIncompressible() and isOrientable() now throw an exception
