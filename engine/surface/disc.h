@@ -267,7 +267,10 @@ class DiscSetTet {
          */
         DiscSetTet(size_t tri0, size_t tri1, size_t tri2, size_t tri3,
             size_t quad0, size_t quad1, size_t quad2,
-            size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0);
+            size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0) :
+            discs_{ tri0, tri1, tri2, tri3, quad0, quad1, quad2,
+                oct0, oct1, oct2 } {
+        }
 
         /**
          * Creates a new copy of the given set of normal discs.
@@ -295,7 +298,9 @@ class DiscSetTet {
          * \return \c true if and only if both sets are the same, as
          * described above.
          */
-        bool operator == (const DiscSetTet& other) const;
+        bool operator == (const DiscSetTet& other) const {
+            return std::equal(discs_, discs_ + 10, other.discs_);
+        }
 
         /**
          * Determines the number of discs of the given type inside this
@@ -307,7 +312,9 @@ class DiscSetTet {
          * \return the number of discs of the given type inside this
          * tetrahedron.
          */
-        size_t nDiscs(int type) const;
+        size_t nDiscs(int type) const {
+            return discs_[type];
+        }
 
         /**
          * Determines which normal arc of a given type on a given face
@@ -1335,22 +1342,6 @@ class DiscSpecIterator {
     };
 } namespace regina {
 #endif
-
-// Inline functions for DiscSetTet
-
-inline DiscSetTet::DiscSetTet(size_t tri0, size_t tri1, size_t tri2,
-        size_t tri3, size_t quad0, size_t quad1, size_t quad2,
-        size_t oct0, size_t oct1, size_t oct2) :
-        discs_{ tri0, tri1, tri2, tri3, quad0, quad1, quad2, oct0, oct1, oct2 } {
-}
-
-inline bool DiscSetTet::operator == (const DiscSetTet& other) const {
-    return std::equal(discs_, discs_ + 10, other.discs_);
-}
-
-inline size_t DiscSetTet::nDiscs(int type) const {
-    return discs_[type];
-}
 
 } // namespace regina
 
