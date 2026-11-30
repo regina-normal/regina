@@ -74,11 +74,11 @@ template <typename> class DiscSpecIterator;
  * A major limitation of DiscSpec is that, unlike the NormalSurface class,
  * it does _not_ use arbitrary precision integers: instead the number of discs
  * of each type within each tetrahedron is assumed to fit inside a native
- * \c size_t.  This is because the purpose of this class is to support
+ * `size_t`.  This is because the purpose of this class is to support
  * algorithms that iterate through all discs in a surface (e.g., naïve
  * orientability or two-sidedness testing, or triangulation of normal
  * hypersurfaces).  In such applications, if you have more discs than can fit
- * inside a \c size_t then your algorithm has no chance of finishing within
+ * inside a `size_t` then your algorithm has no chance of finishing within
  * any practical time or memory bounds.
  *
  * This class can only be used with _embedded_ normal surfaces.
@@ -87,7 +87,7 @@ template <typename> class DiscSpecIterator;
  * with no need for any specialised move operations or swap functions.
  *
  * \pre The number of normal discs of a particular type in a particular
- * tetrahedron can be represented by a native \c size_t.
+ * tetrahedron can be represented by a native `size_t`.
  *
  * \ingroup surface
  */
@@ -139,7 +139,7 @@ struct DiscSpec {
      * Determines if this and the given disc specifier contain identical
      * information.
      *
-     * \return \c true if and only if this and the given disc specifier
+     * \return `true` if and only if this and the given disc specifier
      * contain identical information.
      */
     bool operator == (const DiscSpec&) const = default;
@@ -171,8 +171,8 @@ inline std::ostream& operator << (std::ostream& out, const DiscSpec& spec) {
  * class notes.
  * \param vertex the vertex under consideration; this should be
  * between 0 and 3 inclusive.
- * \return \c true if normal discs of the given type are
- * numbered away from the given vertex, or \c false if they are
+ * \return `true` if normal discs of the given type are
+ * numbered away from the given vertex, or `false` if they are
  * numbered towards the given vertex.
  *
  * \ingroup surface
@@ -263,7 +263,7 @@ class DiscSetTet {
          *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * into a native C++ `size_t`.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param tetIndex the index in the triangulation of the
@@ -317,7 +317,7 @@ class DiscSetTet {
          * tetrahedra are the same; it merely compares the ten disc
          * counts in each set.
          *
-         * \return \c true if and only if both sets are the same, as
+         * \return `true` if and only if both sets are the same, as
          * described above.
          */
         bool operator == (const DiscSetTet&) const = default;
@@ -430,7 +430,7 @@ class DiscSetTetData : public DiscSetTet {
          *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * into a native C++ `size_t`.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param tetIndex the index in the triangulation of the
@@ -455,7 +455,7 @@ class DiscSetTetData : public DiscSetTet {
          *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * into a native C++ `size_t`.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param tetIndex the index in the triangulation of the
@@ -614,7 +614,7 @@ class DiscSetTetData : public DiscSetTet {
          * The associated data (of type \a T) will be compared using the
          * equality operator (==).
          *
-         * \return \c true if and only if both sets are the same, as
+         * \return `true` if and only if both sets are the same, as
          * described above.
          */
         bool operator == (const DiscSetTetData& other) const {
@@ -728,7 +728,7 @@ class DiscSetSurfaceDataImpl {
          *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * into a native C++ `size_t`.
          *
          * \param surface the normal surface whose discs we shall use.
          */
@@ -764,7 +764,7 @@ class DiscSetSurfaceDataImpl {
          *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * into a native C++ `size_t`.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param initValue the value with which to initialise the data
@@ -917,12 +917,12 @@ class DiscSetSurfaceDataImpl {
          * and associated data within each set.  If the two disc sets
          * come from triangulations with different sizes, and/or
          * surfaces with different disc counts in one or more tetarhedra,
-         * then this comparison will return \c false.
+         * then this comparison will return `false`.
          *
          * The associated data (of type \a T) will be compared using the
          * equality operator (==).
          *
-         * \return \c true if and only if both sets are the same, as
+         * \return `true` if and only if both sets are the same, as
          * described above.
          */
         bool operator == (const DiscSetSurfaceDataImpl& other) const {
@@ -1296,7 +1296,7 @@ class DiscSpecIterator {
          * \nopython For Python users, DiscSpecIterator implements the
          * Python iterator interface instead.  See __next__() for details.
          *
-         * \return \c true if and only if this iterator is past-the-end.
+         * \return `true` if and only if this iterator is past-the-end.
          */
         bool done() const {
             return (current.tetIndex == internalDiscSet->nTets());
@@ -1310,7 +1310,7 @@ class DiscSpecIterator {
          * point to the same disc of the same tetrahedron.
          *
          * \param other the iterator to compare with this.
-         * \return \c true if and only if this and the given iterator
+         * \return `true` if and only if this and the given iterator
          * are equal.
          */
         bool operator == (const DiscSpecIterator& other) const {
