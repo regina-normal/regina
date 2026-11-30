@@ -404,16 +404,11 @@ class DiscSetTet {
  * LargeInteger to `size_t`.  If there are so many normal discs that this is
  * impossible, the class constructor will throw an exception.
  *
- * \pre Type T has a default constructor and an
- * assignment operator.  That is, if \c a and \c b are of type T, then
- * \c a can be declared with no parameters and can then receive the
- * value of \c b using `a=b`.
- *
  * \nopython
  *
  * \ingroup surface
  */
-template <typename T>
+template <std::semiregular T>
 class DiscSetTetData : public DiscSetTet {
     public:
         /**
@@ -675,7 +670,7 @@ class DiscSetTetData : public DiscSetTet {
  *
  * \ingroup surface
  */
-template <typename T>
+template <std::semiregular T>
 void swap(DiscSetTetData<T>& a, DiscSetTetData<T>& b) noexcept {
     a.swap(b);
 }
@@ -1115,8 +1110,9 @@ class DiscSetSurfaceDataImpl {
  *
  * \ingroup surface
  */
-template <typename T>
-void swap(DiscSetSurfaceDataImpl<T>& a, DiscSetSurfaceDataImpl<T>& b) noexcept {
+template <typename TetData>
+void swap(DiscSetSurfaceDataImpl<TetData>& a,
+        DiscSetSurfaceDataImpl<TetData>& b) noexcept {
     a.swap(b);
 }
 
@@ -1130,7 +1126,7 @@ void swap(DiscSetSurfaceDataImpl<T>& a, DiscSetSurfaceDataImpl<T>& b) noexcept {
  *
  * \ingroup surface
  */
-template <typename T>
+template <std::semiregular T>
 using DiscSetSurfaceData = DiscSetSurfaceDataImpl<DiscSetTetData<T>>;
 
 /**
