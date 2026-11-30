@@ -33,44 +33,6 @@
 
 namespace regina {
 
-bool numberDiscsAwayFromVertex(int discType, int vertex) {
-    if (discType < 4)
-        return (vertex == discType);
-    return (vertex == 0 || vertex == quadPartner[(discType - 1) % 3][0]);
-}
-
-bool discOrientationFollowsEdge(int discType, int vertex, int edgeStart,
-        int edgeEnd) {
-    Perm<4> forwards(vertex, edgeStart, edgeEnd, 6-vertex-edgeStart-edgeEnd);
-    Perm<4> reverse(vertex, edgeEnd, edgeStart, 6-vertex-edgeStart-edgeEnd);
-
-    if (discType < 4) {
-        for (int i = 0; i < 3; i++) {
-            if (triDiscArcs[discType][i] == forwards)
-                return true;
-            if (triDiscArcs[discType][i] == reverse)
-                return false;
-        }
-    }
-    else if (discType < 7) {
-        for (int i = 0; i < 4; i++) {
-            if (quadDiscArcs[discType - 4][i] == forwards)
-                return true;
-            if (quadDiscArcs[discType - 4][i] == reverse)
-                return false;
-        }
-    }
-    else {
-        for (int i = 0; i < 8; i++) {
-            if (octDiscArcs[discType - 7][i] == forwards)
-                return true;
-            if (octDiscArcs[discType - 7][i] == reverse)
-                return false;
-        }
-    }
-    return false;
-}
-
 DiscSetTet::DiscSetTet(const NormalSurface& surface, size_t tetIndex) {
     // Note: These calls to safeValue() could throw an IntegerOverflow.
     int i;

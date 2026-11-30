@@ -31,6 +31,7 @@
 #include "enumerate/treetraversal.h"
 #include "manifold/snappeacensusmfd.h"
 #include "split/signature.h"
+#include "surface/disc.h"
 #include "surface/normalsurfaces.h"
 #include "triangulation/example3.h"
 #include "triangulation/dim3.h"
@@ -50,6 +51,103 @@ using regina::NormalList;
 using regina::NormalSurface;
 using regina::NormalSurfaces;
 using regina::Triangulation;
+using regina::discOrientationFollowsEdge;
+
+static bool discOrientationViaWalk(int discType, int vertex, int edgeStart,
+        int edgeEnd) {
+    // This is the old implementation of discOrientationFollowsEdge(),
+    // taken from Regina 7.x (but changed so that it validates arguments
+    // and throws exceptions).
+    if (vertex == edgeStart || vertex == edgeEnd || edgeStart == edgeEnd ||
+            vertex < 0 || vertex >= 4 || edgeStart < 0 || edgeEnd >= 4 ||
+            edgeStart < 0 || edgeEnd >= 4 || discType < 0 || discType >= 10)
+        throw regina::InvalidArgument("Invalid disc and/or arc");
+
+    regina::Perm<4> forwards(vertex, edgeStart, edgeEnd,
+        6 - vertex - edgeStart - edgeEnd);
+    regina::Perm<4> reverse(vertex, edgeEnd, edgeStart,
+        6 - vertex - edgeStart - edgeEnd);
+
+    if (discType < 4) {
+        for (int i = 0; i < 3; i++) {
+            if (regina::triDiscArcs[discType][i] == forwards)
+                return true;
+            if (regina::triDiscArcs[discType][i] == reverse)
+                return false;
+        }
+    }
+    else if (discType < 7) {
+        for (int i = 0; i < 4; i++) {
+            if (regina::quadDiscArcs[discType - 4][i] == forwards)
+                return true;
+            if (regina::quadDiscArcs[discType - 4][i] == reverse)
+                return false;
+        }
+    }
+    else {
+        for (int i = 0; i < 8; i++) {
+            if (regina::octDiscArcs[discType - 7][i] == forwards)
+                return true;
+            if (regina::octDiscArcs[discType - 7][i] == reverse)
+                return false;
+        }
+    }
+    throw regina::InvalidArgument("Given arc does not bound disc type");
+}
+
+/**
+ * Compare the new faster implementation of discOrientationFollowsEdge()
+ * with the older implementation (which walked around the entire disc).
+ */
+TEST(NormalSurfacesTest, discOrientation) {
+    for (int type = 0; type < 4; ++type) {
+        for (int e = 0; e < 4; ++e) {
+            if (e == type)
+                continue;
+            int f = (e + 1) % 4;
+            if (f == type)
+                f = (f + 1) % 4;
+
+            bool ef = discOrientationFollowsEdge(type, type, e, f);
+            bool fe = discOrientationFollowsEdge(type, type, f, e);
+            EXPECT_NE(ef, fe);
+            EXPECT_NO_THROW({
+                EXPECT_EQ(ef, discOrientationViaWalk(type, type, e, f));
+                EXPECT_EQ(fe, discOrientationViaWalk(type, type, f, e));
+            });
+        }
+    }
+    for (int type = 4; type < 7; ++type) {
+        for (int vertex = 0; vertex < 4; ++vertex) {
+            int e = regina::quadPartner[(type - 3) % 3][vertex];
+            int f = regina::quadPartner[(type - 2) % 3][vertex];
+
+            bool ef = discOrientationFollowsEdge(type, vertex, e, f);
+            bool fe = discOrientationFollowsEdge(type, vertex, f, e);
+            EXPECT_NE(ef, fe);
+            EXPECT_NO_THROW({
+                EXPECT_EQ(ef, discOrientationViaWalk(type, vertex, e, f));
+                EXPECT_EQ(fe, discOrientationViaWalk(type, vertex, f, e));
+            });
+        }
+    }
+    for (int type = 7; type < 10; ++type) {
+        for (int vertex = 0; vertex < 4; ++vertex) {
+            for (int i = 0; i < 2; ++i) {
+                int e = regina::quadPartner[(type - 7) % 3][vertex];
+                int f = regina::quadPartner[(type - 6 + i) % 3][vertex];
+
+                bool ef = discOrientationFollowsEdge(type, vertex, e, f);
+                bool fe = discOrientationFollowsEdge(type, vertex, f, e);
+                EXPECT_NE(ef, fe);
+                EXPECT_NO_THROW({
+                    EXPECT_EQ(ef, discOrientationViaWalk(type, vertex, e, f));
+                    EXPECT_EQ(fe, discOrientationViaWalk(type, vertex, f, e));
+                });
+            }
+        }
+    }
+}
 
 /**
  * Run a given test over a handful of example triangulations.

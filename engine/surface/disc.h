@@ -177,7 +177,11 @@ inline std::ostream& operator << (std::ostream& out, const DiscSpec& spec) {
  *
  * \ingroup surface
  */
-bool numberDiscsAwayFromVertex(int discType, int vertex);
+inline bool numberDiscsAwayFromVertex(int discType, int vertex) {
+    if (discType < 4)
+        return (vertex == discType);
+    return (vertex == 0 || vertex == quadPartner[(discType - 1) % 3][0]);
+}
 
 /**
  * Determines whether or not the natural boundary orientation of a normal
@@ -198,8 +202,25 @@ bool numberDiscsAwayFromVertex(int discType, int vertex);
  *
  * \ingroup surface
  */
-bool discOrientationFollowsEdge(int discType, int vertex,
-        int edgeStart, int edgeEnd);
+inline bool discOrientationFollowsEdge(int discType, int vertex,
+        int edgeStart, int edgeEnd) {
+    // It is important that this implementation remains in sync with the
+    // orientation choices made in the hard-coded arrays triDiscArcs[],
+    // quadDiscArcs[], and octDiscArcs[].
+    bool even = Perm<4>(vertex, edgeStart, edgeEnd,
+        6 - vertex - edgeStart - edgeEnd).sign() > 0;
+
+    if (discType < 4) // tri disc
+        return even;
+
+    // Quad / oct discs (which both follow a similar logic):
+    if (discType < 7)
+        discType -= 4;
+    else
+        discType -= 7;
+    return even == (vertex == regina::quadDefn[discType][0] ||
+            vertex == regina::quadDefn[discType][1]);
+}
 
 /**
  * Represents a set of normal discs inside a single tetrahedron.
