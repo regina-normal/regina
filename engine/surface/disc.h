@@ -38,6 +38,7 @@
 #define __REGINA_DISC_H
 #endif
 
+#include <array>
 #include <cassert>
 #include <cstddef> // for nullptr_t
 #include <iterator>
@@ -229,7 +230,7 @@ class DiscSetTet {
         using Data = std::nullptr_t;
 
     protected:
-        size_t discs_[10];
+        std::array<size_t, 10> discs_;
             /**< The number of discs of each type. */
 
     public:
@@ -298,9 +299,7 @@ class DiscSetTet {
          * \return \c true if and only if both sets are the same, as
          * described above.
          */
-        bool operator == (const DiscSetTet& other) const {
-            return std::equal(discs_, discs_ + 10, other.discs_);
-        }
+        bool operator == (const DiscSetTet&) const = default;
 
         /**
          * Determines the number of discs of the given type inside this
@@ -603,7 +602,7 @@ class DiscSetTetData : public DiscSetTet {
          * described above.
          */
         bool operator == (const DiscSetTetData& other) const {
-            if (! std::equal(discs_, discs_ + 10, other.discs_))
+            if (discs_ != other.discs_)
                 return false;
             for (int i = 0; i < 10; ++i)
                 if (! std::equal(data_[i], data_[i] + discs_[i],
@@ -618,7 +617,7 @@ class DiscSetTetData : public DiscSetTet {
          * \param other the disc set whose contents should be swapped with this.
          */
         void swap(DiscSetTetData& other) noexcept {
-            std::swap_ranges(discs_, discs_ + 10, other.discs_);
+            discs_.swap(other.discs_);
             std::swap_ranges(data_, data_ + 10, other.data_);
         }
 
