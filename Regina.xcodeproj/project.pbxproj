@@ -328,7 +328,6 @@
 		052FA021180600FB00FAE4DF /* crushandcut.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9DF7180600FB00FAE4DF /* crushandcut.cpp */; };
 		052FA022180600FB00FAE4DF /* enumerator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9DFC180600FB00FAE4DF /* enumerator.cpp */; };
 		052FA028180600FB00FAE4DF /* links.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E02180600FB00FAE4DF /* links.cpp */; };
-		052FA029180600FB00FAE4DF /* disc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E03180600FB00FAE4DF /* disc.cpp */; };
 		052FA02A180600FB00FAE4DF /* disc.h in Headers */ = {isa = PBXBuildFile; fileRef = 052F9E04180600FB00FAE4DF /* disc.h */; };
 		052FA02C180600FB00FAE4DF /* disctype.h in Headers */ = {isa = PBXBuildFile; fileRef = 052F9E06180600FB00FAE4DF /* disctype.h */; };
 		052FA02D180600FB00FAE4DF /* normalsurface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E07180600FB00FAE4DF /* normalsurface.cpp */; };
@@ -715,7 +714,6 @@
 		0553FB412AEBE74B00BE89A7 /* normalsurfaces.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E09180600FB00FAE4DF /* normalsurfaces.cpp */; };
 		0553FB422AEBE74B00BE89A7 /* quadtostd.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E28180600FB00FAE4DF /* quadtostd.cpp */; };
 		0553FB432AEBE74B00BE89A7 /* matching.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0512E09B26DF354500DDB222 /* matching.cpp */; };
-		0553FB442AEBE74B00BE89A7 /* disc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E03180600FB00FAE4DF /* disc.cpp */; };
 		0553FB452AEBE74B00BE89A7 /* csv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05A73C8319B2EEC50099C617 /* csv.cpp */; };
 		0553FB462AEBE74B00BE89A7 /* surfacefilter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9E1E180600FB00FAE4DF /* surfacefilter.cpp */; };
 		0553FB472AEBE74B00BE89A7 /* crushandcut.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 052F9DF7180600FB00FAE4DF /* crushandcut.cpp */; };
@@ -2698,7 +2696,6 @@
 		052F9DFB180600FB00FAE4DF /* cut-trunctet.fig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "cut-trunctet.fig"; sourceTree = "<group>"; };
 		052F9DFC180600FB00FAE4DF /* enumerator.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = enumerator.cpp; sourceTree = "<group>"; };
 		052F9E02180600FB00FAE4DF /* links.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = links.cpp; sourceTree = "<group>"; };
-		052F9E03180600FB00FAE4DF /* disc.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = disc.cpp; sourceTree = "<group>"; };
 		052F9E04180600FB00FAE4DF /* disc.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = disc.h; sourceTree = "<group>"; };
 		052F9E06180600FB00FAE4DF /* disctype.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = disctype.h; sourceTree = "<group>"; };
 		052F9E07180600FB00FAE4DF /* normalsurface.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = normalsurface.cpp; sourceTree = "<group>"; };
@@ -6352,7 +6349,6 @@
 				0591FB402E5C39C20061D270 /* cut-trunchalftet.pdf */,
 				052F9DFB180600FB00FAE4DF /* cut-trunctet.fig */,
 				0591FB412E5C39C20061D270 /* cut-trunctet.pdf */,
-				052F9E03180600FB00FAE4DF /* disc.cpp */,
 				052F9E04180600FB00FAE4DF /* disc.h */,
 				052F9E06180600FB00FAE4DF /* disctype.h */,
 				052F9DFC180600FB00FAE4DF /* enumerator.cpp */,
@@ -9731,7 +9727,6 @@
 				0553FB942AEBE86300BE89A7 /* face_lattice.cpp in Sources */,
 				0553FAE42AEBE6B500BE89A7 /* gluingpermsearcher3.cpp in Sources */,
 				05A6281A2AE921580049739E /* rational.cpp in Sources */,
-				0553FB442AEBE74B00BE89A7 /* disc.cpp in Sources */,
 				0553FB3A2AEBE73A00BE89A7 /* txicore.cpp in Sources */,
 				0553FAF02AEBE6D800BE89A7 /* normalhypersurface.cpp in Sources */,
 				05BDA56E2CB64CCD006F4738 /* binomial.cpp in Sources */,
@@ -10552,7 +10547,6 @@
 				059802F226683C6D002D5D57 /* xmlpacketreaders.cpp in Sources */,
 				059802DF26683C6D002D5D57 /* xmlhypersurfacereader.cpp in Sources */,
 				05C265B6282C948700232420 /* facetpairing5.cpp in Sources */,
-				052FA029180600FB00FAE4DF /* disc.cpp in Sources */,
 				05F0A0021DBF078800117BFC /* simplify.cpp in Sources */,
 				05A0673A1DFA68190047872E /* standardsubcomplex3.cpp in Sources */,
 				054208751DF0D0B50018AB24 /* definition.cpp in Sources */,

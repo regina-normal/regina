@@ -269,7 +269,16 @@ class DiscSetTet {
          * 0 and `tri.size()-1` inclusive, where `tri` is the triangulation
          * containing the given normal surface.
          */
-        DiscSetTet(const NormalSurface& surface, size_t tetIndex);
+        DiscSetTet(const NormalSurface& surface, size_t tetIndex) {
+            // Note: These calls to safeValue() could throw an IntegerOverflow.
+            for (int i=0; i<4; i++)
+                discs_[i] = surface.triangles(tetIndex, i).safeValue<size_t>();
+            for (int i=4; i<7; i++)
+                discs_[i] = surface.quads(tetIndex, i - 4).safeValue<size_t>();
+            for (int i=7; i<10; i++)
+                discs_[i] = surface.octs(tetIndex, i - 7).safeValue<size_t>();
+        }
+
         /**
          * Creates a new set of normal discs where the number of discs of
          * each type is explicitly given.
@@ -359,7 +368,22 @@ class DiscSetTet {
          * tetrahedron vertex outwards.
          */
         size_t arcFromDisc(int arcFace, int arcVertex,
-            int discType, size_t discNumber) const;
+            int discType, size_t discNumber) const {
+            // Is it a triangle?
+            if (discType < 4)
+                return discNumber;
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                return discs_[arcVertex] + discNumber;
+            else
+                return discs_[arcVertex] + discs_[discType]
+                    - discNumber - 1;
+        }
+
         /**
          * Determines which normal disc in this tetrahedron meets 
          * the given normal arc on the given face.
@@ -385,7 +409,32 @@ class DiscSetTet {
          * inclusive).
          */
         std::pair<int, size_t> discFromArc(int arcFace, int arcVertex,
-            size_t arcNumber) const;
+            size_t arcNumber) const {
+            // Is it a triangle?
+            if (arcNumber < discs_[arcVertex])
+                return { arcVertex, arcNumber };
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            int discType;
+            if (discs_[quadSeparating[arcVertex][arcFace] + 4] > 0)
+                discType = quadSeparating[arcVertex][arcFace] + 4;
+            else if (discs_[quadMeeting[arcVertex][arcFace][0] + 7] > 0)
+                discType = quadMeeting[arcVertex][arcFace][0] + 7;
+            else
+                discType = quadMeeting[arcVertex][arcFace][1] + 7;
+
+            size_t discNumber;
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                discNumber = arcNumber - discs_[arcVertex];
+            else
+                discNumber = discs_[discType] - (arcNumber - discs_[arcVertex])
+                    - 1;
+
+            return { discType, discNumber };
+        }
 };
 
 /**

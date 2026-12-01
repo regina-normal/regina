@@ -5,7 +5,6 @@ SET ( FILES
   components.cpp
   crushandcut.cpp
   csv.cpp
-  disc.cpp
   enumerator.cpp
   links.cpp
   matching.cpp
