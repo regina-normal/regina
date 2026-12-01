@@ -746,9 +746,6 @@ class DiscSetSurfaceData {
          * (using Regina's snapshotting machinery, which only takes a
          * deep copy when absolutely necessary).
          *
-         * \pre The template argument TetData is a class of the form
-         * DiscSetTetData<T>, not DiscSetTet.
-         *
          * \pre The given surface is embedded.
          *
          * \exception IntegerOverflow The given surface has normal coordinates
@@ -964,9 +961,6 @@ class DiscSetSurfaceData {
         /**
          * Retrieves a reference to the data corresponding to the given
          * normal disc.
-         *
-         * \pre The template argument TetData is a class of the form
-         * DiscSetTetData<T>, not DiscSetTet.
          *
          * \param disc the disc whose data we require; this must refer
          * to a disc within this disc set.
