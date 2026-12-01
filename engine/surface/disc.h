@@ -39,8 +39,6 @@
 #endif
 
 #include <array>
-#include <cassert>
-#include <cstddef> // for nullptr_t
 #include <iterator>
 #include "regina-core.h"
 #include "surface/normalsurface.h"
@@ -433,8 +431,6 @@ class DiscSetTetData {
          * normal disc.
          */
         T& data(int discType, size_t discNumber) {
-            // assert(0 <= discType && discType < 10);
-            // assert(discNumber < nDiscs(discType));
             return data_[discType][discNumber];
         }
 
