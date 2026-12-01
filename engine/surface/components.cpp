@@ -35,6 +35,9 @@
 namespace regina {
 
 std::vector<NormalSurface> NormalSurface::components() const try {
+    // Note: The DiscSetSurfaceData constructor could throw an IntegerOverflow
+    // exception (which we must convert to an UnsolvedCase exception).
+
     if (components_.has_value() && *components_ <= 1) {
         // We already know that either the surface is empty or it is a
         // single connected component.
@@ -58,7 +61,6 @@ std::vector<NormalSurface> NormalSurface::components() const try {
     // this is unknown.  Components are numbered from 0 upwards.
     DiscSetSurfaceData<ssize_t> components(*this, -1);
         // Stores the component ID for each disc.
-        // Could throw an IntegerOverflow.
     std::queue<DiscSpec> discQueue;
         // A queue of discs whose component IDs must be propagated.
     auto it = components.begin();
@@ -76,7 +78,7 @@ std::vector<NormalSurface> NormalSurface::components() const try {
     while (true) {
         // If there's no discs to propagate from, choose the next
         // one without a component label.
-        while (discQueue.empty() && (! it.done())) {
+        while (discQueue.empty() && it) {
             if (components.data(*it) == -1) {
                 components.data(*it) = compID++;
                 discQueue.push(*it);

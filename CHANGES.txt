@@ -161,7 +161,7 @@ Version 8.0  [ TODO ]
             - For the iterator-based constructor, the old recommendation that
               the iterator type be random access is now a hard requirement.
         Class DiscSpec, DiscSetTet, DiscSetTetData, DiscSetSurface,
-                DiscSetSurfaceData:
+                DiscSetSurfaceData, DiscSpecIterator:
             - These classes are in need of a complete redesign, but this will
               happen in a later version of Regina.  In the meantime, the old
               "data-free" classes DiscSetTet and DiscSetSurface have been
@@ -173,6 +173,19 @@ Version 8.0  [ TODO ]
               disc counts.
             - All constructors that take a normal surface will now throw an
               exception if the surface coordinates are too large.
+            - DiscSetTetData::nDiscs(), DiscSetSurfaceData::nDiscs() and
+              DiscSetSurfaceData::nTets() have been renamed to countDiscs() and
+              countTetrahedra(); the old names have been removed completely.
+            - DiscSetSurfaceData::tetDiscs() has been removed completely.
+              You can call data() instead.
+            - DiscSetTetData::data() and DiscSetSurfaceData::data() now offer
+              both const and non-const variants.
+            - DiscSetTetData::arcFromDisc() now only takes three argument, not
+              four, since the face containing the arc is not actually required.
+            - DiscSetSurfaceData::Iterator::init() is removed completely; just
+              use the assignment operator instead.
+            - DiscSetSurfaceData::Iterator::done() is now the boolean operator
+              (with the opposite result); the old name is removed completely.
         Class DivisionByZero:
             - New exception class.
         Struct Empty:

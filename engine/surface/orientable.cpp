@@ -47,6 +47,9 @@ namespace {
 }
 
 void NormalSurface::calculateOrientable() const try {
+    // Note: The DiscSetSurfaceData constructor could throw an IntegerOverflow
+    // exception (which we must convert to an UnsolvedCase exception).
+
     // This is going to be ghastly.
     // We will create an orientation and side selection for every disc.
 
@@ -60,7 +63,6 @@ void NormalSurface::calculateOrientable() const try {
     // All right.  Off we go.
     DiscSetSurfaceData<OrientData> orients(*this);
         // Stores the orientation of each disc.
-        // Could throw an IntegerOverflow.
     std::queue<DiscSpec> discQueue;
         // A queue of discs whose orientations must be propagated.
     auto it = orients.begin();
@@ -76,7 +78,7 @@ void NormalSurface::calculateOrientable() const try {
     while (true) {
         // If there's no discs to propagate from, choose the next
         // unoriented one.
-        while (discQueue.empty() && (! it.done())) {
+        while (discQueue.empty() && it) {
             if (orients.data(*it).orient == 0) {
                 orients.data(*it).orient = 1;
                 discQueue.push(*it);

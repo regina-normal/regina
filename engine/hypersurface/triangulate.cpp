@@ -226,6 +226,11 @@ Triangulation<3> NormalHypersurface::triangulate() const {
     // Set up one DiscSetTetData for each tetrahedron, storing the
     // relevant DiscData maps.  We don't actually need this for the
     // boundary tetrahedra, but for now we'll just do everything.
+    //
+    // The following code could throw IntegerOverflow exceptions at several
+    // points if the normal coordinates are too large: this includes the
+    // DiscSetTetData constructors and also calls to LargeInteger::safeValue()
+    // when numbering normal pieces and normal discs.
     size_t nTets = outer.countTetrahedra();
     FixedArray<DiscSetTetData<DiscData>*> tetData(nTets, nullptr);
     try {
@@ -558,7 +563,7 @@ Triangulation<3> NormalHypersurface::triangulate() const {
     // each side.
     for (size_t tet = 0; tet < nTets; ++tet)
         for (int type = 0; type < 7; ++type)
-            for (size_t d = 0; d < tetData[tet]->nDiscs(type); ++d) {
+            for (size_t d = 0; d < tetData[tet]->countDiscs(type); ++d) {
                 auto* discData = &tetData[tet]->data(type, d);
                 for (int which = 0; which < (type < 4 ? 1 : 2); ++which) {
                     auto* triData = discData->data + which;
