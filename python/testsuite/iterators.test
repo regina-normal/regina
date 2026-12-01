@@ -88,10 +88,6 @@ for s in surfaces:
 for s in surfaces.vectors():
     print(s)
 
-print('Normal disc iteration:')
-for d in DiscSetSurface(NormalSurfaces(Example3.poincare(), NormalCoords.Standard).surface(0)):
-    print(d)
-
 print('Normal hypersurface iteration:')
 hypersurfaces = NormalHypersurfaces(Example4.rp4(), HyperCoords.Standard)
 for s in hypersurfaces:

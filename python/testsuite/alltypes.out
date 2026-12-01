@@ -70,10 +70,7 @@ Crossing : class -> EqualityType.ByReference
 Cusp : class -> EqualityType.ByValue
 Cut : class -> EqualityType.ByValue
 Cyclotomic : class -> EqualityType.ByValue
-DiscSetSurface : class -> EqualityType.ByValue
-DiscSetTet : class -> EqualityType.ByValue
 DiscSpec : class -> EqualityType.ByValue
-DiscSpecIterator : class -> EqualityType.ByValue
 DiscType : class -> EqualityType.ByValue
 DivisionByZero : exception
 Documentation : documentation
