@@ -415,7 +415,7 @@ class DiscSetTetData : public DiscSetTet {
         using Data = T;
 
     protected:
-        T* data_[10];
+        std::array<FixedArray<T>, 10> data_;
             /**< Stores the data corresponding to each normal disc. */
 
     public:
@@ -440,9 +440,7 @@ class DiscSetTetData : public DiscSetTet {
                 size_t tetIndex) : DiscSetTet(surface, tetIndex) {
             for (int i=0; i<10; i++)
                 if (discs_[i])
-                    data_[i] = new T[discs_[i]];
-                else
-                    data_[i] = nullptr;
+                    data_[i] = FixedArray<T>(discs_[i]);
         }
         /**
          * Creates a new disc set corresponding to the discs of the
@@ -468,11 +466,8 @@ class DiscSetTetData : public DiscSetTet {
                 size_t tetIndex, const T& initValue) :
                 DiscSetTet(surface, tetIndex) {
             for (int i=0; i<10; i++)
-                if (discs_[i]) {
-                    data_[i] = new T[discs_[i]];
-                    std::fill(data_[i], data_[i] + discs_[i], initValue);
-                } else
-                    data_[i] = nullptr;
+                if (discs_[i])
+                    data_[i] = FixedArray<T>(discs_[i], initValue);
         }
         /**
          * Creates a new disc set where the number of discs of each type
@@ -497,9 +492,7 @@ class DiscSetTetData : public DiscSetTet {
                     oct0, oct1, oct2) {
             for (int i=0; i<10; i++)
                 if (discs_[i])
-                    data_[i] = new T[discs_[i]];
-                else
-                    data_[i] = nullptr;
+                    data_[i] = FixedArray<T>(discs_[i]);
         }
 
         /**
@@ -507,18 +500,8 @@ class DiscSetTetData : public DiscSetTet {
          *
          * The data for each disc will be copied using the copy
          * assignment operator for type \a T.
-         *
-         * \param src the disc set to copy.
          */
-        DiscSetTetData(const DiscSetTetData& src) : DiscSetTet(src) {
-            for (int i = 0; i < 10; ++i) {
-                if (discs_[i]) {
-                    data_[i] = new T[discs_[i]];
-                    std::copy(src.data_[i], src.data_[i] + discs_[i], data_[i]);
-                } else
-                    data_[i] = nullptr;
-            }
-        }
+        DiscSetTetData(const DiscSetTetData&) = default;
 
         /**
          * Moves the contents of the given disc set into this new disc set.
@@ -528,22 +511,7 @@ class DiscSetTetData : public DiscSetTet {
          *
          * \param src the disc set to move from.
          */
-        DiscSetTetData(DiscSetTetData&& src) noexcept :
-                DiscSetTet(src) /* parent copy constructor */ {
-            std::copy(src.data_, src.data_ + 10, data_);
-            std::fill(src.data_, src.data_ + 10, nullptr);
-        }
-
-        /**
-         * Destroys this disc set and deallocates all data arrays.
-         * Note that no assumption is made about type \c T, so if data
-         * elements are pointers to dynamically allocated objects, these
-         * will not be destroyed.
-         */
-        ~DiscSetTetData() {
-            for (T* t : data_)
-                delete[] t;
-        }
+        DiscSetTetData(DiscSetTetData&& src) noexcept = default;
 
         /**
          * Sets this to be a copy of the given set of normal discs.
@@ -551,35 +519,9 @@ class DiscSetTetData : public DiscSetTet {
          * The data for each disc will be copied using the copy
          * assignment operator for type \a T.
          *
-         * \param src the disc set to copy.
          * \return a reference to this disc set.
          */
-        DiscSetTetData& operator = (const DiscSetTetData& src) {
-            // std::copy() exhibits undefined behaviour with self-assignment.
-            if (std::addressof(src) == this)
-                return *this;
-
-            // Resize the data arrays:
-            for (int i = 0; i < 10; ++i) {
-                if (discs_[i] != src.discs_[i]) {
-                    delete[] data_[i];
-                    if (src.discs_[i])
-                        data_[i] = new T[src.discs_[i]];
-                    else
-                        data_[i] = nullptr;
-                }
-            }
-
-            // Copy across the disc counts:
-            DiscSetTet::operator = (src);
-
-            // Refill the data arrays:
-            for (int i = 0; i < 10; ++i)
-                if (discs_[i])
-                    std::copy(src.data_[i], src.data_[i] + discs_[i], data_[i]);
-
-            return *this;
-        }
+        DiscSetTetData& operator = (const DiscSetTetData&) = default;
 
         /**
          * Moves the contents of the given disc set into this disc set.
@@ -590,15 +532,7 @@ class DiscSetTetData : public DiscSetTet {
          * \param src the disc set to move from.
          * \return a reference to this disc set.
          */
-        DiscSetTetData& operator = (DiscSetTetData&& src) noexcept {
-            // Swap the data arrays, and leave the originals for src to destroy:
-            std::swap_ranges(data_, data_ + 10, src.data_);
-
-            // Copy across the disc counts:
-            DiscSetTet::operator = (src);
-
-            return *this;
-        }
+        DiscSetTetData& operator = (DiscSetTetData&& src) noexcept = default;
 
         /**
          * Determines whether this and the given set have the same
@@ -615,15 +549,7 @@ class DiscSetTetData : public DiscSetTet {
          * \return `true` if and only if both sets are the same, as
          * described above.
          */
-        bool operator == (const DiscSetTetData& other) const {
-            if (discs_ != other.discs_)
-                return false;
-            for (int i = 0; i < 10; ++i)
-                if (! std::equal(data_[i], data_[i] + discs_[i],
-                        other.data_[i]))
-                    return false;
-            return true;
-        }
+        bool operator == (const DiscSetTetData& other) const = default;
 
         /**
          * Swaps the contents of this and the given disc set.
@@ -632,7 +558,7 @@ class DiscSetTetData : public DiscSetTet {
          */
         void swap(DiscSetTetData& other) noexcept {
             discs_.swap(other.discs_);
-            std::swap_ranges(data_, data_ + 10, other.data_);
+            data_.swap(other.data_);
         }
 
         /**
