@@ -221,223 +221,6 @@ inline bool discOrientationFollowsEdge(int discType, int vertex,
 }
 
 /**
- * Represents a set of normal discs inside a single tetrahedron.
- * The numbers of discs of each type are stored in this structure, so
- * querying them is fast regardless of the underlying normal surface
- * coordinate system used.
- *
- * This class can only be used with _embedded_ normal surfaces.
- *
- * These objects are small enough to pass by value and swap with std::swap(),
- * with no need for any specialised move operations or swap functions.
- *
- * \warning This class converts the number of normal discs of a given type from
- * LargeInteger to `size_t`.  If there are so many normal discs that this is
- * impossible, the class constructor will throw an exception.
- *
- * \ingroup surface
- */
-class DiscSetTet {
-    public:
-        /**
-         * A null type alias, for consistency with DiscSetTetData.
-         *
-         * This type alias is purely to help avoid compile errors in templated
-         * code.  Since the DiscSetTet class does not actually hold any data
-         * for each normal disc, this type alias should normally not be used.
-         */
-        using Data = std::nullptr_t;
-
-    protected:
-        std::array<size_t, 10> discs_;
-            /**< The number of discs of each type. */
-
-    public:
-        /**
-         * Creates a new set of normal discs corresponding to the discs
-         * of the given normal surface that lie within the given tetrahedron.
-         *
-         * \pre The given surface is embedded.
-         *
-         * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ `size_t`.
-         *
-         * \param surface the normal surface whose discs we shall use.
-         * \param tetIndex the index in the triangulation of the
-         * tetrahedron that our discs must lie in; this must be between
-         * 0 and `tri.size()-1` inclusive, where `tri` is the triangulation
-         * containing the given normal surface.
-         */
-        DiscSetTet(const NormalSurface& surface, size_t tetIndex) {
-            // Note: These calls to safeValue() could throw an IntegerOverflow.
-            for (int i=0; i<4; i++)
-                discs_[i] = surface.triangles(tetIndex, i).safeValue<size_t>();
-            for (int i=4; i<7; i++)
-                discs_[i] = surface.quads(tetIndex, i - 4).safeValue<size_t>();
-            for (int i=7; i<10; i++)
-                discs_[i] = surface.octs(tetIndex, i - 7).safeValue<size_t>();
-        }
-
-        /**
-         * Creates a new set of normal discs where the number of discs of
-         * each type is explicitly given.
-         *
-         * \param tri0 the number of triangular discs surrounding vertex 0.
-         * \param tri1 the number of triangular discs surrounding vertex 1.
-         * \param tri2 the number of triangular discs surrounding vertex 2.
-         * \param tri3 the number of triangular discs surrounding vertex 3.
-         * \param quad0 the number of quadrilateral discs of type 0.
-         * \param quad1 the number of quadrilateral discs of type 1.
-         * \param quad2 the number of quadrilateral discs of type 2.
-         * \param oct0 the number of octahedral discs of type 0.
-         * \param oct1 the number of octahedral discs of type 1.
-         * \param oct2 the number of octahedral discs of type 2.
-         */
-        DiscSetTet(size_t tri0, size_t tri1, size_t tri2, size_t tri3,
-            size_t quad0, size_t quad1, size_t quad2,
-            size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0) :
-            discs_{ tri0, tri1, tri2, tri3, quad0, quad1, quad2,
-                oct0, oct1, oct2 } {
-        }
-
-        /**
-         * Creates a new copy of the given set of normal discs.
-         *
-         * \param src the disc set to copy.
-         */
-        DiscSetTet(const DiscSetTet& src) = default;
-
-        /**
-         * Sets this to be a copy of the given set of normal discs.
-         *
-         * \param src the disc set to copy.
-         * \return a reference to this disc set.
-         */
-        DiscSetTet& operator = (const DiscSetTet& src) = default;
-
-        /**
-         * Determines whether this and the given set have the same
-         * number of discs of each type.
-         *
-         * This routine does not consider whether the two underlying
-         * tetrahedra are the same; it merely compares the ten disc
-         * counts in each set.
-         *
-         * \return `true` if and only if both sets are the same, as
-         * described above.
-         */
-        bool operator == (const DiscSetTet&) const = default;
-
-        /**
-         * Determines the number of discs of the given type inside this
-         * tetrahedron.
-         *
-         * \param type the disc type to examine; this should be between
-         * 0 and 9 inclusive.  Disc types are outlined in
-         * the DiscSpec class notes
-         * \return the number of discs of the given type inside this
-         * tetrahedron.
-         */
-        size_t nDiscs(int type) const {
-            return discs_[type];
-        }
-
-        /**
-         * Determines which normal arc of a given type on a given face
-         * of this tetrahedron corresponds to the given normal disc.
-         *
-         * \pre The given normal disc actually meets a
-         * normal arc of the given type on the given face.
-         *
-         * \param arcFace the face of this tetrahedron containing the
-         * normal arc (between 0 and 3 inclusive).
-         * \param arcVertex the vertex of this tetrahedron about which the
-         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
-         * \a arcVertex should not be the same.
-         * \param discType the disc type of the given normal disc;
-         * this should be between 0 and 9 inclusive, as described in the
-         * DiscSpec class notes.
-         * \param discNumber indicates which normal disc of the given disc
-         * type is referred to (between 0 and `nDiscs(discType)-1`
-         * inclusive).
-         * \return the number of the normal arc of the given type that belongs
-         * to the given normal disc.
-         * Arcs of a given type (where \a arcFace and \a arcVertex
-         * together define the arc type) are numbered starting at 0 from the
-         * tetrahedron vertex outwards.
-         */
-        size_t arcFromDisc(int arcFace, int arcVertex,
-            int discType, size_t discNumber) const {
-            // Is it a triangle?
-            if (discType < 4)
-                return discNumber;
-
-            // It's a quad or an octagon.
-            // Note that there is at most one octagonal or quad type present
-            // (since the surface must be embedded), so this must be it.
-            if (arcVertex == 0 ||
-                    arcVertex == quadPartner[(discType - 1) % 3][0])
-                return discs_[arcVertex] + discNumber;
-            else
-                return discs_[arcVertex] + discs_[discType]
-                    - discNumber - 1;
-        }
-
-        /**
-         * Determines which normal disc in this tetrahedron meets 
-         * the given normal arc on the given face.
-         *
-         * \pre The given normal arc actually exists in the normal surface
-         * with which this \a DiscSetTet object was created.
-         *
-         * \param arcFace the face of this tetrahedron containing the
-         * normal arc (between 0 and 3 inclusive).
-         * \param arcVertex the vertex of this tetrahedron about which the
-         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
-         * \a arcVertex should not be the same.
-         * \param arcNumber indicates which normal arc of the given type
-         * is referred to.
-         * Arcs of a given type (where \a arcFace and \a arcVertex
-         * together define the arc type) are numbered starting at 0 from the
-         * tetrahedron vertex outwards.
-         * \return a pair (\a discType, \a discNumber), where \a discType gives
-         * the disc type of the normal disc that meets the given normal arc
-         * (between 0 and 9 inclusive), and \a discNumber indicates which
-         * normal disc of the returned disc type (`discType`)
-         * meets the given normal arc (between 0 and `nDiscs(discType)-1`
-         * inclusive).
-         */
-        std::pair<int, size_t> discFromArc(int arcFace, int arcVertex,
-            size_t arcNumber) const {
-            // Is it a triangle?
-            if (arcNumber < discs_[arcVertex])
-                return { arcVertex, arcNumber };
-
-            // It's a quad or an octagon.
-            // Note that there is at most one octagonal or quad type present
-            // (since the surface must be embedded), so this must be it.
-            int discType;
-            if (discs_[quadSeparating[arcVertex][arcFace] + 4] > 0)
-                discType = quadSeparating[arcVertex][arcFace] + 4;
-            else if (discs_[quadMeeting[arcVertex][arcFace][0] + 7] > 0)
-                discType = quadMeeting[arcVertex][arcFace][0] + 7;
-            else
-                discType = quadMeeting[arcVertex][arcFace][1] + 7;
-
-            size_t discNumber;
-            if (arcVertex == 0 ||
-                    arcVertex == quadPartner[(discType - 1) % 3][0])
-                discNumber = arcNumber - discs_[arcVertex];
-            else
-                discNumber = discs_[discType] - (arcNumber - discs_[arcVertex])
-                    - 1;
-
-            return { discType, discNumber };
-        }
-};
-
-/**
  * Stores data of type \c T for every normal disc inside a single
  * tetrahedron.
  *
@@ -456,7 +239,7 @@ class DiscSetTet {
  * \ingroup surface
  */
 template <std::semiregular T>
-class DiscSetTetData : public DiscSetTet {
+class DiscSetTetData {
     public:
         /**
          * The type of data being stored alongside each normal disc.
@@ -486,10 +269,17 @@ class DiscSetTetData : public DiscSetTet {
          * triangulation containing the given normal surface.
          */
         DiscSetTetData(const NormalSurface& surface,
-                size_t tetIndex) : DiscSetTet(surface, tetIndex) {
-            for (int i=0; i<10; i++)
-                if (discs_[i])
-                    data_[i] = FixedArray<T>(discs_[i]);
+                size_t tetIndex) {
+            // Note: These calls to safeValue() could throw an IntegerOverflow.
+            for (int i=0; i<4; i++)
+                data_[i] = FixedArray<T>(
+                    surface.triangles(tetIndex, i).safeValue<size_t>());
+            for (int i=4; i<7; i++)
+                data_[i] = FixedArray<T>(
+                    surface.quads(tetIndex, i - 4).safeValue<size_t>());
+            for (int i=7; i<10; i++)
+                data_[i] = FixedArray<T>(
+                    surface.octs(tetIndex, i - 7).safeValue<size_t>());
         }
         /**
          * Creates a new disc set corresponding to the discs of the
@@ -512,11 +302,20 @@ class DiscSetTetData : public DiscSetTet {
          * corresponding to each disc.
          */
         DiscSetTetData(const NormalSurface& surface,
-                size_t tetIndex, const T& initValue) :
-                DiscSetTet(surface, tetIndex) {
-            for (int i=0; i<10; i++)
-                if (discs_[i])
-                    data_[i] = FixedArray<T>(discs_[i], initValue);
+                size_t tetIndex, const T& initValue) {
+            // Note: These calls to safeValue() could throw an IntegerOverflow.
+            for (int i=0; i<4; i++)
+                data_[i] = FixedArray<T>(
+                    surface.triangles(tetIndex, i).safeValue<size_t>(),
+                    initValue);
+            for (int i=4; i<7; i++)
+                data_[i] = FixedArray<T>(
+                    surface.quads(tetIndex, i - 4).safeValue<size_t>(),
+                    initValue);
+            for (int i=7; i<10; i++)
+                data_[i] = FixedArray<T>(
+                    surface.octs(tetIndex, i - 7).safeValue<size_t>(),
+                    initValue);
         }
         /**
          * Creates a new disc set where the number of discs of each type
@@ -537,11 +336,8 @@ class DiscSetTetData : public DiscSetTet {
         DiscSetTetData(size_t tri0, size_t tri1, size_t tri2, size_t tri3,
                 size_t quad0, size_t quad1, size_t quad2,
                 size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0) :
-                DiscSetTet(tri0, tri1, tri2, tri3, quad0, quad1, quad2,
-                    oct0, oct1, oct2) {
-            for (int i=0; i<10; i++)
-                if (discs_[i])
-                    data_[i] = FixedArray<T>(discs_[i]);
+                data_{tri0, tri1, tri2, tri3, quad0, quad1, quad2,
+                    oct0, oct1, oct2} {
         }
 
         /**
@@ -606,8 +402,21 @@ class DiscSetTetData : public DiscSetTet {
          * \param other the disc set whose contents should be swapped with this.
          */
         void swap(DiscSetTetData& other) noexcept {
-            discs_.swap(other.discs_);
             data_.swap(other.data_);
+        }
+
+        /**
+         * Determines the number of discs of the given type inside this
+         * tetrahedron.
+         *
+         * \param type the disc type to examine; this should be between
+         * 0 and 9 inclusive.  Disc types are outlined in
+         * the DiscSpec class notes
+         * \return the number of discs of the given type inside this
+         * tetrahedron.
+         */
+        size_t nDiscs(int type) const {
+            return data_[type].size();
         }
 
         /**
@@ -625,8 +434,100 @@ class DiscSetTetData : public DiscSetTet {
          */
         T& data(int discType, size_t discNumber) {
             // assert(0 <= discType && discType < 10);
-            // assert(discNumber < discs_[discType]);
+            // assert(discNumber < nDiscs(discType));
             return data_[discType][discNumber];
+        }
+
+        /**
+         * Determines which normal arc of a given type on a given face
+         * of this tetrahedron corresponds to the given normal disc.
+         *
+         * \pre The given normal disc actually meets a
+         * normal arc of the given type on the given face.
+         *
+         * \param arcFace the face of this tetrahedron containing the
+         * normal arc (between 0 and 3 inclusive).
+         * \param arcVertex the vertex of this tetrahedron about which the
+         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
+         * \a arcVertex should not be the same.
+         * \param discType the disc type of the given normal disc;
+         * this should be between 0 and 9 inclusive, as described in the
+         * DiscSpec class notes.
+         * \param discNumber indicates which normal disc of the given disc
+         * type is referred to (between 0 and `nDiscs(discType)-1`
+         * inclusive).
+         * \return the number of the normal arc of the given type that belongs
+         * to the given normal disc.
+         * Arcs of a given type (where \a arcFace and \a arcVertex
+         * together define the arc type) are numbered starting at 0 from the
+         * tetrahedron vertex outwards.
+         */
+        size_t arcFromDisc(int arcFace, int arcVertex,
+            int discType, size_t discNumber) const {
+            // Is it a triangle?
+            if (discType < 4)
+                return discNumber;
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                return nDiscs(arcVertex) + discNumber;
+            else
+                return nDiscs(arcVertex) + nDiscs(discType) - discNumber - 1;
+        }
+
+        /**
+         * Determines which normal disc in this tetrahedron meets 
+         * the given normal arc on the given face.
+         *
+         * \pre The given normal arc actually exists in the normal surface
+         * with which this \a DiscSetTet object was created.
+         *
+         * \param arcFace the face of this tetrahedron containing the
+         * normal arc (between 0 and 3 inclusive).
+         * \param arcVertex the vertex of this tetrahedron about which the
+         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
+         * \a arcVertex should not be the same.
+         * \param arcNumber indicates which normal arc of the given type
+         * is referred to.
+         * Arcs of a given type (where \a arcFace and \a arcVertex
+         * together define the arc type) are numbered starting at 0 from the
+         * tetrahedron vertex outwards.
+         * \return a pair (\a discType, \a discNumber), where \a discType gives
+         * the disc type of the normal disc that meets the given normal arc
+         * (between 0 and 9 inclusive), and \a discNumber indicates which
+         * normal disc of the returned disc type (`discType`)
+         * meets the given normal arc (between 0 and `nDiscs(discType)-1`
+         * inclusive).
+         */
+        std::pair<int, size_t> discFromArc(int arcFace, int arcVertex,
+            size_t arcNumber) const {
+            // Is it a triangle?
+            if (arcNumber < nDiscs(arcVertex))
+                return { arcVertex, arcNumber };
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            int discType;
+            if (nDiscs(quadSeparating[arcVertex][arcFace] + 4) > 0)
+                discType = quadSeparating[arcVertex][arcFace] + 4;
+            else if (nDiscs(quadMeeting[arcVertex][arcFace][0] + 7) > 0)
+                discType = quadMeeting[arcVertex][arcFace][0] + 7;
+            else
+                discType = quadMeeting[arcVertex][arcFace][1] + 7;
+
+            size_t discNumber;
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                discNumber = arcNumber - nDiscs(arcVertex);
+            else
+                discNumber = nDiscs(discType) - (arcNumber - nDiscs(arcVertex))
+                    - 1;
+
+            return { discType, discNumber };
         }
 };
 

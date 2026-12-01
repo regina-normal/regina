@@ -38,7 +38,6 @@
 using namespace pybind11::literals;
 
 using regina::DiscSpec;
-using regina::DiscSetTet;
 
 void addDisc(pybind11::module_& m) {
     RDOC_SCOPE_BEGIN(DiscSpec)
@@ -60,31 +59,6 @@ void addDisc(pybind11::module_& m) {
         rdoc::numberDiscsAwayFromVertex);
     m.def("discOrientationFollowsEdge", regina::discOrientationFollowsEdge,
         rdoc::discOrientationFollowsEdge);
-
-    RDOC_SCOPE_SWITCH(DiscSetTet)
-
-    auto t = pybind11::class_<DiscSetTet>(m, "DiscSetTet", rdoc::__class)
-        .def(pybind11::init<const regina::NormalSurface&, size_t>(),
-            rdoc::__init)
-        .def(pybind11::init<size_t, size_t, size_t, size_t,
-            size_t, size_t, size_t, size_t, size_t, size_t>(),
-            "tri0"_a, "tri1"_a, "tri2"_a, "tri3"_a,
-            "quad0"_a, "quad1"_a, "quad2"_a,
-            "oct0"_a = 0, "oct1"_a = 0, "oct2"_a = 0,
-            rdoc::__init_2)
-        .def(pybind11::init<const DiscSetTet&>(), rdoc::__copy)
-        .def("nDiscs", &DiscSetTet::nDiscs, rdoc::nDiscs)
-        .def("arcFromDisc", &DiscSetTet::arcFromDisc, rdoc::arcFromDisc)
-        .def("discFromArc", &DiscSetTet::discFromArc, rdoc::discFromArc)
-    ;
-    regina::python::add_output_custom(t, [](const DiscSetTet& d,
-            std::ostream& s) {
-        s << '(';
-        for (int i = 0; i < 10; ++i)
-            s << ' ' << d.nDiscs(i);
-        s << " )";
-    });
-    regina::python::add_eq_operators(t, rdoc::__eq);
 
     RDOC_SCOPE_END
 }
