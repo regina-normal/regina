@@ -52,139 +52,14 @@ Returns:
     the given vertex, or ``False`` if they are numbered towards the
     given vertex.)doc";
 
-struct DiscSetSurfaceDataImpl {
+struct DiscSetSurfaceData {
 
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::__class
-static constexpr const char __class[] =
-R"doc(Stores a piece of data alongside every normal disc within a particular
-normal surface.
-
-End users should not refer to this class directly; instead use one of
-the type aliases DiscSetSurfaceData<T> or DiscSetSurface.
-
-This class can only be used with _embedded_ normal surfaces.
-
-This class implements C++ move semantics and adheres to the C++
-Swappable requirement. It is designed to avoid deep copies wherever
-possible, even when passing or returning objects by value.
-
-Template parameter ``TetData``:
-    This must be either (1) DiscSetTet, in which case there will be no
-    additional data stored for each normal disc; or (2) a class of the
-    form DiscSetTetData<T>, in which case there will be data of type
-    *T* stored alongside each normal disc.
-
-.. warning::
-    This class converts the number of normal discs of a given type
-    from LargeInteger to ``size_t``. If there are so many normal discs
-    that this is impossible, the class constructor will throw an
-    exception.
-
-Python:
-    The only instance of this class that is available through Python
-    is DiscSetSurface (i.e., the "vanilla" case where *TetData* is the
-    type DiscSetTet).)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::__copy
-static constexpr const char __copy[] =
-R"doc(Creates a new copy of the given set of normal discs.
-
-The data for each disc will be copied using the copy assignment
-operator for type *T*.
-
-Parameter ``src``:
-    the disc set to copy.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::__eq
-static constexpr const char __eq[] =
-R"doc(Determines whether this and the given set have the same number of
-discs of each type in each tetrahedron, and contain the same data for
-corresponding discs.
-
-This routine does not consider whether the two underlying
-triangulations are the same; it merely compares the disc counts and
-associated data within each set. If the two disc sets come from
-triangulations with different sizes, and/or surfaces with different
-disc counts in one or more tetarhedra, then this comparison will
-return ``False``.
-
-The associated data (of type *T*) will be compared using the equality
-operator (==).
-
-Returns:
-    ``True`` if and only if both sets are the same, as described
-    above.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::__init
-static constexpr const char __init[] =
-R"doc(Creates a new disc set corresponding to the discs of the given normal
-surface. The data for each disc will be initialised using its default
-constructor.
-
-This disc set will be usable even if it outlives the given surface
-and/or its underlying triangulation. This is because it takes a
-snapshot of the necessary information as it appears right now (using
-Regina's snapshotting machinery, which only takes a deep copy when
-absolutely necessary).
-
-Precondition:
-    The given surface is embedded.
-
-Exception ``IntegerOverflow``:
-    The given surface has normal coordinates that are so large that
-    the number of discs of some type cannot fit into a native C++
-    ``size_t``.
-
-Parameter ``surface``:
-    the normal surface whose discs we shall use.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::__iter__
-static constexpr const char __iter__[] =
-R"doc(Returns a Python iterator over all normal discs in the underlying
-normal surface.
-
-In Python, an object of this class can be treated as an iterable
-object:
-
-```
-for disc in surfaceData:
-    ...
-```
-
-Returns:
-    an iterator over all normal discs.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::adjacentDisc
-static constexpr const char adjacentDisc[] =
-R"doc(Determines which normal disc is adjacent to the given normal disc
-along the given directed normal arc in the surface described by this
-disc set.
-
-A directed normal arc will be specified by a permutation *p*, where
-the arc runs around vertex ``p[0]`` parallel to the directed edge from
-vertex ``p[1]`` to ``p[2]``.
-
-Parameter ``disc``:
-    the given normal disc; this must be a disc in this disc set.
-
-Parameter ``arc``:
-    the given normal arc; this must actually be an arc on the boundary
-    of the given normal disc (although it may run in either
-    direction).
-
-Returns:
-    a pair (*adj*, *perm*), where *adj* is the normal disc adjacent to
-    the given disc along the given arc, and *perm* represents the same
-    directed normal arc that was passed but expressed in terms of the
-    vertices of the adjacent tetrahedron. This will be ``None`` if
-    there is no adjacent disc.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::global_swap
+// Docstring regina::python::doc::DiscSetSurfaceData::global_swap
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the two given disc sets.
 
-This global routine simply calls DiscSetSurfaceDataImpl::swap(); it is
-provided so that DiscSetSurfaceDataImpl meets the C++ Swappable
+This global routine simply calls DiscSetSurfaceData::swap(); it is
+provided so that DiscSetSurfaceData meets the C++ Swappable
 requirements.
 
 Parameter ``a``:
@@ -193,47 +68,7 @@ Parameter ``a``:
 Parameter ``b``:
     the second disc set whose contents should be swapped.)doc";
 
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::nDiscs
-static constexpr const char nDiscs[] =
-R"doc(Determines the number of discs of the given type inside the given
-tetrahedron.
-
-Parameter ``tetIndex``:
-    the index in the triangulation of the tetrahedron to examine.
-
-Parameter ``type``:
-    the disc type to examine; this should be between 0 and 9
-    inclusive. Disc types are outlined in the DiscSpec class notes.
-
-Returns:
-    the number of discs of the given type inside the given
-    tetrahedron.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::nTets
-static constexpr const char nTets[] =
-R"doc(Returns the number of tetrahedra in the underlying triangulation.
-
-Returns:
-    the number of tetrahedra.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::swap
-static constexpr const char swap[] =
-R"doc(Swaps the contents of this and the given disc set.
-
-Parameter ``other``:
-    the disc set whose contents should be swapped with this.)doc";
-
-// Docstring regina::python::doc::DiscSetSurfaceDataImpl::tetDiscs
-static constexpr const char tetDiscs[] =
-R"doc(Returns the specific set of discs living inside the given tetrahedron.
-
-Parameter ``tetIndex``:
-    the index in the triangulation of the given tetrahedron.
-
-Returns:
-    the set of discs inside the given tetrahedron.)doc";
-
-}; // struct DiscSetSurfaceDataImpl
+}; // struct DiscSetSurfaceData
 
 struct DiscSetTet {
 
@@ -488,64 +323,6 @@ Parameter ``newNumber``:
     in the *DiscSpec* class notes.)doc";
 
 }; // struct DiscSpec
-
-struct DiscSpecIterator {
-
-// Docstring regina::python::doc::DiscSpecIterator::__class
-static constexpr const char __class[] =
-R"doc(A forward iterator used for running through all normal discs in a
-normal surface.
-
-This class is designed to work alongside
-DiscSetSurfaceDataImpl<TetData>. Typically you would not need to
-specify the template argument *TetData*; for copy initialisation you
-can use the ``auto`` type, and when constructing from a
-DiscSetSurfaceData<T> the template argument can be automatically
-deduced.
-
-As of Regina 7.3.1, this class no longer provides the iterator type
-aliases *value_type*, *iterator_category*, *difference_type*,
-*pointer* and *reference*. Instead you can access these through
-``std::iterator_traits``.
-
-Python:
-    The only instance of this class that is available through Python
-    is the iterator for DiscSetSurface (i.e., the "vanilla" case where
-    *TetData* is the type DiscSetTet). Moreover, instead of the C++
-    interface described here, in Python DiscSetSurface and this class
-    together implement the Python iterable/iterator interface. The
-    DiscSetSurface class implements ``__iter__()``, which returns a
-    DiscSpecIterator; then DiscSpecIterator implements ``next()``,
-    which either returns the next normal disc in the set or else
-    throws a ``StopException`` if there are no more discs to return.)doc";
-
-// Docstring regina::python::doc::DiscSpecIterator::__eq
-static constexpr const char __eq[] =
-R"doc(Determines if this and the given iterator are equal.
-
-Two iterators are considered equal if (i) they were constructed from
-the same DiscSetSurface object (not two different DiscSetSurface
-objects with identical contents), and (ii) they point to the same disc
-of the same tetrahedron.
-
-Parameter ``other``:
-    the iterator to compare with this.
-
-Returns:
-    ``True`` if and only if this and the given iterator are equal.)doc";
-
-// Docstring regina::python::doc::DiscSpecIterator::__next__
-static constexpr const char __next__[] =
-R"doc(Returns the current DiscSpec and increments this iterator.
-
-Exception ``StopIteration``:
-    The iterator is already past-the-end when this function is called.
-
-Returns:
-    a reference to the disc that this iterator is pointing to, before
-    the increment takes place.)doc";
-
-}; // struct DiscSpecIterator
 
 } // namespace regina::python::doc
 

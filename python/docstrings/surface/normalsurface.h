@@ -582,15 +582,15 @@ will not have any locks at all.
     triangulation. In extreme cases, this routine could even throw an
     exception (see below).
 
+Precondition:
+    This normal surface is compact and embedded.
+
 Exception ``UnsolvedCase``:
     This algorithm has encountered an impossible memory requirement,
     due to the need to store more items than can fit into a native C++
     ``size_t``. This is rarely seen in practice: on a typical 64-bit
     machine, this would mean that the algorithm has encountered a
     normal surface with some coordinate at least ``2^64``.
-
-Precondition:
-    This normal surface is compact and embedded.
 
 Returns:
     the resulting cut-open triangulation.)doc";
@@ -739,6 +739,10 @@ Returns:
 static constexpr const char hasRealBoundary[] =
 R"doc(Determines if this surface has any real boundary, that is, whether it
 meets any boundary triangles of the triangulation.
+
+For compact embedded surfaces, this is equivalent to testing whether
+``countBoundaries() > 0`` (but in some circumstances this routine can
+be considerably faster).
 
 This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer

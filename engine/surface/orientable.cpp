@@ -63,7 +63,7 @@ void NormalSurface::calculateOrientable() const try {
         // Could throw an IntegerOverflow.
     std::queue<DiscSpec> discQueue;
         // A queue of discs whose orientations must be propagated.
-    DiscSpecIterator it(orients);
+    auto it = orients.begin();
         // Runs through the discs whose orientations might not have yet
         // been determined.
     DiscSpec use;

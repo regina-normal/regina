@@ -50,8 +50,6 @@ ENSURE_ESSENTIAL_REGINA_HEADERS
 
 namespace regina {
 
-template <typename> class DiscSpecIterator;
-
 /**
  * Specifies a single normal or almost normal disc within a normal or
  * almost normal surface.
@@ -679,34 +677,29 @@ void swap(DiscSetTetData<T>& a, DiscSetTetData<T>& b) noexcept {
  * Stores a piece of data alongside every normal disc within a particular
  * normal surface.
  *
- * End users should not refer to this class directly; instead use one of
- * the type aliases DiscSetSurfaceData<T> or DiscSetSurface.
- *
  * This class can only be used with _embedded_ normal surfaces.
  *
  * This class implements C++ move semantics and adheres to the C++ Swappable
  * requirement.  It is designed to avoid deep copies wherever possible,
  * even when passing or returning objects by value.
  *
- * \tparam TetData This must be either (1) DiscSetTet, in which case
- * there will be no additional data stored for each normal disc; or
- * (2) a class of the form DiscSetTetData<T>, in which case there will
- * be data of type \a T stored alongside each normal disc.
+ * \tparam T the type of data to store alongside each normal disc.
  *
  * \warning This class converts the number of normal discs of a given type from
  * LargeInteger to `size_t`.  If there are so many normal discs that this is
  * impossible, the class constructor will throw an exception.
  *
- * \python The only instance of this class that is available
- * through Python is DiscSetSurface (i.e., the "vanilla" case where
- * \a TetData is the type DiscSetTet).
+ * \nopython
  *
  * \ingroup surface
  */
-template <typename TetData>
-class DiscSetSurfaceDataImpl {
+template <std::semiregular T>
+class DiscSetSurfaceData {
+    public:
+        class DiscIterator;
+
     private:
-        TetData** discSets;
+        DiscSetTetData<T>** discSets;
             /**< The disc sets and associated data for each tetrahedron. */
         SnapshotRef<Triangulation<3>> triangulation_;
             /**< The triangulation in which the normal surface lives. */
@@ -732,13 +725,13 @@ class DiscSetSurfaceDataImpl {
          *
          * \param surface the normal surface whose discs we shall use.
          */
-        DiscSetSurfaceDataImpl(const NormalSurface& surface) :
+        DiscSetSurfaceData(const NormalSurface& surface) :
                 triangulation_(surface.triangulation()) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(surface, index);
+                    discSets[index] = new DiscSetTetData<T>(surface, index);
             } else
                 discSets = nullptr;
         }
@@ -758,10 +751,6 @@ class DiscSetSurfaceDataImpl {
          *
          * \pre The given surface is embedded.
          *
-         * \nopython In Python, the template argument TetData is always
-         * DiscSetTet, which does not store any additional data alongside
-         * each normal disc.
-         *
          * \exception IntegerOverflow The given surface has normal coordinates
          * that are so large that the number of discs of some type cannot fit
          * into a native C++ `size_t`.
@@ -770,14 +759,14 @@ class DiscSetSurfaceDataImpl {
          * \param initValue the value with which to initialise the data
          * corresponding to each disc.
          */
-        DiscSetSurfaceDataImpl(const NormalSurface& surface,
-                const typename TetData::Data& initValue) :
+        DiscSetSurfaceData(const NormalSurface& surface, const T& initValue) :
                 triangulation_(surface.triangulation()) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(surface, index, initValue);
+                    discSets[index] = new DiscSetTetData<T>(
+                        surface, index, initValue);
             } else
                 discSets = nullptr;
         }
@@ -790,13 +779,14 @@ class DiscSetSurfaceDataImpl {
          *
          * \param src the disc set to copy.
          */
-        DiscSetSurfaceDataImpl(const DiscSetSurfaceDataImpl& src) :
+        DiscSetSurfaceData(const DiscSetSurfaceData& src) :
                 triangulation_(src.triangulation_) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(*src.discSets[index]);
+                    discSets[index] = new DiscSetTetData<T>(
+                        *src.discSets[index]);
             } else
                 discSets = nullptr;
         }
@@ -809,7 +799,7 @@ class DiscSetSurfaceDataImpl {
          *
          * \param src the disc set to move from.
          */
-        DiscSetSurfaceDataImpl(DiscSetSurfaceDataImpl&& src) noexcept :
+        DiscSetSurfaceData(DiscSetSurfaceData&& src) noexcept :
                 discSets(src.discSets),
                 triangulation_(std::move(src.triangulation_)) {
             src.discSets = nullptr;
@@ -818,7 +808,7 @@ class DiscSetSurfaceDataImpl {
         /**
          * Destroys this set of discs and deallocates all associated memory.
          */
-        ~DiscSetSurfaceDataImpl() {
+        ~DiscSetSurfaceData() {
             if (discSets) {
                 size_t tot = nTets();
                 for (size_t index = 0; index < tot; index++)
@@ -836,7 +826,7 @@ class DiscSetSurfaceDataImpl {
          * \param src the disc set to copy.
          * \return a reference to this disc set.
          */
-        DiscSetSurfaceDataImpl& operator = (const DiscSetSurfaceDataImpl& src) {
+        DiscSetSurfaceData& operator = (const DiscSetSurfaceData& src) {
             // The code below will break badly with self-assignment.
             if (std::addressof(src) == this)
                 return *this;
@@ -856,9 +846,10 @@ class DiscSetSurfaceDataImpl {
 
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(*src.discSets[index]);
+                    discSets[index] = new DiscSetTetData<T>(
+                        *src.discSets[index]);
             } else
                 discSets = nullptr;
 
@@ -877,8 +868,7 @@ class DiscSetSurfaceDataImpl {
          * \param src the disc set to move from.
          * \return a reference to this disc set.
          */
-        DiscSetSurfaceDataImpl& operator = (DiscSetSurfaceDataImpl&& src)
-                noexcept {
+        DiscSetSurfaceData& operator = (DiscSetSurfaceData&& src) noexcept {
             // We destroy the original data now, since otherwise this
             // would require us to impose a constraint on the continued
             // lifespan of the original triangulation (which we need
@@ -902,7 +892,7 @@ class DiscSetSurfaceDataImpl {
          *
          * \param other the disc set whose contents should be swapped with this.
          */
-        void swap(DiscSetSurfaceDataImpl& other) noexcept {
+        void swap(DiscSetSurfaceData& other) noexcept {
             std::swap(discSets, other.discSets);
             triangulation_.swap(other.triangulation_);
         }
@@ -925,7 +915,7 @@ class DiscSetSurfaceDataImpl {
          * \return `true` if and only if both sets are the same, as
          * described above.
          */
-        bool operator == (const DiscSetSurfaceDataImpl& other) const {
+        bool operator == (const DiscSetSurfaceData& other) const {
             if (triangulation_->size() != other.triangulation_->size())
                 return false;
             for (size_t i = 0; i < triangulation_->size(); ++i)
@@ -967,7 +957,7 @@ class DiscSetSurfaceDataImpl {
          * tetrahedron.
          * \return the set of discs inside the given tetrahedron.
          */
-        TetData& tetDiscs(size_t tetIndex) const {
+        DiscSetTetData<T>& tetDiscs(size_t tetIndex) const {
             return *(discSets[tetIndex]);
         }
 
@@ -978,16 +968,12 @@ class DiscSetSurfaceDataImpl {
          * \pre The template argument TetData is a class of the form
          * DiscSetTetData<T>, not DiscSetTet.
          *
-         * \nopython In Python, the template argument TetData is always
-         * DiscSetTet, which does not store any additional data alongside
-         * each normal disc.
-         *
          * \param disc the disc whose data we require; this must refer
          * to a disc within this disc set.
          * \return a reference to the data corresponding to the given
          * normal disc.
          */
-        typename TetData::Data& data(const DiscSpec& disc) {
+        T& data(const DiscSpec& disc) {
             return discSets[disc.tetIndex]->data(disc.type, disc.number);
         }
 
@@ -1042,16 +1028,11 @@ class DiscSetSurfaceDataImpl {
          * for (const DiscSpec& s : surfaceData) { ... }
          * \endcode
          *
-         * \nopython For Python users, this class implements the Python iterable
-         * interface.  You can iterate over all normal discs in the underlying
-         * surface in the same way that you would iterate over any native
-         * Python container.
-         *
          * \return an iterator at the beginning of the range of all
          * normal discs.
          */
-        DiscSpecIterator<TetData> begin() const {
-            return DiscSpecIterator<TetData>(*this);
+        DiscIterator begin() const {
+            return DiscIterator(*this);
         }
         /**
          * Returns a C++ iterator at the end of the range of all
@@ -1061,303 +1042,194 @@ class DiscSetSurfaceDataImpl {
          * all normal discs using a range-based `for` loop.
          * See the begin() documentation for further details.
          *
-         * \nopython For Python users, this class implements the Python iterable
-         * interface.  You can iterate over all normal discs in the underlying
-         * surface in the same way that you would iterate over any native
-         * Python container.
-         *
          * \return an iterator at the end of the range of all normal discs.
          */
-        DiscSpecIterator<TetData> end() const {
-            DiscSpecIterator<TetData> ans(*this);
+        DiscIterator end() const {
+            DiscIterator ans(*this);
             ans.current.tetIndex = triangulation_->size();
             ans.current.type = 0;
             ans.current.number = 0;
             return ans;
         }
-#ifdef __APIDOCS
+
         /**
-         * Returns a Python iterator over all normal discs in the underlying
+         * A forward iterator used for running through all normal discs in a
          * normal surface.
          *
-         * In Python, an object of this class can be treated as an iterable
-         * object:
-         *
-         * \code{.py}
-         * for disc in surfaceData:
-         *     ...
-         * \endcode
-         *
-         * \nocpp For C++ users, this class provides the usual begin() and
-         * end() functions instead.  In particular, you can iterate over
-         * all normal discs in the underlying normal surface in the usual way
-         * using a range-based `for` loop.
-         *
-         * \return an iterator over all normal discs.
+         * For most iterator classes, Regina now uses specialisations of
+         * std::iterator_traits to provide access to their associated types
+         * (e.g., value_type).  However, this is not possible for
+         * DiscSetSurfaceData::DiscIterator since DiscSetSurfaceData is
+         * templated.  Therefore, for this iterator type, we continue to
+         * provide these associated types directly as class members.
          */
-        auto __iter__() const;
-#endif
+        class DiscIterator {
+            public:
+                using value_type = DiscSpec;
+                    /**< Indicates what type the iterator points to. */
+                using iterator_category = std::forward_iterator_tag;
+                    /**< Declares this to be a forward iterator type. */
+                using difference_type = ptrdiff_t;
+                    /**< The type obtained by subtracting iterators. */
+                using pointer = const value_type*;
+                    /**< A pointer to \a value_type. */
+                using reference = const value_type&;
+                    /**< A reference to \a value_type, as returned by the
+                         dereference operator. */
+
+            private:
+                const DiscSetSurfaceData* internalDiscSet;
+                    /**< The disc set through which we are iterating. */
+                DiscSpec current;
+                    /**< The disc currently pointed to. */
+
+            public:
+                /**
+                 * Creates a new uninitialised iterator.
+                 * This iterator cannot be used or queried until either init()
+                 * or the assignmemnt operator is called.
+                 */
+                DiscIterator() : internalDiscSet(nullptr) {
+                }
+                /**
+                 * Creates a new iterator pointing to the first disc in the
+                 * given disc set.
+                 *
+                 * \param discSet the disc set used to initialise this iterator.
+                 */
+                DiscIterator(const DiscSetSurfaceData<T>& discSet) :
+                        internalDiscSet(&discSet), current(0, 0, 0) {
+                    makeValid();
+                }
+                /**
+                 * Creates a new copy of the given iterator.
+                 */
+                DiscIterator(const DiscIterator&) = default;
+                /**
+                 * Points this iterator to the first disc in the given disc set.
+                 *
+                 * \param discSet the disc set used to reinitialise this
+                 * iterator.
+                 */
+                void init(const DiscSetSurfaceData<T>& discSet) {
+                    internalDiscSet = &discSet;
+                    current.tetIndex = 0;
+                    current.type = 0;
+                    current.number = 0;
+                    makeValid();
+                }
+
+                /**
+                 * Sets this to be a copy of the given iterator.
+                 *
+                 * \return a reference to this iterator.
+                 */
+                DiscIterator& operator = (const DiscIterator&) = default;
+
+                /**
+                 * Preincrement operator.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return a reference to this iterator.
+                 */
+                DiscIterator& operator++() {
+                    ++current.number;
+                    makeValid();
+                    return *this;
+                }
+                /**
+                 * Postincrement operator.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return a copy of this iterator before it was incremented.
+                 */
+                DiscIterator operator++(int) {
+                    DiscIterator ans = *this;
+                    ++current.number;
+                    makeValid();
+                    return ans;
+                }
+                /**
+                 * Returns a reference to the disc pointed to by this iterator.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return a reference to the disc pointed to by this iterator.
+                 */
+                const DiscSpec& operator *() const {
+                    return current;
+                }
+                /**
+                 * Determines if this iterator is past-the-end.
+                 *
+                 * \return `true` if and only if this iterator is past-the-end.
+                 */
+                bool done() const {
+                    return (current.tetIndex == internalDiscSet->nTets());
+                }
+                /**
+                 * Determines if this and the given iterator are equal.
+                 *
+                 * Two iterators are considered equal if (i) they were constructed
+                 * from the same DiscSetSurface object (not two different
+                 * DiscSetSurface objects with identical contents), and (ii) they
+                 * point to the same disc of the same tetrahedron.
+                 *
+                 * \param other the iterator to compare with this.
+                 * \return `true` if and only if this and the given iterator
+                 * are equal.
+                 */
+                bool operator == (const DiscIterator& other) const {
+                    return internalDiscSet == other.internalDiscSet &&
+                        current == other.current;
+                }
+
+            private:
+                /**
+                 * Ensures the data member \a current points to a real disc and
+                 * not a virtual disc (in which the disc number exceeds the
+                 * number of discs of the corresponding type).
+                 *
+                 * \pre This iterator is not yet past-the-end (although it may be in
+                 * the middle of an increment operation that will put it past-the-end).
+                 */
+                void makeValid() {
+                    if (current.tetIndex == internalDiscSet->nTets())
+                        return;
+                    while (current.number ==
+                            internalDiscSet->nDiscs(current.tetIndex, current.type)) {
+                        current.number = 0;
+                        ++current.type;
+                        if (current.type == 10) {
+                            current.type = 0;
+                            ++current.tetIndex;
+                            if (current.tetIndex == internalDiscSet->nTets())
+                                break;
+                        }
+                    }
+                }
+
+            friend class DiscSetSurfaceData<T>;
+        };
 };
 
 /**
  * Swaps the contents of the two given disc sets.
  *
- * This global routine simply calls DiscSetSurfaceDataImpl::swap(); it is
- * provided so that DiscSetSurfaceDataImpl meets the C++ Swappable requirements.
+ * This global routine simply calls DiscSetSurfaceData::swap(); it is
+ * provided so that DiscSetSurfaceData meets the C++ Swappable requirements.
  *
  * \param a the first disc set whose contents should be swapped.
  * \param b the second disc set whose contents should be swapped.
  *
  * \ingroup surface
  */
-template <typename TetData>
-void swap(DiscSetSurfaceDataImpl<TetData>& a,
-        DiscSetSurfaceDataImpl<TetData>& b) noexcept {
+template <std::semiregular T>
+void swap(DiscSetSurfaceData<T>& a, DiscSetSurfaceData<T>& b) noexcept {
     a.swap(b);
 }
-
-/**
- * A structure that stores data of type \a T alongside every normal disc
- * within a particular normal surface.
- *
- * This structure can only be used with _embedded_ normal surfaces.
- *
- * \nopython
- *
- * \ingroup surface
- */
-template <std::semiregular T>
-using DiscSetSurfaceData = DiscSetSurfaceDataImpl<DiscSetTetData<T>>;
-
-/**
- * A structure that builds all of the normal discs within a particular
- * normal surface, but does not store any additional data alongside them.
- *
- * This structure can be used for iterating through disc types, and for
- * moving between adjacent disc types within a surface.
- *
- * This structure can only be used with _embedded_ normal surfaces.
- *
- * \ingroup surface
- */
-using DiscSetSurface = DiscSetSurfaceDataImpl<DiscSetTet>;
-
-/**
- * A forward iterator used for running through all normal discs in a normal
- * surface.
- *
- * This class is designed to work alongside DiscSetSurfaceDataImpl<TetData>.
- * Typically you would not need to specify the template argument \a TetData;
- * for copy initialisation you can use the `auto` type, and when constructing
- * from a DiscSetSurfaceData<T> the template argument can be automatically
- * deduced.
- *
- * As of Regina 7.3.1, this class no longer provides the iterator type aliases
- * \a value_type, \a iterator_category, \a difference_type, \a pointer and
- * \a reference. Instead you can access these through `std::iterator_traits`.
- *
- * \python The only instance of this class that is available
- * through Python is the iterator for DiscSetSurface (i.e., the "vanilla"
- * case where \a TetData is the type DiscSetTet).  Moreover, instead of the
- * C++ interface described here, in Python DiscSetSurface and this class
- * together implement the Python iterable/iterator interface.
- * The DiscSetSurface class implements `__iter__()`, which returns a
- * DiscSpecIterator; then DiscSpecIterator implements `next()`, which
- * either returns the next normal disc in the set or else throws a
- * `StopException` if there are no more discs to return.
- *
- * \ingroup surface
- */
-template <typename TetData>
-class DiscSpecIterator {
-    private:
-        const DiscSetSurfaceDataImpl<TetData>* internalDiscSet;
-            /**< The disc set through which we are iterating. */
-        DiscSpec current;
-            /**< The disc currently pointed to. */
-
-    public:
-        /**
-         * Creates a new uninitialised iterator.
-         * This iterator cannot be used or queried until either init() or the
-         * assignmemnt operator is called.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         */
-        DiscSpecIterator() : internalDiscSet(nullptr) {
-        }
-        /**
-         * Creates a new iterator pointing to the first disc in the
-         * given disc set.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         *
-         * \param discSet the disc set used to initialise this iterator.
-         */
-        DiscSpecIterator(const DiscSetSurfaceDataImpl<TetData>& discSet) :
-                internalDiscSet(&discSet), current(0, 0, 0) {
-            makeValid();
-        }
-        /**
-         * Creates a new copy of the given iterator.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         */
-        DiscSpecIterator(const DiscSpecIterator&) = default;
-        /**
-         * Points this iterator to the first disc in the given disc set.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \param discSet the disc set used to reinitialise this iterator.
-         */
-        void init(const DiscSetSurfaceDataImpl<TetData>& discSet) {
-            internalDiscSet = &discSet;
-            current.tetIndex = 0;
-            current.type = 0;
-            current.number = 0;
-            makeValid();
-        }
-
-        /**
-         * Sets this to be a copy of the given iterator.
-         *
-         * \return a reference to this iterator.
-         */
-        DiscSpecIterator& operator = (const DiscSpecIterator&) = default;
-
-        /**
-         * Preincrement operator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a reference to this iterator.
-         */
-        DiscSpecIterator& operator++() {
-            ++current.number;
-            makeValid();
-            return *this;
-        }
-        /**
-         * Postincrement operator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a copy of this iterator before it was incremented.
-         */
-        DiscSpecIterator operator++(int) {
-            DiscSpecIterator ans = *this;
-            ++current.number;
-            makeValid();
-            return ans;
-        }
-#ifdef __APIDOCS
-        /**
-         * Returns the current DiscSpec and increments this iterator.
-         *
-         * \nocpp For C++ users, DiscSpecIterator provides the usual iterator
-         * preincrement, postincrement and dereferencing operators (++ and *)
-         * instead.
-         *
-         * \exception StopIteration The iterator is already past-the-end
-         * when this function is called.
-         *
-         * \return a reference to the disc that this iterator is pointing to,
-         * before the increment takes place.
-         */
-        auto __next__();
-#endif
-        /**
-         * Returns a reference to the disc pointed to by this iterator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a reference to the disc pointed to by this iterator.
-         */
-        const DiscSpec& operator *() const {
-            return current;
-        }
-        /**
-         * Determines if this iterator is past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return `true` if and only if this iterator is past-the-end.
-         */
-        bool done() const {
-            return (current.tetIndex == internalDiscSet->nTets());
-        }
-        /**
-         * Determines if this and the given iterator are equal.
-         *
-         * Two iterators are considered equal if (i) they were constructed
-         * from the same DiscSetSurface object (not two different
-         * DiscSetSurface objects with identical contents), and (ii) they
-         * point to the same disc of the same tetrahedron.
-         *
-         * \param other the iterator to compare with this.
-         * \return `true` if and only if this and the given iterator
-         * are equal.
-         */
-        bool operator == (const DiscSpecIterator& other) const {
-            return internalDiscSet == other.internalDiscSet &&
-                current == other.current;
-        }
-
-    private:
-        /**
-         * Ensures the data member \a current points to a real disc and
-         * not a virtual disc (in which the disc number exceeds the
-         * number of discs of the corresponding type).
-         *
-         * \pre This iterator is not yet past-the-end (although it may be in
-         * the middle of an increment operation that will put it past-the-end).
-         */
-        void makeValid() {
-            if (current.tetIndex == internalDiscSet->nTets())
-                return;
-            while (current.number ==
-                    internalDiscSet->nDiscs(current.tetIndex, current.type)) {
-                current.number = 0;
-                ++current.type;
-                if (current.type == 10) {
-                    current.type = 0;
-                    ++current.tetIndex;
-                    if (current.tetIndex == internalDiscSet->nTets())
-                        break;
-                }
-            }
-        }
-
-    friend class DiscSetSurfaceDataImpl<TetData>;
-};
-
-#ifndef __APIDOCS
-} namespace std {
-    template <typename TetData>
-    struct iterator_traits<regina::DiscSpecIterator<TetData>> {
-        using value_type = regina::DiscSpec;
-        using iterator_category = std::forward_iterator_tag;
-        using difference_type = ptrdiff_t;
-        using pointer = const value_type*;
-        using reference = const value_type&;
-    };
-} namespace regina {
-#endif
 
 } // namespace regina
 

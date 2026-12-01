@@ -162,6 +162,13 @@ Version 8.0  [ TODO ]
               the iterator type be random access is now a hard requirement.
         Class DiscSpec, DiscSetTet, DiscSetTetData, DiscSetSurface,
                 DiscSetSurfaceData:
+            - These classes are in need of a complete redesign, but this will
+              happen in a later version of Regina.  In the meantime, the old
+              "data-free" class DiscSetSurface has been removed completely,
+              the "implementation" class DiscSetSurfaceDataImpl<...> has been
+              removed and merged into DiscSetSurfaceData<...>, and
+              DiscSpecIterator<...> is now the inner class
+              DiscSetSurfaceData<...>::DiscIterator.
             - Now uses size_t instead of unsigned long for disc indices and
               disc counts.
             - All constructors that take a normal surface will now throw an

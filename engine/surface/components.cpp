@@ -61,7 +61,7 @@ std::vector<NormalSurface> NormalSurface::components() const try {
         // Could throw an IntegerOverflow.
     std::queue<DiscSpec> discQueue;
         // A queue of discs whose component IDs must be propagated.
-    DiscSpecIterator it(components);
+    auto it = components.begin();
         // Runs through the discs whose component IDs might not have yet
         // been determined.
     DiscSpec use;
