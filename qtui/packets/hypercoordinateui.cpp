@@ -60,12 +60,14 @@ void HyperModel::rebuild(regina::HyperCoords coordSystem) {
 }
 
 void HyperModel::rebuildUnicode() {
-    // Only the homology column and/or the edge weight headers need change here.
+    // Only the homology column and the edge weight / triangle arc headers
+    // need change here.
     if (surfaces_->isEmbeddedOnly())
         emit dataChanged(index(0, 2, QModelIndex()),
             index(surfaces_->size() - 1, 2, QModelIndex()));
 
-    if (coordSystem_ == regina::HyperCoords::Edge)
+    if (coordSystem_ == regina::HyperCoords::Edge ||
+            coordSystem_ == regina::HyperCoords::Arc)
         emit headerDataChanged(Qt::Horizontal, propertyColCount(),
             columnCount(QModelIndex()) - 1);
 }
@@ -298,10 +300,15 @@ QVariant HyperModel::headerData(int section, Qt::Orientation orientation,
             return Coordinates::columnName(coordSystem_, section - propCols,
                 surfaces_->triangulation());
     } else if (role == Qt::ForegroundRole) {
-        if (coordSystem_ == regina::HyperCoords::Edge)
+        if (coordSystem_ == regina::HyperCoords::Edge) {
             if (section >= propertyColCount() && surfaces_->triangulation().
                     edge(section - propertyColCount())->isBoundary())
                 return QColor(Qt::darkYellow);
+        } else if (coordSystem_ == regina::HyperCoords::Arc) {
+            if (section >= propertyColCount() && surfaces_->triangulation().
+                    triangle((section - propertyColCount()) / 3)->isBoundary())
+                return QColor(Qt::darkYellow);
+        }
         return QVariant();
     } else if (role == Qt::ToolTipRole) {
         int propertyCols = propertyColCount();

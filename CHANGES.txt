@@ -275,6 +275,8 @@ Version 8.0  [ TODO ]
         Class HomGroupPresentation:
             - Routine invert() now throws an exception if the homomorphism is
               not a declared isomorphism.
+        Enum HyperCoords:
+            - New value HyperCoords::Arc, representing triangle arc coordinates.
         Class InfinityBase<...>:
             - Moved into the regina::detail namespace.  This class was never
               intended for end users.
