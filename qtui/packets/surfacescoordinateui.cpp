@@ -722,7 +722,7 @@ void SurfacesCoordinateUI::cutAlong() {
     }
 
     // Go ahead and cut along the surface.
-    // Be nice and simplify the triangulation, which could be very large.
+    // Note that cutAlong() will simplify the triangulation automatically.
     try {
         auto ans = regina::make_packet(toCutAlong.cutAlong(),
             "Cut #" + std::to_string(whichSurface));

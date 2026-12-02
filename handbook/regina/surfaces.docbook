@@ -1456,9 +1456,9 @@
        and it will never introduce ideal vertices or invalid edges.
       </para>
       <para>
-       The main drawback is that it can
-       vastly increase the total number of tetrahedra.
-       This has severe implications if you need to do anything
+       The main drawback is that it can vastly increase the total number
+       of tetrahedra (though &regina; will do its best to simplify the
+       triangulation).  This has severe implications if you need to do anything
        computationally intensive with the resulting triangulation.
       </para>
      </listitem>
