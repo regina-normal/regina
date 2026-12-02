@@ -151,6 +151,8 @@ class ReginaPrefSet : public QObject {
         TriGraph linkInitialGraphType;
             /**< Indicates which graph to initially display in a
                  link viewer.  Must not be DualGraph. */
+        int linkParityBase;
+            /**< The last-used modular base for parity projection. */
         bool pythonAutoIndent;
             /**< Should auto-indent be enabled in Python consoles? */
         unsigned pythonSpacesPerTab;

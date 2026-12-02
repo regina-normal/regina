@@ -78,6 +78,7 @@ ReginaPrefSet::ReginaPrefSet() :
         linkCrossingsStyle(CrossingStyle::Pictorial),
         linkHomflyType(HomflyStyle::AZ),
         linkInitialGraphType(TriGraph::TreeDecomposition),
+        linkParityBase(2),
         pythonAutoIndent(true),
         pythonSpacesPerTab(4),
         pythonWordWrap(false),
@@ -281,6 +282,7 @@ void ReginaPrefSet::readInternal() {
         linkInitialGraphType = ReginaPrefSet::TriGraph::NiceTreeDecomposition;
     else
         linkInitialGraphType = ReginaPrefSet::TriGraph::TreeDecomposition; /* default */
+    linkParityBase = settings.value("ParityBase", 2).toInt();
     settings.endGroup();
 
     settings.beginGroup("Python");
@@ -466,6 +468,7 @@ void ReginaPrefSet::saveInternal() const {
         default:
             settings.setValue("InitialGraphType", "Tree"); break;
     }
+    settings.setValue("ParityBase", linkParityBase);
     settings.endGroup();
 
     settings.beginGroup("Python");

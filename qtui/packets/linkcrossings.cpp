@@ -41,6 +41,7 @@
 #include "packetfilter.h"
 #include "progressdialogs.h"
 #include "reginamain.h"
+#include "reginaprefset.h"
 #include "reginasupport.h"
 #include "choosers/packetchooser.h"
 
@@ -1273,8 +1274,7 @@ ParityProjectionDialog::ParityProjectionDialog(QWidget* parent,
     label->setWhatsThis(expln);
     subLayout->addWidget(label);
     modBase = new QLineEdit(this);
-    // TODO: pre-fill
-    modBase->setText("2");
+    modBase->setText(QString::number(ReginaPrefSet::global().linkParityBase));
     modBase->setValidator(new QRegularExpressionValidator(reDigits, this));
     modBase->setWhatsThis(expln);
     subLayout->addWidget(modBase, 1);
@@ -1304,6 +1304,9 @@ void ParityProjectionDialog::slotOk() {
                 "Please try a different modular base."));
         return;
     }
+
+    // Remember our modular base for next time.
+    ReginaPrefSet::global().linkParityBase = n;
 
     auto proj = link_->parityProjection(n);
 
