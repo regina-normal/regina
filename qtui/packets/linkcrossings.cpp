@@ -1289,6 +1289,9 @@ ParityProjectionDialog::ParityProjectionDialog(QWidget* parent,
 }
 
 void ParityProjectionDialog::slotOk() {
+    // Note: There are two ways to create parity projections.
+    // This menu action code should be kept in sync with the code that
+    // creates parity projections via "New Knot/Link".
     auto match = reDigits.match(modBase->text());
     if (! match.hasMatch()) {
         ReginaSupport::sorry(this,
@@ -1301,7 +1304,8 @@ void ParityProjectionDialog::slotOk() {
     if (n == 1) {
         ReginaSupport::sorry(this,
             tr("Parity projection modulo 1 has no effect.  "
-                "Please try a different modular base."));
+                "Please try a different modular base."),
+            tr("If you are not sure what to use, try 2."));
         return;
     }
 
@@ -1313,7 +1317,8 @@ void ParityProjectionDialog::slotOk() {
     // For now we don't display any special messages if proj is the same as
     // the original link, or if proj has no crossings at all.
 
-    // We don't incorporate the source packet label into the new packet
+    // Unlike the "New Knot/Link" method of creating parity projections,
+    // we don't incorporate the source packet label into the new packet
     // label here since the new packet will appear directly beneath the
     // source in the packet tree.
     std::ostringstream label;
