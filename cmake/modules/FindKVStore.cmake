@@ -24,16 +24,16 @@
 
 SET(KVStore_OPTIONS "any tokyocabinet lmdb")
 
-IF (${REGINA_KVSTORE} STREQUAL qdbm OR REGINA_KVSTORE_QDBM OR QDBM)
-  MESSAGE(FATAL_ERROR
-    "The QDBM key-value store is no longer supported. Please set REGINA_KVSTORE to a different value instead.")
-ENDIF ()
-
 IF (NOT REGINA_KVSTORE)
   SET (REGINA_KVSTORE any CACHE STRING
     "Choose which key-value store Regina will use for its census databases.  Options are: ${KVStore_OPTIONS}."
     FORCE)
 ENDIF (NOT REGINA_KVSTORE)
+
+IF (${REGINA_KVSTORE} STREQUAL qdbm OR REGINA_KVSTORE_QDBM OR QDBM)
+  MESSAGE(FATAL_ERROR
+    "The QDBM key-value store is no longer supported. Please set REGINA_KVSTORE to a different value instead.")
+ENDIF ()
 
 SET(KVStore_DISPLAYNAME "Tokyo Cabinet / LMDB")
 SET(KVStore_DISPLAYURL "http://fallabs.com/tokyocabinet/")
