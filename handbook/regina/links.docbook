@@ -160,7 +160,9 @@
        &regina; supports both <firstterm>first-generation</firstterm> signatures
        (from &regina;&nbsp;&le;&nbsp;7.x), and
        <firstterm>second-generation</firstterm> signatures (introduced in
-       &regina;&nbsp;8.0).  Second-generation signatures are shorter, and are
+       &regina;&nbsp;8.0, and sometimes known as
+       <firstterm>neosigs</firstterm>).
+       Second-generation signatures are shorter, and are
        recommended for use in new projects.
       </para>
       <para>
@@ -1120,7 +1122,9 @@
         This will display both the <firstterm>first-generation</firstterm>
         signature (from &regina;&nbsp;&le;&nbsp;7.x), and the
         <firstterm>second-generation</firstterm> signature (introduced in
-        &regina;&nbsp;8.0).  Second-generation signatures are shorter, and are
+        &regina;&nbsp;8.0, sometimes known as the
+        <firstterm>neosig</firstterm>).
+        Second-generation signatures are shorter, and are
         recommended for use in new projects.
        </para>
        <para>

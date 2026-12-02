@@ -1426,6 +1426,12 @@
  </indexentry>
 
  <indexentry>
+  <primaryie>neosigs</primaryie>
+  <seeie>See: isomorphism signatures</seeie>
+  <seeie>See: knot/link signatures</seeie>
+ </indexentry>
+
+ <indexentry>
   <primaryie>nice tree decomposition</primaryie>
   <secondaryie><link linkend="link-graphs-nice">for
    links</link></secondaryie>
