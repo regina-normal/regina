@@ -47,6 +47,7 @@
 #include <thread>
 #include <QAction>
 #include <QComboBox>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLayout>
@@ -77,8 +78,47 @@ QString LinkCrossingsUI::explnText;
 QString LinkCrossingsUI::explnPictorial;
 
 namespace {
-    const QRegularExpression reCables(R"(^\s*(\d+)\s*$)");
+    const QRegularExpression reDigits(R"(^\s*(\d+)\s*$)");
 }
+
+/**
+ * A dialog used to select parameters for constructing parallel cables
+ * of a link.
+ */
+class ParallelDialog : public QDialog {
+    private:
+        regina::PacketOf<regina::Link>* link_;
+        ReginaMain* mainWindow_;
+
+        QLineEdit* nCables;
+        QComboBox* framing;
+
+    public:
+        ParallelDialog(QWidget* parent, regina::PacketOf<regina::Link>* link,
+            ReginaMain* mainWindow);
+
+    protected:
+        void slotOk();
+};
+
+/**
+ * A dialog used to select parameters for constructing a parity projection
+ * of a virtual link.
+ */
+class ParityProjectionDialog : public QDialog {
+    private:
+        regina::PacketOf<regina::Link>* link_;
+        ReginaMain* mainWindow_;
+
+        QLineEdit* modBase;
+
+    public:
+        ParityProjectionDialog(QWidget* parent,
+            regina::PacketOf<regina::Link>* link, ReginaMain* mainWindow);
+
+    protected:
+        void slotOk();
+};
 
 inline CrossingModel::CrossingModel(bool pictorial, regina::Link& link,
         int component) : pictorial_(pictorial), maxIndex_(0) {
@@ -472,7 +512,23 @@ LinkCrossingsUI::LinkCrossingsUI(regina::PacketOf<regina::Link>* packet,
         "This link will not be changed – the new link will be added "
         "beneath it in the packet tree."));
     actionList.push_back(actParallel);
-    connect(actParallel, &QAction::triggered, this, &LinkCrossingsUI::parallel);
+    connect(actParallel, &QAction::triggered, this, [this]() {
+        ParallelDialog(ui, link, enclosingPane->getMainWindow()).exec();
+    });
+
+    actParity = new QAction(this);
+    actParity->setText(tr("Build Parity Pro&jection..."));
+    actParity->setIconText(tr("Parity"));
+    // TODO actParity->setIcon(ReginaSupport::regIcon("parity"));
+    actParity->setToolTip(tr("Build a parity projection"));
+    actParity->setWhatsThis(tr("Builds the parity projection of this knot, "
+        "modulo a chosen base.  "
+        "This knot will not be changed – the parity projection will be added "
+        "beneath it in the packet tree."));
+    actionList.push_back(actParity);
+    connect(actParity, &QAction::triggered, this, [this]() {
+        ParityProjectionDialog(ui, link, enclosingPane->getMainWindow()).exec();
+    });
 
     actComplement = new QAction(this);
     actComplement->setText(tr("&Complement"));
@@ -717,6 +773,7 @@ void LinkCrossingsUI::refresh() {
 
     actAlternating->setEnabled(! link->isAlternating());
     actWhiteheadDouble->setEnabled(link->countComponents() == 1);
+    actParity->setEnabled(link->countComponents() == 1);
     actSnapPea->setEnabled(link->isClassical());
 }
 
@@ -947,11 +1004,6 @@ void LinkCrossingsUI::whiteheadDouble() {
     }
 }
 
-void LinkCrossingsUI::parallel() {
-    ParallelDialog dlg(ui, link, enclosingPane->getMainWindow());
-    dlg.exec();
-}
-
 void LinkCrossingsUI::diagramComponents() {
     if (link->isEmpty())
         ReginaSupport::info(ui,
@@ -1122,7 +1174,7 @@ ParallelDialog::ParallelDialog(QWidget* parent,
     label->setWhatsThis(expln);
     subLayout->addWidget(label);
     nCables = new QLineEdit(this);
-    nCables->setValidator(new QRegularExpressionValidator(reCables, this));
+    nCables->setValidator(new QRegularExpressionValidator(reDigits, this));
     nCables->setWhatsThis(expln);
     subLayout->addWidget(nCables, 1);
 
@@ -1154,7 +1206,7 @@ void ParallelDialog::slotOk() {
     // Note: There are two ways to create parallel cables.
     // This menu action code should be kept in sync with the code that
     // creates parallel cables via "New Knot/Link".
-    auto match = reCables.match(nCables->text());
+    auto match = reDigits.match(nCables->text());
     if (! match.hasMatch()) {
         ReginaSupport::sorry(this,
             tr("Please enter a positive integer number of cables."));
@@ -1198,6 +1250,76 @@ void ParallelDialog::slotOk() {
     label << n << " cables";
 
     auto ans = regina::make_packet(link_->parallel(n, f), label.str());
+    link_->append(ans);
+    mainWindow_->packetView(*ans, true, true);
+
+    accept();
+}
+
+ParityProjectionDialog::ParityProjectionDialog(QWidget* parent,
+        regina::PacketOf<regina::Link>* link, ReginaMain* mainWindow):
+        QDialog(parent), link_(link), mainWindow_(mainWindow) {
+    setWindowTitle(tr("Parity Projection"));
+    setWhatsThis(tr("This will build the parity projection, modulo the "
+        "chosen base, of the knot that you are viewing.  "
+        "The original knot will not be modified."));
+    auto* layout = new QVBoxLayout(this);
+
+    auto* subLayout = new QHBoxLayout();
+    layout->addLayout(subLayout);
+    QString expln = tr("Choose the modular base for the parity projection.  "
+        "This must be a non-negative integer.");
+    auto* label = new QLabel(tr("Modular base:"), this);
+    label->setWhatsThis(expln);
+    subLayout->addWidget(label);
+    modBase = new QLineEdit(this);
+    // TODO: pre-fill
+    modBase->setText("2");
+    modBase->setValidator(new QRegularExpressionValidator(reDigits, this));
+    modBase->setWhatsThis(expln);
+    subLayout->addWidget(modBase, 1);
+
+    auto* buttonBox = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    layout->addWidget(buttonBox);
+
+    connect(buttonBox, &QDialogButtonBox::accepted, this,
+        &ParityProjectionDialog::slotOk);
+    connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
+}
+
+void ParityProjectionDialog::slotOk() {
+    auto match = reDigits.match(modBase->text());
+    if (! match.hasMatch()) {
+        ReginaSupport::sorry(this,
+            tr("Please enter a non-negative integer modular base."),
+            tr("If you are not sure what to use, try 2."));
+        return;
+    }
+
+    int n = match.captured(1).toInt();
+    if (n == 1) {
+        ReginaSupport::sorry(this,
+            tr("Parity projection modulo 1 has no effect.  "
+                "Please try a different modular base."));
+        return;
+    }
+
+    auto proj = link_->parityProjection(n);
+
+    // For now we don't display any special messages if proj is the same as
+    // the original link, or if proj has no crossings at all.
+
+    // We don't incorporate the source packet label into the new packet
+    // label here since the new packet will appear directly beneath the
+    // source in the packet tree.
+    std::ostringstream label;
+    if (n == 0)
+        label << "Total parity projection";
+    else
+        label << "Parity projection mod " << n;
+
+    auto ans = regina::make_packet(std::move(proj), label.str());
     link_->append(ans);
     mainWindow_->packetView(*ans, true, true);
 
