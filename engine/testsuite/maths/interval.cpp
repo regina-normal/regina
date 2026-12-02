@@ -79,8 +79,13 @@ static void verifyOrbits(std::initializer_list<Isometry> isometries,
 #endif
 
 #ifdef INT128_AVAILABLE
+// Note that 128-bit integers might or might not satisfy regina::AnyInteger.
+using IntLarge = std::conditional_t<regina::AnyInteger<regina::Int128>,
+    regina::Int128, long long>;
+using UIntLarge = std::conditional_t<regina::AnyInteger<regina::UInt128>,
+    regina::UInt128, unsigned long long>;
 using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
-        long, unsigned long, regina::Int128, regina::UInt128, regina::Integer>;
+        long, unsigned long, IntLarge, UIntLarge, regina::Integer>;
 #else
 using IntervalIntegerTypes = ::testing::Types<signed char, unsigned char,
         long, unsigned long, long long, unsigned long long, regina::Integer>;
