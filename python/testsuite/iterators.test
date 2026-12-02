@@ -134,35 +134,62 @@ print([c for c in p])
 p = PolynomialInt()
 print([c for c in p])
 
+# For now, do not attempt list comprehension with Laurent polynomials:
+# Laurent polynomials implement the iterable interface, but they also have
+# a __getitem__ but no __len__, and this is confusing some python versions.
+# Plain old for loops are working fine with all pythons.
+
 p = Laurent(-2, [1,4,0,6])
 print(p)
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
 
 print(p)
 p.set(-2, 0)
 print(p)
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
 p = Laurent(-4, [3])
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
 p = Laurent()
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
 
 p = ExampleLink.trefoil().homfly()
 print(p)
-print([c for c in p])
-for c in p:
-    c[1].negate()
+x = []
+for c in p: x.append(c)
+
+print(x)
+for c in p: c[1].negate()
 
 print(p)
 p = Laurent2()
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
 
 p = Laurent3([([3,1,2], 4), ([0,-1,5], -2), ([-6,0,4], -1)])
 print(p)
-print([c for c in p])
-for c in p:
-    c[1].negate()
+x = []
+for c in p: x.append(c)
+
+print(x)
+for c in p: c[1].negate()
 
 print(p)
 p = Laurent3()
-print([c for c in p])
+x = []
+for c in p: x.append(c)
+
+print(x)
