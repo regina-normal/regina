@@ -1041,7 +1041,7 @@
   <sect2 id="link-codes">
    <title>Text Codes</title>
    <para>
-    The <guilabel>Text Codes</guilabel> tab allows you to export your
+    The <guilabel>Codes</guilabel> tab allows you to export your
     knot or link in several text-based formats. Simply select a format
     from the drop-down box (indicated in the screenshot below), and the
     corresponding text code will be shown in the box beneath.
@@ -1240,6 +1240,33 @@
     a <link linkend="python-gui">&python; console</link> and call the
     function <userinput>Link::fromJenkins()</userinput> instead.
    </para>
+
+   <sect3 id="link-censuslookup">
+    <title>Census Lookup</title>
+    <para>
+     &regina; ships with several large census databases,
+     including some for classical and virtual knots.
+     &regina; will search for your link diagram across all of these databases
+     and display the results at the bottom of the <guilabel>Codes</guilabel>
+     tab.  &regina; will match link diagrams even if they have been relabelled,
+     reflected, rotated and/or reversed.
+    </para>
+    <para>
+     <inlinemediaobject>
+      <imageobject>
+       <imagedata multires="link-census"/>
+      </imageobject>
+     </inlinemediaobject>
+    </para>
+    <para>
+     Currently the databases that &regina; will search include:
+     classical prime knots (&le;&nbsp;16 crossings, &regina;'s tabulation);
+     and virtual knots (&le;&nbsp;6 crossings, both &regina;'s and Green's
+     tabulations).
+     Although the knot tables goes well beyond this, &regina; only ships
+     up to these crossing numbers due to space considerations.
+    </para>
+   </sect3>
   </sect2>
 
   <sect2 id="link-graphs">

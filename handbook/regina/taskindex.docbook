@@ -301,6 +301,10 @@
    knots and links</link></secondaryie>
   <secondaryie><link linkend="tri-census-examples">examples, for
    triangulations</link></secondaryie>
+  <secondaryie><link linkend="link-censuslookup">searching for a
+   knot/link across the census databases (&gui;)</link></secondaryie>
+  <secondaryie><link linkend="man-censuslookup">searching for a
+   knot/link across the census databases (command line)</link></secondaryie>
   <secondaryie><link linkend="tri-censuslookup">searching for a
    triangulation across the census databases (&gui;)</link></secondaryie>
   <secondaryie><link linkend="man-censuslookup">searching for a
