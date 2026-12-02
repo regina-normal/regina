@@ -160,7 +160,11 @@ NormalSurfaces::NormalSurfaces(const NormalSurfaces& src,
                 // surface has a compressing disc, then the complement of the
                 // double cover has the same compressing disc, and this surface
                 // can happily be tossed away.
-                if (! s.cutAlong().hasSimpleCompressingDisc())
+                //
+                // Note that hasSimpleCompressingDisc() will already simplify
+                // the cut-open triangulation, so there is no need for us to
+                // do it when calling cutAlong().
+                if (! s.cutAlong(false).hasSimpleCompressingDisc())
                     surfaces_.push_back(s);
             }
             break;

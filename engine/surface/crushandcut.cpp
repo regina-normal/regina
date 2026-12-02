@@ -1154,14 +1154,14 @@ namespace {
 // Implementation of cutAlong()
 // ------------------------------------------------------------------------
 
-Triangulation<3> NormalSurface::cutAlong() const {
+Triangulation<3> NormalSurface::cutAlong(bool simplify) const {
     if (! normal()) {
         // The implementation of cutAlong() only knows how to handle
         // triangles and quadrilaterals.
         // By calling removeOcts() first, we will be able to use our
         // triangle-quadrilateral implementation and still end up with
         // the correct resulting 3-manifold(s).
-        return removeOcts().cutAlong();
+        return removeOcts().cutAlong(simplify);
     }
 
     Triangulation<3> ans;
@@ -1212,6 +1212,8 @@ Triangulation<3> NormalSurface::cutAlong() const {
     for (auto& s : sets)
         delete s;
 
+    if (simplify)
+        ans.simplify();
     return ans;
 }
 
@@ -1321,7 +1323,8 @@ bool NormalSurface::isCompressingDisc(bool knownConnected) const {
     // Now cut along the disc, and see if we get an extra sphere as a
     // result.  If not, the disc boundary is non-trivial and so the disc
     // is compressing.
-    Triangulation<3> cut = cutAlong();
+    // TODO: There are faster ways to test for non-trivial boundary.
+    Triangulation<3> cut = cutAlong(false);
 
     if (cut.countBoundaryComponents() ==
             triangulation().countBoundaryComponents()) {
@@ -1544,10 +1547,8 @@ bool NormalSurface::isIncompressible() const {
 
     // Time for the heavy machinery.
     Triangulation<3> cut = cutAlong();
-    cut.simplify();
 
     Triangulation<3>* side[2] { nullptr, nullptr };
-
     int which = 0;
     for (auto& comp : cut.triangulateComponents()) {
         if (comp.hasBoundaryTriangles()) {

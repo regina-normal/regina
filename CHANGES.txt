@@ -602,6 +602,9 @@ Version 8.0  [ TODO ]
             - Real boundary is no longer stored in Regina data files (since
               this property is fast to compute).
         Class NormalSurface:
+            - Routine cutAlong() now simplifies the resulting triangulation by
+              default.  You can prevent this if needed via the new optional
+              boolean argument.
             - Routines components(), disjoint(), isCompressingDisc(),
               isIncompressible() and isOrientable() now throw an exception
               if the underlying algorithms encounter an impossible memory

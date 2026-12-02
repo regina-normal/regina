@@ -1500,6 +1500,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * now handle octagons, including cases with multiple octagons in the
          * same tetrahedron and/or octagons in multiple tetrahedra.
          *
+         * As of Regina 8.0, calling `cutAlong()` will now simplify the
+         * resulting triangulation.  You can prevent this by calling
+         * `cutAlong(false)`.
+         *
          * This operation does _not_ preserve orientation.  That is,
          * even if the original triangulation is oriented, there are no
          * guarantees regarding the orientation of the tetrahedra in the
@@ -1517,9 +1521,8 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \warning The number of tetrahedra in the new triangulation is
          * proportional to the number of normal _discs_ in this surface.
          * If your surface has large normal coordinates, then the resulting
-         * triangulation could be enormous.  You _will_ want to simplify the
-         * resulting triangulation.  In extreme cases, this routine could even
-         * throw an exception (see below).
+         * triangulation could be enormous.  In extreme cases, this routine
+         * could even throw an exception (see below).
          *
          * \pre This normal surface is compact and embedded.
          *
@@ -1530,9 +1533,13 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * algorithm has encountered a normal surface with some coordinate
          * at least `2^64`.
          *
+         * \param simplify indicates whether the resulting triangulation should
+         * be simplified.  The default value (`true`) is highly recommended
+         * unless you have a good reason to leave the triangulation in its
+         * (often much larger) unsimplified form.
          * \return the resulting cut-open triangulation.
          */
-        Triangulation<3> cutAlong() const;
+        Triangulation<3> cutAlong(bool simplify = true) const;
 
         /**
          * Crushes this surface to a point in the underlying triangulation

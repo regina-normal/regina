@@ -147,7 +147,8 @@ void addNormalSurface(pybind11::module_& m, pybind11::module_& internal) {
             "knownConnected"_a = false, rdoc::isCompressingDisc)
         .def("isIncompressible", &NormalSurface::isIncompressible,
             rdoc::isIncompressible)
-        .def("cutAlong", &NormalSurface::cutAlong, rdoc::cutAlong)
+        .def("cutAlong", &NormalSurface::cutAlong,
+            "simplify"_a = true, rdoc::cutAlong)
         .def("crush", &NormalSurface::crush, rdoc::crush)
         .def("removeOcts", &NormalSurface::removeOcts, rdoc::removeOcts)
         .def("normal", &NormalSurface::normal, rdoc::normal)

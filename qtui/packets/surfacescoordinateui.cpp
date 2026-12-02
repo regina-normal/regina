@@ -726,7 +726,6 @@ void SurfacesCoordinateUI::cutAlong() {
     try {
         auto ans = regina::make_packet(toCutAlong.cutAlong(),
             "Cut #" + std::to_string(whichSurface));
-        ans->simplify();
         surfaces->append(ans);
         enclosingPane->getMainWindow()->packetView(*ans, true, true);
     } catch (const regina::UnsolvedCase&) {
