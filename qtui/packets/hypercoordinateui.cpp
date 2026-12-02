@@ -129,9 +129,12 @@ QVariant HyperModel::data(const QModelIndex& index, int role) const {
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 2)) {
             if (! s.isCompact()) {
                 return tr("Non-compact");
-            } else if (s.hasRealBoundary())
-                return tr("Real");
-            else
+            } else if (s.hasRealBoundary()) {
+                if (surfaces_->isEmbeddedOnly()) {
+                    return s.countBoundaries().stringValue().c_str();
+                } else
+                    return tr("Real");
+            } else
                 return QString(QChar(0x2014 /* emdash */));
         } else if ((surfaces_->isEmbeddedOnly() && index.column() == 6) ||
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 3)) {
