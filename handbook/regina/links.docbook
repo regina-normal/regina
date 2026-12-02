@@ -723,10 +723,10 @@
   <sect2 id="link-polynomials">
    <title>Polynomial Invariants</title>
    <para>
-    On the <guilabel>Polynomials</guilabel> tab, you can view
-    several polynomial invariants of the link and of the link diagram.
+    On the <guilabel>Polynomials</guilabel> tab, you can view several
+    polynomial invariants of the link and of the link diagram.
     Which polynomials you see will depend upon whether your link diagram is
-    classical or virtual.
+    classical or virtual, and whether it is a knot or a multiple-component link.
    </para>
    <para>
     <inlinemediaobject>
@@ -799,6 +799,24 @@
        <para>
         &regina; can compute &homflypt; polynomials for link diagrams
         with any number of components.
+       </para>
+      </glossdef>
+     </glossentry>
+     <glossentry>
+      <glossterm><guilabel>Theta</guilabel> (classical only)</glossterm>
+      <glossdef>
+       <para>
+        This is &theta;, the more powerful part of the &ldquo;fast, strong,
+        topologically meaningful and fun&rdquo; knot invariant by
+        Bar-Natan and van&nbsp;der&nbsp;Veen
+        <xref linkend="bib-bar-natan-theta"/>.
+        Technically the full invariant of Bar-Natan and van der Veen is the
+        pair (&Delta;, &theta;), where &Delta; is the Alexander polynomial
+        as discussed above.
+       </para>
+       <para>
+        &regina; will only compute &theta; for knots
+        (not multiple-component links).
        </para>
       </glossdef>
      </glossentry>

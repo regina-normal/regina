@@ -129,6 +129,11 @@
  </indexentry>
 
  <indexentry>
+  <primaryie><link linkend="link-polynomials">Alexander
+   polynomial</link></primaryie>
+ </indexentry>
+
+ <indexentry>
   <primaryie>almost normal surfaces</primaryie>
   <seeie>See: normal surfaces</seeie>
  </indexentry>
@@ -2125,6 +2130,11 @@
 
  <indexentry>
   <primaryie><link linkend="packet-text">text packets</link></primaryie>
+ </indexentry>
+
+ <indexentry>
+  <primaryie><link linkend="link-polynomials">theta
+   polynomial (Bar-Natan &amp; van der Veen)</link></primaryie>
  </indexentry>
 
  <indexentry>

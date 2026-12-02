@@ -27,6 +27,21 @@
   <date>2011</date>
  </biblioentry>
 
+ <biblioentry id="bib-bar-natan-theta">
+  <abbrev>BV25</abbrev>
+  <authorgroup><author>
+   <firstname>Dror</firstname>
+   <surname>Bar-Natan</surname>
+  </author><author>
+   <firstname>Roland</firstname>
+   <surname>van der Veen</surname>
+  </author></authorgroup>
+  <title>A fast, strong, topologically meaningful and fun knot invariant</title>
+  <edition>Preprint</edition>
+  <issuenum>arXiv:2509.18456</issuenum>
+  <date>September 2025</date>
+ </biblioentry>
+
  <biblioentry id="bib-budney-emb11">
   <abbrev>BB22</abbrev>
   <authorgroup>
