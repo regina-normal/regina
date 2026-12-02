@@ -1317,6 +1317,7 @@
   <secondaryie><link linkend="link-flip">orienting</link></secondaryie>
   <secondaryie><link linkend="link-new-cables">parallel cables,
    building</link></secondaryie>
+  <secondaryie><link linkend="link-new-parity">parity projection</link></secondaryie>
   <secondaryie><link linkend="link-new-code">planar diagram code,
    recreating from</link></secondaryie>
   <secondaryie><link linkend="link-codes">planar diagram code,
@@ -1617,6 +1618,10 @@
 
  <indexentry>
   <primaryie><link linkend="link-new-cables">parallel cables</link></primaryie>
+ </indexentry>
+
+ <indexentry>
+  <primaryie><link linkend="link-new-parity">parity projection</link></primaryie>
  </indexentry>
 
  <indexentry>

@@ -561,6 +561,76 @@
     <replaceable>L</replaceable> in the packet tree.
    </para></tip>
   </sect2>
+
+  <sect2 id="link-new-parity">
+   <title>Parity Projection</title>
+   <para>
+    &regina; can build the parity projection of a virtual knot
+    <replaceable>K</replaceable> modulo a given base
+    <replaceable>b</replaceable>.
+   </para>
+   <para>
+    In short, parity projection makes a copy of <replaceable>K</replaceable>
+    but discards all crossings whose chord index is non-zero
+    modulo&nbsp;<replaceable>b</replaceable> (we also allow
+    <replaceable>b</replaceable>&nbsp;=&nbsp;0, where we discard all
+    crossings whose chord index is non-zero).  Discarding a crossing
+    <replaceable>c</replaceable> is
+    the same operation as
+    <link linkend="link-make-virtual">making <replaceable>c</replaceable>
+    virtual</link>:
+    the incoming and outgoing upper strands of <replaceable>c</replaceable>
+    will be merged into one, and the incoming and outgoing lower strands
+    of <replaceable>c</replaceable> will be merged into one.
+   </para>
+   <para>
+    Parity projection is only interesting for virtual knots, since for
+    classical knots every crossing has chord index zero (and so this operation
+    simply returns a copy of <replaceable>K</replaceable>).
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="newlink-parity"/>
+     </imageobject>
+    </inlinemediaobject>
+   </para>
+   <para>
+    To build a parity projection:
+   </para>
+   <itemizedlist>
+    <listitem><para>
+     Select <replaceable>K</replaceable> in the <guilabel>Source</guilabel>
+     drop-down box.  This should be some knot that you already have
+     in your data file.
+     Note that &regina; can only build parity projections of knots, not
+     multiple-component links.
+    </para></listitem>
+    <listitem><para>
+     Enter the modular base <replaceable>b</replaceable>, which should be a
+     non-negative integer.  You should not choose
+     <replaceable>b</replaceable>&nbsp;=&nbsp;1, since parity projection
+     modulo&nbsp;1 has no effect.
+     A common base is <replaceable>b</replaceable>&nbsp;=&nbsp;2, which keeps
+     all even crossings and discards all odd crossings (where
+     <firstterm>even</firstterm> and <firstterm>odd</firstterm> have the same
+     meaning as in the
+     <link linkend="link-virtual-properties">odd writhe</link>).
+    </para></listitem>
+   </itemizedlist>
+   <tip><para>
+    If you already have the source knot <replaceable>K</replaceable> open for
+    viewing, another way to build a parity projection of
+    <replaceable>K</replaceable> is to select
+    <menuchoice>
+     <guimenu>Knot&nbsp;/&nbsp;Link</guimenu>
+     <guimenuitem>Build Parity Projection&hellip;</guimenuitem>
+    </menuchoice>
+    from the menu.
+    The parity projection will be added as a new knot directly beneath
+    <replaceable>K</replaceable> in the packet tree.
+   </para></tip>
+  </sect2>
  </sect1>
 
  <sect1 id="link-analysis">
@@ -1612,7 +1682,7 @@
        <firstterm>splicing</firstterm> a crossing.
       </para></glossdef>
      </glossentry>
-     <glossentry>
+     <glossentry id="link-make-virtual">
       <glossterm><guilabel>Making a crossing virtual</guilabel></glossterm>
       <glossdef><para>
        If you are familiar with virtual link diagrams, this converts a

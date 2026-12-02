@@ -254,11 +254,11 @@
    parameterised families of knots and links,
    or construction of ready-made examples.
    You can also create new links from old, such as through composition,
-   Whitehead doubles, and parallel cables.
+   Whitehead doubles, parallel cables, and parity projection.
   </para>
   <para>
    &regina; computes several link invariants including the Alexander,
-   Jones, &homflypt;, arrow and affine index polynomials,
+   Jones, &homflypt;, theta, arrow and affine index polynomials,
    and the link group and extended link group.
    It allows you to build and study the
    underlying 4-valent graph and its tree decompositions, offers tools
