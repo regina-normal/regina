@@ -734,7 +734,7 @@ class View_Triangulation3_vertices(pybind11_builtins.pybind11_object)
  |  ----------------------------------------------------------------------
  |  Methods inherited from pybind11_builtins.pybind11_object:
  |
- |  __new__(*args, **kwargs) from pybind11_builtins.pybind11_type
+ |  __new__(*args, **kwargs) class method of pybind11_builtins.pybind11_object
  |      Create and return a new object.  See help(type) for accurate signature.
 
 Help on class DivisionByZero in module regina.engine:
