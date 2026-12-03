@@ -2295,8 +2295,6 @@
 		050EC0002E04D38A006755ED /* exception.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = exception.h; sourceTree = "<group>"; };
 		050EC0012E04D39F006755ED /* basic_sub.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic_sub.cpp; sourceTree = "<group>"; };
 		050EC0022E04D39F006755ED /* basic_sub.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = basic_sub.out; sourceTree = "<group>"; };
-		050EC0032E04D3BB006755ED /* docstrings.out.v2 */ = {isa = PBXFileReference; lastKnownFileType = text; path = docstrings.out.v2; sourceTree = "<group>"; };
-		050EC0042E04D3BB006755ED /* docstrings.out.v3 */ = {isa = PBXFileReference; lastKnownFileType = text; path = docstrings.out.v3; sourceTree = "<group>"; };
 		050EC0052E04D3CF006755ED /* testsub.in */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = testsub.in; sourceTree = "<group>"; };
 		050F5CDD1B9BAAAA00C1F681 /* engine.so */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; includeInIndex = 0; path = engine.so; sourceTree = BUILT_PRODUCTS_DIR; };
 		050F5D011B9BAB9C00C1F681 /* CMakeLists.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
@@ -3918,6 +3916,7 @@
 		05B7FF8525AC22AA003BAF5C /* input.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = input.cpp; sourceTree = "<group>"; };
 		05B7FF8625AC22AA003BAF5C /* face_lattice.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = face_lattice.cpp; sourceTree = "<group>"; };
 		05B7FF8725AC22AA003BAF5C /* nmz_nauty.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = nmz_nauty.cpp; sourceTree = "<group>"; };
+		05B8276530C21C5000AF3EB4 /* docstrings.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = docstrings.out; sourceTree = "<group>"; };
 		05B9EC1A18245F2100DCACF3 /* euler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = euler.cpp; sourceTree = "<group>"; };
 		05BDA5562CB64CCD006F4738 /* binomial.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = binomial.h; sourceTree = "<group>"; };
 		05BDA5572CB64CCD006F4738 /* binomial.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = binomial.cpp; sourceTree = "<group>"; };
@@ -4000,8 +3999,6 @@
 		05CAE60C27429B19007C93F3 /* id.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = id.test; sourceTree = "<group>"; };
 		05CAE60D27429B19007C93F3 /* enumerate.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = enumerate.out; sourceTree = "<group>"; };
 		05CAE60E27429B19007C93F3 /* sets.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = sets.test; sourceTree = "<group>"; };
-		05CAE60F2743F1ED007C93F3 /* discs.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = discs.out; sourceTree = "<group>"; };
-		05CAE6102743F1ED007C93F3 /* discs.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = discs.test; sourceTree = "<group>"; };
 		05CAE6112743F207007C93F3 /* qitmask.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = qitmask.cpp; sourceTree = "<group>"; };
 		05CAE6122743F207007C93F3 /* bitmanip.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = bitmanip.cpp; sourceTree = "<group>"; };
 		05CAE617274470DF007C93F3 /* sort.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = sort.out; sourceTree = "<group>"; };
@@ -5387,11 +5384,8 @@
 				05A0251E25D48E500091372D /* constructors.out */,
 				05A0251D25D48E500091372D /* constructors.test */,
 				050F5D861B9BAB9C00C1F681 /* cube.orb */,
-				05CAE60F2743F1ED007C93F3 /* discs.out */,
-				05CAE6102743F1ED007C93F3 /* discs.test */,
 				05098B0628FECBD8005E4716 /* docstrings.filter */,
-				050EC0032E04D3BB006755ED /* docstrings.out.v2 */,
-				050EC0042E04D3BB006755ED /* docstrings.out.v3 */,
+				05B8276530C21C5000AF3EB4 /* docstrings.out */,
 				05098A6928F24D3C005E4716 /* docstrings.test */,
 				05E6297C2FBDF57000AE1B84 /* docstrings_all.cpp */,
 				050F5D871B9BAB9C00C1F681 /* dodec.orb */,
