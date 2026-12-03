@@ -53,7 +53,7 @@ while (<>) {
     (not $silent) and
         ($_ eq ' |  Methods inherited from builtins.BaseException:') and
         $silent = 'exc';
-    $silent eq 'enum' and /^ \|      / and $silent eq 'enum+';
+    $silent eq 'enum' and /^ \|      / and $silent = 'enum+';
     $silent eq 'enum' and /^ \|$/ and $silent = undef;
 
     $silent or print "$_\n";
