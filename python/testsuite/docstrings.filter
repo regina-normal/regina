@@ -1,22 +1,37 @@
-#!/bin/sh
-set -e
+#!/usr/bin/perl
 
-# This filter adjusts the names of pybind11 local modules so that
-# they are independent of the C++ compiler that was used.
-#
-# It also makes tweaks to account for differences in help() output between
-# Python 3.6 vs 3.8 and above (I'm not sure which way Python 3.7 goes),
-# to account for the different ways that trailing whitespace is handled in
-# Python <= 3.11 vs >= 3.12, to account for the differerent ways that the
-# pybind11_object constructor is handled in Python <= 3.11 vs >= 3.12, and
-# to account for the different ways that class methods are introduced in
-# Python <= 3.13 vs >= 3.14.
-#
-# Note that BSD sed does not support \+, which is why we use \{1,\} instead.
-# BSD sed also seems to have issues with \s and \S, so we avoid them too.
+use strict;
 
-sed -e 's#\( \)__pybind11_module_local_\([a-zA-Z0-9_-]\{1,\}\) = .*\.\.\.#\1__pybind11_module_local__ = ...#' \
-    -e 's#\( \)Methods\( inherited from pybind11_builtins\.pybind11_object:\)$#\1Static methods\2#' \
-    -e 's#\(Help on \)method descriptor [a-zA-Z0-9_]\{1,\}\( in module\)#\1instancemethod\2#' \
-    -e 's# \{1,\}$##' \
-    -e 's# class method of pybind11_builtins\.pybind11_object# from pybind11_builtins\.pybind11_type#'
+# This is a perl script because we need to exclude the section on
+# "Methods inherited from builtins.BaseException" when printing the docstrings
+# for one of Regina's exception types.  This is because the output in that
+# section differs too much between platforms to be fixable by a line-by-line
+# tool such as sed.
+#
+# There are some other simpler line-by-line changes in here also, which are
+# documented where they happen.
+
+my $silent = 0;
+while (<>) {
+    # Trailing whitespace is handled differently in Python <= 3.11 vs >= 3.12:
+    s/\s+$//;
+
+    # The pybind11_object constructor is handled differently in Python <= 3.11
+    # vs >= 3.12:
+    s/^( |  )Methods( inherited from pybind11_builtins\.pybind11_object:)$/\1Static methods\2/;
+
+    # Class methods are introduced differently in Python <= 3.13 vs >= 3.14:
+    s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
+
+    # Detect when we enter the excluded BaseException block:
+    (not $silent) and
+        ($_ eq ' |  Methods inherited from builtins.BaseException:') and
+        $silent = 1;
+
+    $silent or print "$_\n";
+
+    # Detect when we exit the excluded BaseException block:
+    $silent and /^ \|  -+$/ and $silent = 0;
+}
+exit 0;
+

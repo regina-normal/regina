@@ -774,33 +774,6 @@ class DivisionByZero(NumericalError)
  |      Create and return a new object.  See help(type) for accurate signature.
  |
  |  ----------------------------------------------------------------------
- |  Methods inherited from builtins.BaseException:
- |
- |  __delattr__(self, name, /)
- |      Implement delattr(self, name).
- |
- |  __getattribute__(self, name, /)
- |      Return getattr(self, name).
- |
- |  __reduce__(...)
- |      Helper for pickle.
- |
- |  __repr__(self, /)
- |      Return repr(self).
- |
- |  __setattr__(self, name, value, /)
- |      Implement setattr(self, name, value).
- |
- |  __setstate__(...)
- |
- |  __str__(self, /)
- |      Return str(self).
- |
- |  with_traceback(...)
- |      Exception.with_traceback(tb) --
- |      set self.__traceback__ to tb and return self.
- |
- |  ----------------------------------------------------------------------
  |  Data descriptors inherited from builtins.BaseException:
  |
  |  __cause__
