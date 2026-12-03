@@ -40,7 +40,7 @@ while (<>) {
     # Make method inheritance headers look like pybind11 v2, because v2 does
     # not distinguish between static vs non-static and therefore we cannot
     # convert in the other direction:
-    s/^( \|  )Static methods inherited/\1Methods inherited/;
+    # s/^( \|  )Static methods inherited/\1Methods inherited/;
 
     # Likewise, make the headers on method docstrings look like pybind11 v2,
     # because the v3 output includes the method name but the v2 output does not,

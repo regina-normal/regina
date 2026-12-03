@@ -732,7 +732,7 @@ class View_Triangulation3_vertices(pybind11_builtins.pybind11_object)
  |  equalityType = <EqualityType.Disabled: 4>
  |
  |  ----------------------------------------------------------------------
- |  Methods inherited from pybind11_builtins.pybind11_object:
+ |  Static methods inherited from pybind11_builtins.pybind11_object:
  |
  |  __new__(*args, **kwargs) class method of pybind11_builtins.pybind11_object
  |      Create and return a new object.  See help(type) for accurate signature.
@@ -768,7 +768,7 @@ class DivisionByZero(NumericalError)
  |      Initialize self.  See help(type(self)) for accurate signature.
  |
  |  ----------------------------------------------------------------------
- |  Methods inherited from builtins.RuntimeError:
+ |  Static methods inherited from builtins.RuntimeError:
  |
  |  __new__(*args, **kwargs) class method of builtins.RuntimeError
  |      Create and return a new object.  See help(type) for accurate signature.
