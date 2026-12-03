@@ -37,6 +37,11 @@ while (<>) {
     s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
     s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
 
+    # Make method docstrings look like pybind11 v2, because the v3 output
+    # includes the method name but the v2 output does not (which means we
+    # cannot convert in the other direction):
+    s/^( \|  Help on )method descriptor [a-zA-Z0-9_]+ /\1instancemethod /;
+
     # The pybind11_object constructor looks a little different in
     # Python <= 3.13 vs >= 3.14 (here we change to the <= 3.13 format):
     # s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
