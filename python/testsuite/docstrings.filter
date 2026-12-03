@@ -2,36 +2,54 @@
 
 use strict;
 
-# This is a perl script because we need to exclude the section on
+# This uses perl primarily because we need to exclude the section on
 # "Methods inherited from builtins.BaseException" when printing the docstrings
-# for one of Regina's exception types.  This is because the output in that
-# section differs too much between platforms to be fixable by a line-by-line
-# tool such as sed.
+# for Regina's exception types.  This is because the output in that section
+# differs too much between platforms to be fixable by a line-by-line tool such
+# as sed.
 #
-# There are some other simpler line-by-line changes in here also, which are
-# documented where they happen.
+# Since we have the full power of perl at our disposal, we also use this
+# script to make pybind11 v2 docstrings look like pybind11 v3 docstrings
+# (which allows us to maintain just one output file).  Mostly this involves
+# (occasionally spicy) line-by-line substitutions.  However, we also remove
+# documentation for enum values from the v3 output because v2 does _not_
+# output those and they are therefore unrecoverable.
 
-my $silent = 0;
+sub commasToBars {
+    my $arg = shift;
+    $arg =~ s/, / | /g;
+    return $arg;
+}
+
+my $silent;
 while (<>) {
-    # Trailing whitespace is handled differently in Python <= 3.11 vs >= 3.12:
+    # Trailing whitespace is handled differently in pybind11 v2 vs pybind11 v3:
     s/\s+$//;
 
-    # The pybind11_object constructor is handled differently in Python <= 3.11
-    # vs >= 3.12:
-    s/^( |  )Methods( inherited from pybind11_builtins\.pybind11_object:)$/\1Static methods\2/;
+    # Changes in type names from pybind11 v2 to pybind11 v3:
+    s/: int([,) ])/: typing.SupportsInt\1/g;
+    s/: float([,) ])/: typing.SupportsFloat\1/g;
+    s/( -> )Iterator\[/\1collections\.abc\.Iterator\[/g;
+    s/( -> )(Union)\[((?:[^,]+, )*(?:[^,]+))\]/$1 . commasToBars($3)/ge;
 
-    # Class methods are introduced differently in Python <= 3.13 vs >= 3.14:
-    s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
+    # Other changes from pybind11 v2 to pybind11 v3:
+    s/^( \|  )Static methods inherited/\1Methods inherited/;
+    s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
+    s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
 
-    # Detect when we enter the excluded BaseException block:
+    # The pybind11_object constructor looks a little different in
+    # Python <= 3.13 vs >= 3.14 (here we change to the <= 3.13 format):
+    # s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
+
     (not $silent) and
         ($_ eq ' |  Methods inherited from builtins.BaseException:') and
-        $silent = 1;
+        $silent = 'exc';
+    $silent eq 'enum' and /^ \|$/ and $silent = undef;
 
     $silent or print "$_\n";
 
-    # Detect when we exit the excluded BaseException block:
-    $silent and /^ \|  -+$/ and $silent = 0;
+    (not $silent) and / = <.*: \d+>/ and $silent = 'enum';
+    $silent eq 'exc' and /^ \|  -+$/ and $silent = undef;
 }
 exit 0;
 
