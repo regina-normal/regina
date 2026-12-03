@@ -33,13 +33,17 @@ while (<>) {
     s/( -> )(Union)\[((?:[^,]+, )*(?:[^,]+))\]/$1 . commasToBars($3)/ge;
 
     # Other changes from pybind11 v2 to pybind11 v3:
-    s/^( \|  )Methods inherited/\1Static methods inherited/;
     s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
     s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
 
-    # Make method docstrings look like pybind11 v2, because the v3 output
-    # includes the method name but the v2 output does not (which means we
-    # cannot convert in the other direction):
+    # Make method inheritance headers look like pybind11 v2, because v2 does
+    # not distinguish between static vs non-static and therefore we cannot
+    # convert in the other direction:
+    s/^( \|  )Static methods inherited/\1Methods inherited/;
+
+    # Likewise, make the headers on method docstrings look like pybind11 v2,
+    # because the v3 output includes the method name but the v2 output does not,
+    # so again we cannot convert from v2 to v3:
     s/^(Help on )method descriptor [a-zA-Z0-9_]+ /\1instancemethod /;
 
     # The pybind11_object constructor looks a little different in
@@ -47,7 +51,7 @@ while (<>) {
     # s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
 
     (not $silent) and
-        ($_ eq ' |  Static methods inherited from builtins.BaseException:') and
+        ($_ eq ' |  Methods inherited from builtins.BaseException:') and
         $silent = 'exc';
 
     $silent or print "$_\n";
