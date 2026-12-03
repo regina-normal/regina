@@ -35,6 +35,7 @@ while (<>) {
     # Other changes from pybind11 v2 to pybind11 v3:
     s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
     s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
+    s/^(.*__new__.*)from pybind11_builtins\.pybind11_type/\1class method of pybind11_builtins\.pybind11_object/;
 
     # Make method inheritance headers look like pybind11 v2, because v2 does
     # not distinguish between static vs non-static and therefore we cannot
@@ -46,10 +47,7 @@ while (<>) {
     # so again we cannot convert from v2 to v3:
     s/^(Help on )method descriptor [a-zA-Z0-9_]+ /\1instancemethod /;
 
-    # The pybind11_object constructor looks a little different in
-    # Python <= 3.13 vs >= 3.14 (here we change to the <= 3.13 format):
-    # s/ class method of pybind11_builtins\.pybind11_object/ from pybind11_builtins\.pybind11_type/;
-
+    # Code that excludes entire documentation blocks:
     (not $silent) and
         ($_ eq ' |  Methods inherited from builtins.BaseException:') and
         $silent = 'exc';
