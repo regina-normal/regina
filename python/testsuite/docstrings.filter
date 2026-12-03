@@ -33,7 +33,7 @@ while (<>) {
     s/( -> )(Union)\[((?:[^,]+, )*(?:[^,]+))\]/$1 . commasToBars($3)/ge;
 
     # Other changes from pybind11 v2 to pybind11 v3:
-    s/^( \|  )Static methods inherited/\1Methods inherited/;
+    s/^( \|  )Methods inherited/\1Static methods inherited/;
     s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
     s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
 
