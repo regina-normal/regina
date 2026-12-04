@@ -42,11 +42,11 @@
 
 /* Define if we implement key-value stores using Tkrzw.
    Exactly one of these REGINA_KVSTORE_* macros should be defined. */
-/* #undef REGINA_KVSTORE_TKRZW */
+#define REGINA_KVSTORE_TKRZW
 
 /* Define if we implement key-value stores using Tokyo Cabinet.
    Exactly one of these REGINA_KVSTORE_* macros should be defined. */
-#define REGINA_KVSTORE_TOKYOCABINET
+/* #undef REGINA_KVSTORE_TOKYOCABINET */
 
 /* Define if we implement key-value stores using LMDB.
    Exactly one of these REGINA_KVSTORE_* macros should be defined. */
