@@ -364,10 +364,13 @@ class LightweightSequence {
             if (std::addressof(src) == this)
                 return *this;
 
-            size_ = src.size_;
-
-            delete[] data_;
-            data_ = new T[size_];
+            // If size_ is larger than needed, we just live with the wasted
+            // space because reallocation is expensive.
+            if (size_ < src.size_) {
+                size_ = src.size_;
+                delete[] data_;
+                data_ = new T[size_];
+            }
             std::copy(src.data_, src.data_ + size_, data_);
 
             return *this;
