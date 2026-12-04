@@ -48,7 +48,10 @@
 
 #include <iostream>
 #include <cstdlib>
-#if defined(REGINA_KVSTORE_TOKYOCABINET)
+#if defined(REGINA_KVSTORE_TKRZW)
+  #include <tkrzw_dbm_hash.h>
+  #include <ranges>
+#elif defined(REGINA_KVSTORE_TOKYOCABINET)
   #include <cstdint>
   #include <tcbdb.h>
   #include <tcutil.h>
@@ -72,7 +75,36 @@ void CensusDB::lookupKey(const std::string& sig, Action&& action) const {
     if (sig.empty())
         return; // no hits
 
-#if defined(REGINA_KVSTORE_TOKYOCABINET)
+#if defined(REGINA_KVSTORE_TKRZW)
+    tkrzw::HashDBM db;
+    auto status = db.Open(filename_, false /* writable */,
+        tkrzw::File::OPEN_NO_LOCK);
+    if (status != tkrzw::Status::SUCCESS) {
+        std::cerr << "ERROR: Could not open Tkrzw database: "
+            << filename_ << std::endl;
+        if (status.HasMessage())
+            std::cerr << "       -> " << status.GetMessage() << std::endl;
+        throw FileError("Could not open Tkrzw database");
+    }
+
+    std::string names;
+    status = db.Get(sig, std::addressof(names));
+    if (status == tkrzw::Status::SUCCESS) {
+        // This database backend insists on unique keys, so we pack together
+        // multiple values in a single tab-separated string.
+        for (auto name : std::views::split(names, '\t'))
+            action(CensusHit(std::string(name.begin(), name.end()), this));
+    } else if (status != tkrzw::Status::NOT_FOUND_ERROR) {
+        std::cerr << "ERROR: Could not query Tkrzw database: "
+            << filename_ << std::endl;
+        if (status.HasMessage())
+            std::cerr << "       -> " << status.GetMessage() << std::endl;
+        db.Close();
+        throw FileError("Could not open Tkrzw database");
+    }
+
+    db.Close();
+#elif defined(REGINA_KVSTORE_TOKYOCABINET)
     TCBDB* db = tcbdbnew();
     if (! tcbdbopen(db, filename_.c_str(), BDBOREADER | BDBONOLCK)) {
         std::cerr << "ERROR: Could not open Tokyo Cabinet database: "
