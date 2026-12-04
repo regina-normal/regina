@@ -1919,6 +1919,8 @@ class Matrix : public Output<Matrix<T>> {
                         "only be used for computing determinants, not adjugate "
                         "matrices");
             }
+            // Keep gcc happy, even though we should never reach this point:
+            throw ImpossibleScenario("Invalid algorithm argument");
         }
 
         /**
@@ -2809,6 +2811,8 @@ class Matrix : public Output<Matrix<T>> {
                 case SNFAlgorithm::Metrical:
                     return makeSmithMetrical();
             }
+            // Keep gcc happy, even though we should never reach this point:
+            throw ImpossibleScenario("Invalid algorithm argument");
         }
 
         /**

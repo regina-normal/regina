@@ -38,6 +38,7 @@
 #include "linkcreator.h"
 #include "packetfilter.h"
 #include "reginamain.h"
+#include "reginaprefset.h"
 #include "reginasupport.h"
 #include "choosers/packetchooser.h"
 
@@ -67,7 +68,8 @@ namespace {
         // --- separator ---
         LINK_TORUS = 3,
         LINK_WHITEHEAD_DOUBLE,
-        LINK_PARALLEL_CABLES
+        LINK_PARALLEL_CABLES,
+        LINK_PARITY_PROJECTION
     };
 
     /**
@@ -96,7 +98,7 @@ namespace {
      */
     const QRegularExpression reTorusParams(
         R"(^[^0-9\-]*(\d+)[^0-9\-]+(\d+)[^0-9\-]*$)");
-    const QRegularExpression reCables(R"(^\s*(\d+)\s*$)");
+    const QRegularExpression reDigits(R"(^\s*(\d+)\s*$)");
 }
 
 LinkCreator::LinkCreator(ReginaMain* mainWindow) {
@@ -261,7 +263,7 @@ LinkCreator::LinkCreator(ReginaMain* mainWindow) {
     label->setWhatsThis(expln);
     lineLayout->addWidget(label);
     nCables = new QLineEdit();
-    nCables->setValidator(new QRegularExpressionValidator(reCables));
+    nCables->setValidator(new QRegularExpressionValidator(reDigits));
     nCables->setWhatsThis(expln);
     lineLayout->addWidget(nCables, 1);
     subLayout->addSpacing(5);
@@ -278,6 +280,40 @@ LinkCreator::LinkCreator(ReginaMain* mainWindow) {
     framing->setCurrentIndex(0);
     framing->setWhatsThis(expln);
     lineLayout->addWidget(framing, 1);
+    subLayout->addStretch(); // avoids awkward stretching around labels
+    details->addWidget(area);
+
+    type->addItem(QObject::tr("Parity projection from…"));
+    area = new QWidget();
+    subLayout = new QVBoxLayout();
+    subLayout->setContentsMargins(0, 0, 0, 0);
+    area->setLayout(subLayout);
+    lineLayout = new QHBoxLayout();
+    subLayout->addLayout(lineLayout);
+    expln = QObject::tr("Select the source knot that you wish to build "
+        "a parity projection from.  "
+        "This must be a knot, not a multiple-component link.");
+    label = new QLabel(QObject::tr("Source:"));
+    label->setWhatsThis(expln);
+    lineLayout->addWidget(label);
+    parityProjectionFrom = new PacketChooser(mainWindow->getPacketTree(),
+        new SubclassFilter<regina::Link>(), PacketChooser::RootRole::Packet);
+    parityProjectionFrom->setWhatsThis(expln);
+    parityProjectionFrom->selectPacket(mainWindow->selectedPacket());
+    lineLayout->addWidget(parityProjectionFrom, 1);
+    subLayout->addSpacing(5);
+    lineLayout = new QHBoxLayout();
+    subLayout->addLayout(lineLayout);
+    expln = QObject::tr("Choose the modular base for the parity projection.  "
+        "This must be a non-negative integer.");
+    label = new QLabel(QObject::tr("Modular base:"));
+    label->setWhatsThis(expln);
+    lineLayout->addWidget(label);
+    modBase = new QLineEdit();
+    modBase->setText(QString::number(ReginaPrefSet::global().linkParityBase));
+    modBase->setValidator(new QRegularExpressionValidator(reDigits));
+    modBase->setWhatsThis(expln);
+    lineLayout->addWidget(modBase, 1);
     subLayout->addStretch(); // avoids awkward stretching around labels
     details->addWidget(area);
 
@@ -400,7 +436,7 @@ std::shared_ptr<regina::Packet> LinkCreator::createPacket(
         }
         auto& from = regina::static_packet_cast<Link>(*fromPacket);
 
-        auto match = reCables.match(nCables->text());
+        auto match = reDigits.match(nCables->text());
         if (! match.hasMatch()) {
             ReginaSupport::sorry(parentWidget,
                 QObject::tr("Please enter a positive integer number of "
@@ -444,6 +480,63 @@ std::shared_ptr<regina::Packet> LinkCreator::createPacket(
             label << n << "-cabled " << fromPacket->label();
 
         return regina::make_packet(from.parallel(n, f), label.str());
+    } else if (typeId == LINK_PARITY_PROJECTION) {
+        // Note: There are two ways to create parity projections.
+        // This packet creator code should be kept in sync with the code that
+        // manages "Build Parity Projection..." from the Knot/Link menu.
+        auto fromPacket = parityProjectionFrom->selectedPacket();
+        if (! fromPacket) {
+            ReginaSupport::info(parentWidget, QObject::tr(
+                "Please select a source knot to build a "
+                "parity projection from."));
+            return nullptr;
+        }
+        auto& from = regina::static_packet_cast<Link>(*fromPacket);
+        // Technically the empty link is allowed here.. if they want it they
+        // can have it. *shrug*
+        if (from.countComponents() > 1) {
+            ReginaSupport::info(ui,
+                QObject::tr("The source link has multiple components."),
+                QObject::tr("I can only build parity projections of a knot, "
+                    "not a multiple-component link."));
+            return nullptr;
+        }
+
+        auto match = reDigits.match(modBase->text());
+        if (! match.hasMatch()) {
+            ReginaSupport::sorry(parentWidget,
+                QObject::tr("Please enter a non-negative integer "
+                    "modular base."),
+                QObject::tr("If you are not sure what to use, try 2."));
+            return nullptr;
+        }
+
+        int n = match.captured(1).toInt();
+        if (n == 1) {
+            ReginaSupport::sorry(parentWidget,
+                QObject::tr("Parity projection modulo 1 has no effect.  "
+                    "Please try a different modular base."),
+                QObject::tr("If you are not sure what to use, try 2."));
+            return nullptr;
+        }
+
+        // Remember our modular base for next time.
+        ReginaPrefSet::global().linkParityBase = n;
+
+        auto proj = from.parityProjection(n);
+
+        // For now we don't display any special messages if proj is the same as
+        // the original link, or if proj has no crossings at all.
+
+        std::ostringstream label;
+        if (n == 0)
+            label << "Total parity projection";
+        else
+            label << "Parity projection mod " << n;
+        if (! fromPacket->label().empty())
+            label << " of " << fromPacket->label();
+
+        return regina::make_packet(std::move(proj), label.str());
     }
 
     ReginaSupport::info(parentWidget,

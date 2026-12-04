@@ -168,12 +168,6 @@ dump(SurfaceFilterCombination())
 f = SurfaceFilterProperties(); f.setEulerChars([0,1]); f.setOrientability(True)
 dump(f)
 
-t = Example3.poincare()
-st = NormalSurfaces(t, NormalCoords.Quad)
-dt = DiscSetSurface(st.surface(0))
-dump(dt)
-dump(dt.tetDiscs(0))
-
 # ----------------------------------------------------------------------
 # link/
 # ----------------------------------------------------------------------

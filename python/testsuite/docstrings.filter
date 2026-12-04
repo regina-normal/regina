@@ -1,22 +1,64 @@
-#!/bin/sh
-set -e
+#!/usr/bin/perl
 
-# This filter adjusts the names of pybind11 local modules so that
-# they are independent of the C++ compiler that was used.
-#
-# It also makes tweaks to account for differences in help() output between
-# Python 3.6 vs 3.8 and above (I'm not sure which way Python 3.7 goes),
-# to account for the different ways that trailing whitespace is handled in
-# Python <= 3.11 vs >= 3.12, to account for the differerent ways that the
-# pybind11_object constructor is handled in Python <= 3.11 vs >= 3.12, and
-# to account for the different ways that class methods are introduced in
-# Python <= 3.13 vs >= 3.14.
-#
-# Note that BSD sed does not support \+, which is why we use \{1,\} instead.
-# BSD sed also seems to have issues with \s and \S, so we avoid them too.
+use strict;
 
-sed -e 's#\( \)__pybind11_module_local_\([a-zA-Z0-9_-]\{1,\}\) = .*\.\.\.#\1__pybind11_module_local__ = ...#' \
-    -e 's#\( \)Methods\( inherited from pybind11_builtins\.pybind11_object:\)$#\1Static methods\2#' \
-    -e 's#\(Help on \)method descriptor [a-zA-Z0-9_]\{1,\}\( in module\)#\1instancemethod\2#' \
-    -e 's# \{1,\}$##' \
-    -e 's# class method of pybind11_builtins\.pybind11_object# from pybind11_builtins\.pybind11_type#'
+# This uses perl primarily because we need to exclude sections on methods
+# inherited from core exception types when printing the docstrings for
+# Regina's own exception types.  This is because the output in those sections
+# differs too much between platforms and python versions to be fixable by a
+# line-by-line tool such as sed.
+#
+# Since we have the full power of perl at our disposal, we also use this
+# script to make pybind11 v2 docstrings look like pybind11 v3 docstrings
+# (which allows us to maintain just one output file).  Mostly this involves
+# (occasionally spicy) line-by-line substitutions.  However, we also remove
+# documentation for enum values from the v3 output because v2 does _not_
+# output those and they are therefore unrecoverable.
+
+sub commasToBars {
+    my $arg = shift;
+    $arg =~ s/, / | /g;
+    return $arg;
+}
+
+my $silent;
+while (<>) {
+    # Remove all trailing whitespace, since trailing whitespace is handled
+    # differently in pybind11 v2 vs pybind11 v3:
+    s/\s+$//;
+
+    # The following lines appear in data descriptors for exceptions in
+    # Python <= 3.13, but are gone in Python >= 3.14:
+    /^ \|      exception (cause|context)$/ and next;
+
+    # Changes in type names from pybind11 v2 to pybind11 v3:
+    s/: int([,) ])/: typing.SupportsInt\1/g;
+    s/: float([,) ])/: typing.SupportsFloat\1/g;
+    s/( -> )Iterator\[/\1collections\.abc\.Iterator\[/g;
+    s/( -> )(Union)\[((?:[^,]+, )*(?:[^,]+))\]/$1 . commasToBars($3)/ge;
+
+    # Other changes from pybind11 v2 to pybind11 v3:
+    s/^( \|\s+list of weak references to the object) \(if defined\)$/\1/;
+    s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
+    s/^(.*__new__.*)from pybind11_builtins\.pybind11_type/\1class method of pybind11_builtins\.pybind11_object/;
+
+    # Make the headers on method docstrings look like pybind11 v2, because the
+    # v3 output includes the method name but the v2 output does not, which
+    # means we cannot convert from v2 to v3:
+    s/^(Help on )method descriptor [a-zA-Z0-9_]+ /\1instancemethod /;
+
+    # Code that excludes entire documentation blocks:
+    (not $silent) and
+        /^ \|  Methods inherited from builtins\.(BaseException|RuntimeError):$/
+        and $silent = 'exc';
+    $silent eq 'enum' and /^ \|      / and $silent = 'enum+';
+    $silent eq 'enum' and /^ \|$/ and $silent = undef;
+
+    $silent or print "$_\n";
+
+    (not $silent) and / = <.*: \d+>/ and $silent = 'enum';
+    $silent eq 'exc' and /^ \|  -+$/ and $silent = undef;
+    $silent eq 'enum+' and /^ \|$/ and $silent = undef;
+}
+exit 0;
+
