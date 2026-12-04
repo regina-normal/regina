@@ -1207,7 +1207,11 @@ class FacetPairing :
             VoidCallback<Action, const FacetPairing&,
                 typename FacetPairing::IsoList, Args...>
         static void findAllPairings(size_t nSimplices, BoolSet boundary,
-            int nBdryFacets, Action&& action, Args&&... args);
+            int nBdryFacets, Action&& action, Args&&... args) {
+            FacetPairing<dim> pairing(nSimplices);
+            pairing.enumerateInternal(boundary, nBdryFacets,
+                std::forward<Action>(action), std::forward<Args>(args)...);
+        }
 
     private:
         /**
@@ -1698,20 +1702,6 @@ inline typename FacetPairing<dim>::IsoList
     IsoList list;
     isCanonicalInternal(std::addressof(list));
     return list;
-}
-
-template <int dim> requires (supportedDim(dim))
-template <typename Action, typename... Args>
-requires
-    VoidCallback<Action, const FacetPairing<dim>&, Args...> ||
-    VoidCallback<Action, const FacetPairing<dim>&,
-        typename FacetPairing<dim>::IsoList, Args...>
-inline void FacetPairing<dim>::findAllPairings(size_t nSimplices,
-        BoolSet boundary, int nBdryFacets,
-        Action&& action, Args&&... args) {
-    FacetPairing<dim> pairing(nSimplices);
-    pairing.enumerateInternal(boundary, nBdryFacets,
-        std::forward<Action>(action), std::forward<Args>(args)...);
 }
 
 } // namespace regina
