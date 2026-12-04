@@ -121,6 +121,14 @@ class SurfaceFilter : public Packet {
          *
          * The default implementation simply returns \c true.
          *
+         * \exception UnsolvedCase It was not possible to test whether the
+         * given surface passes this filter.  Such situations should be rare,
+         * and where they _could_ arise they are described in the class notes
+         * for the relevant SurfaceFilter subclass.  See for example
+         * SurfaceFilterProperties, whose accept() function could throw an
+         * exception if it needs to filter on orientability but the given
+         * surface has normal coordinates that are too large to test this.
+         *
          * \param surface the normal surface under investigation.
          * \return \c true if and only if the given surface is accepted
          * by this filter.
@@ -166,6 +174,9 @@ class SurfaceFilter : public Packet {
  * If there are no immediate child filters, a normal surface will be
  * accepted if this is an \a and filter and rejected if this is an \a or
  * filter.
+ *
+ * The only situation in which `SurfaceFilterCombination::accept()` could
+ * throw an exception is if one or more child filters throws an exception.
  *
  * Like all packet types, this class does not support C++ move semantics
  * since this would interfere with the structure of the packet tree.
@@ -283,6 +294,12 @@ void swap(SurfaceFilterCombination& a, SurfaceFilterCombination& b);
  * required to be both orientable and compact, and say that orientability
  * cannot be determined.  Then the surface will be accepted solely on the
  * basis of whether or not it is compact.
+ *
+ * The only situation in which `SurfaceFilterProperties::accept()` could
+ * throw an exception is if it is filtering on orientability but it is unable
+ * to test whether the given surface is orientable, due to the surface having
+ * extremely large normal coordinates.  See NormalSurface::isOrientable() for
+ * further details.
  *
  * Like all packet types, this class does not support C++ move semantics
  * since this would interfere with the structure of the packet tree.

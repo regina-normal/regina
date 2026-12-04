@@ -137,6 +137,7 @@ void HyperCoordinateChooser::insertAllViewers(NormalHypersurfaces*) {
     insertSystem(HyperCoords::Standard);
     insertSystem(HyperCoords::Prism);
     insertSystem(HyperCoords::Edge);
+    insertSystem(HyperCoords::Arc);
 }
 
 void HyperCoordinateChooser::setCurrentSystem(HyperCoords newSystem) {

@@ -51,7 +51,7 @@ NormalHypersurface::NormalHypersurface(
 
 LargeInteger NormalHypersurface::edgeWeight(size_t edgeIndex) const {
     // Find a pentachoron next to the edge in question.
-    const EdgeEmbedding<4>& emb = triangulation_->edge(edgeIndex)->front();
+    const auto& emb = triangulation_->edge(edgeIndex)->front();
     const size_t pentPos = enc_.block() * emb.pentachoron()->index();
     int start = emb.vertices()[0];
     int end = emb.vertices()[1];
@@ -60,14 +60,30 @@ LargeInteger NormalHypersurface::edgeWeight(size_t edgeIndex) const {
     // Tetrahedra:
     LargeInteger ans = vector_[pentPos + start] + vector_[pentPos + end];
     // Prisms:
-    int e = Edge<4>::edgeNumber[start][end];
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 2; i < 5; ++i) {
         ans += vector_[pentPos + 5 +
-            Edge<4>::edgeNumber[start][Triangle<4>::triangleVertex[e][i]]];
+            Edge<4>::edgeNumber[start][emb.vertices()[i]]];
         ans += vector_[pentPos + 5 +
-            Edge<4>::edgeNumber[end][Triangle<4>::triangleVertex[e][i]]];
+            Edge<4>::edgeNumber[end][emb.vertices()[i]]];
     }
     return ans;
+}
+
+LargeInteger NormalHypersurface::arcs(size_t triIndex, int triVertex) const {
+    // Find a pentachoron next to the triangle in question.
+    const auto& emb = triangulation_->triangle(triIndex)-> front();
+    const size_t pentPos = enc_.block() * emb.pentachoron()->index();
+    int vertex = emb.vertices()[triVertex];
+
+    // Add up the pieces meeting that triangle in that required arc.
+    return
+        // Tetrahedra:
+        vector_[pentPos + vertex] +
+        // Prisms:
+        vector_[pentPos + 5 + Edge<4>::edgeNumber[vertex][emb.vertices()[3]]] +
+        vector_[pentPos + 5 + Edge<4>::edgeNumber[vertex][emb.vertices()[4]]] +
+        vector_[pentPos + 5 + Triangle<4>::triangleNumber
+            [vertex][emb.vertices()[3]][emb.vertices()[4]]];
 }
 
 bool NormalHypersurface::isCompact() const {
@@ -144,8 +160,6 @@ void NormalHypersurface::writeXMLData(std::ostream& out, FileFormat format,
     }
 
     // Write properties.
-    if (realBoundary_.has_value())
-        out << "\n\t" << xmlValueTag("realbdry", *realBoundary_);
     if (compact_.has_value())
         out << "\n\t" << xmlValueTag("compact", *compact_);
 
@@ -248,8 +262,12 @@ bool NormalHypersurface::locallyCompatible(const NormalHypersurface& other)
 }
 
 void NormalHypersurface::calculateRealBoundary() const {
+    // Precondition: boundaries_ currently holds no value.
+    // This means that, if we do detect boundary, it is safe to set boundaries_
+    // to -1 (indicating the presence of real boundary but an unknown number of
+    // boundary components).
     if (triangulation_->isClosed()) {
-        realBoundary_ = false;
+        boundaries_ = 0;
         return;
     }
 
@@ -264,7 +282,7 @@ void NormalHypersurface::calculateRealBoundary() const {
             // Check for piece types with boundary
             for (int type = 0; type < 10; type++) {
                 if (prisms(index, type) > 0) {
-                    realBoundary_ = true;
+                    boundaries_ = -1;
                     return;
                 }
             }
@@ -276,25 +294,22 @@ void NormalHypersurface::calculateRealBoundary() const {
                         if (facet == type)
                             continue;
                         if (! pent->adjacentPentachoron(facet)) {
-                            realBoundary_ = true;
+                            boundaries_ = -1;
                             return;
                         }
                     }
                 }
         }
     }
-    realBoundary_ = false;
+    boundaries_ = 0;
 }
 
 void NormalHypersurface::calculateFromTriangulation() const {
+    // Note: the call to triangulate() could throw an UnsolvedCase exception.
     Triangulation<3> me = triangulate();
 
     orientable_ = me.isOrientable();
-    connected_ = me.isConnected();
     H1_ = me.homology();
-
-    twoSided_ = (((*this) * 2).triangulate().countComponents() ==
-        2 * me.countComponents());
 }
 
 NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)
@@ -302,18 +317,21 @@ NormalHypersurface NormalHypersurface::operator * (const LargeInteger& coeff)
     NormalHypersurface ans(triangulation_, enc_, vector_ * coeff);
 
     if (coeff == 0) {
+        ans.components_ = 0;
+        ans.boundaries_ = 0;
         ans.orientable_ = true;
         ans.twoSided_ = true;
-        ans.connected_ = true;
-        ans.realBoundary_ = false;
         ans.compact_ = true;
         ans.H1_ = {};
         ans.linkOf_ = 0; /* need to recompute */
     } else {
         // Deduce some basic properties.
-        ans.realBoundary_ = realBoundary_;
         ans.compact_ = compact_;
         ans.linkOf_ = linkOf_;
+
+        // For some properties we can deduce partial information.
+        if (boundaries_.has_value())
+            ans.boundaries_ = (*boundaries_ == 0 ? 0 : -1);
 
         // And some other properties are best left recalculated.
     }
@@ -327,23 +345,27 @@ NormalHypersurface& NormalHypersurface::operator *= (
 
     // Update properties of the hypersurface where necessary:
     if (coeff == 0) {
+        components_ = 0;
+        boundaries_ = 0;
         orientable_ = true;
         twoSided_ = true;
-        connected_ = true;
-        realBoundary_ = false;
         compact_ = true;
         H1_ = {};
         linkOf_ = 0; /* need to recompute */
     } else {
         // Some properties might change, and we will leave them to be
         // recomputed:
+        components_.reset();
         orientable_.reset();
         twoSided_.reset();
-        connected_.reset();
         H1_.reset();
 
+        // For some properties we can preserve partial information.
+        if (boundaries_.has_value() && *boundaries_ > 0)
+            boundaries_ = -1;
+
         // All other properties are preserved:
-        // - realBoundary_, compact_, linkOf_
+        // - compact_, linkOf_
     }
 
     return *this;
@@ -354,13 +376,17 @@ LargeInteger NormalHypersurface::scaleDown() {
 
     // Some properties might change, and we will leave them to be
     // recomputed:
+    components_.reset();
     orientable_.reset();
     twoSided_.reset();
-    connected_.reset();
     H1_.reset();
 
+    // For some properties we can preserve partial information.
+    if (boundaries_.has_value() && *boundaries_ > 0)
+        boundaries_ = -1;
+
     // All other properties are preserved:
-    // - realBoundary_, compact_, linkOf_
+    // - compact_, linkOf_
 
     return ans;
 }

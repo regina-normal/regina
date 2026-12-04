@@ -133,9 +133,9 @@ NormalSurfaces::NormalSurfaces(const NormalSurfaces& src,
                     }
             break;
         case NormalTransform::FilterDisjoint:
+            // Note: the calls to disjoint() could throw an UnsolvedCase
+            // exception.
             {
-                // Note: the calls to isConnected() and disjoint() could throw
-                // an UnsolvedCase exception.
                 std::vector<const NormalSurface*> interesting;
                 for (const NormalSurface& s : src.surfaces_)
                     if ((! s.isEmpty()) && s.isCompact() && s.isConnected())
@@ -149,6 +149,8 @@ NormalSurfaces::NormalSurfaces(const NormalSurfaces& src,
             }
             break;
         case NormalTransform::FilterIncompressible:
+            // Note: the calls to cutAlong() could throw an UnsolvedCase
+            // exception.
             for (const NormalSurface& s : src.surfaces_) {
                 if (s.isVertexLinking() || s.isThinEdgeLink().first)
                     continue;
@@ -158,7 +160,11 @@ NormalSurfaces::NormalSurfaces(const NormalSurfaces& src,
                 // surface has a compressing disc, then the complement of the
                 // double cover has the same compressing disc, and this surface
                 // can happily be tossed away.
-                if (! s.cutAlong().hasSimpleCompressingDisc())
+                //
+                // Note that hasSimpleCompressingDisc() will already simplify
+                // the cut-open triangulation, so there is no need for us to
+                // do it when calling cutAlong().
+                if (! s.cutAlong(false).hasSimpleCompressingDisc())
                     surfaces_.push_back(s);
             }
             break;
@@ -177,6 +183,8 @@ NormalSurfaces::NormalSurfaces(const NormalSurfaces& src,
                 NormalList::Custom,
             src.algorithm_ | NormalAlg::Custom,
             src.triangulation_) {
+    // Note that the calls to filter.accept() could throw an UnsolvedCase
+    // exception.
     for (const NormalSurface& s : src.surfaces_)
         if (filter.accept(s))
             surfaces_.push_back(s);

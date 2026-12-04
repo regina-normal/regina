@@ -223,18 +223,6 @@ s2 = SFSAlt.altSet(sfsDisc)
 cmp('SFSAlt', s1[0], s2[0])
 cmp('SFSAlt', s1[0], s1[1])
 
-t = Example3.poincare()
-st = NormalSurfaces(t, NormalCoords.Quad)
-dt = DiscSetSurface(st.surface(0))
-u = Example3.s2xs1()
-su = NormalSurfaces(u, NormalCoords.Quad)
-du = DiscSetSurface(su.surface(0))
-cmp('DiscSetTet', du.tetDiscs(0), du.tetDiscs(1)) # should be equal
-cmp('DiscSetTet', dt.tetDiscs(0), dt.tetDiscs(1)) # should be different
-cmp('DiscSetSurface', dt, DiscSetSurface(st.surface(0)))
-cmp('DiscSetSurface', dt, DiscSetSurface(st.surface(1)))
-cmp('DiscSetSurface', dt, du)
-
 t1 = TreeDecomposition(ExampleLink.conway())
 t2 = TreeDecomposition(ExampleLink.conway())
 cmp('TreeDecomposition', t1, t2)

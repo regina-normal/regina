@@ -2,17 +2,16 @@
 
 # Files to compile
 SET ( FILES
-  boundaries.cpp
   components.cpp
   crushandcut.cpp
   csv.cpp
-  disc.cpp
   enumerator.cpp
   links.cpp
   matching.cpp
   normalsurface.cpp
   normalsurfaces.cpp
   surfacefilter.cpp
+  orbitcounting.cpp
   orientable.cpp
   quadtostd.cpp
   stdtoquad.cpp

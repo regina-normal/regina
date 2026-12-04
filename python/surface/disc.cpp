@@ -38,9 +38,6 @@
 using namespace pybind11::literals;
 
 using regina::DiscSpec;
-using regina::DiscSetTet;
-using regina::DiscSetSurface;
-using regina::DiscSpecIterator;
 
 void addDisc(pybind11::module_& m) {
     RDOC_SCOPE_BEGIN(DiscSpec)
@@ -62,74 +59,6 @@ void addDisc(pybind11::module_& m) {
         rdoc::numberDiscsAwayFromVertex);
     m.def("discOrientationFollowsEdge", regina::discOrientationFollowsEdge,
         rdoc::discOrientationFollowsEdge);
-
-    RDOC_SCOPE_SWITCH(DiscSetTet)
-
-    auto t = pybind11::class_<DiscSetTet>(m, "DiscSetTet", rdoc::__class)
-        .def(pybind11::init<const regina::NormalSurface&, size_t>(),
-            rdoc::__init)
-        .def(pybind11::init<size_t, size_t, size_t, size_t,
-            size_t, size_t, size_t, size_t, size_t, size_t>(),
-            "tri0"_a, "tri1"_a, "tri2"_a, "tri3"_a,
-            "quad0"_a, "quad1"_a, "quad2"_a,
-            "oct0"_a = 0, "oct1"_a = 0, "oct2"_a = 0,
-            rdoc::__init_2)
-        .def(pybind11::init<const DiscSetTet&>(), rdoc::__copy)
-        .def("nDiscs", &DiscSetTet::nDiscs, rdoc::nDiscs)
-        .def("arcFromDisc", &DiscSetTet::arcFromDisc, rdoc::arcFromDisc)
-        .def("discFromArc", &DiscSetTet::discFromArc, rdoc::discFromArc)
-    ;
-    regina::python::add_output_custom(t, [](const DiscSetTet& d,
-            std::ostream& s) {
-        s << '(';
-        for (int i = 0; i < 10; ++i)
-            s << ' ' << d.nDiscs(i);
-        s << " )";
-    });
-    regina::python::add_eq_operators(t, rdoc::__eq);
-
-    RDOC_SCOPE_SWITCH(DiscSetSurfaceDataImpl)
-
-    auto s = pybind11::class_<DiscSetSurface>(m, "DiscSetSurface",
-            rdoc::__class)
-        .def(pybind11::init<const regina::NormalSurface&>(), rdoc::__init)
-        .def(pybind11::init<const DiscSetSurface&>(), rdoc::__copy)
-        .def("swap", &DiscSetSurface::swap, rdoc::swap)
-        .def("nTets", &DiscSetSurface::nTets, rdoc::nTets)
-        .def("nDiscs", &DiscSetSurface::nDiscs, rdoc::nDiscs)
-        .def("tetDiscs", &DiscSetSurface::tetDiscs,
-            pybind11::return_value_policy::reference_internal, rdoc::tetDiscs)
-        .def("adjacentDisc", &DiscSetSurface::adjacentDisc, rdoc::adjacentDisc)
-        .def("__iter__", [](const DiscSetSurface& d) {
-            return DiscSpecIterator(d);
-        }, pybind11::keep_alive<0, 1>(), // iterator keeps disc set alive
-            rdoc::__iter__)
-    ;
-    regina::python::add_output_custom(s, [](const DiscSetSurface& d,
-            std::ostream& s) {
-        s << '(';
-        for (size_t i = 0; i < d.nTets(); ++i) {
-            if (i > 0)
-                s << " |";
-            for (int j = 0; j < 10; ++j)
-                s << ' ' << d.nDiscs(i, j);
-        }
-        s << " )";
-    });
-    regina::python::add_eq_operators(s, rdoc::__eq);
-    regina::python::add_global_swap<DiscSetSurface, rdoc>(m);
-
-    RDOC_SCOPE_SWITCH(DiscSpecIterator)
-
-    auto it = pybind11::class_<DiscSpecIterator<DiscSetTet>>(
-            m, "DiscSpecIterator", rdoc::__class)
-        .def("__next__", [](DiscSpecIterator<DiscSetTet>& it) {
-            if (! it.done())
-                return *it++;
-            else
-                throw pybind11::stop_iteration();
-        }, rdoc::__next__);
-    regina::python::add_eq_operators(it, rdoc::__eq);
 
     RDOC_SCOPE_END
 }

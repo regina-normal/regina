@@ -92,9 +92,7 @@ XMLElementReader* XMLNormalHypersurfaceReader::startSubElement(
         return new XMLElementReader();
 
     try {
-        if (subTagName == "realbdry") {
-            surface_->realBoundary_ = parse<bool>(props.lookup("value"));
-        } else if (subTagName == "compact") {
+        if (subTagName == "compact") {
             surface_->compact_ = parse<bool>(props.lookup("value"));
         }
     } catch (const InvalidArgument&) {

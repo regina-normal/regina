@@ -60,12 +60,14 @@ void HyperModel::rebuild(regina::HyperCoords coordSystem) {
 }
 
 void HyperModel::rebuildUnicode() {
-    // Only the homology column and/or the edge weight headers need change here.
+    // Only the homology column and the edge weight / triangle arc headers
+    // need change here.
     if (surfaces_->isEmbeddedOnly())
         emit dataChanged(index(0, 2, QModelIndex()),
             index(surfaces_->size() - 1, 2, QModelIndex()));
 
-    if (coordSystem_ == regina::HyperCoords::Edge)
+    if (coordSystem_ == regina::HyperCoords::Edge ||
+            coordSystem_ == regina::HyperCoords::Arc)
         emit headerDataChanged(Qt::Horizontal, propertyColCount(),
             columnCount(QModelIndex()) - 1);
 }
@@ -96,10 +98,14 @@ QVariant HyperModel::data(const QModelIndex& index, int role) const {
         else if (surfaces_->isEmbeddedOnly() && index.column() == 2) {
             if (! s.isCompact())
                 return QVariant();
-            if (ReginaPrefSet::global().displayUnicode)
-                return s.homology().utf8().c_str();
-            else
-                return s.homology().str().c_str();
+            try {
+                if (ReginaPrefSet::global().displayUnicode)
+                    return s.homology().utf8().c_str();
+                else
+                    return s.homology().str().c_str();
+            } catch (const regina::UnsolvedCase&) {
+                return OVERFLOW_RESULT;
+            }
         } else if (surfaces_->isEmbeddedOnly() && index.column() == 3) {
             if (! s.isCompact())
                 return QVariant();
@@ -125,9 +131,12 @@ QVariant HyperModel::data(const QModelIndex& index, int role) const {
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 2)) {
             if (! s.isCompact()) {
                 return tr("Non-compact");
-            } else if (s.hasRealBoundary())
-                return tr("Real");
-            else
+            } else if (s.hasRealBoundary()) {
+                if (surfaces_->isEmbeddedOnly()) {
+                    return s.countBoundaries().stringValue().c_str();
+                } else
+                    return tr("Real");
+            } else
                 return QString(QChar(0x2014 /* emdash */));
         } else if ((surfaces_->isEmbeddedOnly() && index.column() == 6) ||
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 3)) {
@@ -291,10 +300,15 @@ QVariant HyperModel::headerData(int section, Qt::Orientation orientation,
             return Coordinates::columnName(coordSystem_, section - propCols,
                 surfaces_->triangulation());
     } else if (role == Qt::ForegroundRole) {
-        if (coordSystem_ == regina::HyperCoords::Edge)
+        if (coordSystem_ == regina::HyperCoords::Edge) {
             if (section >= propertyColCount() && surfaces_->triangulation().
                     edge(section - propertyColCount())->isBoundary())
                 return QColor(Qt::darkYellow);
+        } else if (coordSystem_ == regina::HyperCoords::Arc) {
+            if (section >= propertyColCount() && surfaces_->triangulation().
+                    triangle((section - propertyColCount()) / 3)->isBoundary())
+                return QColor(Qt::darkYellow);
+        }
         return QVariant();
     } else if (role == Qt::ToolTipRole) {
         int propertyCols = propertyColCount();
@@ -543,10 +557,18 @@ void HyperCoordinateUI::triangulate() {
     }
 
     // Go ahead and triangulate it.
-    auto ans = make_packet(use.triangulate(),
-        "Hypersurface #" + std::to_string(whichSurface));
-    surfaces->append(ans);
-    enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    try {
+        auto ans = make_packet(use.triangulate(),
+            "Hypersurface #" + std::to_string(whichSurface));
+        surfaces->append(ans);
+        enclosingPane->getMainWindow()->packetView(*ans, true, true);
+    } catch (const regina::UnsolvedCase&) {
+        ReginaSupport::warn(ui,
+            QObject::tr("This hypersurface is too large to triangulate."),
+            QObject::tr("Its normal coordinates are so enormous that "
+                "attempting to triangulate it would create an impossible "
+                "memory requirement."));
+    }
 }
 
 void HyperCoordinateUI::updateActionStates() {

@@ -123,18 +123,20 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
         std::string name_;
             /**< An optional name associated with this hypersurface. */
 
+        mutable std::optional<Integer> components_;
+            /**< The number of connected components in this hypersurface.
+                 This is std::nullopt if it has not yet been computed. */
+        mutable std::optional<Integer> boundaries_;
+            /**< The number of disjoint boundary components of this
+                 hypersurface.
+                 This is std::nullopt if it has not yet been computed,
+                 and will be negative if we have the partial knowledge that
+                 there _are_ boundary components but we do not know how many. */
         mutable std::optional<bool> orientable_;
             /**< Is this hypersurface orientable?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> twoSided_;
             /**< Is this hypersurface two-sided?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> connected_;
-            /**< Is this hypersurface connected?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> realBoundary_;
-            /**< Does this hypersurface have real boundary (i.e. does it meet
-                 any boundary facets)?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> compact_;
             /**< Is this hypersurface compact (i.e., does it only
@@ -622,7 +624,7 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \param pentIndex the index in the triangulation of the
          * pentachoron in which the requested pieces reside;
-         * this should be between 0 and Triangulation<4>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<4>::size()-1` inclusive.
          * \param vertex the vertex of the given pentachoron around
          * which the requested pieces lie; this should be between 0
          * and 4 inclusive.
@@ -639,7 +641,7 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \param pentIndex the index in the triangulation of the
          * pentachoron in which the requested prisms reside;
-         * this should be between 0 and Triangulation<4>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<4>::size()-1` inclusive.
          * \param prismType specifies the edge of the given pentachoron that
          * this prism separates from the opposite triangle;
          * this should be between 0 and 9 inclusive.
@@ -652,11 +654,25 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          *
          * \param edgeIndex the index in the triangulation of the edge
          * in which we are interested; this should be between 0 and
-         * Triangulation<4>::countEdges()-1 inclusive.
+         * `Triangulation<4>::countEdges()-1` inclusive.
          * \return the number of times this normal hypersurface crosses the
          * given edge.
          */
         LargeInteger edgeWeight(size_t edgeIndex) const;
+        /**
+         * Returns the number of arcs in which this normal hypersurface
+         * intersects the given triangle in the given direction.
+         *
+         * \param triIndex the index in the triangulation of the triangle
+         * in which we are interested; this should be between 0 and
+         * `Triangulation<4>::countTriangles()-1` inclusive.
+         * \param triVertex the vertex of the triangle (0, 1 or 2) around
+         * which the arcs of intersection that we are interested in lie;
+         * only these arcs will be counted.
+         * \return the number of times this normal hypersurface intersect the
+         * given triangle with the given arc type.
+         */
+        LargeInteger arcs(size_t triIndex, int triVertex) const;
 
         /**
          * Returns the triangulation in which this normal hypersurface resides.
@@ -739,7 +755,7 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * finitely many pieces).
          *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
          * \return \c true if and only if this normal hypersurface is compact.
@@ -752,14 +768,22 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * orientable.
          *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
          * \pre This normal hypersurface is compact and embedded.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \warning This routine explicitly builds all of the normal pieces
+         * in this hypersurface.  If the normal coordinates are extremely large,
+         * this could lead to performance problems.  In extreme cases, this
+         * routine will throw an exception (see below).
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return \c true if this hypersurface is orientable, or \c false if
          * this hypersurface is non-orientable.
@@ -772,14 +796,16 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * two-sided.
          *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
-         * \pre This normal hypersurface is compact and embedded.
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal pieces.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \pre This normal hypersurface is compact and embedded.
          *
          * \return \c true if this hypersurface is two-sided, or \c false if
          * this hypersurface is one-sided.
@@ -792,14 +818,16 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * connected.
          *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
-         * \pre This normal hypersurface is compact and embedded.
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal pieces.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \pre This normal hypersurface is compact and embedded.
          *
          * \return \c true if this hypersurface is connected, or \c false if
          * this hypersurface is disconnected.
@@ -809,13 +837,53 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * Determines if this hypersurface has any real boundary, that is,
          * whether it meets any boundary tetrahedra of the triangulation.
          *
+         * For compact embedded hypersurfaces, this is equivalent to testing
+         * whether `countBoundaries() > 0` (but in some circumstances this
+         * routine can be considerably faster).
+         *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
          * \return \c true if and only if this hypersurface has real boundary.
          */
         bool hasRealBoundary() const;
+         /**
+         * Returns the number of connected components in this hypersurface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular hypersurface, subsequent calls return
+         * the answer immediately.
+         *
+         * The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+         * machinery, which makes it fast even in the presence of extremely
+         * large normal coordinates.  Specifically, the running time is
+         * logarithmic in the number of normal pieces.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         *
+         * \return the number of connected components.
+         */
+        Integer countComponents() const;
+        /**
+         * Returns the number of disjoint boundary components of this
+         * hypersurface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular hypersurface, subsequent calls return
+         * the answer immediately.
+         *
+         * The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+         * machinery, which makes it fast even in the presence of extremely
+         * large normal coordinates.  Specifically, the running time is
+         * logarithmic in the number of normal discs on the boundary of the
+         * triangulation.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         *
+         * \return the number of disjoint boundary components.
+         */
+        Integer countBoundaries() const;
         /**
          * Determines whether or not this hypersurface is vertex linking.
          * A _vertex linking_ hypersurface contains only tetrahedra.
@@ -1108,14 +1176,22 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * hypersurface meets an invalid edge).
          *
          * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
+         * been called for a particular hypersurface, subsequent calls return
          * the answer immediately.
          *
          * \pre This normal hypersurface is compact and embedded.
          *
-         * \warning This routine explicitly builds the normal pieces,
-         * and so may run out of memory if the normal coordinates
-         * are extremely large.
+         * \warning This routine explicitly builds all of the normal pieces
+         * in this hypersurface.  If the normal coordinates are extremely large,
+         * this could lead to performance problems.  In extreme cases, this
+         * routine will throw an exception (see below).
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return the first homology group.
          */
@@ -1126,15 +1202,25 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
          * hypersurface.
          *
          * The triangulation will be simplified via
-         * Triangulation<3>::simplify(), which means that the
+         * `Triangulation<3>::simplify()`, which means that the
          * tetrahedra of the final triangulation are not likely to
          * correspond to any particular tetrahedron/prism pieces of
          * this normal hypersurface.
          *
-         * \todo \prob Check for absurdly large numbers of pieces and
-         * return \c null accordingly.
+         * \warning The number of tetrahedra in the new triangulation is
+         * proportional to the number of normal _pieces_ in this hypersurface.
+         * If your hypersurface has large normal coordinates, then the resulting
+         * triangulation could be enormous.  In extreme cases, this routine
+         * could even throw an exception (see below).
          *
          * \pre This normal hypersurface is compact and embedded.
+         *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal hypersurface with some coordinate
+         * at least `2^64`.
          *
          * \return a triangulation of this normal hypersurface.
          */
@@ -1304,15 +1390,41 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
 
     private:
         /**
-         * Calculates whether this hypersurface has any real boundary and
-         * stores the result as a property.
+         * Calculates whether this hypersurface has any real boundary, and
+         * stores either 0 or -1 in the \a boundaries_ property as a result.
+         *
+         * \pre \a boundaries_ currently has no value.
          */
         void calculateRealBoundary() const;
         /**
          * Calculate and store all properties that we derive from the
          * 3-manifold triangulation of this hypersurface.
+         *
+         * \exception UnsolvedCase Some normal piece count does not fit into a
+         * standard C++ \c size_t.
          */
         void calculateFromTriangulation() const;
+        /**
+         * Computes the number of connected components and stores the
+         * result as a property.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         */
+        void calculateComponents() const;
+        /**
+         * Calculates whether this hypersurface is one-sided or two-sided and
+         * stores the result as a property.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         */
+        void calculateTwoSided() const;
+        /**
+         * Computes the number of disjoint boundary components and stores the
+         * result as a property.
+         *
+         * \pre This normal hypersurface is compact and embedded.
+         */
+        void calculateBoundaries() const;
 
         /**
          * Determines whether or not a positive rational multiple of this
@@ -1447,10 +1559,10 @@ inline void NormalHypersurface::swap(NormalHypersurface& other) noexcept {
     triangulation_.swap(other.triangulation_);
 
     name_.swap(other.name_);
+    components_.swap(other.components_);
+    boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
-    connected_.swap(other.connected_);
-    realBoundary_.swap(other.realBoundary_);
     compact_.swap(other.compact_);
     H1_.swap(other.H1_);
     std::swap(linkOf_, other.linkOf_);
@@ -1489,20 +1601,32 @@ inline bool NormalHypersurface::isOrientable() const {
 
 inline bool NormalHypersurface::isTwoSided() const {
     if (! twoSided_.has_value())
-        calculateFromTriangulation();
+        calculateTwoSided();
     return *twoSided_;
 }
 
 inline bool NormalHypersurface::isConnected() const {
-    if (! connected_.has_value())
-        calculateFromTriangulation();
-    return *connected_;
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_ <= 1;
 }
 
 inline bool NormalHypersurface::hasRealBoundary() const {
-    if (! realBoundary_.has_value())
+    if (! boundaries_.has_value())
         calculateRealBoundary();
-    return *realBoundary_;
+    return *boundaries_ != 0;
+}
+
+inline Integer NormalHypersurface::countComponents() const {
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_;
+}
+
+inline Integer NormalHypersurface::countBoundaries() const {
+    if ((! boundaries_.has_value()) || *boundaries_ < 0)
+        calculateBoundaries();
+    return *boundaries_;
 }
 
 inline const AbelianGroup& NormalHypersurface::homology() const {

@@ -160,7 +160,9 @@
        &regina; supports both <firstterm>first-generation</firstterm> signatures
        (from &regina;&nbsp;&le;&nbsp;7.x), and
        <firstterm>second-generation</firstterm> signatures (introduced in
-       &regina;&nbsp;8.0).  Second-generation signatures are shorter, and are
+       &regina;&nbsp;8.0, and sometimes known as
+       <firstterm>neosigs</firstterm>).
+       Second-generation signatures are shorter, and are
        recommended for use in new projects.
       </para>
       <para>
@@ -559,6 +561,76 @@
     <replaceable>L</replaceable> in the packet tree.
    </para></tip>
   </sect2>
+
+  <sect2 id="link-new-parity">
+   <title>Parity Projection</title>
+   <para>
+    &regina; can build the parity projection of a virtual knot
+    <replaceable>K</replaceable> modulo a given base
+    <replaceable>b</replaceable>.
+   </para>
+   <para>
+    In short, parity projection makes a copy of <replaceable>K</replaceable>
+    but discards all crossings whose chord index is non-zero
+    modulo&nbsp;<replaceable>b</replaceable> (we also allow
+    <replaceable>b</replaceable>&nbsp;=&nbsp;0, where we discard all
+    crossings whose chord index is non-zero).  Discarding a crossing
+    <replaceable>c</replaceable> is
+    the same operation as
+    <link linkend="link-make-virtual">making <replaceable>c</replaceable>
+    virtual</link>:
+    the incoming and outgoing upper strands of <replaceable>c</replaceable>
+    will be merged into one, and the incoming and outgoing lower strands
+    of <replaceable>c</replaceable> will be merged into one.
+   </para>
+   <para>
+    Parity projection is only interesting for virtual knots, since for
+    classical knots every crossing has chord index zero (and so this operation
+    simply returns a copy of <replaceable>K</replaceable>).
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="newlink-parity"/>
+     </imageobject>
+    </inlinemediaobject>
+   </para>
+   <para>
+    To build a parity projection:
+   </para>
+   <itemizedlist>
+    <listitem><para>
+     Select <replaceable>K</replaceable> in the <guilabel>Source</guilabel>
+     drop-down box.  This should be some knot that you already have
+     in your data file.
+     Note that &regina; can only build parity projections of knots, not
+     multiple-component links.
+    </para></listitem>
+    <listitem><para>
+     Enter the modular base <replaceable>b</replaceable>, which should be a
+     non-negative integer.  You should not choose
+     <replaceable>b</replaceable>&nbsp;=&nbsp;1, since parity projection
+     modulo&nbsp;1 has no effect.
+     A common base is <replaceable>b</replaceable>&nbsp;=&nbsp;2, which keeps
+     all even crossings and discards all odd crossings (where
+     <firstterm>even</firstterm> and <firstterm>odd</firstterm> have the same
+     meaning as in the
+     <link linkend="link-virtual-properties">odd writhe</link>).
+    </para></listitem>
+   </itemizedlist>
+   <tip><para>
+    If you already have the source knot <replaceable>K</replaceable> open for
+    viewing, another way to build a parity projection of
+    <replaceable>K</replaceable> is to select
+    <menuchoice>
+     <guimenu>Knot&nbsp;/&nbsp;Link</guimenu>
+     <guimenuitem>Build Parity Projection&hellip;</guimenuitem>
+    </menuchoice>
+    from the menu.
+    The parity projection will be added as a new knot directly beneath
+    <replaceable>K</replaceable> in the packet tree.
+   </para></tip>
+  </sect2>
  </sect1>
 
  <sect1 id="link-analysis">
@@ -723,10 +795,10 @@
   <sect2 id="link-polynomials">
    <title>Polynomial Invariants</title>
    <para>
-    On the <guilabel>Polynomials</guilabel> tab, you can view
-    several polynomial invariants of the link and of the link diagram.
+    On the <guilabel>Polynomials</guilabel> tab, you can view several
+    polynomial invariants of the link and of the link diagram.
     Which polynomials you see will depend upon whether your link diagram is
-    classical or virtual.
+    classical or virtual, and whether it is a knot or a multiple-component link.
    </para>
    <para>
     <inlinemediaobject>
@@ -799,6 +871,24 @@
        <para>
         &regina; can compute &homflypt; polynomials for link diagrams
         with any number of components.
+       </para>
+      </glossdef>
+     </glossentry>
+     <glossentry>
+      <glossterm><guilabel>Theta</guilabel> (classical only)</glossterm>
+      <glossdef>
+       <para>
+        This is &theta;, the more powerful part of the &ldquo;fast, strong,
+        topologically meaningful and fun&rdquo; knot invariant by
+        Bar-Natan and van&nbsp;der&nbsp;Veen
+        <xref linkend="bib-bar-natan-theta"/>.
+        Technically the full invariant of Bar-Natan and van der Veen is the
+        pair (&Delta;, &theta;), where &Delta; is the Alexander polynomial
+        as discussed above.
+       </para>
+       <para>
+        &regina; will only compute &theta; for knots
+        (not multiple-component links).
        </para>
       </glossdef>
      </glossentry>
@@ -1021,7 +1111,7 @@
   <sect2 id="link-codes">
    <title>Text Codes</title>
    <para>
-    The <guilabel>Text Codes</guilabel> tab allows you to export your
+    The <guilabel>Codes</guilabel> tab allows you to export your
     knot or link in several text-based formats. Simply select a format
     from the drop-down box (indicated in the screenshot below), and the
     corresponding text code will be shown in the box beneath.
@@ -1102,7 +1192,9 @@
         This will display both the <firstterm>first-generation</firstterm>
         signature (from &regina;&nbsp;&le;&nbsp;7.x), and the
         <firstterm>second-generation</firstterm> signature (introduced in
-        &regina;&nbsp;8.0).  Second-generation signatures are shorter, and are
+        &regina;&nbsp;8.0, sometimes known as the
+        <firstterm>neosig</firstterm>).
+        Second-generation signatures are shorter, and are
         recommended for use in new projects.
        </para>
        <para>
@@ -1218,6 +1310,33 @@
     a <link linkend="python-gui">&python; console</link> and call the
     function <userinput>Link::fromJenkins()</userinput> instead.
    </para>
+
+   <sect3 id="link-censuslookup">
+    <title>Census Lookup</title>
+    <para>
+     &regina; ships with several large census databases,
+     including some for classical and virtual knots.
+     &regina; will search for your link diagram across all of these databases
+     and display the results at the bottom of the <guilabel>Codes</guilabel>
+     tab.  &regina; will match link diagrams even if they have been relabelled,
+     reflected, rotated and/or reversed.
+    </para>
+    <para>
+     <inlinemediaobject>
+      <imageobject>
+       <imagedata multires="link-census"/>
+      </imageobject>
+     </inlinemediaobject>
+    </para>
+    <para>
+     Currently the databases that &regina; will search include:
+     classical prime knots (&le;&nbsp;16 crossings, &regina;'s tabulation);
+     and virtual knots (&le;&nbsp;6 crossings, both &regina;'s and Green's
+     tabulations).
+     Although the knot tables goes well beyond this, &regina; only ships
+     up to these crossing numbers due to space considerations.
+    </para>
+   </sect3>
   </sect2>
 
   <sect2 id="link-graphs">
@@ -1563,7 +1682,7 @@
        <firstterm>splicing</firstterm> a crossing.
       </para></glossdef>
      </glossentry>
-     <glossentry>
+     <glossentry id="link-make-virtual">
       <glossterm><guilabel>Making a crossing virtual</guilabel></glossterm>
       <glossdef><para>
        If you are familiar with virtual link diagrams, this converts a

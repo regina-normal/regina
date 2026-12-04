@@ -44,6 +44,7 @@ void addSigUtils(pybind11::module_& m);
 void addStringUtils(pybind11::module_& m);
 void addTightEncoding(pybind11::module_& m);
 void addTrieSet(pybind11::module_& m);
+void addUnionFind(pybind11::module_& m);
 void addXMLUtils(pybind11::module_& m);
 
 void addUtilitiesClasses(pybind11::module_& m) {
@@ -61,6 +62,7 @@ void addUtilitiesClasses(pybind11::module_& m) {
     addStringUtils(m);
     addTightEncoding(m);
     addTrieSet(m);
+    addUnionFind(m);
     addXMLUtils(m);
 }
 
