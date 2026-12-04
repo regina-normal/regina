@@ -2,11 +2,11 @@
 
 use strict;
 
-# This uses perl primarily because we need to exclude the section on
-# "Methods inherited from builtins.BaseException" when printing the docstrings
-# for Regina's exception types.  This is because the output in that section
-# differs too much between platforms to be fixable by a line-by-line tool such
-# as sed.
+# This uses perl primarily because we need to exclude sections on methods
+# inherited from core exception types when printing the docstrings for
+# Regina's own exception types.  This is because the output in those sections
+# differs too much between platforms and python versions to be fixable by a
+# line-by-line tool such as sed.
 #
 # Since we have the full power of perl at our disposal, we also use this
 # script to make pybind11 v2 docstrings look like pybind11 v3 docstrings
@@ -23,8 +23,13 @@ sub commasToBars {
 
 my $silent;
 while (<>) {
-    # Trailing whitespace is handled differently in pybind11 v2 vs pybind11 v3:
+    # Remove all trailing whitespace, since trailing whitespace is handled
+    # differently in pybind11 v2 vs pybind11 v3:
     s/\s+$//;
+
+    # The following lines appear in data descriptors for exceptions in
+    # Python <= 3.13, but are gone in Python >= 3.14:
+    /^ \|      exception (cause|context)$/ and next;
 
     # Changes in type names from pybind11 v2 to pybind11 v3:
     s/: int([,) ])/: typing.SupportsInt\1/g;
@@ -37,20 +42,15 @@ while (<>) {
     s/^(.*__new__.*)from builtins\.type$/\1class method of builtins.RuntimeError/;
     s/^(.*__new__.*)from pybind11_builtins\.pybind11_type/\1class method of pybind11_builtins\.pybind11_object/;
 
-    # Make method inheritance headers look like pybind11 v2, because v2 does
-    # not distinguish between static vs non-static and therefore we cannot
-    # convert in the other direction:
-    # s/^( \|  )Static methods inherited/\1Methods inherited/;
-
-    # Likewise, make the headers on method docstrings look like pybind11 v2,
-    # because the v3 output includes the method name but the v2 output does not,
-    # so again we cannot convert from v2 to v3:
+    # Make the headers on method docstrings look like pybind11 v2, because the
+    # v3 output includes the method name but the v2 output does not, which
+    # means we cannot convert from v2 to v3:
     s/^(Help on )method descriptor [a-zA-Z0-9_]+ /\1instancemethod /;
 
     # Code that excludes entire documentation blocks:
     (not $silent) and
-        ($_ eq ' |  Methods inherited from builtins.BaseException:') and
-        $silent = 'exc';
+        /^ \|  Methods inherited from builtins\.(BaseException|RuntimeError):$/
+        and $silent = 'exc';
     $silent eq 'enum' and /^ \|      / and $silent = 'enum+';
     $silent eq 'enum' and /^ \|$/ and $silent = undef;
 
