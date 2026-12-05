@@ -371,6 +371,37 @@ void NormalSurface::calculateSpunEulerChar() const {
     eulerChar_ = LargeInteger( ans.numerator() );
 }
 
+void NormalSurface::calculateSpunBoundaries() const {
+    Matrix<Integer> bdryIntersections;
+    try {
+        bdryIntersections = boundaryIntersectionsInternal();
+    } catch (const FailedPrecondition&) {
+        // Assuming the surface is indeed non-compact, the preconditions for
+        // boundaryIntersectionsInternal() are equivalent to the preconditions
+        // for countBoundaries(), so we can just rethrow.
+        throw;
+    } catch (const ReginaException&) {
+        // At present, regardless of whether this is SnapPeaIsNull or
+        // UnsolvedCase, countBoundaries() promises to throw its own
+        // UnsolvedCase.
+        throw UnsolvedCase("SnapPea failed to construct data needed to "
+                "count boundaries for spun-normal surface");
+    }
+
+    // Sum up the number of boundary curves contributed by each cusp.
+    Integer total = 0;
+    for (size_t r = 0; r < bdryIntersections.rows(); ++r) {
+        total += bdryIntersections.entry(r, 0).gcd(
+                bdryIntersections.entry(r, 1) );
+    }
+    try {
+        boundaries_ = total.safeValue<size_t>();
+    } catch (const IntegerOverflow&) {
+        throw UnsolvedCase(
+                "This spun-normal surface has too many boundary curves");
+    }
+}
+
 void NormalSurface::calculateRealBoundary() const {
     if (triangulation_->isClosed()) {
         realBoundary_ = false;
