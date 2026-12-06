@@ -1,7 +1,7 @@
 # CMake macros specific to Regina.
 #
 # Copyright (c) Ben Burton, 2012-2026
-# Licensed under the GNU General Public License, version 2 or later
+# Licensed under the GNU General Public License, version 3 or later
 #
 # As an exception, when this program is distributed through (i) the
 # App Store by Apple Inc.; (ii) the Mac App Store by Apple Inc.; or
