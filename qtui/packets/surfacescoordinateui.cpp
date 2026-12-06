@@ -187,7 +187,8 @@ QVariant SurfaceModel::data(const QModelIndex& index, int role) const {
                     // at least be able to display the total *number* of
                     // boundary curves in the cusps.
                     try {
-                        return tr("Spun: %1").arg( s.countBoundaries() );
+                        return tr("Spun: %1").arg(
+                                s.countBoundaries().stringValue().c_str() );
                     } catch (const regina::ReginaException&) {
                         return tr("Spun");
                     }
