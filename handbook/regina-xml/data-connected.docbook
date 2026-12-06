@@ -10,7 +10,7 @@
 
  <refnamediv>
   <refname>connected</refname>
-  <refpurpose>Is a normal surface connected?</refpurpose>
+  <refpurpose>No longer stored</refpurpose>
  </refnamediv>
 
  <refsynopsisdiv>
@@ -40,13 +40,16 @@ connected ::=</synopsis>
     </tbody>
    </tgroup>
   </informaltable>
+  <para>&eltrmver;8.0</para>
  </refsynopsisdiv>
 
  <refsect1>
   <title>Description</title>
+  &eltrmdetail;
   <para>
    A &xml-connected; element stores whether or not a normal surface is
-   connected.
+   connected.  It was removed in &regina;&nbsp;8.0 because connectivity is
+   now much faster to compute.
   </para>
 
   <refsect2>

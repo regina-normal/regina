@@ -7,6 +7,7 @@ SET ( FILES
   matching.cpp
   normalhypersurface.cpp
   normalhypersurfaces.cpp
+  orbitcounting.cpp
   tetrahedra.cpp
   triangulate.cpp
   )

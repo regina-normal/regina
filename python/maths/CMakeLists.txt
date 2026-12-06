@@ -10,6 +10,7 @@ SET ( FILES
   laurent3.cpp
   cyclotomic.cpp
   integer.cpp
+  interval.cpp
   matrix2.cpp
   matrix.cpp
   numbertheory.cpp

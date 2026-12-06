@@ -29,8 +29,7 @@
  **************************************************************************/
 
 /*! \file surface/disc.h
- *  \brief Deals with individual normal discs and sets of normal discs
- *  in a normal surface.
+ *  \brief Deals with sets of normal discs in a normal surface.
  */
 
 #ifndef __REGINA_DISC_H
@@ -38,8 +37,7 @@
 #define __REGINA_DISC_H
 #endif
 
-#include <cassert>
-#include <cstddef> // for nullptr_t
+#include <array>
 #include <iterator>
 #include "regina-core.h"
 #include "surface/normalsurface.h"
@@ -48,8 +46,6 @@
 ENSURE_ESSENTIAL_REGINA_HEADERS
 
 namespace regina {
-
-template <typename> class DiscSpecIterator;
 
 /**
  * Specifies a single normal or almost normal disc within a normal or
@@ -70,15 +66,18 @@ template <typename> class DiscSpecIterator;
  * - quadrilateral and octagonal discs are numbered outwards away from
  *   vertex 0 of the tetrahedron.
  *
- * A major limitation of DiscSpec is that, unlike the NormalSurface class,
- * it does _not_ use arbitrary precision integers: instead the number of discs
- * of each type within each tetrahedron is assumed to fit inside a native
- * \c size_t.  This is because the purpose of this class is to support
- * algorithms that iterate through all discs in a surface (e.g., naïve
- * orientability or two-sidedness testing, or triangulation of normal
- * hypersurfaces).  In such applications, if you have more discs than can fit
- * inside a \c size_t then your algorithm has no chance of finishing within
- * any practical time or memory bounds.
+ * A major limitation of DiscSpec is that, unlike the NormalSurface class, it
+ * does _not_ use arbitrary precision integers: instead the number of discs of
+ * each type within each tetrahedron is assumed to fit inside a native `size_t`.
+ * This is because the purpose of this class is to support algorithms that
+ * iterate through all discs in a surface (e.g., naïve orientability testing,
+ * or triangulation of normal hypersurfaces).  In such applications, if you
+ * have more discs than can fit inside a `size_t` then your algorithm has no
+ * chance of finishing within any practical time or memory bounds.
+ *
+ * This class is fully compatible with almost normal surfaces: any mention of
+ * "normal discs" or "normal surfaces" in the class documentation includes the
+ * almost normal case also.
  *
  * This class can only be used with _embedded_ normal surfaces.
  *
@@ -86,7 +85,7 @@ template <typename> class DiscSpecIterator;
  * with no need for any specialised move operations or swap functions.
  *
  * \pre The number of normal discs of a particular type in a particular
- * tetrahedron can be represented by a native \c size_t.
+ * tetrahedron can be represented by a native `size_t`.
  *
  * \ingroup surface
  */
@@ -138,7 +137,7 @@ struct DiscSpec {
      * Determines if this and the given disc specifier contain identical
      * information.
      *
-     * \return \c true if and only if this and the given disc specifier
+     * \return `true` if and only if this and the given disc specifier
      * contain identical information.
      */
     bool operator == (const DiscSpec&) const = default;
@@ -165,18 +164,24 @@ inline std::ostream& operator << (std::ostream& out, const DiscSpec& spec) {
  * Determines whether or not normal discs of the given type are
  * numbered away from the given vertex.
  *
+ * Octagonal almost normal discs are also supported by this routine.
+ *
  * \param discType the normal disc type under consideration; this
  * should be between 0 and 9 inclusive, as described by the DiscSpec
  * class notes.
  * \param vertex the vertex under consideration; this should be
  * between 0 and 3 inclusive.
- * \return \c true if normal discs of the given type are
- * numbered away from the given vertex, or \c false if they are
+ * \return `true` if normal discs of the given type are
+ * numbered away from the given vertex, or `false` if they are
  * numbered towards the given vertex.
  *
  * \ingroup surface
  */
-bool numberDiscsAwayFromVertex(int discType, int vertex);
+inline bool numberDiscsAwayFromVertex(int discType, int vertex) {
+    if (discType < 4)
+        return (vertex == discType);
+    return (vertex == 0 || vertex == quadPartner[(discType - 1) % 3][0]);
+}
 
 /**
  * Determines whether or not the natural boundary orientation of a normal
@@ -184,7 +189,10 @@ bool numberDiscsAwayFromVertex(int discType, int vertex);
  * Natural boundary orientation is defined by arrays regina::triDiscArcs,
  * regina::quadDiscArcs and regina::octDiscArcs.
  *
- * \pre The given normal arc lies on a normal disc of the given type.
+ * Octagonal almost normal discs are also supported by this routine.
+ *
+ * \pre The given normal arc lies on a normal or almost normal disc of the
+ * given type.
  *
  * \param discType the normal disc type under consideration; this should
  * be between 0 and 9 inclusive, as described by the DiscSpec class
@@ -197,175 +205,33 @@ bool numberDiscsAwayFromVertex(int discType, int vertex);
  *
  * \ingroup surface
  */
-bool discOrientationFollowsEdge(int discType, int vertex,
-        int edgeStart, int edgeEnd);
+inline bool discOrientationFollowsEdge(int discType, int vertex,
+        int edgeStart, int edgeEnd) {
+    // It is important that this implementation remains in sync with the
+    // orientation choices made in the hard-coded arrays triDiscArcs[],
+    // quadDiscArcs[], and octDiscArcs[].
+    bool even = Perm<4>(vertex, edgeStart, edgeEnd,
+        6 - vertex - edgeStart - edgeEnd).sign() > 0;
+
+    if (discType < 4) // tri disc
+        return even;
+
+    // Quad / oct discs (which both follow a similar logic):
+    if (discType < 7)
+        discType -= 4;
+    else
+        discType -= 7;
+    return even == (vertex == regina::quadDefn[discType][0] ||
+            vertex == regina::quadDefn[discType][1]);
+}
 
 /**
- * Represents a set of normal discs inside a single tetrahedron.
- * The numbers of discs of each type are stored in this structure, so
- * querying them is fast regardless of the underlying normal surface
- * coordinate system used.
+ * Stores data of type \c T for every normal or almost normal disc inside a
+ * single tetrahedron.
  *
- * This class can only be used with _embedded_ normal surfaces.
- *
- * These objects are small enough to pass by value and swap with std::swap(),
- * with no need for any specialised move operations or swap functions.
- *
- * \warning This class converts the number of normal discs of a given type from
- * LargeInteger to `size_t`.  If there are so many normal discs that this is
- * impossible, the class constructor will throw an exception.
- *
- * \ingroup surface
- */
-class DiscSetTet {
-    public:
-        /**
-         * A null type alias, for consistency with DiscSetTetData.
-         *
-         * This type alias is purely to help avoid compile errors in templated
-         * code.  Since the DiscSetTet class does not actually hold any data
-         * for each normal disc, this type alias should normally not be used.
-         */
-        using Data = std::nullptr_t;
-
-    protected:
-        size_t discs_[10];
-            /**< The number of discs of each type. */
-
-    public:
-        /**
-         * Creates a new set of normal discs corresponding to the discs
-         * of the given normal surface that lie within the given tetrahedron.
-         *
-         * \pre The given surface is embedded.
-         *
-         * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
-         *
-         * \param surface the normal surface whose discs we shall use.
-         * \param tetIndex the index in the triangulation of the
-         * tetrahedron that our discs must lie in; this must be between
-         * 0 and `tri.size()-1` inclusive, where `tri` is the triangulation
-         * containing the given normal surface.
-         */
-        DiscSetTet(const NormalSurface& surface, size_t tetIndex);
-        /**
-         * Creates a new set of normal discs where the number of discs of
-         * each type is explicitly given.
-         *
-         * \param tri0 the number of triangular discs surrounding vertex 0.
-         * \param tri1 the number of triangular discs surrounding vertex 1.
-         * \param tri2 the number of triangular discs surrounding vertex 2.
-         * \param tri3 the number of triangular discs surrounding vertex 3.
-         * \param quad0 the number of quadrilateral discs of type 0.
-         * \param quad1 the number of quadrilateral discs of type 1.
-         * \param quad2 the number of quadrilateral discs of type 2.
-         * \param oct0 the number of octahedral discs of type 0.
-         * \param oct1 the number of octahedral discs of type 1.
-         * \param oct2 the number of octahedral discs of type 2.
-         */
-        DiscSetTet(size_t tri0, size_t tri1, size_t tri2, size_t tri3,
-            size_t quad0, size_t quad1, size_t quad2,
-            size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0);
-
-        /**
-         * Creates a new copy of the given set of normal discs.
-         *
-         * \param src the disc set to copy.
-         */
-        DiscSetTet(const DiscSetTet& src) = default;
-
-        /**
-         * Sets this to be a copy of the given set of normal discs.
-         *
-         * \param src the disc set to copy.
-         * \return a reference to this disc set.
-         */
-        DiscSetTet& operator = (const DiscSetTet& src) = default;
-
-        /**
-         * Determines whether this and the given set have the same
-         * number of discs of each type.
-         *
-         * This routine does not consider whether the two underlying
-         * tetrahedra are the same; it merely compares the ten disc
-         * counts in each set.
-         *
-         * \return \c true if and only if both sets are the same, as
-         * described above.
-         */
-        bool operator == (const DiscSetTet& other) const;
-
-        /**
-         * Determines the number of discs of the given type inside this
-         * tetrahedron.
-         *
-         * \param type the disc type to examine; this should be between
-         * 0 and 9 inclusive.  Disc types are outlined in
-         * the DiscSpec class notes
-         * \return the number of discs of the given type inside this
-         * tetrahedron.
-         */
-        size_t nDiscs(int type) const;
-
-        /**
-         * Determines which normal arc of a given type on a given face
-         * of this tetrahedron corresponds to the given normal disc.
-         *
-         * \pre The given normal disc actually meets a
-         * normal arc of the given type on the given face.
-         *
-         * \param arcFace the face of this tetrahedron containing the
-         * normal arc (between 0 and 3 inclusive).
-         * \param arcVertex the vertex of this tetrahedron about which the
-         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
-         * \a arcVertex should not be the same.
-         * \param discType the disc type of the given normal disc;
-         * this should be between 0 and 9 inclusive, as described in the
-         * DiscSpec class notes.
-         * \param discNumber indicates which normal disc of the given disc
-         * type is referred to (between 0 and `nDiscs(discType)-1`
-         * inclusive).
-         * \return the number of the normal arc of the given type that belongs
-         * to the given normal disc.
-         * Arcs of a given type (where \a arcFace and \a arcVertex
-         * together define the arc type) are numbered starting at 0 from the
-         * tetrahedron vertex outwards.
-         */
-        size_t arcFromDisc(int arcFace, int arcVertex,
-            int discType, size_t discNumber) const;
-        /**
-         * Determines which normal disc in this tetrahedron meets 
-         * the given normal arc on the given face.
-         *
-         * \pre The given normal arc actually exists in the normal surface
-         * with which this \a DiscSetTet object was created.
-         *
-         * \param arcFace the face of this tetrahedron containing the
-         * normal arc (between 0 and 3 inclusive).
-         * \param arcVertex the vertex of this tetrahedron about which the
-         * normal arc runs (between 0 and 3 inclusive); \a arcFace and
-         * \a arcVertex should not be the same.
-         * \param arcNumber indicates which normal arc of the given type
-         * is referred to.
-         * Arcs of a given type (where \a arcFace and \a arcVertex
-         * together define the arc type) are numbered starting at 0 from the
-         * tetrahedron vertex outwards.
-         * \return a pair (\a discType, \a discNumber), where \a discType gives
-         * the disc type of the normal disc that meets the given normal arc
-         * (between 0 and 9 inclusive), and \a discNumber indicates which
-         * normal disc of the returned disc type (`discType`)
-         * meets the given normal arc (between 0 and `nDiscs(discType)-1`
-         * inclusive).
-         */
-        std::pair<int, size_t> discFromArc(int arcFace, int arcVertex,
-            size_t arcNumber) const;
-};
-
-/**
- * Stores data of type \c T for every normal disc inside a single
- * tetrahedron.
+ * This class is fully compatible with almost normal surfaces: any mention of
+ * "normal discs" or "normal surfaces" in the class documentation includes the
+ * almost normal case also.
  *
  * This class can only be used with _embedded_ normal surfaces.
  *
@@ -373,21 +239,20 @@ class DiscSetTet {
  * requirement.  It is designed to avoid deep copies wherever possible,
  * even when passing or returning objects by value.
  *
- * \warning This class converts the number of normal discs of a given type from
- * LargeInteger to `size_t`.  If there are so many normal discs that this is
- * impossible, the class constructor will throw an exception.
+ * \tparam T the type of data to store alongside each normal disc.
  *
- * \pre Type T has a default constructor and an
- * assignment operator.  That is, if \c a and \c b are of type T, then
- * \c a can be declared with no parameters and can then receive the
- * value of \c b using `a=b`.
+ * \warning The class constructor will allocate memory according to the number
+ * of normal discs.  If the normal coordinates are enormous then you may run
+ * out of memory, and if they are so large that they cannot even be converted
+ * to type `size_t` then the constructor will throw an IntegerOverflow
+ * exception.
  *
  * \nopython
  *
  * \ingroup surface
  */
-template <typename T>
-class DiscSetTetData : public DiscSetTet {
+template <std::semiregular T>
+class DiscSetTetData {
     public:
         /**
          * The type of data being stored alongside each normal disc.
@@ -395,20 +260,22 @@ class DiscSetTetData : public DiscSetTet {
         using Data = T;
 
     protected:
-        T* data_[10];
-            /**< Stores the data corresponding to each normal disc. */
+        std::array<FixedArray<T>, 10> data_;
+            /**< Stores the data for each disc: element `data_[i][j]` stores
+                 the data for the *i*th disc of the *j*th type. */
 
     public:
         /**
          * Creates a new disc set corresponding to the discs of the given
-         * normal surface that lie within the given tetrahedron.  The data for
-         * each disc will be initialised using its default constructor.
+         * normal surface that lie within the given tetrahedron.  The type \a T
+         * data for each disc will be initialised using the default constructor.
          *
          * \pre The given surface is embedded.
          *
          * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * so large that the number of discs of some type cannot fit into a
+         * native C++ `size_t`.  Note that in such a situation the necessary
+         * type \a T data cannot possibly fit within memory.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param tetIndex the index in the triangulation of the
@@ -417,42 +284,52 @@ class DiscSetTetData : public DiscSetTet {
          * triangulation containing the given normal surface.
          */
         DiscSetTetData(const NormalSurface& surface,
-                size_t tetIndex) : DiscSetTet(surface, tetIndex) {
-            for (int i=0; i<10; i++)
-                if (discs_[i])
-                    data_[i] = new T[discs_[i]];
-                else
-                    data_[i] = nullptr;
+                size_t tetIndex) {
+            // Note: These calls to safeValue() could throw an IntegerOverflow.
+            for (int i=0; i<4; i++)
+                data_[i] = FixedArray<T>(
+                    surface.triangles(tetIndex, i).safeValue<size_t>());
+            for (int i=4; i<7; i++)
+                data_[i] = FixedArray<T>(
+                    surface.quads(tetIndex, i - 4).safeValue<size_t>());
+            for (int i=7; i<10; i++)
+                data_[i] = FixedArray<T>(
+                    surface.octs(tetIndex, i - 7).safeValue<size_t>());
         }
         /**
-         * Creates a new disc set corresponding to the discs of the
-         * given normal surface that lie within the given tetrahedron.
-         * The data for each disc will be initialised to the given value.
+         * Creates a new disc set corresponding to the discs of the given
+         * normal surface that lie within the given tetrahedron.  The type \a T
+         * data for each disc will be initialised to the given value.
          *
          * \pre The given surface is embedded.
          *
          * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * so large that the number of discs of some type cannot fit into a
+         * native C++ `size_t`.  Note that in such a situation the necessary
+         * type \a T data cannot possibly fit within memory.
          *
          * \param surface the normal surface whose discs we shall use.
          * \param tetIndex the index in the triangulation of the
          * tetrahedron that our discs must lie in; this must be between
-         * 0 and `tri.size()-1` inclusive, where
-         * `tri` is the triangulation containing the given normal
-         * surface.
-         * \param initValue the value with which to initialise the data
-         * corresponding to each disc.
+         * 0 and `tri.size()-1` inclusive, where `tri` is the
+         * triangulation containing the given normal surface.
+         * \param initValue the value to assign to the data for each disc.
          */
         DiscSetTetData(const NormalSurface& surface,
-                size_t tetIndex, const T& initValue) :
-                DiscSetTet(surface, tetIndex) {
-            for (int i=0; i<10; i++)
-                if (discs_[i]) {
-                    data_[i] = new T[discs_[i]];
-                    std::fill(data_[i], data_[i] + discs_[i], initValue);
-                } else
-                    data_[i] = nullptr;
+                size_t tetIndex, const T& initValue) {
+            // Note: These calls to safeValue() could throw an IntegerOverflow.
+            for (int i=0; i<4; i++)
+                data_[i] = FixedArray<T>(
+                    surface.triangles(tetIndex, i).safeValue<size_t>(),
+                    initValue);
+            for (int i=4; i<7; i++)
+                data_[i] = FixedArray<T>(
+                    surface.quads(tetIndex, i - 4).safeValue<size_t>(),
+                    initValue);
+            for (int i=7; i<10; i++)
+                data_[i] = FixedArray<T>(
+                    surface.octs(tetIndex, i - 7).safeValue<size_t>(),
+                    initValue);
         }
         /**
          * Creates a new disc set where the number of discs of each type
@@ -473,137 +350,42 @@ class DiscSetTetData : public DiscSetTet {
         DiscSetTetData(size_t tri0, size_t tri1, size_t tri2, size_t tri3,
                 size_t quad0, size_t quad1, size_t quad2,
                 size_t oct0 = 0, size_t oct1 = 0, size_t oct2 = 0) :
-                DiscSetTet(tri0, tri1, tri2, tri3, quad0, quad1, quad2,
-                    oct0, oct1, oct2) {
-            for (int i=0; i<10; i++)
-                if (discs_[i])
-                    data_[i] = new T[discs_[i]];
-                else
-                    data_[i] = nullptr;
+                data_{tri0, tri1, tri2, tri3, quad0, quad1, quad2,
+                    oct0, oct1, oct2} {
         }
 
         /**
-         * Creates a new copy of the given set of normal discs.
-         *
-         * The data for each disc will be copied using the copy
-         * assignment operator for type \a T.
-         *
-         * \param src the disc set to copy.
+         * Creates a new copy of the given disc set.  This will copy
+         * all of the associated type \a T data.
          */
-        DiscSetTetData(const DiscSetTetData& src) : DiscSetTet(src) {
-            for (int i = 0; i < 10; ++i) {
-                if (discs_[i]) {
-                    data_[i] = new T[discs_[i]];
-                    std::copy(src.data_[i], src.data_[i] + discs_[i], data_[i]);
-                } else
-                    data_[i] = nullptr;
-            }
-        }
+        DiscSetTetData(const DiscSetTetData&) = default;
 
         /**
-         * Moves the contents of the given disc set into this new disc set.
+         * Moves the contents of the given disc set (including all of the
+         * associated type \a T data) into this new disc set.
          * This is a fast (constant time) operation.
-         *
-         * The disc set that was passed (\a src) will no longer be usable.
          *
          * \param src the disc set to move from.
          */
-        DiscSetTetData(DiscSetTetData&& src) noexcept :
-                DiscSetTet(src) /* parent copy constructor */ {
-            std::copy(src.data_, src.data_ + 10, data_);
-            std::fill(src.data_, src.data_ + 10, nullptr);
-        }
+        DiscSetTetData(DiscSetTetData&& src) noexcept = default;
 
         /**
-         * Destroys this disc set and deallocates all data arrays.
-         * Note that no assumption is made about type \c T, so if data
-         * elements are pointers to dynamically allocated objects, these
-         * will not be destroyed.
-         */
-        ~DiscSetTetData() {
-            for (T* t : data_)
-                delete[] t;
-        }
-
-        /**
-         * Sets this to be a copy of the given set of normal discs.
+         * Sets this to be a copy of the given disc set.  This will copy
+         * all of the associated type \a T data.
          *
-         * The data for each disc will be copied using the copy
-         * assignment operator for type \a T.
-         *
-         * \param src the disc set to copy.
          * \return a reference to this disc set.
          */
-        DiscSetTetData& operator = (const DiscSetTetData& src) {
-            // std::copy() exhibits undefined behaviour with self-assignment.
-            if (std::addressof(src) == this)
-                return *this;
-
-            // Resize the data arrays:
-            for (int i = 0; i < 10; ++i) {
-                if (discs_[i] != src.discs_[i]) {
-                    delete[] data_[i];
-                    if (src.discs_[i])
-                        data_[i] = new T[src.discs_[i]];
-                    else
-                        data_[i] = nullptr;
-                }
-            }
-
-            // Copy across the disc counts:
-            DiscSetTet::operator = (src);
-
-            // Refill the data arrays:
-            for (int i = 0; i < 10; ++i)
-                if (discs_[i])
-                    std::copy(src.data_[i], src.data_[i] + discs_[i], data_[i]);
-
-            return *this;
-        }
+        DiscSetTetData& operator = (const DiscSetTetData&) = default;
 
         /**
-         * Moves the contents of the given disc set into this disc set.
+         * Moves the contents of the given disc set (including all of the
+         * associated type \a T data) into this disc set.
          * This is a fast (constant time) operation.
-         *
-         * The disc set that was passed (\a src) will no longer be usable.
          *
          * \param src the disc set to move from.
          * \return a reference to this disc set.
          */
-        DiscSetTetData& operator = (DiscSetTetData&& src) noexcept {
-            // Swap the data arrays, and leave the originals for src to destroy:
-            std::swap_ranges(data_, data_ + 10, src.data_);
-
-            // Copy across the disc counts:
-            DiscSetTet::operator = (src);
-
-            return *this;
-        }
-
-        /**
-         * Determines whether this and the given set have the same
-         * number of discs of each type, and contain the same data for
-         * corresponding discs.
-         *
-         * This routine does not consider whether the two underlying
-         * tetrahedra are the same; it merely compares the disc counts
-         * and associated data within each set.
-         *
-         * The associated data (of type \a T) will be compared using the
-         * equality operator (==).
-         *
-         * \return \c true if and only if both sets are the same, as
-         * described above.
-         */
-        bool operator == (const DiscSetTetData& other) const {
-            if (! std::equal(discs_, discs_ + 10, other.discs_))
-                return false;
-            for (int i = 0; i < 10; ++i)
-                if (! std::equal(data_[i], data_[i] + discs_[i],
-                        other.data_[i]))
-                    return false;
-            return true;
-        }
+        DiscSetTetData& operator = (DiscSetTetData&& src) noexcept = default;
 
         /**
          * Swaps the contents of this and the given disc set.
@@ -611,34 +393,169 @@ class DiscSetTetData : public DiscSetTet {
          * \param other the disc set whose contents should be swapped with this.
          */
         void swap(DiscSetTetData& other) noexcept {
-            std::swap_ranges(discs_, discs_ + 10, other.discs_);
-            std::swap_ranges(data_, data_ + 10, other.data_);
+            data_.swap(other.data_);
         }
 
         /**
-         * Retrieves a reference to the data corresponding to the given
-         * normal disc.
+         * Determines whether this and the given set have the same
+         * number of discs of each type, and contain the same associated data
+         * for corresponding discs.
          *
-         * \param discType the disc type of the given normal disc;
-         * this should be between 0 and 9 inclusive, as described in the
-         * DiscSpec class notes.
-         * \param discNumber indicates which normal disc of the given disc
-         * type is referred to; this should be between 0 and
-         * `nDiscs(discType)-1` inclusive.
-         * \return a reference to the data corresponding to the given
-         * normal disc.
+         * This routine does not consider whether the two underlying
+         * tetrahedra are the same; it merely compares the disc counts
+         * and associated data within each set.
+         *
+         * \return `true` if and only if both sets are the same, as
+         * described above.
+         */
+        bool operator == (const DiscSetTetData& other) const
+            requires std::equality_comparable<T> = default;
+
+        /**
+         * Returns the number of discs of the given type inside this
+         * tetrahedron.
+         *
+         * \param type the disc type to examine; this should be between 0 and 9
+         * inclusive.  Disc types are outlined in the DiscSpec class notes
+         * \return the number of discs of the given type inside this
+         * tetrahedron.
+         */
+        size_t countDiscs(int type) const {
+            return data_[type].size();
+        }
+
+        /**
+         * Returns a read-only reference to the type \a T data associated
+         * with the given normal disc.
+         *
+         * \param discType the relevant disc type; this should be between
+         * 0 and 9 inclusive, as described in the DiscSpec class notes.
+         * \param discNumber indicates which disc of the given type to access;
+         * this should be between 0 and `countDiscs(discType)-1` inclusive.
+         * \return a reference to the type \a T data associated with the given
+         * disc.
+         */
+        const T& data(int discType, size_t discNumber) const {
+            return data_[discType][discNumber];
+        }
+
+        /**
+         * Returns a read-write reference to the type \a T data associated
+         * with the given normal disc.
+         *
+         * \param discType the relevant disc type; this should be between
+         * 0 and 9 inclusive, as described in the DiscSpec class notes.
+         * \param discNumber indicates which disc of the given type to access;
+         * this should be between 0 and `countDiscs(discType)-1` inclusive.
+         * \return a reference to the type \a T data associated with the given
+         * disc.
          */
         T& data(int discType, size_t discNumber) {
-            // assert(0 <= discType && discType < 10);
-            // assert(discNumber < discs_[discType]);
             return data_[discType][discNumber];
+        }
+
+        /**
+         * Determines which normal arc of a given type in this tetrahedron
+         * lies on the boundary of the given normal disc.
+         *
+         * A normal arc type is determined by a pair `(f, v)` with `f ≠ v`,
+         * where \a f identifies a tetrahedron face, \a v identifies a vertex
+         * on that face, and the arc itself runs across face \a f cutting off
+         * vertex \a v.  This routine only takes \a v as an argument (not \a f),
+         * since it can be shown that the computation is independent of \a f.
+         *
+         * Normal arcs of type `(f, v)` are indexed from 0 upwards, moving
+         * away from the vertex \a v.
+         *
+         * \pre The given arc type actually corresponds to an arc on the
+         * boundary of the given disc type.
+         *
+         * \param arcVertex the vertex \a v in the description of the arc type
+         * (see above); this must be between 0 and 3 inclusive.
+         * \param discType the type of the given normal disc; this must be
+         * between 0 and 9 inclusive, as described in the DiscSpec class notes.
+         * \param discNumber indicates which disc of the given type to examine;
+         * this must be between 0 and `countDiscs(discType)-1` inclusive.
+         * \return the index of the normal arc of the given arc type that lies
+         * on the boundary of the given disc.
+         */
+        size_t arcFromDisc(int arcVertex, int discType, size_t discNumber)
+                const {
+            // Is it a triangle?
+            if (discType < 4)
+                return discNumber;
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                return countDiscs(arcVertex) + discNumber;
+            else
+                return countDiscs(arcVertex) + countDiscs(discType)
+                    - discNumber - 1;
+        }
+
+        /**
+         * Determines which normal disc in this tetrahedron meets the given
+         * normal arc on the given tetrahedron face.
+         *
+         * A normal arc type is determined by a pair `(f, v)` with `f ≠ v`,
+         * where \a f identifies a tetrahedron face, \a v identifies a vertex
+         * on that face, and the arc itself runs across face \a f cutting off
+         * vertex \a v.
+         *
+         * Normal arcs of type `(f, v)` are indexed from 0 upwards, moving
+         * away from the vertex \a v.
+         *
+         * \pre The given normal arc actually exists on the boundary of this
+         * set of normal discs.
+         *
+         * \param arcFace the face \a f indicating the arc type, as discussed
+         * above; this must be between 0 and 3 inclusive.
+         * \param arcVertex the vertex \a v indicating the arc type, as
+         * discussed above; this must be between 0 and 3 inclusive, and must
+         * be different from \a arcFace.
+         * \param arcNumber the index that indicates _which_ normal arc of the
+         * given type to examine.
+         * \return a pair `(discType, discNumber)`, where \a discType indicates
+         * a normal disc type (between 0 and 9 inclusive), and \a discNumber
+         * indicates which disc of that type meets the given normal arc
+         * (between 0 and `countDiscs(discType)-1` inclusive).
+         */
+        std::pair<int, size_t> discFromArc(int arcFace, int arcVertex,
+                size_t arcNumber) const {
+            // Is it a triangle?
+            if (arcNumber < countDiscs(arcVertex))
+                return { arcVertex, arcNumber };
+
+            // It's a quad or an octagon.
+            // Note that there is at most one octagonal or quad type present
+            // (since the surface must be embedded), so this must be it.
+            int discType;
+            if (countDiscs(quadSeparating[arcVertex][arcFace] + 4) > 0)
+                discType = quadSeparating[arcVertex][arcFace] + 4;
+            else if (countDiscs(quadMeeting[arcVertex][arcFace][0] + 7) > 0)
+                discType = quadMeeting[arcVertex][arcFace][0] + 7;
+            else
+                discType = quadMeeting[arcVertex][arcFace][1] + 7;
+
+            size_t discNumber;
+            if (arcVertex == 0 ||
+                    arcVertex == quadPartner[(discType - 1) % 3][0])
+                discNumber = arcNumber - countDiscs(arcVertex);
+            else
+                discNumber = countDiscs(discType)
+                    - (arcNumber - countDiscs(arcVertex)) - 1;
+
+            return { discType, discNumber };
         }
 };
 
 /**
  * Swaps the contents of the two given disc sets.
  *
- * This global routine simply calls DiscSetTetData::swap(); it is provided
+ * This global routine simply calls `DiscSetTetData<T>::swap()`; it is provided
  * so that DiscSetTetData meets the C++ Swappable requirements.
  *
  * \nopython
@@ -648,17 +565,18 @@ class DiscSetTetData : public DiscSetTet {
  *
  * \ingroup surface
  */
-template <typename T>
+template <std::semiregular T>
 void swap(DiscSetTetData<T>& a, DiscSetTetData<T>& b) noexcept {
     a.swap(b);
 }
 
 /**
- * Stores a piece of data alongside every normal disc within a particular
- * normal surface.
+ * Stores data of type \a T for every normal or almost normal disc within a
+ * particular normal or almost normal surface.
  *
- * End users should not refer to this class directly; instead use one of
- * the type aliases DiscSetSurfaceData<T> or DiscSetSurface.
+ * This class is fully compatible with almost normal surfaces: any mention of
+ * "normal discs" or "normal surfaces" in the class documentation includes the
+ * almost normal case also.
  *
  * This class can only be used with _embedded_ normal surfaces.
  *
@@ -666,25 +584,25 @@ void swap(DiscSetTetData<T>& a, DiscSetTetData<T>& b) noexcept {
  * requirement.  It is designed to avoid deep copies wherever possible,
  * even when passing or returning objects by value.
  *
- * \tparam TetData This must be either (1) DiscSetTet, in which case
- * there will be no additional data stored for each normal disc; or
- * (2) a class of the form DiscSetTetData<T>, in which case there will
- * be data of type \a T stored alongside each normal disc.
+ * \tparam T the type of data to store alongside each normal disc.
  *
- * \warning This class converts the number of normal discs of a given type from
- * LargeInteger to `size_t`.  If there are so many normal discs that this is
- * impossible, the class constructor will throw an exception.
+ * \warning The class constructor will allocate memory according to the number
+ * of normal discs.  If the normal coordinates are enormous then you may run
+ * out of memory, and if they are so large that they cannot even be converted
+ * to type `size_t` then the constructor will throw an IntegerOverflow
+ * exception.
  *
- * \python The only instance of this class that is available
- * through Python is DiscSetSurface (i.e., the "vanilla" case where
- * \a TetData is the type DiscSetTet).
+ * \nopython
  *
  * \ingroup surface
  */
-template <typename TetData>
-class DiscSetSurfaceDataImpl {
+template <std::semiregular T>
+class DiscSetSurfaceData {
+    public:
+        class DiscIterator;
+
     private:
-        TetData** discSets;
+        DiscSetTetData<T>** discSets;
             /**< The disc sets and associated data for each tetrahedron. */
         SnapshotRef<Triangulation<3>> triangulation_;
             /**< The triangulation in which the normal surface lives. */
@@ -692,9 +610,8 @@ class DiscSetSurfaceDataImpl {
     public:
         /**
          * Creates a new disc set corresponding to the discs of the
-         * given normal surface.
-         * The data for each disc will be initialised using its default
-         * constructor.
+         * given normal surface.  The type \a T data for each disc will be
+         * initialised using the default constructor.
          *
          * This disc set will be usable even if it outlives the given surface
          * and/or its underlying triangulation.  This is because it takes
@@ -705,25 +622,26 @@ class DiscSetSurfaceDataImpl {
          * \pre The given surface is embedded.
          *
          * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * so large that the number of discs of some type cannot fit into a
+         * native C++ `size_t`.  Note that in such a situation the necessary
+         * type \a T data cannot possibly fit within memory.
          *
          * \param surface the normal surface whose discs we shall use.
          */
-        DiscSetSurfaceDataImpl(const NormalSurface& surface) :
+        DiscSetSurfaceData(const NormalSurface& surface) :
                 triangulation_(surface.triangulation()) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(surface, index);
+                    discSets[index] = new DiscSetTetData<T>(surface, index);
             } else
                 discSets = nullptr;
         }
         /**
-         * Creates a new disc set corresponding to the discs of the
-         * given normal surface.
-         * The data for each disc will be initialised to the given value.
+         * Creates a new disc set corresponding to the discs of the given
+         * normal surface.  The type \a T data for each disc will be
+         * initialised to the given value.
          *
          * This disc set will be usable even if it outlives the given surface
          * and/or its underlying triangulation.  This is because it takes
@@ -731,63 +649,54 @@ class DiscSetSurfaceDataImpl {
          * (using Regina's snapshotting machinery, which only takes a
          * deep copy when absolutely necessary).
          *
-         * \pre The template argument TetData is a class of the form
-         * DiscSetTetData<T>, not DiscSetTet.
-         *
          * \pre The given surface is embedded.
          *
-         * \nopython In Python, the template argument TetData is always
-         * DiscSetTet, which does not store any additional data alongside
-         * each normal disc.
-         *
          * \exception IntegerOverflow The given surface has normal coordinates
-         * that are so large that the number of discs of some type cannot fit
-         * into a native C++ \c size_t.
+         * so large that the number of discs of some type cannot fit into a
+         * native C++ `size_t`.  Note that in such a situation the necessary
+         * type \a T data cannot possibly fit within memory.
          *
          * \param surface the normal surface whose discs we shall use.
-         * \param initValue the value with which to initialise the data
-         * corresponding to each disc.
+         * \param initValue the value to assign to the data for each disc.
          */
-        DiscSetSurfaceDataImpl(const NormalSurface& surface,
-                const typename TetData::Data& initValue) :
+        DiscSetSurfaceData(const NormalSurface& surface, const T& initValue) :
                 triangulation_(surface.triangulation()) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(surface, index, initValue);
+                    discSets[index] = new DiscSetTetData<T>(
+                        surface, index, initValue);
             } else
                 discSets = nullptr;
         }
 
         /**
-         * Creates a new copy of the given set of normal discs.
-         *
-         * The data for each disc will be copied using the copy
-         * assignment operator for type \a T.
+         * Creates a new copy of the given disc set.  This will copy
+         * all of the associated type \a T data.
          *
          * \param src the disc set to copy.
          */
-        DiscSetSurfaceDataImpl(const DiscSetSurfaceDataImpl& src) :
+        DiscSetSurfaceData(const DiscSetSurfaceData& src) :
                 triangulation_(src.triangulation_) {
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(*src.discSets[index]);
+                    discSets[index] = new DiscSetTetData<T>(
+                        *src.discSets[index]);
             } else
                 discSets = nullptr;
         }
 
         /**
-         * Moves the contents of the given disc set into this new disc set.
+         * Moves the contents of the given disc set (including all of the
+         * associated type \a T data) into this new disc set.
          * This is a fast (constant time) operation.
-         *
-         * The disc set that was passed (\a src) will no longer be usable.
          *
          * \param src the disc set to move from.
          */
-        DiscSetSurfaceDataImpl(DiscSetSurfaceDataImpl&& src) noexcept :
+        DiscSetSurfaceData(DiscSetSurfaceData&& src) noexcept :
                 discSets(src.discSets),
                 triangulation_(std::move(src.triangulation_)) {
             src.discSets = nullptr;
@@ -796,9 +705,9 @@ class DiscSetSurfaceDataImpl {
         /**
          * Destroys this set of discs and deallocates all associated memory.
          */
-        ~DiscSetSurfaceDataImpl() {
+        ~DiscSetSurfaceData() {
             if (discSets) {
-                size_t tot = nTets();
+                size_t tot = countTetrahedra();
                 for (size_t index = 0; index < tot; index++)
                     delete discSets[index];
                 delete[] discSets;
@@ -806,15 +715,13 @@ class DiscSetSurfaceDataImpl {
         }
 
         /**
-         * Sets this to be a copy of the given disc set.
-         *
-         * The data for each disc will be copied using the copy
-         * assignment operator for type \a T.
+         * Sets this to be a copy of the given disc set.  This will copy
+         * all of the associated type \a T data.
          *
          * \param src the disc set to copy.
          * \return a reference to this disc set.
          */
-        DiscSetSurfaceDataImpl& operator = (const DiscSetSurfaceDataImpl& src) {
+        DiscSetSurfaceData& operator = (const DiscSetSurfaceData& src) {
             // The code below will break badly with self-assignment.
             if (std::addressof(src) == this)
                 return *this;
@@ -824,7 +731,7 @@ class DiscSetSurfaceDataImpl {
             // (not deleting and reallocating the arrays).
             // However, we will leave this until if/when it actually matters.
             if (discSets) {
-                size_t tot = nTets();
+                size_t tot = countTetrahedra();
                 for (size_t index = 0; index < tot; index++)
                     delete discSets[index];
                 delete[] discSets;
@@ -834,9 +741,10 @@ class DiscSetSurfaceDataImpl {
 
             size_t tot = triangulation_->size();
             if (tot) {
-                discSets = new TetData*[tot];
+                discSets = new DiscSetTetData<T>*[tot];
                 for (size_t index = 0; index < tot; index++)
-                    discSets[index] = new TetData(*src.discSets[index]);
+                    discSets[index] = new DiscSetTetData<T>(
+                        *src.discSets[index]);
             } else
                 discSets = nullptr;
 
@@ -844,25 +752,23 @@ class DiscSetSurfaceDataImpl {
         }
 
         /**
-         * Moves the contents of the given disc set into this disc set.
+         * Moves the contents of the given disc set (including all of the
+         * associated type \a T data) into this disc set.
          *
          * The running time of this operation is linear in the number of
          * tetrahedra from the _original_ triangulation (since the
          * underlying data for those tetrahedra will be destroyed immediately).
          *
-         * The disc set that was passed (\a src) will no longer be usable.
-         *
          * \param src the disc set to move from.
          * \return a reference to this disc set.
          */
-        DiscSetSurfaceDataImpl& operator = (DiscSetSurfaceDataImpl&& src)
-                noexcept {
+        DiscSetSurfaceData& operator = (DiscSetSurfaceData&& src) noexcept {
             // We destroy the original data now, since otherwise this
             // would require us to impose a constraint on the continued
             // lifespan of the original triangulation (which we need
             // during the destruction process).
             if (discSets) {
-                size_t tot = nTets();
+                size_t tot = countTetrahedra();
                 for (size_t index = 0; index < tot; index++)
                     delete discSets[index];
                 delete[] discSets;
@@ -880,7 +786,7 @@ class DiscSetSurfaceDataImpl {
          *
          * \param other the disc set whose contents should be swapped with this.
          */
-        void swap(DiscSetSurfaceDataImpl& other) noexcept {
+        void swap(DiscSetSurfaceData& other) noexcept {
             std::swap(discSets, other.discSets);
             triangulation_.swap(other.triangulation_);
         }
@@ -888,22 +794,20 @@ class DiscSetSurfaceDataImpl {
         /**
          * Determines whether this and the given set have the same
          * number of discs of each type in each tetrahedron, and contain the
-         * same data for corresponding discs.
+         * same associated data for corresponding discs.
          *
          * This routine does not consider whether the two underlying
          * triangulations are the same; it merely compares the disc counts
          * and associated data within each set.  If the two disc sets
          * come from triangulations with different sizes, and/or
          * surfaces with different disc counts in one or more tetarhedra,
-         * then this comparison will return \c false.
+         * then this comparison will return `false`.
          *
-         * The associated data (of type \a T) will be compared using the
-         * equality operator (==).
-         *
-         * \return \c true if and only if both sets are the same, as
+         * \return `true` if and only if both sets are the same, as
          * described above.
          */
-        bool operator == (const DiscSetSurfaceDataImpl& other) const {
+        bool operator == (const DiscSetSurfaceData& other) const
+                requires std::equality_comparable<T> {
             if (triangulation_->size() != other.triangulation_->size())
                 return false;
             for (size_t i = 0; i < triangulation_->size(); ++i)
@@ -917,77 +821,71 @@ class DiscSetSurfaceDataImpl {
          *
          * \return the number of tetrahedra.
          */
-        size_t nTets() const {
+        size_t countTetrahedra() const {
             return triangulation_->size();
         }
 
         /**
-         * Determines the number of discs of the given type inside the
+         * Returns the number of discs of the given type inside the
          * given tetrahedron.
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron to examine.
-         * \param type the disc type to examine; this should be between
-         * 0 and 9 inclusive.  Disc types are outlined in
-         * the DiscSpec class notes.
+         * \param type the disc type to examine; this should be between 0 and 9
+         * inclusive.  Disc types are outlined in the DiscSpec class notes.
          * \return the number of discs of the given type inside the
          * given tetrahedron.
          */
-        size_t nDiscs(size_t tetIndex, int type) const {
-            return discSets[tetIndex]->nDiscs(type);
+        size_t countDiscs(size_t tetIndex, int type) const {
+            return discSets[tetIndex]->countDiscs(type);
         }
 
         /**
-         * Returns the specific set of discs living inside the given
-         * tetrahedron.
-         *
-         * \param tetIndex the index in the triangulation of the given
-         * tetrahedron.
-         * \return the set of discs inside the given tetrahedron.
-         */
-        TetData& tetDiscs(size_t tetIndex) const {
-            return *(discSets[tetIndex]);
-        }
-
-        /**
-         * Retrieves a reference to the data corresponding to the given
-         * normal disc.
-         *
-         * \pre The template argument TetData is a class of the form
-         * DiscSetTetData<T>, not DiscSetTet.
-         *
-         * \nopython In Python, the template argument TetData is always
-         * DiscSetTet, which does not store any additional data alongside
-         * each normal disc.
+         * Returns a read-only reference to the type \a T data associated
+         * with the given normal disc.
          *
          * \param disc the disc whose data we require; this must refer
          * to a disc within this disc set.
-         * \return a reference to the data corresponding to the given
-         * normal disc.
+         * \return a reference to the type \a T data associated with the given
+         * disc.
          */
-        typename TetData::Data& data(const DiscSpec& disc) {
+        const T& data(const DiscSpec& disc) const {
             return discSets[disc.tetIndex]->data(disc.type, disc.number);
         }
 
         /**
-         * Determines which normal disc is adjacent to the given normal disc
-         * along the given directed normal arc in the surface described by
-         * this disc set.
+         * Returns a read-write reference to the type \a T data associated
+         * with the given normal disc.
          *
-         * A directed normal arc will be specified by a permutation
-         * \a p, where the arc runs around vertex `p[0]` parallel to the
-         * directed edge from vertex `p[1]` to `p[2]`.
+         * \param disc the disc whose data we require; this must refer
+         * to a disc within this disc set.
+         * \return a reference to the type \a T data associated with the given
+         * disc.
+         */
+        T& data(const DiscSpec& disc) {
+            return discSets[disc.tetIndex]->data(disc.type, disc.number);
+        }
+
+        /**
+         * Determines which normal disc is adjacent to the given disc along
+         * the given directed normal arc in the underlying normal surface.
+         *
+         * For a particular normal disc, a directed normal arc on its boundary
+         * will be specified by a permutation \a p, where the arc cuts off
+         * vertex `p[0]` and runs parallel to the directed edge from vertex
+         * `p[1]` to `p[2]` of the enclosing tetrahedron.
          *
          * \param disc the given normal disc; this must be a disc in this
          * disc set.
-         * \param arc the given normal arc; this must actually be an arc
-         * on the boundary of the given normal disc (although it may run
-         * in either direction).
-         * \return a pair (\a adj, \a perm), where \a adj is the normal disc
-         * adjacent to the given disc along the given arc, and \a perm represents
-         * the same directed normal arc that was passed but expressed in terms
-         * of the vertices of the adjacent tetrahedron.  This will be \nullopt
-         * if there is no adjacent disc.
+         * \param arc identifies a directed normal arc on the boundary of the
+         * given disc, as described above; this must indeed be an arc on the
+         * boundary of the given disc, and it may point in either direction.
+         * \return a pair `(adj, perm)`, where \a adj is the normal disc
+         * adjacent to the given disc along the given arc, and \a perm
+         * represents the same directed arc that was passed but expressed in
+         * terms of the vertices of the adjacent tetrahedron.  This will be
+         * \nullopt if there is no adjacent disc (i.e., if the given arc lies
+         * on the triangulation boundary).
          */
         std::optional<std::pair<DiscSpec, Perm<4>>> adjacentDisc(
                 const DiscSpec& disc, Perm<4> arc) const {
@@ -1002,7 +900,7 @@ class DiscSetSurfaceDataImpl {
             Perm<4> adjArc = tet->adjacentGluing(arcFace) * arc;
 
             size_t arcNumber = discSets[disc.tetIndex]->arcFromDisc(
-                arcFace, arc[0], disc.type, disc.number);
+                arc[0], disc.type, disc.number);
             std::tie(ans.type, ans.number) = discSets[ans.tetIndex]->
                 discFromArc(adjArc[3], adjArc[0], arcNumber);
 
@@ -1010,8 +908,8 @@ class DiscSetSurfaceDataImpl {
         }
 
         /**
-         * Returns a C++ iterator at the beginning of the range of all
-         * normal discs in the underlying normal surface.
+         * Returns an iterator indicating the beginning of the range of all
+         * normal discs in the underlying surface.
          *
          * These begin() and end() routines allow you to iterate through
          * all normal discs using a range-based `for` loop:
@@ -1020,336 +918,194 @@ class DiscSetSurfaceDataImpl {
          * for (const DiscSpec& s : surfaceData) { ... }
          * \endcode
          *
-         * \nopython For Python users, this class implements the Python iterable
-         * interface.  You can iterate over all normal discs in the underlying
-         * surface in the same way that you would iterate over any native
-         * Python container.
-         *
-         * \return an iterator at the beginning of the range of all
-         * normal discs.
+         * \return the beginning of the range of all normal discs.
          */
-        DiscSpecIterator<TetData> begin() const {
-            return DiscSpecIterator<TetData>(*this);
+        DiscIterator begin() const {
+            return DiscIterator(*this);
         }
         /**
-         * Returns a C++ iterator at the end of the range of all
-         * normal discs in the underlying normal surface.
+         * Returns an iterator indicating the end of the range of all
+         * normal discs in the underlying surface.
          *
-         * These begin() and end() routines allow you to iterate through
-         * all normal discs using a range-based `for` loop.
-         * See the begin() documentation for further details.
+         * See begin() for further details.
          *
-         * \nopython For Python users, this class implements the Python iterable
-         * interface.  You can iterate over all normal discs in the underlying
-         * surface in the same way that you would iterate over any native
-         * Python container.
-         *
-         * \return an iterator at the end of the range of all normal discs.
+         * \return the end of the range of all normal discs.
          */
-        DiscSpecIterator<TetData> end() const {
-            DiscSpecIterator<TetData> ans(*this);
-            ans.current.tetIndex = triangulation_->size();
-            ans.current.type = 0;
-            ans.current.number = 0;
+        DiscIterator end() const {
+            DiscIterator ans(*this);
+            ans.disc_.tetIndex = triangulation_->size();
+            ans.disc_.type = 0;
+            ans.disc_.number = 0;
             return ans;
         }
-#ifdef __APIDOCS
+
         /**
-         * Returns a Python iterator over all normal discs in the underlying
+         * A forward iterator used for running through all normal discs in a
          * normal surface.
          *
-         * In Python, an object of this class can be treated as an iterable
-         * object:
-         *
-         * \code{.py}
-         * for disc in surfaceData:
-         *     ...
-         * \endcode
-         *
-         * \nocpp For C++ users, this class provides the usual begin() and
-         * end() functions instead.  In particular, you can iterate over
-         * all normal discs in the underlying normal surface in the usual way
-         * using a range-based `for` loop.
-         *
-         * \return an iterator over all normal discs.
+         * For most iterator classes, Regina now uses specialisations of
+         * std::iterator_traits to provide access to their associated types
+         * (e.g., value_type).  However, this is not possible for
+         * DiscSetSurfaceData::DiscIterator since DiscSetSurfaceData is
+         * templated.  Therefore, for this iterator type, we continue to
+         * provide these associated types directly as class members.
          */
-        auto __iter__() const;
-#endif
+        class DiscIterator {
+            public:
+                using value_type = DiscSpec;
+                    /**< Indicates what type the iterator points to. */
+                using iterator_category = std::forward_iterator_tag;
+                    /**< Declares this to be a forward iterator type. */
+                using difference_type = ptrdiff_t;
+                    /**< The type obtained by subtracting iterators. */
+                using pointer = const value_type*;
+                    /**< A pointer to \a value_type. */
+                using reference = const value_type&;
+                    /**< A reference to \a value_type, as returned by the
+                         dereference operator. */
+
+            private:
+                const DiscSetSurfaceData* discSet_;
+                    /**< The disc set through which we are iterating. */
+                DiscSpec disc_;
+                    /**< The disc currently pointed to. */
+
+            public:
+                /**
+                 * Creates a new uninitialised iterator.
+                 * This iterator cannot be used or queried until either init()
+                 * or the assignmemnt operator is called.
+                 */
+                DiscIterator() : discSet_(nullptr) {
+                }
+                /**
+                 * Creates a new iterator pointing to the first disc in the
+                 * given disc set.
+                 *
+                 * \param discSet the disc set used to initialise this iterator.
+                 */
+                DiscIterator(const DiscSetSurfaceData<T>& discSet) :
+                        discSet_(&discSet), disc_(0, 0, 0) {
+                    makeValid();
+                }
+                /**
+                 * Creates a new copy of the given iterator.
+                 */
+                DiscIterator(const DiscIterator&) = default;
+
+                /**
+                 * Sets this to be a copy of the given iterator.
+                 *
+                 * \return a reference to this iterator.
+                 */
+                DiscIterator& operator = (const DiscIterator&) = default;
+
+                /**
+                 * Preincrement operator.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return a reference to this iterator.
+                 */
+                DiscIterator& operator++() {
+                    ++disc_.number;
+                    makeValid();
+                    return *this;
+                }
+                /**
+                 * Postincrement operator.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return a copy of this iterator before it was incremented.
+                 */
+                DiscIterator operator++(int) {
+                    DiscIterator ans = *this;
+                    ++disc_.number;
+                    makeValid();
+                    return ans;
+                }
+                /**
+                 * Returns the normal disc that this iterator points to.
+                 *
+                 * \pre This iterator is not past-the-end.
+                 *
+                 * \return the current normal disc.
+                 */
+                const DiscSpec& operator *() const {
+                    return disc_;
+                }
+                /**
+                 * Determines if this iterator is dereferenceable or
+                 * past-the-end.
+                 *
+                 * \return `true` if this iterator is dereferenceable, or
+                 * `false` if it is past-the-end.
+                 */
+                operator bool() const {
+                    return disc_.tetIndex != discSet_->countTetrahedra();
+                }
+                /**
+                 * Determines if this and the given iterator are equal.
+                 *
+                 * Two iterators are considered equal only if (i) they were
+                 * constructed from the same DiscSetSurface object (not two
+                 * different DiscSetSurface objects with identical contents),
+                 * and (ii) they point to the same normal disc within that set.
+                 *
+                 * \return `true` if and only if this and the given iterator
+                 * are equal.
+                 */
+                bool operator == (const DiscIterator&) const = default;
+
+            private:
+                /**
+                 * Ensures the data member \a disc_ points to a genuine
+                 * normal disc within the underlying disc set, moving to the
+                 * next disc type and/or tetrahedron if need be.  If there are
+                 * no more discs available then this iterator will be made
+                 * past-the-end.
+                 *
+                 * \pre Either this iterator is past-the-end (in which case
+                 * this function does nothing), or this iterator refers to a
+                 * genuine disc _type_ and the current disc number is at most
+                 * (but possibly equal to) the number of discs of that type.
+                 */
+                void makeValid() {
+                    if (disc_.tetIndex == discSet_->countTetrahedra())
+                        return;
+
+                    while (disc_.number == discSet_->countDiscs(
+                            disc_.tetIndex, disc_.type)) {
+                        disc_.number = 0;
+                        ++disc_.type;
+                        if (disc_.type == 10) {
+                            disc_.type = 0;
+                            ++disc_.tetIndex;
+                            if (disc_.tetIndex == discSet_->countTetrahedra())
+                                break;
+                        }
+                    }
+                }
+
+            friend class DiscSetSurfaceData<T>;
+        };
 };
 
 /**
  * Swaps the contents of the two given disc sets.
  *
- * This global routine simply calls DiscSetSurfaceDataImpl::swap(); it is
- * provided so that DiscSetSurfaceDataImpl meets the C++ Swappable requirements.
+ * This global routine simply calls `DiscSetSurfaceData<T>::swap()`; it is
+ * provided so that DiscSetSurfaceData meets the C++ Swappable requirements.
  *
  * \param a the first disc set whose contents should be swapped.
  * \param b the second disc set whose contents should be swapped.
  *
  * \ingroup surface
  */
-template <typename T>
-void swap(DiscSetSurfaceDataImpl<T>& a, DiscSetSurfaceDataImpl<T>& b) noexcept {
+template <std::semiregular T>
+void swap(DiscSetSurfaceData<T>& a, DiscSetSurfaceData<T>& b) noexcept {
     a.swap(b);
-}
-
-/**
- * A structure that stores data of type \a T alongside every normal disc
- * within a particular normal surface.
- *
- * This structure can only be used with _embedded_ normal surfaces.
- *
- * \nopython
- *
- * \ingroup surface
- */
-template <typename T>
-using DiscSetSurfaceData = DiscSetSurfaceDataImpl<DiscSetTetData<T>>;
-
-/**
- * A structure that builds all of the normal discs within a particular
- * normal surface, but does not store any additional data alongside them.
- *
- * This structure can be used for iterating through disc types, and for
- * moving between adjacent disc types within a surface.
- *
- * This structure can only be used with _embedded_ normal surfaces.
- *
- * \ingroup surface
- */
-using DiscSetSurface = DiscSetSurfaceDataImpl<DiscSetTet>;
-
-/**
- * A forward iterator used for running through all normal discs in a normal
- * surface.
- *
- * This class is designed to work alongside DiscSetSurfaceDataImpl<TetData>.
- * Typically you would not need to specify the template argument \a TetData;
- * for copy initialisation you can use the `auto` type, and when constructing
- * from a DiscSetSurfaceData<T> the template argument can be automatically
- * deduced.
- *
- * As of Regina 7.3.1, this class no longer provides the iterator type aliases
- * \a value_type, \a iterator_category, \a difference_type, \a pointer and
- * \a reference. Instead you can access these through `std::iterator_traits`.
- *
- * \python The only instance of this class that is available
- * through Python is the iterator for DiscSetSurface (i.e., the "vanilla"
- * case where \a TetData is the type DiscSetTet).  Moreover, instead of the
- * C++ interface described here, in Python DiscSetSurface and this class
- * together implement the Python iterable/iterator interface.
- * The DiscSetSurface class implements `__iter__()`, which returns a
- * DiscSpecIterator; then DiscSpecIterator implements `next()`, which
- * either returns the next normal disc in the set or else throws a
- * `StopException` if there are no more discs to return.
- *
- * \ingroup surface
- */
-template <typename TetData>
-class DiscSpecIterator {
-    private:
-        const DiscSetSurfaceDataImpl<TetData>* internalDiscSet;
-            /**< The disc set through which we are iterating. */
-        DiscSpec current;
-            /**< The disc currently pointed to. */
-
-    public:
-        /**
-         * Creates a new uninitialised iterator.
-         * This iterator cannot be used or queried until either init() or the
-         * assignmemnt operator is called.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         */
-        DiscSpecIterator() : internalDiscSet(nullptr) {
-        }
-        /**
-         * Creates a new iterator pointing to the first disc in the
-         * given disc set.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         *
-         * \param discSet the disc set used to initialise this iterator.
-         */
-        DiscSpecIterator(const DiscSetSurfaceDataImpl<TetData>& discSet) :
-                internalDiscSet(&discSet), current(0, 0, 0) {
-            makeValid();
-        }
-        /**
-         * Creates a new copy of the given iterator.
-         *
-         * \nopython The only way to create a DiscSpecIterator is to iterate
-         * over a DiscSetSurface.
-         */
-        DiscSpecIterator(const DiscSpecIterator&) = default;
-        /**
-         * Points this iterator to the first disc in the given disc set.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \param discSet the disc set used to reinitialise this iterator.
-         */
-        void init(const DiscSetSurfaceDataImpl<TetData>& discSet) {
-            internalDiscSet = &discSet;
-            current.tetIndex = 0;
-            current.type = 0;
-            current.number = 0;
-            makeValid();
-        }
-
-        /**
-         * Sets this to be a copy of the given iterator.
-         *
-         * \return a reference to this iterator.
-         */
-        DiscSpecIterator& operator = (const DiscSpecIterator&) = default;
-
-        /**
-         * Preincrement operator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a reference to this iterator.
-         */
-        DiscSpecIterator& operator++() {
-            ++current.number;
-            makeValid();
-            return *this;
-        }
-        /**
-         * Postincrement operator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a copy of this iterator before it was incremented.
-         */
-        DiscSpecIterator operator++(int) {
-            DiscSpecIterator ans = *this;
-            ++current.number;
-            makeValid();
-            return ans;
-        }
-#ifdef __APIDOCS
-        /**
-         * Returns the current DiscSpec and increments this iterator.
-         *
-         * \nocpp For C++ users, DiscSpecIterator provides the usual iterator
-         * preincrement, postincrement and dereferencing operators (++ and *)
-         * instead.
-         *
-         * \exception StopIteration The iterator is already past-the-end
-         * when this function is called.
-         *
-         * \return a reference to the disc that this iterator is pointing to,
-         * before the increment takes place.
-         */
-        auto __next__();
-#endif
-        /**
-         * Returns a reference to the disc pointed to by this iterator.
-         *
-         * \pre This iterator is not past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return a reference to the disc pointed to by this iterator.
-         */
-        const DiscSpec& operator *() const {
-            return current;
-        }
-        /**
-         * Determines if this iterator is past-the-end.
-         *
-         * \nopython For Python users, DiscSpecIterator implements the
-         * Python iterator interface instead.  See __next__() for details.
-         *
-         * \return \c true if and only if this iterator is past-the-end.
-         */
-        bool done() const {
-            return (current.tetIndex == internalDiscSet->nTets());
-        }
-        /**
-         * Determines if this and the given iterator are equal.
-         *
-         * Two iterators are considered equal if (i) they were constructed
-         * from the same DiscSetSurface object (not two different
-         * DiscSetSurface objects with identical contents), and (ii) they
-         * point to the same disc of the same tetrahedron.
-         *
-         * \param other the iterator to compare with this.
-         * \return \c true if and only if this and the given iterator
-         * are equal.
-         */
-        bool operator == (const DiscSpecIterator& other) const {
-            return internalDiscSet == other.internalDiscSet &&
-                current == other.current;
-        }
-
-    private:
-        /**
-         * Ensures the data member \a current points to a real disc and
-         * not a virtual disc (in which the disc number exceeds the
-         * number of discs of the corresponding type).
-         *
-         * \pre This iterator is not yet past-the-end (although it may be in
-         * the middle of an increment operation that will put it past-the-end).
-         */
-        void makeValid() {
-            if (current.tetIndex == internalDiscSet->nTets())
-                return;
-            while (current.number ==
-                    internalDiscSet->nDiscs(current.tetIndex, current.type)) {
-                current.number = 0;
-                ++current.type;
-                if (current.type == 10) {
-                    current.type = 0;
-                    ++current.tetIndex;
-                    if (current.tetIndex == internalDiscSet->nTets())
-                        break;
-                }
-            }
-        }
-
-    friend class DiscSetSurfaceDataImpl<TetData>;
-};
-
-#ifndef __APIDOCS
-} namespace std {
-    template <typename TetData>
-    struct iterator_traits<regina::DiscSpecIterator<TetData>> {
-        using value_type = regina::DiscSpec;
-        using iterator_category = std::forward_iterator_tag;
-        using difference_type = ptrdiff_t;
-        using pointer = const value_type*;
-        using reference = const value_type&;
-    };
-} namespace regina {
-#endif
-
-// Inline functions for DiscSetTet
-
-inline DiscSetTet::DiscSetTet(size_t tri0, size_t tri1, size_t tri2,
-        size_t tri3, size_t quad0, size_t quad1, size_t quad2,
-        size_t oct0, size_t oct1, size_t oct2) :
-        discs_{ tri0, tri1, tri2, tri3, quad0, quad1, quad2, oct0, oct1, oct2 } {
-}
-
-inline bool DiscSetTet::operator == (const DiscSetTet& other) const {
-    return std::equal(discs_, discs_ + 10, other.discs_);
-}
-
-inline size_t DiscSetTet::nDiscs(int type) const {
-    return discs_[type];
 }
 
 } // namespace regina

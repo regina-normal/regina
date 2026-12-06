@@ -434,6 +434,7 @@ class Vector : public ShortOutput<Vector<T>>, public TightEncodable<Vector<T>> {
          *
          * \param src the vector whose value shall be assigned to this
          * vector.
+         * \return a reference to this vector.
          */
         inline Vector& operator = (const Vector& src) {
             // std::copy() exhibits undefined behaviour with self-assignment.

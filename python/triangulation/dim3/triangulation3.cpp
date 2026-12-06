@@ -696,7 +696,11 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             "edge0"_a, "edge1"_a, "edge2"_a, "cuts0"_a, "cuts1"_a, "cuts2"_a,
             rdoc::fillTorus_2)
         .def("insertLayeredSolidTorus",
-            &Triangulation<3>::insertLayeredSolidTorus,
+            &Triangulation<3>::insertLayeredSolidTorus<long>,
+            pybind11::return_value_policy::reference,
+            rdoc::insertLayeredSolidTorus)
+        .def("insertLayeredSolidTorus",
+            &Triangulation<3>::insertLayeredSolidTorus<regina::Integer>,
             pybind11::return_value_policy::reference,
             rdoc::insertLayeredSolidTorus)
         .def("connectedSumWith", &Triangulation<3>::connectedSumWith,

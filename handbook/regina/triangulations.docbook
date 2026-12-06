@@ -206,7 +206,8 @@
     in all of the dimensions that &regina; supports, and they come in both
     <firstterm>first-generation</firstterm> formats (compatible with
     &regina;&nbsp;&le;&nbsp;7.x) and <firstterm>second-generation</firstterm>
-    formats (a smaller and faster format introduced in &regina;&nbsp;8.0).
+    formats (a smaller and faster format introduced in &regina;&nbsp;8.0,
+    sometimes known as <firstterm>neosigs</firstterm>).
     The original first-generation format for 3-manifolds is
     explicitly described in <xref linkend="bib-burton-pachner-orprime"/>.
    </para>
@@ -2022,7 +2023,8 @@
      Isomorphism signatures come in two variants: the original
      <firstterm>first-generation</firstterm> signatures, which were used in
      &regina;&nbsp;&le;&nbsp;7.x; and the smaller and faster
-     <firstterm>second-generation</firstterm> signatures, which were introduced
+     <firstterm>second-generation</firstterm> signatures (sometimes knows as
+     <firstterm>neosigs</firstterm>), which were introduced
      in &regina;&nbsp;8.0 and which can optionally encode orientation.
      Second-generation signatures are recommended for use in new projects.
     </para>

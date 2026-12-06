@@ -4,6 +4,7 @@ SET ( FILES
   binom.cpp
   cyclotomic.cpp
   integer.cpp
+  interval.cpp
   laurent1.cpp
   laurent2.cpp
   laurent3.cpp

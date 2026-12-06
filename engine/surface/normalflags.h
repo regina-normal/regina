@@ -745,8 +745,10 @@ enum class NormalTransform {
      * - The input list contains only compact, connected, embedded normal
      *   surfaces.  In particular, almost normal surfaces are not supported.
      *
-     * Assuming the preconditions are met, this transformation should always
-     * succeed.
+     * Assuming the preconditions are met, this transformation could still fail
+     * with an UnsolvedCase exception if the algorithm encounters an impossible
+     * memory requirement, due to cutting along a surface with enormous normal
+     * coordinates.
      *
      * \warning The behaviour of this transformation is subject to change
      * in future versions of Regina, since additional tests may be added to
