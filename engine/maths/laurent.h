@@ -1418,7 +1418,7 @@ class Laurent :
                 if constexpr (vars == 2)
                     *terms = std::move(p);
                 else
-                    *terms = Term::embed<var - 1>(std::move(p));
+                    *terms = Term::template embed<var - 1>(std::move(p));
                 return { 0, 0, terms };
             }
         }

@@ -60,7 +60,6 @@
  &data-component;
  &data-components;
  &data-compressingdisc;
- &data-connected;
  &data-connections;
  &data-container;
  &data-crossings;
@@ -82,7 +81,6 @@
  &data-node;
  &data-oneeff;
  &data-orbl-surface;
- &data-realbdry-surface;
  &data-regina;
  &data-reln;
  &data-script;
@@ -98,7 +96,6 @@
  &data-textdata;
  &data-threesphere;
  &data-tri;
- &data-twosided;
  &data-txi;
  &data-var;
  &data-zeroeff;
@@ -129,6 +126,7 @@
  &data-allowtaut;
  &data-angleparams;
  &data-compact-filter;
+ &data-connected;
  &data-euler-filter;
  &data-filter;
  &data-filter-combination;
@@ -158,6 +156,7 @@
  &data-pentachora;
  &data-pdf;
  &data-realbdry-filter;
+ &data-realbdry-surface;
  &data-reginadata;
  &data-simplices;
  &data-snappea;
@@ -170,4 +169,5 @@
  &data-triangle;
  &data-triangles;
  &data-turaevviro;
+ &data-twosided;
 </reference>

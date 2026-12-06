@@ -305,21 +305,19 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         mutable std::optional<LargeInteger> eulerChar_;
             /**< The Euler characteristic of this surface.
                  This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<size_t> boundaries_;
-            /**< The number of disjoint boundary curves on this surface.
+        mutable std::optional<Integer> components_;
+            /**< The number of connected components in this surface.
                  This is std::nullopt if it has not yet been computed. */
+        mutable std::optional<Integer> boundaries_;
+            /**< The number of disjoint boundary curves on this surface.
+                 This is std::nullopt if it has not yet been computed,
+                 and will be negative if we have the partial knowledge that
+                 there _are_ boundary curves but we do not know how many. */
         mutable std::optional<bool> orientable_;
             /**< Is this surface orientable?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> twoSided_;
             /**< Is this surface two-sided?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> connected_;
-            /**< Is this surface connected?
-                 This is std::nullopt if it has not yet been computed. */
-        mutable std::optional<bool> realBoundary_;
-            /**< Does this surface have real boundary (i.e. does it meet
-                 any boundary triangles)?
                  This is std::nullopt if it has not yet been computed. */
         mutable std::optional<bool> compact_;
             /**< Is this surface compact (i.e. does it only contain
@@ -798,7 +796,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested triangles reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param vertex the vertex of the given tetrahedron around
          * which the requested triangles lie; this should be between 0
          * and 3 inclusive.
@@ -822,7 +820,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested quadrilaterals reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param quadType the type of this quadrilateral in the given
          * tetrahedron; this should be 0, 1 or 2, as described above.
          * \return the number of quadrilateral discs of the given type.
@@ -844,7 +842,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param tetIndex the index in the triangulation of the
          * tetrahedron in which the requested octagons reside;
-         * this should be between 0 and Triangulation<3>::size()-1 inclusive.
+         * this should be between 0 and `Triangulation<3>::size()-1` inclusive.
          * \param octType the type of this octagon in the given tetrahedron;
          * this should be 0, 1 or 2, as described above.
          * \return the number of octagonal discs of the given type.
@@ -856,7 +854,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param edgeIndex the index in the triangulation of the edge
          * in which we are interested; this should be between 0 and
-         * Triangulation<3>::countEdges()-1 inclusive.
+         * `Triangulation<3>::countEdges()-1` inclusive.
          * \return the number of times this normal surface crosses the
          * given edge.
          */
@@ -867,7 +865,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \param triIndex the index in the triangulation of the triangle
          * in which we are interested; this should be between 0 and
-         * Triangulation<3>::countTriangles()-1 inclusive.
+         * `Triangulation<3>::countTriangles()-1` inclusive.
          * \param triVertex the vertex of the triangle (0, 1 or 2) around
          * which the arcs of intersection that we are interested in lie;
          * only these arcs will be counted.
@@ -1091,20 +1089,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal discs.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
-         *
-         * \warning This routine explicitly builds all of the normal discs
-         * in this surface.  If the normal coordinates are extremely large,
-         * this could lead to performance problems.  In extreme cases, this
-         * routine will throw an exception (see below).
-         *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
          *
          * \return \c true if this surface is two-sided, or \c false if
          * this surface is one-sided.
@@ -1119,20 +1111,14 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal discs.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
-         *
-         * \warning This routine explicitly builds all of the normal discs
-         * in this surface.  If the normal coordinates are extremely large,
-         * this could lead to performance problems.  In extreme cases, this
-         * routine will throw an exception (see below).
-         *
-         * \exception UnsolvedCase This algorithm has encountered an
-         * impossible memory requirement, due to the need to store more items
-         * than can fit into a native C++ \c size_t.  This is rarely seen in
-         * practice: on a typical 64-bit machine, this would mean that the
-         * algorithm has encountered a normal surface with some coordinate
-         * at least `2^64`.
          *
          * \return \c true if this surface is connected, or \c false if
          * this surface is disconnected.
@@ -1142,6 +1128,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * Determines if this surface has any real boundary, that is,
          * whether it meets any boundary triangles of the triangulation.
          *
+         * For compact embedded surfaces, this is equivalent to testing
+         * whether `countBoundaries() > 0` (but in some circumstances this
+         * routine can be considerably faster).
+         *
          * This routine caches its results, which means that once it has
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
@@ -1149,6 +1139,71 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \return \c true if and only if this surface has real boundary.
          */
         bool hasRealBoundary() const;
+        /**
+         * Returns the number of connected components in this surface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular surface, subsequent calls return
+         * the answer immediately.
+         *
+         * The underlying algorithm uses the Agol-Hass-Thurston orbit counting
+         * machinery, which makes it fast even in the presence of extremely
+         * large normal coordinates.  Specifically, the running time is
+         * logarithmic in the number of normal discs.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         *
+         * \return the number of connected components.
+         */
+        Integer countComponents() const;
+        /**
+         * Returns the number of disjoint boundary curves on this surface.
+         *
+         * This routine caches its results, which means that once it has
+         * been called for a particular surface, subsequent calls return
+         * the answer immediately.
+         *
+         * For compact surfaces, this routine counts the number of real
+         * boundary curves.
+         *
+         * As of Regina 8.0, the underlying algorithm now uses the
+         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
+         * even in the presence of extremely large normal coordinates.
+         * Specifically, the running time is logarithmic in the number of
+         * normal arcs on the boundary of the triangulation.
+         *
+         * For non-compact surfaces, as of Regina 8.0, this routine is now
+         * able to count the number of boundary curves for a spun-normal
+         * surface, provided that the triangulation is oriented, every vertex
+         * link is a torus, and the underlying coordinate system is for normal
+         * surfaces only (not almost normal surfaces). This relies on the
+         * SnapPea kernel, so SnapPea must be able to work directly with the
+         * triangulation. See below for details on the exceptions that this
+         * routine can throw if these requirements are not met.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre Either this normal surface is compact (has finitely many
+         * discs), or all of the following associated preconditions for
+         * non-compact surfaces are met: the underlying coordinate system is
+         * for normal surfaces only (not almost normal surfaces) and it
+         * resides in an oriented triangulation in which every vertex link is
+         * a torus.
+         *
+         * \exception FailedPrecondition This normal surface is non-compact,
+         * and one or more of the associated preconditions listed above was
+         * not met.
+         *
+         * \exception UnsolvedCase This surface is non-compact, and all
+         * associated preconditions are satisfied, but SnapPea either produces
+         * a null triangulation or retriangulates the triangulation in which
+         * this surface resides.
+         *
+         * \return the number of disjoint boundary curves.
+         *
+         * \author B.B. and Alex He
+         */
+        Integer countBoundaries() const;
 
         /**
          * Splits this surface into connected components.
@@ -1403,61 +1458,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         size_t isCentral() const;
 
         /**
-         * Returns the number of disjoint boundary curves on this surface.
-         *
-         * For compact surfaces, this routine counts the number of real
-         * boundary curves.
-         *
-         * As of Regina 8.0, this routine is also able to count the number of
-         * boundary curves for spun-normal surfaces, provided that the
-         * triangulation is oriented, every vertex link is a torus, and the
-         * underlying coordinate system is for normal surfaces only (not
-         * almost normal surfaces). This relies on the SnapPea kernel, so
-         * SnapPea must be able to work directly with the triangulation. See
-         * below for details on the exceptions that this routine can throw if
-         * these requirements are not met.
-         *
-         * This routine caches its results, which means that once it has
-         * been called for a particular surface, subsequent calls return
-         * the answer immediately.
-         *
-         * \pre This normal surface is embedded (not singular or immersed).
-         * \pre Either this normal surface is compact (has finitely many
-         * discs), or all of the following associated preconditions for
-         * non-compact surfaces are met: the underlying coordinate system is
-         * for normal surfaces only (not almost normal surfaces) and it
-         * resides in an oriented triangulation in which every vertex link is
-         * a torus.
-         *
-         * \warning For compact surfaces, this routine explicitly builds all
-         * of the normal arcs on the boundary. If the normal coordinates are
-         * extremely large, this could lead to performance problems. In
-         * extreme cases, this routine will throw an exception (see below).
-         *
-         * \exception FailedPrecondition This normal surface is non-compact,
-         * and one or more of the associated preconditions listed above was
-         * not met.
-         *
-         * \exception UnsolvedCase The computation could not be completed
-         * because it encountered a value too large to fit into a native C++
-         * \c size_t. This is rarely seen in practice: on a typical 64-bit
-         * machine, this would mean that the algorithm has encountered either
-         * a compact normal surface with some boundary edge weight at least
-         * `2^64`, or a spun-normal surface with at least `2^64` boundary
-         * curves.
-         *
-         * \exception UnsolvedCase This surface is non-compact, and all
-         * associated preconditions are satisfied, but SnapPea either produces
-         * a null triangulation or retriangulates the triangulation in which
-         * this surface resides.
-         *
-         * \return the number of disjoint boundary curves.
-         *
-         * \author Alex He
-         */
-        size_t countBoundaries() const;
-
-        /**
          * Determines whether this surface represents a compressing disc
          * in the underlying 3-manifold.
          *
@@ -1474,8 +1474,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * \pre This normal surface contains no octagonal discs.
          *
          * \todo \opt Reimplement this to avoid cutting along surfaces.
-         * \todo \prob Check for absurdly large numbers of discs and bail
-         * accordingly.
          *
          * \warning This routine might need to perform some operation(s) whose
          * time and memory requirements depend upon the number of normal discs
@@ -1529,11 +1527,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * \warning This routine might need to perform some operation(s) whose
          * time and memory requirements depend upon the number of normal discs
-         * in this _or_ some other intermediate surface.  Examples of such
-         * operations include iterating through individual discs, or cutting
-         * along a surface.  If the algorithm encounters a surface with
-         * enormous normal coordinates, this could lead to performance problems.
-         * In extreme cases, this routine will throw an exception (see below).
+         * in this _or_ some other intermediate surface.  If the algorithm
+         * encounters a surface with enormous normal coordinates, this could
+         * lead to performance problems.  In extreme cases, this routine will
+         * throw an exception (see below).
          *
          * \exception UnsolvedCase This algorithm has encountered an
          * impossible memory requirement, due to the need to store more items
@@ -1561,6 +1558,10 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * now handle octagons, including cases with multiple octagons in the
          * same tetrahedron and/or octagons in multiple tetrahedra.
          *
+         * As of Regina 8.0, calling `cutAlong()` will now simplify the
+         * resulting triangulation.  You can prevent this by calling
+         * `cutAlong(false)`.
+         *
          * This operation does _not_ preserve orientation.  That is,
          * even if the original triangulation is oriented, there are no
          * guarantees regarding the orientation of the tetrahedra in the
@@ -1575,14 +1576,28 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * triangulation will be left safely unchanged).  The triangulation
          * that is returned will not have any locks at all.
          *
-         * \warning The number of tetrahedra in the new triangulation
-         * can be _very_ large.
+         * \warning The number of tetrahedra in the new triangulation is
+         * proportional to the number of normal _discs_ in this surface.
+         * If your surface has large normal coordinates, then the resulting
+         * triangulation could be enormous.  In extreme cases, this routine
+         * could even throw an exception (see below).
          *
          * \pre This normal surface is compact and embedded.
          *
+         * \exception UnsolvedCase This algorithm has encountered an
+         * impossible memory requirement, due to the need to store more items
+         * than can fit into a native C++ \c size_t.  This is rarely seen in
+         * practice: on a typical 64-bit machine, this would mean that the
+         * algorithm has encountered a normal surface with some coordinate
+         * at least `2^64`.
+         *
+         * \param simplify indicates whether the resulting triangulation should
+         * be simplified.  The default value (`true`) is highly recommended
+         * unless you have a good reason to leave the triangulation in its
+         * (often much larger) unsimplified form.
          * \return the resulting cut-open triangulation.
          */
-        Triangulation<3> cutAlong() const;
+        Triangulation<3> cutAlong(bool simplify = true) const;
 
         /**
          * Crushes this surface to a point in the underlying triangulation
@@ -2038,8 +2053,8 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateSpunEulerChar() const;
         /**
-         * Calculates whether this surface is orientable, two-sided and/or
-         * connected, and stores the results as properties.
+         * Calculates whether this surface is orientable and stores the result
+         * as a property.
          *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
@@ -2049,16 +2064,34 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateOrientable() const;
         /**
-         * Calculates whether this surface has any real boundary and
-         * stores the result as a property.
+         * Calculates whether this surface has any real boundary, and
+         * stores either 0 or -1 in the \a boundaries_ property as a result.
+         *
+         * \pre \a boundaries_ currently has no value.
          */
         void calculateRealBoundary() const;
+        /**
+         * Computes the number of connected components and stores the
+         * result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         */
+        void calculateComponents() const;
+        /**
+         * Calculates whether this surface is one-sided or two-sided and
+         * stores the result as a property.
+         *
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
+         */
+        void calculateTwoSided() const;
         /**
          * Computes the number of disjoint boundary curves and stores the
          * result as a property.
          *
-         * \exception UnsolvedCase Some normal arc count on the boundary
-         * does not fit into a standard C++ \c size_t.
+         * \pre This normal surface is embedded (not singular or immersed).
+         * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateBoundaries() const;
         /**
@@ -2242,11 +2275,10 @@ inline void NormalSurface::swap(NormalSurface& other) noexcept {
     name_.swap(other.name_);
     octPosition_.swap(other.octPosition_);
     eulerChar_.swap(other.eulerChar_);
+    components_.swap(other.components_);
     boundaries_.swap(other.boundaries_);
     orientable_.swap(other.orientable_);
     twoSided_.swap(other.twoSided_);
-    connected_.swap(other.connected_);
-    realBoundary_.swap(other.realBoundary_);
     compact_.swap(other.compact_);
     std::swap(linkOf_, other.linkOf_);
 }
@@ -2318,40 +2350,39 @@ inline bool NormalSurface::isOrientable() const {
 
 inline bool NormalSurface::isTwoSided() const {
     if (! twoSided_.has_value())
-        calculateOrientable();
+        calculateTwoSided();
     return *twoSided_;
 }
 
 inline bool NormalSurface::isConnected() const {
-    if (! connected_.has_value())
-        calculateOrientable();
-    return *connected_;
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_ <= 1;
 }
 
 inline bool NormalSurface::hasRealBoundary() const {
-    if (! realBoundary_.has_value())
+    if (! boundaries_.has_value())
         calculateRealBoundary();
-    return *realBoundary_;
+    return *boundaries_ != 0;
 }
 
-inline size_t NormalSurface::countBoundaries() const {
-    if (! boundaries_.has_value())
+inline Integer NormalSurface::countComponents() const {
+    if (! components_.has_value())
+        calculateComponents();
+    return *components_;
+}
+
+inline Integer NormalSurface::countBoundaries() const {
+    if ((! boundaries_.has_value()) || *boundaries_ < 0) {
         if ( isCompact() ) {
             calculateBoundaries();
         } else {
-            // We have a spun-normal surface.
-            //
-            // If the surface's underlying coordinate system is for normal
-            // surfaces only (not almost normal surfaces), and it resides in
-            // an oriented triangulation in which every vertex link is a
-            // torus, then we can use boundaryIntersectionsInternal() to
-            // calculate the number of boundary curves.
-            //
-            // If preconditions are not satisfied, then this will be detected
-            // by boundaryIntersectionsInternal(), and we simply pass on the
-            // FailedPrecondition exception.
+            // We have a spun-normal surface. If the preconditions are
+            // satisfied, then we can use boundaryIntersectionsInternal() to
+            // count the number of boundary curves.
             calculateSpunBoundaries();
         }
+    }
     return *boundaries_;
 }
 

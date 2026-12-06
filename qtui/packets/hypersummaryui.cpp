@@ -186,15 +186,14 @@ void HyperSummaryUI::refresh() {
         else if (! (surfaces->isEmbeddedOnly() || s.embedded()))
             ++nonEmbedded;
         else {
-            if (unicode)
-                homology = s.homology().utf8();
-            else
-                homology = s.homology().str();
             if (s.hasRealBoundary()) {
-                allHomBounded.insert(homology);
-
                 try {
-                    // These tests could throw an UnsolvedCase exception.
+                    // isOrientable() and/or homology() could throw an
+                    // UnsolvedCase exception.
+                    homology = (unicode ? s.homology().utf8() :
+                        s.homology().str());
+                    allHomBounded.insert(homology);
+
                     int twoSided = boolIndex(s.isTwoSided());
                     int orientable = boolIndex(s.isOrientable());
                     allTypesBounded.emplace(twoSided, orientable);
@@ -204,10 +203,13 @@ void HyperSummaryUI::refresh() {
                 }
                 ++bounded;
             } else {
-                allHomClosed.insert(homology);
-
                 try {
-                    // These tests could throw an UnsolvedCase exception.
+                    // isOrientable() and/or homology() could throw an
+                    // UnsolvedCase exception.
+                    homology = (unicode ? s.homology().utf8() :
+                        s.homology().str());
+                    allHomClosed.insert(homology);
+
                     int twoSided = boolIndex(s.isTwoSided());
                     int orientable = boolIndex(s.isOrientable());
                     allTypesClosed.emplace(twoSided, orientable);
