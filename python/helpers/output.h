@@ -87,7 +87,7 @@ enum class ReprStyle {
 /**
  * Adds rich string output functions to the Python bindings for a C++ class.
  * The corresponding Python class should belong to the main `regina` module
- * (not `regina.interal`).
+ * (not `regina.internal`).
  *
  * This will add `str()`, `utf8()` and `detail()` to the Python class.
  * It will also add `__str__` to provide "native" Python string output by
@@ -137,7 +137,7 @@ void add_output_rich(pybind11::class_<T, options...>& c,
 /**
  * Adds basic string output functions to the Python bindings for a C++ class.
  * The corresponding Python class should belong to the main `regina` module
- * (not `regina.interal`).
+ * (not `regina.internal`).
  *
  * This will add a `str()` function to the Python class, and will also add
  * `__str__` as an alias for this function to provide "native" Python string
@@ -185,7 +185,7 @@ void add_output_basic(pybind11::class_<T, options...>& c,
 /**
  * Adds output stream functionality to the Python bindings for a C++ class.
  * The corresponding Python class should belong to the main `regina` module
- * (not `regina.interal`).
+ * (not `regina.internal`).
  *
  * This will add a function `__str__` to the Python class to provide "native"
  * Python string output.  The implementation just writes the underlying C++
@@ -236,7 +236,7 @@ void add_output_ostream(pybind11::class_<T, options...>& c,
 /**
  * Adds custom string output functions to the Python bindings for a C++ class.
  * The corresponding Python class should belong to the main `regina` module
- * (not `regina.interal`).
+ * (not `regina.internal`).
  *
  * This will add a function `__str__` to the Python class to provide "native"
  * Python string output.  The implementation will call \a outputFunction,

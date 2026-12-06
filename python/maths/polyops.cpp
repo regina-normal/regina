@@ -100,6 +100,8 @@ void addKaratsuba(pybind11::module_& m) {
             throw regina::InvalidArgument(
                 "List element not convertible to Integer");
         }
+        // Keep gcc happy, even though we should never reach this point:
+        throw regina::ImpossibleScenario("Invalid algorithm argument");
     }, "lhs"_a, "rhs"_a, "algorithm"_a, rdoc::polynomialProduct);
 
     RDOC_SCOPE_END

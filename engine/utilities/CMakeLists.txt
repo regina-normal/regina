@@ -55,6 +55,7 @@ if (${REGINA_INSTALL_DEV})
     topologylock.h
     trieset.h
     typeutils.h
+    unionfind.h
     xmlutils.h
     DESTINATION "${PKGINCLUDEDIR}/utilities" COMPONENT Development)
 endif (${REGINA_INSTALL_DEV})

@@ -86,9 +86,12 @@ class SurfaceModel : public QAbstractItemModel {
 
         /**
          * Rebuild all or some of the model from scratch.
+         *
+         * For those variants that return a boolean, this return value
+         * indicates whether the rebuild was successfully completed.
          */
         void rebuild(regina::NormalCoords coordSystem_);
-        void rebuild(regina::NormalCoords coordSystem_,
+        bool rebuild(regina::NormalCoords coordSystem_,
             regina::SurfaceFilter* filter);
         void rebuildUnicode();
 

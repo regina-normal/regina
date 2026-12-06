@@ -4,13 +4,13 @@
 
 <refentry id="data-realbdry-surface">
  <refmeta>
-  <refentrytitle>realbdry</refentrytitle>
+  <refentrytitle>realbdry (surface/hypersurface)</refentrytitle>
   <manvolnum>5reg</manvolnum>
  </refmeta>
 
  <refnamediv>
-  <refname>realbdry</refname>
-  <refpurpose>Does a normal surface/hypersurface have real boundary?</refpurpose>
+  <refname>realbdry (surface/hypersurface)</refname>
+  <refpurpose>No longer stored</refpurpose>
  </refnamediv>
 
  <refsynopsisdiv>
@@ -40,15 +40,18 @@ realbdry ::=</synopsis>
     </tbody>
    </tgroup>
   </informaltable>
+  <para>&eltrmver;8.0</para>
  </refsynopsisdiv>
 
  <refsect1>
   <title>Description</title>
+  &eltrmdetail;
   <para>
    A &xml-realbdry-surface; element stores whether or not a normal surface
    or hypersurface has
    real boundary, that is, whether it meets any boundary facets of the
-   triangulation.
+   triangulation.  It was removed in &regina;&nbsp;8.0 because the existence
+   of real boundary is fast to compute.
   </para>
 
   <refsect2>

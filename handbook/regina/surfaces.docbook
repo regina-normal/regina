@@ -692,6 +692,9 @@
        <glossterm><guilabel>Homology</guilabel> (for 4-manifolds only)</glossterm>
        <glossdef><para>
         Shows the first homology group of the hypersurface.
+       </para><para>
+        This may show a question mark (?) if the normal coordinates are
+        so enormous that the homology cannot be computed.
        </para></glossdef>
       </glossentry>
       <glossentry id="surfaces-proporient">
@@ -699,6 +702,9 @@
        <glossdef><para>
         Contains a tick (&#x2713;) if the (hyper)surface is
         orientable, or the text <guilabel>Non-or.</guilabel> if it is not.
+       </para><para>
+        This may show a question mark (?) if the normal coordinates are
+        so enormous that orientability cannot be computed.
        </para></glossdef>
       </glossentry>
       <glossentry id="surfaces-propsides">
@@ -721,36 +727,35 @@
           </para></glossdef>
          </glossentry>
          <glossentry>
-          <glossterm><guilabel>Real</guilabel></glossterm>
+          <glossterm><guilabel>1, 2, 3, &hellip;</guilabel></glossterm>
           <glossdef>
            <para>
-            Indicates a compact (hyper)surface with boundary; that is,
-            with finitely many normal pieces, some of which meet the
-            boundary of the triangulation.
+            Indicates a compact (hyper)surface with boundary, and moreover
+            indicates the precise number of boundary components.
            </para>
            <para>
-            The word <guilabel>Real</guilabel> (as opposed to a precise
-            number) indicates that &regina; does not know the exact number
-            of boundary components.  Currently &regina; does not count
-            boundary components for normal hypersurfaces in 4-manifolds,
-            or when enumerating immersed/singular normal surfaces in
-            3-manifolds.
+            Here &ldquo;compact with boundary&rdquo; means that the
+            (hyper)surface has finitely many normal pieces, some of which
+            meet the boundary of the triangulation.
+           </para>
+           <para>
+            &regina; will only count boundary components precisely if
+            you enumerate embedded normal (hyper)surfaces, and only for those
+            resulting (hyper)surfaces that are compact.
            </para>
           </glossdef>
          </glossentry>
          <glossentry>
-          <glossterm><guilabel>1, 2, 3, &hellip;</guilabel></glossterm>
+          <glossterm><guilabel>Real</guilabel></glossterm>
           <glossdef>
            <para>
-            As with <guilabel>Real</guilabel>, this indicates a compact
-            (hyper)surface with boundary, but moreover it indicates the
-            precise number of boundary components.
+            Indicates a compact (hyper)surface with boundary, but where
+            &regina; does not know the precise number of boundary components.
            </para>
            <para>
-            Currently &regina; will only count boundary components if
-            you enumerate embedded normal surfaces in 3-manifold
-            triangulations, and only for those resulting surfaces that
-            are compact.
+            Typically this will appear when enumerating immersed/singular
+            normal (hyper)surfaces, since this is a scenario where &regina;
+            does not attempt to count boundary components precisely.
            </para>
           </glossdef>
          </glossentry>
@@ -1279,6 +1284,37 @@
         </para>
        </glossdef>
       </glossentry>
+      <glossentry id="hypersurfaces-deftrianglearc">
+       <glossterm><guilabel>Triangle arc</guilabel></glossterm>
+       <glossdef>
+        <para>
+         This system has three coordinates for each triangle (2-face) of the
+         triangulation.
+         The coordinates are labelled
+         <guilabel>0:0</guilabel>, <guilabel>0:1</guilabel>,
+         <guilabel>0:2</guilabel>,
+         <guilabel>1:0</guilabel>, etc., where coordinate
+         <replaceable>t</replaceable>:<replaceable>v</replaceable>
+         represents the number of times the hypersurface slices through triangle
+         <replaceable>t</replaceable> of the triangulation in an arc
+         that truncates vertex <replaceable>v</replaceable> of that triangle.
+         Here <replaceable>v</replaceable>&nbsp;&isin;&nbsp;{0,1,2}.
+        </para>
+        <para>
+         Triangle numbers and the pentachoron faces to which they
+         correspond can be found in the
+         <link linkend="tri-faces">triangle viewer</link>,
+         under the triangulation's <guilabel>Skeleton</guilabel> tab.
+         The three vertices 0,1,2 of each triangle correspond to the
+         ordering of pentachoron vertices that you see in the rightmost
+         column of the triangle viewer.
+        </para>
+        <para>
+         Triangle arc coordinates are likewise offered for viewing only.
+         You cannot enumerate hypersurfaces in triangle arc coordinates.
+        </para>
+       </glossdef>
+      </glossentry>
      </glosslist>
     </para>
     <tip><para>
@@ -1456,9 +1492,9 @@
        and it will never introduce ideal vertices or invalid edges.
       </para>
       <para>
-       The main drawback is that it can
-       vastly increase the total number of tetrahedra.
-       This has severe implications if you need to do anything
+       The main drawback is that it can vastly increase the total number
+       of tetrahedra (though &regina; will do its best to simplify the
+       triangulation).  This has severe implications if you need to do anything
        computationally intensive with the resulting triangulation.
       </para>
      </listitem>

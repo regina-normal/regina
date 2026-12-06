@@ -97,6 +97,7 @@ void addNormalHypersurface(pybind11::module_& m) {
         .def("tetrahedra", &NormalHypersurface::tetrahedra, rdoc::tetrahedra)
         .def("prisms", &NormalHypersurface::prisms, rdoc::prisms)
         .def("edgeWeight", &NormalHypersurface::edgeWeight, rdoc::edgeWeight)
+        .def("arcs", &NormalHypersurface::arcs, rdoc::arcs)
         .def("triangulation", &NormalHypersurface::triangulation,
             pybind11::return_value_policy::reference_internal,
             rdoc::triangulation)
@@ -116,6 +117,10 @@ void addNormalHypersurface(pybind11::module_& m) {
         .def("isConnected", &NormalHypersurface::isConnected, rdoc::isConnected)
         .def("hasRealBoundary", &NormalHypersurface::hasRealBoundary,
             rdoc::hasRealBoundary)
+        .def("countComponents", &NormalHypersurface::countComponents,
+            rdoc::countComponents)
+        .def("countBoundaries", &NormalHypersurface::countBoundaries,
+            rdoc::countBoundaries)
         .def("isVertexLinking", &NormalHypersurface::isVertexLinking,
             rdoc::isVertexLinking)
         .def("isVertexLink", &NormalHypersurface::isVertexLink,

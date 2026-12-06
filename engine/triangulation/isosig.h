@@ -210,8 +210,11 @@ class IsoSigData {
     // picked up by the automatic docstring generation.  This in turn is
     // needed for regina::python::doc::IsoDigData to satisfy the concept
     // regina::python::ClassDocType.
-    static_assert(false,
-        "Only specialised implementations of IsoSigData may be used.");
+    //
+    // This generic implementation is never actually used, since IsoSigData
+    // is specialised for all valid generations.  Normally we would put a
+    // static_assert(false) here, but that is too aggressive for gcc <= 12
+    // and results in a compile failure even though this code is never used.
 };
 
 /**

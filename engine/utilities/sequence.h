@@ -101,7 +101,8 @@ class LightweightSequence {
          *
          * This sequence can be resized by calling init().
          */
-        LightweightSequence();
+        LightweightSequence() : data_(nullptr), size_(0) {
+        }
         /**
          * Create a new sequence containing the given number of
          * elements.  The elements themselves will be initialised using
@@ -109,13 +110,18 @@ class LightweightSequence {
          *
          * \param size the number of elements in the new sequence.
          */
-        explicit LightweightSequence(size_t size);
+        explicit LightweightSequence(size_t size) :
+                data_(new T[size]), size_(size) {
+        }
         /**
          * Create a new sequence containing the given elements.
          *
          * \param elements the elements to place in the new sequence.
          */
-        LightweightSequence(std::initializer_list<T> elements);
+        LightweightSequence(std::initializer_list<T> elements) :
+                data_(new T[elements.size()]), size_(elements.size()) {
+            std::copy(elements.begin(), elements.end(), data_);
+        }
         /**
          * Create a new sequence containing the given elements, which
          * may be given through a combination of individual elements and
@@ -148,7 +154,10 @@ class LightweightSequence {
         template <typename... Args>
         requires ((std::convertible_to<Args, T> || std::convertible_to<Args,
             typename LightweightSequence<T>::const_iterator>) && ...)
-        explicit LightweightSequence(size_t size, Args&&... elements);
+        explicit LightweightSequence(size_t size, Args&&... elements) :
+                data_(new T[size]), size_(size) {
+            fill(data_, std::forward<Args>(elements)...);
+        }
         /**
          * Create a copy of the given sequence.
          *
@@ -157,7 +166,10 @@ class LightweightSequence {
          *
          * \param src the sequence to copy.
          */
-        LightweightSequence(const LightweightSequence& src);
+        LightweightSequence(const LightweightSequence& src) :
+                data_(new T[src.size_]), size_(src.size_) {
+            std::copy(src.data_, src.data_ + size_, data_);
+        }
         /**
          * Moves the contents of the given sequence to this new sequence.
          * This is a fast (constant time) operation.
@@ -166,7 +178,10 @@ class LightweightSequence {
          *
          * \param src the sequence to move.
          */
-        LightweightSequence(LightweightSequence&& src) noexcept;
+        LightweightSequence(LightweightSequence&& src) noexcept :
+                data_(src.data_), size_(src.size_) {
+            src.data_ = nullptr;
+        }
         /**
          * Destroys this sequence and all of its elements.
          *
@@ -175,7 +190,9 @@ class LightweightSequence {
          * pointee objects need to be deleted also, you must do this
          * separately before destroying the sequence itself.
          */
-        ~LightweightSequence();
+        ~LightweightSequence() {
+            delete[] data_;
+        }
 
         /**
          * Resizes this sequence to contain the given number of elements.
@@ -195,13 +212,19 @@ class LightweightSequence {
          * \param size the number of elements that the sequence will
          * contain after this routine is called.
          */
-        void init(size_t size = 0);
+        void init(size_t size = 0) {
+            delete[] data_;
+            data_ = (size ? new T[size] : nullptr);
+            size_ = size;
+        }
 
         /**
          * Returns the number of elements in this sequence.  This can be
          * changed (in a destructive way) by calling init().
          */
-        size_t size() const;
+        size_t size() const {
+            return size_;
+        }
 
         /**
          * Determines whether this sequence is empty.
@@ -210,7 +233,9 @@ class LightweightSequence {
          *
          * \return \c true if and only if this sequence is empty.
          */
-        bool empty() const;
+        bool empty() const {
+            return size_ == 0;
+        }
 
         /**
          * Returns a copy of the element at the given index in the sequence.
@@ -219,7 +244,9 @@ class LightweightSequence {
          * between 0 and size()-1 inclusive.
          * \return a copy of the requested element.
          */
-        T operator [] (size_t pos) const;
+        T operator [] (size_t pos) const {
+            return data_[pos];
+        }
         /**
          * Returns a reference to the element at the given index in the
          * sequence.
@@ -228,7 +255,9 @@ class LightweightSequence {
          * between 0 and size()-1 inclusive.
          * \return a reference to the requested element.
          */
-        T& operator [] (size_t pos);
+        T& operator [] (size_t pos) {
+            return data_[pos];
+        }
 
         /**
          * Returns a read-write iterator that points to the first element
@@ -240,7 +269,9 @@ class LightweightSequence {
          *
          * \return a read-write begin iterator.
          */
-        iterator begin();
+        iterator begin() {
+            return data_;
+        }
         /**
          * Returns a read-only iterator that points to the first element
          * of the sequence.
@@ -251,7 +282,9 @@ class LightweightSequence {
          *
          * \return a read-only begin iterator.
          */
-        const_iterator begin() const;
+        const_iterator begin() const {
+            return data_;
+        }
         /**
          * Returns a read-write iterator that points beyond the last element
          * of the sequence.
@@ -261,7 +294,9 @@ class LightweightSequence {
          *
          * \return a read-write past-the-end iterator.
          */
-        iterator end();
+        iterator end() {
+            return data_ + size_;
+        }
         /**
          * Returns a read-only iterator that points beyond the last element
          * of the sequence.
@@ -271,7 +306,9 @@ class LightweightSequence {
          *
          * \return a read-only past-the-end iterator.
          */
-        const_iterator end() const;
+        const_iterator end() const {
+            return data_ + size_;
+        }
         /**
          * Returns a copy of the first element in this sequence.
          *
@@ -279,7 +316,9 @@ class LightweightSequence {
          *
          * \return a copy of the first element.
          */
-        T front() const;
+        T front() const {
+            return *data_;
+        }
         /**
          * Returns a reference to the first element in this sequence.
          *
@@ -287,7 +326,9 @@ class LightweightSequence {
          *
          * \return a reference to the first element.
          */
-        T& front();
+        T& front() {
+            return *data_;
+        }
         /**
          * Returns a copy of the last element in this sequence.
          *
@@ -295,7 +336,9 @@ class LightweightSequence {
          *
          * \return a copy of the last element.
          */
-        T back() const;
+        T back() const {
+            return data_[size_ - 1];
+        }
         /**
          * Returns a reference to the last element in this sequence.
          *
@@ -303,7 +346,9 @@ class LightweightSequence {
          *
          * \return a reference to the last element.
          */
-        T& back();
+        T& back() {
+            return data_[size_ - 1];
+        }
 
         /**
          * Converts this into a copy of the given sequence.
@@ -315,7 +360,18 @@ class LightweightSequence {
          * \param src the sequence to copy.
          * \return a reference to this sequence.
          */
-        LightweightSequence<T>& operator = (const LightweightSequence& src);
+        LightweightSequence<T>& operator = (const LightweightSequence& src) {
+            if (std::addressof(src) == this)
+                return *this;
+
+            size_ = src.size_;
+
+            delete[] data_;
+            data_ = new T[size_];
+            std::copy(src.data_, src.data_ + size_, data_);
+
+            return *this;
+        }
         /**
          * Moves the contents of the given sequence to this sequence.
          * This is a fast (constant time) operation.
@@ -325,14 +381,23 @@ class LightweightSequence {
          * \param src the sequence to move.
          * \return a reference to this sequence.
          */
-        LightweightSequence<T>& operator = (LightweightSequence&& src) noexcept;
+        LightweightSequence<T>& operator = (LightweightSequence&& src)
+                noexcept {
+            size_ = src.size_;
+            std::swap(data_, src.data_);
+            // Let src dispose of the original contents in its own destructor.
+            return *this;
+        }
 
         /**
          * Swaps the contents of this and the given sequence.
          *
          * \param other the sequence whose contents are to be swapped with this.
          */
-        void swap(LightweightSequence<T>& other) noexcept;
+        void swap(LightweightSequence<T>& other) noexcept {
+            std::swap(size_, other.size_);
+            std::swap(data_, other.data_);
+        }
 
         /**
          * Tests whether this and the given sequence are identical.
@@ -344,7 +409,14 @@ class LightweightSequence {
          * \return \c true if and only if this and the given sequence
          * are identical.
          */
-        bool operator == (const LightweightSequence& rhs) const;
+        bool operator == (const LightweightSequence& rhs) const {
+            if (size_ != rhs.size_)
+                return false;
+            for (size_t i = 0; i < size_; ++i)
+                if (data_[i] != rhs.data_[i])
+                    return false;
+            return true;
+        }
 
         /**
          * Compares two sequences lexicographically.
@@ -360,7 +432,10 @@ class LightweightSequence {
          * (so, for example, the return type will be `std::strong_ordering`
          * when working with sequences of integers).
          */
-        auto operator <=> (const LightweightSequence& rhs) const;
+        auto operator <=> (const LightweightSequence& rhs) const {
+            return std::lexicographical_compare_three_way(
+                data_, data_ + size_, rhs.data_, rhs.data_ + rhs.size_);
+        }
 
     private:
         /**
@@ -407,7 +482,15 @@ class LightweightSequence {
  * \ingroup utilities
  */
 template <std::semiregular T>
-std::ostream& operator << (std::ostream& out, const LightweightSequence<T>& s);
+std::ostream& operator << (std::ostream& out, const LightweightSequence<T>& s) {
+    out << '(';
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (i > 0)
+            out << ", ";
+        out << s[i];
+    }
+    return out << ')';
+}
 
 /**
  * Swaps the contents of the given sequences.
@@ -421,190 +504,7 @@ std::ostream& operator << (std::ostream& out, const LightweightSequence<T>& s);
  * \ingroup utilities
  */
 template <std::semiregular T>
-void swap(LightweightSequence<T>& a, LightweightSequence<T>& b) noexcept;
-
-// Inline functions:
-
-template <std::semiregular T>
-inline LightweightSequence<T>::LightweightSequence() :
-        data_(nullptr), size_(0) {
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>::LightweightSequence(size_t size) :
-        data_(new T[size]), size_(size) {
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>::LightweightSequence(
-        std::initializer_list<T> elements) :
-        data_(new T[elements.size()]), size_(elements.size()) {
-    std::copy(elements.begin(), elements.end(), data_);
-}
-
-template <std::semiregular T>
-template <typename... Args>
-requires ((std::convertible_to<Args, T> || std::convertible_to<Args,
-    typename LightweightSequence<T>::const_iterator>) && ...)
-inline LightweightSequence<T>::LightweightSequence(size_t size,
-        Args&&... args) : data_(new T[size]), size_(size) {
-    fill(data_, std::forward<Args>(args)...);
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>::LightweightSequence(
-        const LightweightSequence& src) :
-        data_(new T[src.size_]), size_(src.size_) {
-    std::copy(src.data_, src.data_ + size_, data_);
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>::LightweightSequence(
-        LightweightSequence&& src) noexcept:
-        data_(src.data_), size_(src.size_) {
-    src.data_ = nullptr;
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>::~LightweightSequence() {
-    delete[] data_;
-}
-
-template <std::semiregular T>
-inline void LightweightSequence<T>::init(size_t size) {
-    delete[] data_;
-    data_ = (size ? new T[size] : nullptr);
-    size_ = size;
-}
-
-template <std::semiregular T>
-inline size_t LightweightSequence<T>::size() const {
-    return size_;
-}
-
-template <std::semiregular T>
-inline bool LightweightSequence<T>::empty() const {
-    return size_ == 0;
-}
-
-template <std::semiregular T>
-inline T LightweightSequence<T>::operator [] (size_t pos) const {
-    return data_[pos];
-}
-
-template <std::semiregular T>
-inline T& LightweightSequence<T>::operator [] (size_t pos) {
-    return data_[pos];
-}
-
-template <std::semiregular T>
-inline T LightweightSequence<T>::front() const {
-    return *data_;
-}
-
-template <std::semiregular T>
-inline T& LightweightSequence<T>::front() {
-    return *data_;
-}
-
-template <std::semiregular T>
-inline T LightweightSequence<T>::back() const {
-    return data_[size_ - 1];
-}
-
-template <std::semiregular T>
-inline T& LightweightSequence<T>::back() {
-    return data_[size_ - 1];
-}
-
-template <std::semiregular T>
-inline typename LightweightSequence<T>::iterator
-        LightweightSequence<T>::begin() {
-    return data_;
-}
-
-template <std::semiregular T>
-inline typename LightweightSequence<T>::const_iterator
-        LightweightSequence<T>::begin() const {
-    return data_;
-}
-
-template <std::semiregular T>
-inline typename LightweightSequence<T>::iterator
-        LightweightSequence<T>::end() {
-    return data_ + size_;
-}
-
-template <std::semiregular T>
-inline typename LightweightSequence<T>::const_iterator
-        LightweightSequence<T>::end() const {
-    return data_ + size_;
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>& LightweightSequence<T>::operator = (
-        const LightweightSequence& src) {
-    if (std::addressof(src) == this)
-        return *this;
-
-    size_ = src.size_;
-
-    delete[] data_;
-    data_ = new T[size_];
-    std::copy(src.data_, src.data_ + size_, data_);
-
-    return *this;
-}
-
-template <std::semiregular T>
-inline LightweightSequence<T>& LightweightSequence<T>::operator = (
-        LightweightSequence&& src) noexcept {
-    size_ = src.size_;
-    std::swap(data_, src.data_);
-    // Let src dispose of the original contents in its own destructor.
-    return *this;
-}
-
-template <std::semiregular T>
-inline void LightweightSequence<T>::swap(LightweightSequence<T>& other)
-        noexcept {
-    std::swap(size_, other.size_);
-    std::swap(data_, other.data_);
-}
-
-template <std::semiregular T>
-inline bool LightweightSequence<T>::operator == (
-        const LightweightSequence& rhs) const {
-    if (size_ != rhs.size_)
-        return false;
-    for (size_t i = 0; i < size_; ++i)
-        if (data_[i] != rhs.data_[i])
-            return false;
-    return true;
-}
-
-template <std::semiregular T>
-inline auto LightweightSequence<T>::operator <=> (
-        const LightweightSequence& rhs) const {
-    return std::lexicographical_compare_three_way(
-        data_, data_ + size_, rhs.data_, rhs.data_ + rhs.size_);
-}
-
-template <std::semiregular T>
-inline std::ostream& operator << (std::ostream& out,
-        const LightweightSequence<T>& s) {
-    out << '(';
-    for (size_t i = 0; i < s.size(); ++i) {
-        if (i > 0)
-            out << ", ";
-        out << s[i];
-    }
-    return out << ')';
-}
-
-template <std::semiregular T>
-inline void swap(LightweightSequence<T>& a, LightweightSequence<T>& b)
-        noexcept {
+void swap(LightweightSequence<T>& a, LightweightSequence<T>& b) noexcept {
     a.swap(b);
 }
 
