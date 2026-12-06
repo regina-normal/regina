@@ -172,7 +172,7 @@
    "<ulink url='http://regina-normal.github.io/source.html'>system
    requirements page</ulink>">
   <!ENTITY tex "<application>TeX</application>">
-  <!ENTITY theta "<replaceable>t</replaceable>">
+  <!ENTITY theta "&#952;">
   <!ENTITY todo "TODO">
   <!ENTITY trist "triangular solid torus">
   <!ENTITY trists "triangular solid tori">

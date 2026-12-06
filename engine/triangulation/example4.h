@@ -119,7 +119,7 @@ class Example<4> : public detail::ExampleBase<4> {
 
         /**
          * Returns a six-pentachoron triangulation of the twisted product
-         * `S² x~ S²`.
+         * `S² ×~ S²`.
          * This manifold is diffeomorphic to `CP² # -CP²`, where
          * `-CP²` denotes `CP²` with its orientation reversed.
          * This triangulation is minimal.
@@ -139,10 +139,10 @@ class Example<4> : public detail::ExampleBase<4> {
 
         /**
          * Returns a two-pentachoron triangulation of the twisted product
-         * space `S³ x~ S¹`.  This is identical to calling the
+         * space `S³ ×~ S¹`.  This is identical to calling the
          * generic routine twistedSphereBundle().
          *
-         * \return the twisted product `S³ x~ S¹`.
+         * \return the twisted product `S³ ×~ S¹`.
          */
         static Triangulation<4> s3xs1Twisted();
 

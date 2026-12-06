@@ -1,10 +1,10 @@
 # Regina - A Normal Surface Theory Calculator
 # Python Test Suite Component
 #
-# Copyright (c) 2015-2026, Ben Burton
+# Copyright (c) 2026, Ben Burton
 # For further details contact Ben Burton (bab@debian.org).
 #
-# Tests for issues relating to disc set iteration.
+# Provides some simple tests for interval isometries.
 #
 # This file is a single component of Regina's Python test suite.  To run
 # the Python test suite, move to the main python directory in the source
@@ -29,10 +29,13 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-t = Example3.rp3rp3()
-s = t.nonTrivialSphereOrDisc()
-d = DiscSetSurface(s)
+# Test the sorting of isometries:
+i = IntervalIsometries(5)
 
-for spec in d:
-	print(spec)
+for a in range(0, 5):
+    for b in range(a, 5):
+        for s in range(1, 5 - b + 1):
+            i.add(a, b, s, True)
+            i.add(a, b, s, False)
 
+print(i.detail())

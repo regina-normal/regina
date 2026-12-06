@@ -132,12 +132,15 @@ a new Python session.)doc");
         .value("NeverInstantiated", EqualityType::NeverInstantiated,
             rdoc::NeverInstantiated)
         .value("Disabled", EqualityType::Disabled, rdoc::Disabled)
-        // The following values are all deprecated:
-        .value("BY_VALUE", EqualityType::ByValue, rdoc::BY_VALUE)
-        .value("BY_REFERENCE", EqualityType::ByReference, rdoc::BY_REFERENCE)
+        // The following values are all deprecated.
+        // We reuse the docstrings for the real values, since on some
+        // platforms the docstrings for the deprecated values are overwriting
+        // the docstrings for the equivalent real values.
+        .value("BY_VALUE", EqualityType::ByValue, rdoc::ByValue)
+        .value("BY_REFERENCE", EqualityType::ByReference, rdoc::ByReference)
         .value("NEVER_INSTANTIATED", EqualityType::NeverInstantiated,
-            rdoc::NEVER_INSTANTIATED)
-        .value("DISABLED", EqualityType::Disabled, rdoc::DISABLED)
+            rdoc::NeverInstantiated)
+        .value("DISABLED", EqualityType::Disabled, rdoc::Disabled)
 #if REGINA_PYBIND11_VERSION == 3
         .finalize()
 #endif

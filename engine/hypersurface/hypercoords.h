@@ -63,7 +63,6 @@ enum class HyperCoords {
      * coordinate system.
      */
     Standard = 0,
-
     /**
      * Represents prism coordinates for normal hypersurfaces.
      *
@@ -71,7 +70,6 @@ enum class HyperCoords {
      * coordinate system.
      */
     Prism = 1,
-
     /**
      * Represents edge weight coordinates for normal hypersurfaces.
      *
@@ -79,7 +77,15 @@ enum class HyperCoords {
      * in this coordinate system, but it cannot use it to enumerate or create
      * hypersurfaces.
      */
-    Edge = 200
+    Edge = 200,
+    /**
+     * Represents triangle arc coordinates for normal hypersurfaces.
+     *
+     * This coordinate system is for display only: Regina can view hypersurfaces
+     * in this coordinate system, but it cannot use it to enumerate or create
+     * hypersurfaces.
+     */
+    Arc = 201
 };
 
 /**
@@ -425,6 +431,8 @@ class HyperInfo {
                     return "Prism normal";
                 case HyperCoords::Edge:
                     return "Edge weight";
+                case HyperCoords::Arc:
+                    return "Triangle arc";
                 default:
                     return "Unknown";
             }

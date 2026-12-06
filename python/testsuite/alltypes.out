@@ -70,10 +70,7 @@ Crossing : class -> EqualityType.ByReference
 Cusp : class -> EqualityType.ByValue
 Cut : class -> EqualityType.ByValue
 Cyclotomic : class -> EqualityType.ByValue
-DiscSetSurface : class -> EqualityType.ByValue
-DiscSetTet : class -> EqualityType.ByValue
 DiscSpec : class -> EqualityType.ByValue
-DiscSpecIterator : class -> EqualityType.ByValue
 DiscType : class -> EqualityType.ByValue
 DivisionByZero : exception
 Documentation : documentation
@@ -250,6 +247,7 @@ IntegerOverflow : exception
 IntegerVector : concept
 IntegralDomain : concept
 IntersectionForm : class -> EqualityType.ByValue
+IntervalIsometries : class -> EqualityType.Disabled
 InvalidArgument : exception
 InvalidInput : exception
 IsoSigBinary : class -> EqualityType.NeverInstantiated
@@ -679,6 +677,7 @@ TxIDiagonalCore : class -> EqualityType.ByValue
 TxIParallelCore : class -> EqualityType.ByValue
 TypeTrie4 : class -> EqualityType.ByValue
 TypeTrie7 : class -> EqualityType.ByValue
+UnionFind : class -> EqualityType.Disabled
 UnsolvedCase : exception
 ValidityConstraints : class -> EqualityType.ByValue
 Vector3D : class -> EqualityType.ByValue

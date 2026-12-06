@@ -336,6 +336,13 @@ For this new filtered list, which() will include the
 NormalList::Custom flag, and algorithm() will include the
 NormalAlg::Custom flag.
 
+Exception ``UnsolvedCase``:
+    The filter was unable to perform its test(s). See
+    SurfaceFilter::accept() for further details on when/how this
+    exception could occur; an example is if you are filtering on
+    orientability but some surface in the list *src* has normal
+    coordinates that are too large to test this.
+
 Parameter ``src``:
     the normal surface list that we wish to filter; this will not be
     modified.
@@ -500,11 +507,10 @@ Internationalisation:
     throw an exception (see below).
 
 Exception ``UnsolvedCase``:
-    This algorithm has encountered an impossible memory requirement,
-    due to the need to store more items than can fit into a native C++
-    ``size_t``. This is rarely seen in practice: on a typical 64-bit
-    machine, this would mean that the algorithm has encountered a
-    normal surface with some coordinate at least ``2^64``.
+    Some surface in this list has normal coordinates so large that it
+    is not possible to compute all of the chosen export fields. This
+    is rarely seen in practice; see NormalSurface::isOrientable() for
+    further discussion on when and why this could occur.
 
 Exception ``FileError``:
     An error occurred whilst writing the file.
@@ -561,11 +567,10 @@ Internationalisation:
     throw an exception (see below).
 
 Exception ``UnsolvedCase``:
-    This algorithm has encountered an impossible memory requirement,
-    due to the need to store more items than can fit into a native C++
-    ``size_t``. This is rarely seen in practice: on a typical 64-bit
-    machine, this would mean that the algorithm has encountered a
-    normal surface with some coordinate at least ``2^64``.
+    Some surface in this list has normal coordinates so large that it
+    is not possible to compute all of the chosen export fields. This
+    is rarely seen in practice; see NormalSurface::isOrientable() for
+    further discussion on when and why this could occur.
 
 Exception ``FileError``:
     An error occurred whilst writing the file.
