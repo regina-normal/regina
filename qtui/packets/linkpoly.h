@@ -62,6 +62,9 @@ namespace regina {
  * a single polynomial.
  */
 class LinkPolynomial : public QWidget {
+    public:
+        template <size_t n> using Decorations = std::array<QWidget*, n>;
+
     private:
         QLabel* value_;
         QAbstractButton* compute_;
@@ -92,13 +95,15 @@ class LinkPolynomial : public QWidget {
          * Both lambdas will be copied around, which means they should not
          * capture any large objects by value.
          */
-        template <typename Compute, std::invocable<> PlainValue>
+        template <typename Compute, std::invocable<> PlainValue,
+                size_t nDecorations>
         LinkPolynomial(LinkPolynomialUI* ui,
             const QString& title,
             const QString& toolTip,
             const QString& valueWhatsThis,
             const QString& buttonWhatsThis,
-            Compute compute, PlainValue plain);
+            Compute compute, PlainValue plain,
+            Decorations<nDecorations> decorations);
 
         /**
          * Constructor for properties that are always computed.
@@ -208,15 +213,13 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
          * Internal components
          */
         QWidget* ui;
-        QWidget* homflyBlock;
         LinkPolynomial* alexander;
         LinkPolynomial* jones;
-        QLabel* homfly;
+        LinkPolynomial* homfly;
         LinkPolynomial* theta;
         LinkPolynomial* bracket;
         LinkPolynomial* affineIndex;
         LinkPolynomial* arrow;
-        QAbstractButton* btnHomfly;
         QRadioButton* btnAZ;
         QRadioButton* btnLM;
 
@@ -235,11 +238,6 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
         void refresh() override;
 
         /**
-         * Calculate properties.
-         */
-        void calculateHomfly();
-
-        /**
          * Change the display style.
          */
         void homflyTypeChanged(bool checked);
@@ -252,9 +250,7 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
         /**
          * Support clipboard actions.
          */
-        void contextHomfly(const QPoint& pos);
         std::string jonesPlain();
-        std::string homflyPlain();
 
     private:
         /**
@@ -263,13 +259,14 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
         void updateLabels();
 };
 
-template <typename Compute, std::invocable<> PlainValue>
+template <typename Compute, std::invocable<> PlainValue, size_t nDecorations>
 LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
         const QString& title,
         const QString& toolTip,
         const QString& valueWhatsThis,
         const QString& buttonWhatsThis,
-        Compute compute, PlainValue plain) : QWidget() {
+        Compute compute, PlainValue plain,
+        Decorations<nDecorations> decorations) : QWidget() {
     QWidget* parent = ui->getInterface();
 
     auto* blockLayout = new QVBoxLayout(this);
@@ -281,7 +278,21 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     font.setBold(true);
     label->setFont(font);
     label->setWhatsThis(valueWhatsThis);
-    blockLayout->addWidget(label);
+
+    if constexpr (nDecorations == 0) {
+        blockLayout->addWidget(label);
+    } else {
+        auto* sublayout = new QHBoxLayout();
+        sublayout->setContentsMargins(0, 0, 0, 0);
+        sublayout->setSpacing(0);
+        sublayout->addWidget(label);
+        sublayout->addStretch(1);
+        for (auto d : decorations) {
+            sublayout->addSpacing(5);
+            sublayout->addWidget(d);
+        }
+        blockLayout->addLayout(sublayout);
+    }
 
     blockLayout->addSpacing(5);
 

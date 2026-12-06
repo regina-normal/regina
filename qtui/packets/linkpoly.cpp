@@ -64,7 +64,8 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
             "still be a little slow for larger links (which is why the "
             "Alexander polynomial is not always computed automatically).</qt>"),
         [this]() { link->alexander(); },
-        [this]() { return link->alexander().str(Link::alexanderVar); });
+        [this]() { return link->alexander().str(Link::alexanderVar); },
+        LinkPolynomial::Decorations<0>());
     layout->addWidget(alexander);
 
     jones = new LinkPolynomial(this,
@@ -78,29 +79,10 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         [this](ProgressTracker* t) {
             link->jones(Algorithm::Default, ReginaPrefSet::threads(), t);
         },
-        [this]() { return jonesPlain(); });
+        [this]() { return jonesPlain(); },
+        LinkPolynomial::Decorations<0>());
     layout->addWidget(jones);
 
-    // ---------- HOMFLY-PT polynomial ----------
-
-    homflyBlock = new QWidget();
-    auto* blockLayout = new QVBoxLayout(homflyBlock);
-    blockLayout->setContentsMargins(0, 0, 0, 0);
-    blockLayout->setSpacing(0);
-
-    auto* sublayout = new QHBoxLayout();
-    sublayout->setContentsMargins(0, 0, 0, 0);
-    sublayout->setSpacing(0);
-    auto* label = new QLabel(tr("<b>HOMFLY-PT</b>"), ui);
-    auto msg = tr("The HOMFLY-PT polynomial of this link.<p>"
-        "There are two tightly related variants of this polynomial: "
-        "one as a Laurent polynomial in the variables (α, <i>z</i>), and "
-        "one as a Laurent polynomial in the variables (<i>l</i>, <i>m</i>).  "
-        "You can switch between these two variants using the buttons "
-        "provided.");
-    label->setWhatsThis(msg);
-    sublayout->addWidget(label);
-    sublayout->addStretch(1);
     btnAZ = new QRadioButton(ui);
     btnAZ->setToolTip(tr("Present the HOMFLY-PT polynomial "
         "using the variant in variables (α, <i>z</i>)."));
@@ -110,8 +92,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         "one as a Laurent polynomial in the variables (α, <i>z</i>), and "
         "one as a Laurent polynomial in the variables (<i>l</i>, <i>m</i>).  "
         "These buttons allow you to switch between these two variants."));
-    sublayout->addWidget(btnAZ);
-    sublayout->addSpacing(5);
+
     btnLM = new QRadioButton(ui);
     btnLM->setToolTip(tr("Present the HOMFLY-PT polynomial "
         "using the variant in variables (<i>l</i>, <i>m</i>)."));
@@ -121,43 +102,40 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         "one as a Laurent polynomial in the variables (α, <i>z</i>), and "
         "one as a Laurent polynomial in the variables (<i>l</i>, <i>m</i>).  "
         "These buttons allow you to switch between these two variants."));
-    sublayout->addWidget(btnLM);
-    if (ReginaPrefSet::global().linkHomflyType == ReginaPrefSet::HomflyStyle::LM)
+
+    homfly = new LinkPolynomial(this,
+        tr("HOMFLY-PT"),
+        tr("Calculate the HOMFLY-PT polynomial"),
+        tr("The HOMFLY-PT polynomial of this link.<p>"
+            "There are two tightly related variants of this polynomial: "
+            "one as a Laurent polynomial in the variables (α, <i>z</i>), and "
+            "one as a Laurent polynomial in the variables (<i>l</i>, <i>m</i>).  "
+            "You can switch between these two variants using the buttons "
+            "provided."),
+        tr("<qt>Calculate the HOMFLY-PT polynomial of this link.<p>"
+            "<b>Warning:</b> This calculation may be slow for "
+            "larger links (which is why the HOMFLY-PT polynomial is not "
+            "always computed automatically).</qt>"),
+        [this](ProgressTracker* t) { link->homfly(Algorithm::Default, t); },
+        [this]() {
+            if (! btnLM->isChecked())
+                return link->homflyAZ().str("a", "z");
+            else
+                return link->homflyLM().str("l", "m");
+        },
+        LinkPolynomial::Decorations<2>{btnAZ, btnLM});
+    layout->addWidget(homfly);
+
+    if (ReginaPrefSet::global().linkHomflyType ==
+            ReginaPrefSet::HomflyStyle::LM)
         btnLM->setChecked(true);
     else
         btnAZ->setChecked(true);
+
     connect(btnAZ, &QRadioButton::toggled, this,
         &LinkPolynomialUI::homflyTypeChanged);
     connect(btnLM, &QRadioButton::toggled, this,
         &LinkPolynomialUI::homflyTypeChanged);
-    blockLayout->addLayout(sublayout);
-
-    blockLayout->addSpacing(5);
-
-    sublayout = new QHBoxLayout();
-    sublayout->setContentsMargins(0, 0, 0, 0);
-    sublayout->setSpacing(0);
-    homfly = new QLabel(ui);
-    homfly->setWordWrap(true);
-    homfly->setWhatsThis(msg);
-    sublayout->addWidget(homfly, 1);
-    btnHomfly = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnHomfly->setToolTip(tr("Calculate the HOMFLY-PT polynomial"));
-    btnHomfly->setWhatsThis(tr("<qt>Calculate the HOMFLY-PT polynomial "
-        "of this link.<p>"
-        "<b>Warning:</b> This calculation may be slow for "
-        "larger links (which is why the HOMFLY-PT polynomial is not "
-        "always computed automatically).</qt>"));
-    sublayout->addWidget(btnHomfly);
-    connect(btnHomfly, &QPushButton::clicked, this,
-        &LinkPolynomialUI::calculateHomfly);
-    blockLayout->addLayout(sublayout);
-
-    blockLayout->addSpacing(10);
-    layout->addWidget(homflyBlock);
-
-    // ---------- End HOMFLY-PT block ----------
 
     theta = new LinkPolynomial(this,
         tr("Theta"),
@@ -172,7 +150,8 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
             "still be a little slow for larger links (which is why the "
             "θ polynomial is not always computed automatically).</qt>"),
         [this]() { link->theta(); },
-        [this]() { return link->theta().str("T1", "T2"); });
+        [this]() { return link->theta().str("T1", "T2"); },
+        LinkPolynomial::Decorations<0>());
     layout->addWidget(theta);
 
     bracket = new LinkPolynomial(this,
@@ -186,7 +165,8 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         [this](ProgressTracker* t) {
             link->jones(Algorithm::Default, ReginaPrefSet::threads(), t);
         },
-        [this]() { return link->bracket().str(Link::bracketVar); });
+        [this]() { return link->bracket().str(Link::bracketVar); },
+        LinkPolynomial::Decorations<0>());
     layout->addWidget(bracket);
 
     affineIndex = new LinkPolynomial(this,
@@ -208,7 +188,8 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         [this](ProgressTracker* t) {
             link->arrow(Algorithm::Default, ReginaPrefSet::threads(), t);
         },
-        [this]() { return link->arrow().str(); });
+        [this]() { return link->arrow().str(); },
+        LinkPolynomial::Decorations<0>());
     layout->addWidget(arrow);
 
     layout->addStretch(1);
@@ -217,10 +198,6 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     connect(&ReginaPrefSet::global(), &ReginaPrefSet::preferencesChanged,
         this, &LinkPolynomialUI::updatePreferences);
-
-    homfly->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(homfly, &QWidget::customContextMenuRequested, this,
-        &LinkPolynomialUI::contextHomfly);
 }
 
 regina::Packet* LinkPolynomialUI::getPacket() {
@@ -261,37 +238,20 @@ void LinkPolynomialUI::refresh() {
         jones->setUnknown();
     }
 
-    if (link->isClassical()) {
-        if (link->knowsHomfly() || link->size() <= MAX_LINK_AUTO_POLYNOMIALS) {
-            btnHomfly->setVisible(false);
-            if (! btnLM->isChecked()) {
-                if (unicode)
-                    homfly->setText(link->homflyAZ().utf8(
-                        regina::Link::homflyAZVarX,
-                        regina::Link::homflyAZVarY).c_str());
-                else
-                    homfly->setText(link->homflyAZ().str("a", "z").c_str());
-            } else {
-                if (unicode)
-                    homfly->setText(link->homflyLM().utf8(
-                        regina::Link::homflyLMVarX,
-                        regina::Link::homflyLMVarY).c_str());
-                else
-                    homfly->setText(link->homflyLM().str("l", "m").c_str());
-            }
-            QPalette pal = homfly->palette();
-            pal.setColor(homfly->foregroundRole(), Qt::black);
-            homfly->setPalette(pal);
-        } else {
-            homfly->setText(tr("Unknown"));
-            QPalette pal = homfly->palette();
-            pal.setColor(homfly->foregroundRole(), Qt::darkGray);
-            homfly->setPalette(pal);
-            btnHomfly->setVisible(true);
-        }
-        homflyBlock->setVisible(true);
+    if (! link->isClassical()) {
+        homfly->hide();
     } else {
-        homflyBlock->setVisible(false);
+        if (link->knowsHomfly() || link->size() <= MAX_LINK_AUTO_POLYNOMIALS) {
+            if (btnLM->isChecked())
+                homfly->set(link->homflyLM(), unicode,
+                    regina::Link::homflyLMVarX, regina::Link::homflyLMVarY,
+                    "l", "m");
+            else
+                homfly->set(link->homflyAZ(), unicode,
+                    regina::Link::homflyAZVarX, regina::Link::homflyAZVarY,
+                    "a", "z");
+        } else
+            homfly->setUnknown();
     }
 
     if (! link->isClassical())
@@ -329,40 +289,6 @@ void LinkPolynomialUI::refresh() {
         arrow->setUnknown();
 }
 
-void LinkPolynomialUI::calculateHomfly() {
-    ProgressTracker tracker;
-    ProgressDialogNumeric dlg(&tracker, tr("Computing HOMFLY-PT polynomial"),
-        ui);
-    std::thread(&Link::homfly, link, Algorithm::Default,
-        std::addressof(tracker)).detach();
-    if (! dlg.run())
-        return;
-    dlg.hide();
-
-    // Now calling homfly() should be instantaneous.
-    refresh();
-}
-
-void LinkPolynomialUI::contextHomfly(const QPoint& pos) {
-    if (! link->knowsHomfly())
-        return;
-
-    QMenu m(tr("Context menu"), homfly);
-
-    QAction copy("Copy", this);
-    QAction copyPlain("Copy plain text", this);
-    connect(&copy, &QAction::triggered, this, [this]() {
-        QApplication::clipboard()->setText(homfly->text());
-    });
-    connect(&copyPlain, &QAction::triggered, this, [this]() {
-        QApplication::clipboard()->setText(homflyPlain().c_str());
-    });
-    m.addAction(&copy);
-    m.addAction(&copyPlain);
-
-    m.exec(homfly->mapToGlobal(pos));
-}
-
 std::string LinkPolynomialUI::jonesPlain() {
     const auto& polySqrtT = link->jones();
     if (polySqrtT.isZero() || polySqrtT.minExp() % 2 == 0) {
@@ -374,13 +300,6 @@ std::string LinkPolynomialUI::jonesPlain() {
         // Keep it as a polynomial in sqrt(t).
         return polySqrtT.str("sqrt_t");
     }
-}
-
-std::string LinkPolynomialUI::homflyPlain() {
-    if (! btnLM->isChecked())
-        return link->homflyAZ().str("a", "z");
-    else
-        return link->homflyLM().str("l", "m");
 }
 
 void LinkPolynomialUI::homflyTypeChanged(bool checked) {
