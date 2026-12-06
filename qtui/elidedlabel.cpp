@@ -54,7 +54,7 @@ QSize ElidedLabel::sizeHint() const {
     // (Why +4?  Because we assume some antialiasing effect causes
     // the text to bleed into the adjacent pixels on either side.)
 
-    QSize s = QFontMetrics(font()).boundingRect(fullText_).size();
-    return QSize(s.width() + 4, s.height());
+    QFontMetrics m = fontMetrics();
+    return QSize(m.boundingRect(fullText_).width() + 4, m.height());
 }
 

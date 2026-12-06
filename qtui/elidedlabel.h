@@ -57,27 +57,24 @@ class ElidedLabel : public QWidget {
         QString fullText_;
 
     public:
-        ElidedLabel(QWidget* parent = nullptr);
-        ElidedLabel(const QString& text, QWidget* parent = nullptr);
+        ElidedLabel(QWidget* parent = nullptr) : QWidget(parent) {
+        }
+        ElidedLabel(const QString& text, QWidget* parent = nullptr) :
+                QWidget(parent), fullText_(text) {
+        }
 
-        void setText(const QString& text);
+        const QString& text() const {
+            return fullText_;
+        }
+        void setText(const QString& text) {
+            fullText_ = text;
+            update();
+        }
 
         QSize sizeHint() const override;
 
     protected:
         void paintEvent(QPaintEvent* event) override;
 };
-
-inline ElidedLabel::ElidedLabel(QWidget* parent) : QWidget(parent) {
-}
-
-inline ElidedLabel::ElidedLabel(const QString& text, QWidget* parent) :
-        QWidget(parent), fullText_(text) {
-}
-
-inline void ElidedLabel::setText(const QString& text) {
-    fullText_ = text;
-    update();
-}
 
 #endif
