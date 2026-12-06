@@ -36,14 +36,162 @@
 #define __LINKPOLY_H
 
 #include "packettabui.h"
+#include "patiencedialog.h"
+#include "progressdialogs.h"
+#include "reginasupport.h"
+#include <thread>
+#include <QAction>
+#include <QApplication>
+#include <QBoxLayout>
+#include <QClipboard>
+#include <QFont>
+#include <QLabel>
+#include <QMenu>
+#include <QPushButton>
 
-class QAbstractButton;
-class QLabel;
 class QRadioButton;
+class LinkPolynomialUI;
 
 namespace regina {
     class Link;
     class Packet;
+};
+
+/**
+ * Manages a section of the link polynomials tab for displaying and computing
+ * a single polynomial.
+ */
+class LinkPolynomial : public QWidget {
+    private:
+        QLabel* value_;
+        QAbstractButton* compute_;
+        QWidget* options_;
+        bool known_ { false };
+
+    public:
+        /**
+         * Constructor for properties that are computed on demand.
+         *
+         * \a compute should be a lambda whose job is to compute the relevant
+         * polynomial and not return until this computation is done.
+         * It may take one of two forms:
+         *
+         * - `compute(regina::ProgressTracker*), to be used for expensive
+         *   algorithms for which percentage-based progress tracking is
+         *   available;
+         *
+         * - `compute()`, to be used for expensive polynomial-time algorithms
+         *   (such as Alexander and theta polynomials), for which there is no
+         *   progress tracking at all.
+         *
+         * \a plain should be a lambda that takes no arguments, and that
+         * returns a `std::string` that presents the link polynomial in
+         * plain ASCII format (suitable for copying to the clipboard via
+         * "Copy plain text").
+         *
+         * Both lambdas will be copied around, which means they should not
+         * capture any large objects by value.
+         */
+        template <typename Compute, std::invocable<> PlainValue>
+        LinkPolynomial(LinkPolynomialUI* ui,
+            const QString& title,
+            const QString& toolTip,
+            const QString& valueWhatsThis,
+            const QString& buttonWhatsThis,
+            Compute compute, PlainValue plain);
+
+        /**
+         * Constructor for properties that are always computed.
+         *
+         * \a plain should be a lambda that takes no arguments, and that
+         * returns a `std::string` that presents the link polynomial in
+         * plain ASCII format (suitable for copying to the clipboard via
+         * "Copy plain text").
+         *
+         * This lambda will be copied around, which means it should not
+         * capture any large objects by value.
+         */
+        template <std::invocable<> PlainValue>
+        LinkPolynomial(LinkPolynomialUI* ui,
+            const QString& title,
+            const QString& valueWhatsThis,
+            PlainValue plain);
+
+    public:
+        void set(const std::string& value) {
+            if (compute_)
+                compute_->setVisible(false);
+
+            value_->setText(value.c_str());
+            QPalette pal = value_->palette();
+            pal.setColor(value_->foregroundRole(), Qt::black);
+            value_->setPalette(pal);
+
+            known_ = true;
+            setVisible(true);
+        }
+
+        void set(const regina::Polynomial<regina::Integer>& poly, bool unicode,
+                const char* varUnicode, const char* varPlain = nullptr) {
+            if (unicode)
+                set(poly.utf8(varUnicode));
+            else
+                set(poly.str(varPlain ? varPlain : varUnicode));
+        }
+
+        void set(const regina::Laurent<regina::Integer>& poly, bool unicode,
+                const char* varUnicode, const char* varPlain = nullptr) {
+            if (unicode)
+                set(poly.utf8(varUnicode));
+            else
+                set(poly.str(varPlain ? varPlain : varUnicode));
+        }
+
+        void set(const regina::Laurent<regina::Integer, 2>& poly, bool unicode,
+                const char* varXUnicode, const char* varYUnicode,
+                const char* varXPlain, const char* varYPlain) {
+            if (unicode)
+                set(poly.utf8(varXUnicode, varYUnicode));
+            else
+                set(poly.str(varXPlain, varYPlain));
+        }
+
+        void set(const regina::Arrow& poly, bool unicode) {
+            if (unicode)
+                set(poly.utf8());
+            else
+                set(poly.str());
+        }
+
+        void setUnknown() {
+            known_ = false;
+
+            value_->setText(tr("Unknown"));
+            QPalette pal = value_->palette();
+            pal.setColor(value_->foregroundRole(), Qt::darkGray);
+            value_->setPalette(pal);
+
+            if (compute_)
+                compute_->setVisible(true);
+            setVisible(true);
+        }
+
+        void setUnavailable(const QString& forWhat) {
+            known_ = false;
+            if (compute_)
+                compute_->setVisible(false);
+
+            value_->setText(tr("Not available for %1").arg(forWhat));
+            QPalette pal = value_->palette();
+            pal.setColor(value_->foregroundRole(), Qt::darkGray);
+            value_->setPalette(pal);
+
+            setVisible(true);
+        }
+
+        void hide() {
+            setVisible(false);
+        }
 };
 
 /**
@@ -60,24 +208,15 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
          * Internal components
          */
         QWidget* ui;
-        QWidget* alexanderBlock;
         QWidget* homflyBlock;
-        QWidget* thetaBlock;
-        QWidget* affineIndexBlock;
-        QWidget* arrowBlock;
-        QLabel* alexander;
-        QLabel* jones;
+        LinkPolynomial* alexander;
+        LinkPolynomial* jones;
         QLabel* homfly;
-        QLabel* theta;
-        QLabel* bracket;
-        QLabel* affineIndex;
-        QLabel* arrow;
-        QAbstractButton* btnAlexander;
-        QAbstractButton* btnJones;
+        LinkPolynomial* theta;
+        LinkPolynomial* bracket;
+        LinkPolynomial* affineIndex;
+        LinkPolynomial* arrow;
         QAbstractButton* btnHomfly;
-        QAbstractButton* btnTheta;
-        QAbstractButton* btnBracket;
-        QAbstractButton* btnArrow;
         QRadioButton* btnAZ;
         QRadioButton* btnLM;
 
@@ -98,12 +237,7 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
         /**
          * Calculate properties.
          */
-        void calculateAlexander();
-        void calculateJones();
         void calculateHomfly();
-        void calculateTheta();
-        void calculateBracket();
-        void calculateArrow();
 
         /**
          * Change the display style.
@@ -118,13 +252,7 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
         /**
          * Support clipboard actions.
          */
-        void contextAlexander(const QPoint& pos);
-        void contextJones(const QPoint& pos);
         void contextHomfly(const QPoint& pos);
-        void contextTheta(const QPoint& pos);
-        void contextBracket(const QPoint& pos);
-        void contextAffineIndex(const QPoint& pos);
-        void contextArrow(const QPoint& pos);
         std::string jonesPlain();
         std::string homflyPlain();
 
@@ -134,5 +262,145 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
          */
         void updateLabels();
 };
+
+template <typename Compute, std::invocable<> PlainValue>
+LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
+        const QString& title,
+        const QString& toolTip,
+        const QString& valueWhatsThis,
+        const QString& buttonWhatsThis,
+        Compute compute, PlainValue plain) : QWidget() {
+    QWidget* parent = ui->getInterface();
+
+    auto* blockLayout = new QVBoxLayout(this);
+    blockLayout->setContentsMargins(0, 0, 0, 0);
+    blockLayout->setSpacing(0);
+
+    auto* label = new QLabel(title, parent);
+    QFont font = label->font();
+    font.setBold(true);
+    label->setFont(font);
+    label->setWhatsThis(valueWhatsThis);
+    blockLayout->addWidget(label);
+
+    blockLayout->addSpacing(5);
+
+    auto* sublayout = new QHBoxLayout();
+    sublayout->setContentsMargins(0, 0, 0, 0);
+    sublayout->setSpacing(0);
+    value_ = new QLabel(parent);
+    value_->setWordWrap(true);
+    value_->setWhatsThis(valueWhatsThis);
+    sublayout->addWidget(value_, 1);
+    compute_ = new QPushButton(ReginaSupport::themeIcon("system-run"),
+        tr("Calculate"), parent);
+    compute_->setToolTip(toolTip);
+    compute_->setWhatsThis(buttonWhatsThis);
+    sublayout->addWidget(compute_);
+    connect(compute_, &QPushButton::clicked, ui, [ui, compute]() {
+        if constexpr (std::invocable<Compute, regina::ProgressTracker*>) {
+            // This computation offers numerical progress tracking.
+            regina::ProgressTracker tracker;
+            ProgressDialogNumeric dlg(&tracker, tr("Computing polynomial"),
+                ui->getInterface());
+            std::thread(compute, std::addressof(tracker)).detach();
+            if (! dlg.run())
+                return;
+            dlg.hide();
+        } else {
+            // This is an expensive polynomial-time computation (e.g., Alexander
+            // or theta), and it does not offer progress tracking at all.
+            static_assert(std::invocable<Compute>);
+            PatienceDialog* dlg = PatienceDialog::warn(tr(
+                "This is a polynomial-time computation, but it\n"
+                "can still be a little slow for larger diagrams.\n\n"
+                "Please be patient."), ui->getInterface());
+            compute();
+            delete dlg;
+        }
+
+        // Now querying the polynomial should be instantaneous.
+        ui->refresh();
+    });
+    blockLayout->addLayout(sublayout);
+
+    blockLayout->addSpacing(10);
+
+    value_->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(value_, &QWidget::customContextMenuRequested, this,
+            [this, plain](const QPoint& pos) {
+        if (! known_)
+            return;
+
+        QMenu m(tr("Context menu"), value_);
+
+        QAction copy("Copy", this);
+        QAction copyPlain("Copy plain text", this);
+        connect(&copy, &QAction::triggered, this, [this]() {
+            QApplication::clipboard()->setText(value_->text());
+        });
+        connect(&copyPlain, &QAction::triggered, this, [plain]() {
+            QApplication::clipboard()->setText(plain().c_str());
+        });
+        m.addAction(&copy);
+        m.addAction(&copyPlain);
+
+        m.exec(value_->mapToGlobal(pos));
+    });
+}
+
+template <std::invocable<> PlainValue>
+LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
+        const QString& title,
+        const QString& valueWhatsThis,
+        PlainValue plain) : QWidget(), compute_(nullptr) {
+    QWidget* parent = ui->getInterface();
+
+    auto* blockLayout = new QVBoxLayout(this);
+    blockLayout->setContentsMargins(0, 0, 0, 0);
+    blockLayout->setSpacing(0);
+
+    auto* label = new QLabel(title, parent);
+    QFont font = label->font();
+    font.setBold(true);
+    label->setFont(font);
+    label->setWhatsThis(valueWhatsThis);
+    blockLayout->addWidget(label);
+
+    blockLayout->addSpacing(5);
+
+    value_ = new QLabel(parent);
+    value_->setWordWrap(true);
+    value_->setWhatsThis(valueWhatsThis);
+    blockLayout->addWidget(value_);
+
+    // Make this block invisible so the initial layout (before refresh()
+    // is called) does not grossly overestimate the required size.
+    setVisible(false);
+
+    blockLayout->addSpacing(10);
+
+    value_->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(value_, &QWidget::customContextMenuRequested, this,
+            [this, plain](const QPoint& pos) {
+        if (! known_)
+            return;
+
+        QMenu m(tr("Context menu"), value_);
+
+        QAction copy("Copy", this);
+        QAction copyPlain("Copy plain text", this);
+        connect(&copy, &QAction::triggered, this, [this]() {
+            QApplication::clipboard()->setText(value_->text());
+        });
+        connect(&copyPlain, &QAction::triggered, this, [plain]() {
+            QApplication::clipboard()->setText(plain().c_str());
+        });
+        m.addAction(&copy);
+        m.addAction(&copyPlain);
+
+        m.exec(value_->mapToGlobal(pos));
+    });
+}
 
 #endif

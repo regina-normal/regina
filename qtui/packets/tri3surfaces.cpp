@@ -83,7 +83,7 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     threeSphere = new Tri3Property(this, grid, row++,
         tr("3-sphere?"),
-        tr("whether this is a 3-sphere"),
+        tr("Calculate whether this is a 3-sphere"),
         tr("Is this a triangulation of the 3-sphere?"),
         tr("<qt>Calculate whether this is a triangulation of a 3-sphere.<p>"
             "<b>Warning:</b> This calculation is occasionally quite slow for "
@@ -93,7 +93,7 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     handlebody = new Tri3Property(this, grid, row++,
         tr("Handlebody?"),
-        tr("whether this is an orientable handlebody"),
+        tr("Calculate whether this is an orientable handlebody"),
         tr("Is this a triangulation of an orientable handlebody?  "
             "If so, the genus of the handlebody will be shown here."),
         tr("<qt>Calculate whether this "
@@ -108,7 +108,8 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     TxI = new Tri3Property(this, grid, row++,
         tr("T × I?"),
-        tr("whether this is the product of the torus with an interval"),
+        tr("Calculate whether this is the product of the torus "
+            "with an interval"),
         tr("Is this a triangulation of the product of the torus "
             "with an interval?"),
         tr("<qt>Calculate whether this "
@@ -123,7 +124,7 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     zeroEff = new Tri3Property(this, grid, row++,
         tr("Zero-efficient?"),
-        tr("0-efficiency"),
+        tr("Calculate 0-efficiency"),
         tr("Is this a 0-efficient triangulation?  "
             "A <i>0-efficient triangulation</i> is one whose only normal "
             "spheres or discs are vertex linking, and which has no 2-sphere "
@@ -143,7 +144,7 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     irreducible = new Tri3Property(this, grid, row++,
         tr("Irreducible?"),
-        tr("whether this 3-manifold is irreducible"),
+        tr("Calculate whether this 3-manifold is irreducible"),
         tr("Does this triangulation represent an "
             "irreducible 3-manifold?  A closed orientable 3-manifold is "
             "<i>irreducible</i> if every embedded sphere bounds a ball."),
@@ -156,7 +157,7 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     haken = new Tri3Property(this, grid, row++,
         tr("Haken?"),
-        tr("whether this 3-manifold is Haken"),
+        tr("Calculate whether this 3-manifold is Haken"),
         tr("Does this triangulation represent a Haken 3-manifold?  "
             "A closed orientable irreducible 3-manifold is "
             "<i>Haken</i> if it contains an embedded closed two-sided "
@@ -173,7 +174,8 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
 
     strict = new Tri3Property(this, grid, row++,
         tr("Strict angle structure?"),
-        tr("whether this triangulation supports a strict angle structure"),
+        tr("Calculate whether this triangulation supports a "
+            "strict angle structure"),
         tr("Does this triangulation support a strict angle structure?  "
             "A <i>strict</i> angle structure is one in which all angles "
             "are strictly positive."),

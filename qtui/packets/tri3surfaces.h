@@ -49,7 +49,7 @@ class Tri3SurfacesUI;
 template <regina::CensusSearchable ObjectType> class CensusWidget;
 
 /**
- * Manages a single row of the triangulate recognition grid (corresponding to
+ * Manages a single row of the triangulate properties grid (corresponding to
  * a single triangulation property).
  */
 class Tri3Property : public QObject {
@@ -61,11 +61,18 @@ class Tri3Property : public QObject {
     public:
         /**
          * Constructor for properties that are computed on demand.
+         *
+         * \a compute should be a lambda that takes no arguments, and whose
+         * job is to compute the relevant property and not return until this
+         * computation is done.
+         *
+         * This lambda will be copied around, which means it should not
+         * capture any large objects by value.
          */
         template <std::invocable<> Compute>
         Tri3Property(Tri3SurfacesUI* ui, QGridLayout* grid, int row,
                 const QString& title,
-                const QString& propertyName,
+                const QString& toolTip,
                 const QString& valueWhatsThis,
                 const QString& buttonWhatsThis,
                 Compute compute);
@@ -190,7 +197,7 @@ class Tri3SurfacesUI : public QObject, public PacketViewerTab {
 template <std::invocable<> Compute>
 Tri3Property::Tri3Property(Tri3SurfacesUI* ui, QGridLayout* grid, int row,
         const QString& title,
-        const QString& propertyName,
+        const QString& toolTip,
         const QString& valueWhatsThis,
         const QString& buttonWhatsThis,
         Compute compute) : QObject(ui) {
@@ -206,11 +213,11 @@ Tri3Property::Tri3Property(Tri3SurfacesUI* ui, QGridLayout* grid, int row,
 
     compute_ = new QPushButton(ReginaSupport::themeIcon("system-run"),
         tr("Calculate"), parent);
-    compute_->setToolTip(tr("Calculate %1").arg(propertyName));
+    compute_->setToolTip(toolTip);
     compute_->setWhatsThis(buttonWhatsThis);
     grid->addWidget(compute_, row, 5);
 
-    connect(compute_, &QPushButton::clicked, [ui, compute]() {
+    connect(compute_, &QPushButton::clicked, ui, [ui, compute]() {
         PatienceDialog* dlg = PatienceDialog::warn(
             tr("Calculating…"), ui->getInterface());
         try {
