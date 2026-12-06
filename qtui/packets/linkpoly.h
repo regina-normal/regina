@@ -45,6 +45,7 @@
 #include <QApplication>
 #include <QBoxLayout>
 #include <QClipboard>
+#include <QDialog>
 #include <QFont>
 #include <QLabel>
 #include <QMenu>
@@ -56,6 +57,27 @@ class LinkPolynomialUI;
 namespace regina {
     class Link;
     class Packet;
+};
+
+/**
+ * A dialog that allows the user to view the full details of a link polynomial
+ * and/or copy it to the clipboard.
+ */
+class PolynomialDetail : public QDialog {
+    private:
+        QString text_;
+        QString plainText_;
+
+        QAbstractButton* copy_;
+        QAbstractButton* copyPlain_;
+        QAbstractButton* close_;
+
+    public:
+        PolynomialDetail(const QString& polynomialName, const QString& value,
+            const QString& plainValue, QWidget* parent);
+
+    private:
+        void clicked(QAbstractButton* src);
 };
 
 /**
@@ -100,6 +122,7 @@ class LinkPolynomial : public QWidget {
         template <typename Compute, std::invocable<> PlainValue,
                 size_t nDecorations>
         LinkPolynomial(LinkPolynomialUI* ui,
+            const QString& label,
             const QString& title,
             const QString& toolTip,
             const QString& valueWhatsThis,
@@ -120,6 +143,7 @@ class LinkPolynomial : public QWidget {
          */
         template <std::invocable<> PlainValue>
         LinkPolynomial(LinkPolynomialUI* ui,
+            const QString& label,
             const QString& title,
             const QString& valueWhatsThis,
             PlainValue plain);
@@ -266,6 +290,7 @@ class LinkPolynomialUI : public QObject, public PacketViewerTab {
 
 template <typename Compute, std::invocable<> PlainValue, size_t nDecorations>
 LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
+        const QString& label,
         const QString& title,
         const QString& toolTip,
         const QString& valueWhatsThis,
@@ -278,19 +303,19 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     blockLayout->setContentsMargins(0, 0, 0, 0);
     blockLayout->setSpacing(0);
 
-    auto* label = new QLabel(title, parent);
-    QFont font = label->font();
+    auto* header = new QLabel(label, parent);
+    QFont font = header->font();
     font.setBold(true);
-    label->setFont(font);
-    label->setWhatsThis(valueWhatsThis);
+    header->setFont(font);
+    header->setWhatsThis(valueWhatsThis);
 
     if constexpr (nDecorations == 0) {
-        blockLayout->addWidget(label);
+        blockLayout->addWidget(header);
     } else {
         auto* sublayout = new QHBoxLayout();
         sublayout->setContentsMargins(0, 0, 0, 0);
         sublayout->setSpacing(0);
-        sublayout->addWidget(label);
+        sublayout->addWidget(header);
         sublayout->addStretch(1);
         for (auto d : decorations) {
             sublayout->addSpacing(5);
@@ -307,6 +332,7 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
     sublayout->addWidget(value_, 1);
+    sublayout->addSpacing(5);
     view_ = new QPushButton(ReginaSupport::regIcon("expand-frame"),
         tr("Detail"), parent);
     view_->setToolTip(tr("View full details of the polynomial"));
@@ -320,6 +346,10 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     compute_->setWhatsThis(buttonWhatsThis);
     compute_->setVisible(false);
     sublayout->addWidget(compute_);
+
+    connect(view_, &QPushButton::clicked, this, [this, title, plain]() {
+        PolynomialDetail(title, value_->text(), plain().c_str(), this).exec();
+    });
     connect(compute_, &QPushButton::clicked, ui, [ui, compute]() {
         if constexpr (std::invocable<Compute, regina::ProgressTracker*>) {
             // This computation offers numerical progress tracking.
@@ -374,6 +404,7 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
 
 template <std::invocable<> PlainValue>
 LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
+        const QString& label,
         const QString& title,
         const QString& valueWhatsThis,
         PlainValue plain) : QWidget(), compute_(nullptr) {
@@ -383,12 +414,12 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     blockLayout->setContentsMargins(0, 0, 0, 0);
     blockLayout->setSpacing(0);
 
-    auto* label = new QLabel(title, parent);
-    QFont font = label->font();
+    auto* header = new QLabel(label, parent);
+    QFont font = header->font();
     font.setBold(true);
-    label->setFont(font);
-    label->setWhatsThis(valueWhatsThis);
-    blockLayout->addWidget(label);
+    header->setFont(font);
+    header->setWhatsThis(valueWhatsThis);
+    blockLayout->addWidget(header);
 
     blockLayout->addSpacing(5);
 
@@ -398,6 +429,7 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
     sublayout->addWidget(value_, 1);
+    sublayout->addSpacing(5);
     view_ = new QPushButton(ReginaSupport::regIcon("expand-frame"),
         tr("Detail"), parent);
     view_->setToolTip(tr("View full details of the polynomial"));
@@ -406,6 +438,10 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     view_->setVisible(false);
     sublayout->addWidget(view_);
     blockLayout->addLayout(sublayout);
+
+    connect(view_, &QPushButton::clicked, this, [this, title, plain]() {
+        PolynomialDetail(title, value_->text(), plain().c_str(), this).exec();
+    });
 
     blockLayout->addSpacing(10);
 

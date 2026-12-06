@@ -36,7 +36,9 @@
 #include "linkpoly.h"
 #include "reginamain.h"
 
+#include <QDialogButtonBox>
 #include <QRadioButton>
+#include <QTextEdit>
 #include <QToolTip>
 #include <QWhatsThis>
 
@@ -47,6 +49,48 @@ using regina::Link;
 using regina::Packet;
 using regina::ProgressTracker;
 
+// If we ever want to make this non-modal:
+// - remove setModal(true);
+// - in the code that opens it: change exec() to show(), leave the pointer
+//   dangling, and use setAttribute(Qt::WA_DeleteOnClose) to ensure it
+//   destroys properly;
+// - ensure that the polynomials get updated (or removed entirely) when the
+//   link changes;
+// - ensure that we only have one window open at a time for each polynomial.
+
+PolynomialDetail::PolynomialDetail(const QString& polynomialName,
+        const QString& value, const QString& plainValue, QWidget* parent) :
+        QDialog(parent, Qt::Dialog), text_(value), plainText_(plainValue) {
+    setWindowTitle(polynomialName);
+    setModal(true);
+    auto* layout = new QVBoxLayout(this);
+
+    auto* text = new QTextEdit();
+    text->setPlainText(text_);
+    text->setReadOnly(true);
+    layout->addWidget(text, 1);
+
+    auto* box = new QDialogButtonBox();
+    copy_ = box->addButton(tr("Copy"), QDialogButtonBox::ActionRole);
+    copyPlain_ = box->addButton(tr("Copy Plain"), QDialogButtonBox::ActionRole);
+    close_ = box->addButton(tr("Close"), QDialogButtonBox::AcceptRole);
+    layout->addWidget(box);
+
+    copy_->setShortcut(QKeySequence::Copy);
+    close_->setShortcut(QKeySequence::Close);
+
+    connect(box, &QDialogButtonBox::clicked, this, &PolynomialDetail::clicked);
+}
+
+void PolynomialDetail::clicked(QAbstractButton* src) {
+    if (src == close_)
+        reject();
+    else if (src == copy_)
+        QApplication::clipboard()->setText(text_);
+    else if (src == copyPlain_)
+        QApplication::clipboard()->setText(plainText_);
+}
+
 LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
         PacketTabbedUI* useParentUI) :
         PacketViewerTab(useParentUI), link(packet) {
@@ -55,6 +99,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     alexander = new LinkPolynomial(this,
         tr("Alexander"),
+        tr("Alexander Polynomial"),
         tr("Calculate the Alexander polynomial"),
         tr("The Alexander polynomial of this link.<p>"
             "At present, Regina only computes Alexander polynomials for "
@@ -70,6 +115,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     jones = new LinkPolynomial(this,
         tr("Jones"),
+        tr("Jones Polynomial"),
         tr("Calculate the Jones polynomial"),
         tr("The Jones polynomial of this link."),
         tr("<qt>Calculate the Jones polynomial of this link.<p>"
@@ -105,6 +151,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     homfly = new LinkPolynomial(this,
         tr("HOMFLY-PT"),
+        tr("HOMFLY-PT Polynomial"),
         tr("Calculate the HOMFLY-PT polynomial"),
         tr("The HOMFLY-PT polynomial of this link.<p>"
             "There are two tightly related variants of this polynomial: "
@@ -139,6 +186,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     theta = new LinkPolynomial(this,
         tr("Theta"),
+        tr("Theta Polynomial"),
         tr("Calculate the θ polynomial"),
         tr("The θ polynomial of this link.<p>"
             "The θ polynomial (due to Bar-Natan and van der Veen) is a "
@@ -156,6 +204,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     bracket = new LinkPolynomial(this,
         tr("Kauffman bracket"),
+        tr("Kauffman Bracket"),
         tr("Calculate the Kauffman bracket"),
         tr("The Kauffman bracket polynomial of this link."),
         tr("<qt>Calculate the Kauffman bracket of this link.<p>"
@@ -171,6 +220,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     affineIndex = new LinkPolynomial(this,
         tr("Affine index"),
+        tr("Affine Index Polynomial"),
         tr("The affine index polynomial of this virtual link.<p>"
             "At present, Regina only computes affine index polynomials for "
             "knots, not multiple-component links."),
@@ -179,6 +229,7 @@ LinkPolynomialUI::LinkPolynomialUI(regina::PacketOf<regina::Link>* packet,
 
     arrow = new LinkPolynomial(this,
         tr("Arrow"),
+        tr("Arrow Polynomial"),
         tr("Calculate the arrow polynomial"),
         tr("The arrow polynomial of this virtual link."),
         tr("<qt>Calculate the arrow polynomial of this link.<p>"
