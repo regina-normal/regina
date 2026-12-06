@@ -69,6 +69,7 @@ class LinkPolynomial : public QWidget {
     private:
         ElidedLabel* value_;
         QAbstractButton* compute_;
+        QAbstractButton* view_;
         QWidget* options_;
         bool known_ { false };
 
@@ -134,6 +135,7 @@ class LinkPolynomial : public QWidget {
             value_->setPalette(pal);
 
             known_ = true;
+            view_->setVisible(true);
             setVisible(true);
         }
 
@@ -171,6 +173,7 @@ class LinkPolynomial : public QWidget {
 
         void setUnknown() {
             known_ = false;
+            view_->setVisible(false);
 
             value_->setText(tr("Unknown"));
             QPalette pal = value_->palette();
@@ -184,6 +187,7 @@ class LinkPolynomial : public QWidget {
 
         void setUnavailable(const QString& forWhat) {
             known_ = false;
+            view_->setVisible(false);
             if (compute_)
                 compute_->setVisible(false);
 
@@ -303,10 +307,18 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
     sublayout->addWidget(value_, 1);
+    view_ = new QPushButton(ReginaSupport::regIcon("expand-frame"),
+        tr("Detail"), parent);
+    view_->setToolTip(tr("View full details of the polynomial"));
+    view_->setWhatsThis(tr("Open a pop-up window with full details "
+        "of the polynomial, including options to copy it to the clipboard."));
+    view_->setVisible(false);
+    sublayout->addWidget(view_);
     compute_ = new QPushButton(ReginaSupport::themeIcon("system-run"),
         tr("Calculate"), parent);
     compute_->setToolTip(toolTip);
     compute_->setWhatsThis(buttonWhatsThis);
+    compute_->setVisible(false);
     sublayout->addWidget(compute_);
     connect(compute_, &QPushButton::clicked, ui, [ui, compute]() {
         if constexpr (std::invocable<Compute, regina::ProgressTracker*>) {
@@ -380,13 +392,20 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
 
     blockLayout->addSpacing(5);
 
+    auto* sublayout = new QHBoxLayout();
+    sublayout->setContentsMargins(0, 0, 0, 0);
+    sublayout->setSpacing(0);
     value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
-    blockLayout->addWidget(value_);
-
-    // Make this block invisible so the initial layout (before refresh()
-    // is called) does not grossly overestimate the required size.
-    setVisible(false);
+    sublayout->addWidget(value_, 1);
+    view_ = new QPushButton(ReginaSupport::regIcon("expand-frame"),
+        tr("Detail"), parent);
+    view_->setToolTip(tr("View full details of the polynomial"));
+    view_->setWhatsThis(tr("Open a pop-up window with full details "
+        "of the polynomial, including options to copy it to the clipboard."));
+    view_->setVisible(false);
+    sublayout->addWidget(view_);
+    blockLayout->addLayout(sublayout);
 
     blockLayout->addSpacing(10);
 

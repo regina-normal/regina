@@ -27,6 +27,7 @@ set (IMGS
   drilledge
   eltmoves
   examples
+  expand-frame
   fill
   filter_comb
   filter_prop
