@@ -7,9 +7,9 @@
  *  Copyright (c) 1999-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -75,9 +75,9 @@ const QString ReginaAbout::regLicense( tr(
     "  \"Regina: Software for low-dimensional topology\",\n"
     "  http://regina-normal.github.io/, 1999-2026.\n\n"
     "COPYING AND MODIFICATION:\n\n"
-    "This program is free software; you can redistribute it and/or modify it\n"
+    "This program is free software: you can redistribute it and/or modify it\n"
     "under the terms of the GNU General Public License as published by the\n"
-    "Free Software Foundation; either version 2 of the License, or (at your\n"
+    "Free Software Foundation, either version 3 of the License, or (at your\n"
     "option) any later version.\n\n"
     "Some of this code comes with additional permissions; see the section\n"
     "below regarding online distribution.\n\n"
