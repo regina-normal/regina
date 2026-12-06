@@ -76,7 +76,7 @@ class ReginaPrefSet : public QObject {
 
         QList<QUrl> fileRecent_;
             /**< The actions that correspond to recently-opened files. */
-        int fileRecentMax;
+        int fileRecentMax { 10 };
             /**< The maximum number of recent files to remember.
                  For now this is treated as read-only at runtime, though its
                  initial value is read from the configuration file. */
@@ -86,8 +86,13 @@ class ReginaPrefSet : public QObject {
         using Codec = QStringConverter::Encoding;
 
         // Some defaults that other classes may need to access:
-        static const char* defaultGAPExec;
+        #ifdef Q_OS_WIN
+        static constexpr const char* defaultGAPExec = "gap.exe";
             /**< The default setting for \a triGAPExec. */
+        #else
+        static constexpr const char* defaultGAPExec = "gap";
+            /**< The default setting for \a triGAPExec. */
+        #endif
 
         // The preferences themselves:
 
@@ -114,149 +119,155 @@ class ReginaPrefSet : public QObject {
             /**< Possible types of graph that can be displayed in a
                  (2,3,4)-manifold graph viewer. */
 
-        bool anglesCreationTaut;
+        bool anglesCreationTaut { false };
             /**< When enumerating angle structures, should the taut
                  structures option be enabled by default? */
-        bool displaySimpleToolbars;
+        bool displaySimpleToolbars { false };
             /**< Should we use simple toolbars with few actions and text labels
                  (as opposed to rich toolbars with many actions and icons
                  only)? */
-        bool displayTagsInTree;
+        bool displayTagsInTree { false };
             /**< Should we display packet tags in the visual tree? */
-        bool displayUnicode;
+        bool displayUnicode { true };
             /**< Should we use unicode liberally throughout the GUI? */
-        QByteArray fileImportExportCodec;
+        QByteArray fileImportExportCodec { "UTF-8" };
             /**< The codec to use for imports and exports. */
-        GroupSimplification groupSimplification;
+        GroupSimplification groupSimplification { GroupSimplification::Regina };
             /**< The preferred method for simplifying group presentations. */
-        bool helpIntroOnStartup;
+        bool helpIntroOnStartup { true };
             /**< Should we display introductory help on startup? */
-        regina::HyperCoords hypersurfacesCreationCoords;
+        regina::HyperCoords hypersurfacesCreationCoords
+                { regina::HyperCoords::Standard };
             /**< The default coordinate system for normal hypersurface
                  creation in a 4-manifold triangulation. */
-        regina::Flags<regina::HyperList> hypersurfacesCreationList;
+        regina::Flags<regina::HyperList> hypersurfacesCreationList
+                { regina::HyperList::Default };
             /**< The default options for which normal hypersurfaces to
                  enumerate in a 4-manifold triangulation. */
-        LinkCode linkCodeType;
+        LinkCode linkCodeType { LinkCode::Gauss };
             /**< The export code to display for knots and links. */
-        int linkCreationType;
+        int linkCreationType { 0 };
             /**< The initial option to select in the list of link types
                  when creating a new link.  This is given as an
                  index into the list of options. */
-        CrossingStyle linkCrossingsStyle;
+        CrossingStyle linkCrossingsStyle { CrossingStyle::Pictorial };
             /**< The style for displaying crossings for knots and links. */
-        HomflyStyle linkHomflyType;
+        HomflyStyle linkHomflyType { HomflyStyle::AZ };
             /**< The flavour of HOMFLY-PT polynomial to display for
                  knots and links. */
-        TriGraph linkInitialGraphType;
+        TriGraph linkInitialGraphType { TriGraph::TreeDecomposition };
             /**< Indicates which graph to initially display in a
                  link viewer.  Must not be DualGraph. */
-        bool pythonAutoIndent;
+        int linkParityBase { 2 };
+            /**< The last-used modular base for parity projection. */
+        bool pythonAutoIndent { true };
             /**< Should auto-indent be enabled in Python consoles? */
-        unsigned pythonSpacesPerTab;
+        unsigned pythonSpacesPerTab { 4 };
             /**< The number of spaces to insert when <TAB> is pressed in a
                  Python console. */
-        bool pythonWordWrap;
+        bool pythonWordWrap { false };
             /**< Should Python consoles be word wrapped? */
-        int snapPeaCreationType;
+        int snapPeaCreationType { 0 };
             /**< The initial option to select in the list of creation options
                  when creating a new SnapPea triangulation.  This is given as
                  an index into the list. */
-        unsigned surfacesCompatThreshold;
+        unsigned surfacesCompatThreshold { 100 };
             /**< The maximum number of normal surfaces in a list for which the
                  compatibility matrices will be automatically calculated. */
-        regina::NormalCoords surfacesCreationCoords;
+        regina::NormalCoords surfacesCreationCoords
+                { regina::NormalCoords::Standard };
             /**< The default coordinate system for normal surface creation
                  in a 3-manifold triangulation. */
-        regina::Flags<regina::NormalList> surfacesCreationList;
+        regina::Flags<regina::NormalList> surfacesCreationList
+                { regina::NormalList::Default };
             /**< The default options for which normal surfaces to enumerate
                  in a 3-manifold triangulation. */
-        CompatMatrix surfacesInitialCompat;
+        CompatMatrix surfacesInitialCompat { CompatMatrix::Local };
             /**< The matrix first shown when the compatibility tab is opened
                  for a normal surface list in a 3-manifold triangulation. */
-        bool surfacesSupportOriented;
+        bool surfacesSupportOriented { false };
             /**< Should we offer support for transversely oriented normal
                  surfaces in 3-manifold triangulations?  This is still
                  highly experimental. */
-        int tabDim2Tri;
+        int tabDim2Tri { 0 };
             /**< The index of the initial tab to open in a 2-manifold
                  triangulation viewer. */
-        int tabDim2TriSkeleton;
+        int tabDim2TriSkeleton { 0 };
             /**< The index of the initial sub-tab to open in a 2-manifold
                  triangulation skeleton viewer. */
-        int tabDim3Tri;
+        int tabDim3Tri { 0 };
             /**< The index of the initial tab to open in a 3-manifold
                  triangulation viewer. */
-        int tabDim3TriAlgebra;
+        int tabDim3TriAlgebra { 0 };
             /**< The index of the initial sub-tab to open in a 3-manifold
                  triangulation algebra viewer. */
-        int tabDim3TriSkeleton;
+        int tabDim3TriSkeleton { 0 };
             /**< The index of the initial sub-tab to open in a 3-manifold
                  triangulation skeleton viewer. */
-        int tabDim4Tri;
+        int tabDim4Tri { 0 };
             /**< The index of the initial tab to open in a 4-manifold
                  triangulation viewer. */
-        int tabDim4TriAlgebra;
+        int tabDim4TriAlgebra { 0 };
             /**< The index of the initial sub-tab to open in a 4-manifold
                  triangulation algebra viewer. */
-        int tabDim4TriSkeleton;
+        int tabDim4TriSkeleton { 0 };
             /**< The index of the initial sub-tab to open in a 4-manifold
                  triangulation skeleton viewer. */
-        int tabHypersurfaceList;
+        int tabHypersurfaceList { 0 };
             /**< The index of the initial sub-tab to open in a normal
                  hypersurface list viewer. */
-        int tabLink;
+        int tabLink { 0 };
             /**< The index of the initial sub-tab to open in a knot/link
                  viewer. */
-        int tabLinkAlgebra;
+        int tabLinkAlgebra { 0 };
             /**< The index of the initial sub-tab to open in a knot/link
                  algebra viewer. */
-        int tabSnapPeaTri;
+        int tabSnapPeaTri { 0 };
             /**< The index of the initial tab to open in a SnapPea
                  triangulation viewer. */
-        int tabSnapPeaTriAlgebra;
+        int tabSnapPeaTriAlgebra { 0 };
             /**< The index of the initial sub-tab to open in a SnapPea
                  triangulation algebra viewer. */
-        int tabSurfaceList;
+        int tabSurfaceList { 0 };
             /**< The index of the initial sub-tab to open in a normal
                  surface list viewer. */
-        ThreadCount threadCount;
+        ThreadCount threadCount { ThreadCount::Polite };
             /**< Indicates how aggressively we should use multithreading in
                  long computations. */
-        unsigned treeJumpSize;
+        unsigned treeJumpSize { 10 };
             /**< The number of steps corresponding to a jump up or down in
                  the packet tree. */
-        int triDim2CreationType;
+        int triDim2CreationType { 0 };
             /**< The initial option to select in the list of triangulation
                  types when creating a new 2-dimensional triangulation.
                  This is given as an index into the list of options. */
-        int triDim3CreationType;
+        int triDim3CreationType { 0 };
             /**< The initial option to select in the list of triangulation
                  types when creating a new 3-dimensional triangulation.
                  This is given as an index into the list of options. */
-        int triDim4CreationType;
+        int triDim4CreationType { 0 };
             /**< The initial option to select in the list of triangulation
                  types when creating a new 4-dimensional triangulation.
                  This is given as an index into the list of options. */
-        QString triGAPExec;
+        QString triGAPExec { defaultGAPExec };
             /**< The executable for starting GAP.  This need not include a
                  directory (in which case the search path will be used). */
-        bool triGraphvizLabels;
+        bool triGraphvizLabels { true };
             /**< Indicates whether tetrahedron/pentachoron numbers should
                  be used to label vertices in face/facet pairing graphs
                  for 3/4-manifold triangulations. */
-        TriGraph triInitialGraphType;
+        TriGraph triInitialGraphType { TriGraph::DualGraph };
             /**< Indicates which graph to initially display in a
                  (2,3,4)-manifold graph viewer. */
-        TriSigVariant triSigVariant;
+        TriSigVariant triSigVariant { TriSigVariant::Gen2 };
             /**< The variant of isomorphism signature to first display to
                  the user when opening a new triangulation viewer. */
-        unsigned triSurfacePropsThreshold;
+        unsigned triSurfacePropsThreshold { 6 };
             /**< The maximum number of tetrahedra for which surface-related
                  properties of 3-manifold triangulations will be automatically
                  calculated. */
 
-        bool warnOnNonEmbedded;
+        bool warnOnNonEmbedded { true };
             /**< Whether to warn when attempting to enumerate normal surfaces
                  that are not embedded */
 
@@ -390,7 +401,7 @@ class ReginaPrefSet : public QObject {
 
     private:
         // Constructor that provides a reasonable set of defaults.
-        ReginaPrefSet();
+        ReginaPrefSet() = default;
 
         // Non-static internal read/write routines:
         void readInternal();

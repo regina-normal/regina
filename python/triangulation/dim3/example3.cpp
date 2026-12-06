@@ -85,7 +85,8 @@ void addExample3(pybind11::module_& m) {
             &Example<3>::smallClosedNonOrblHyperbolic,
             rdoc::smallClosedNonOrblHyperbolic)
         .def_static("sphere600", &Example<3>::sphere600, rdoc::sphere600)
-        .def_static("lst", &Example<3>::lst, rdoc::lst)
+        .def_static("lst", &Example<3>::lst<long>, rdoc::lst)
+        .def_static("lst", &Example<3>::lst<regina::Integer>, rdoc::lst)
         .def_static("handlebody", &Example<3>::handlebody, rdoc::handlebody)
         .def_static("solidKleinBottle", &Example<3>::solidKleinBottle,
             rdoc::solidKleinBottle)

@@ -165,6 +165,8 @@ namespace Coordinates {
                 return QT_TR_NOOP("Prism normal");
             if (coordSystem == HyperCoords::Edge)
                 return QT_TR_NOOP("Edge weight");
+            if (coordSystem == HyperCoords::Arc)
+                return QT_TR_NOOP("Triangle arc");
             return QT_TR_NOOP("Unknown");
         } else {
             if (coordSystem == HyperCoords::Standard)
@@ -173,6 +175,8 @@ namespace Coordinates {
                 return QT_TR_NOOP("prism normal");
             if (coordSystem == HyperCoords::Edge)
                 return QT_TR_NOOP("edge weight");
+            if (coordSystem == HyperCoords::Arc)
+                return QT_TR_NOOP("triangle arc");
             return QT_TR_NOOP("unknown");
         }
     }
@@ -185,6 +189,8 @@ namespace Coordinates {
                 return QT_TR_NOOP("Prism");
             if (coordSystem == HyperCoords::Edge)
                 return QT_TR_NOOP("Edge weight");
+            if (coordSystem == HyperCoords::Arc)
+                return QT_TR_NOOP("Triangle arc");
             return QT_TR_NOOP("Unknown");
         } else {
             if (coordSystem == HyperCoords::Standard)
@@ -193,6 +199,8 @@ namespace Coordinates {
                 return QT_TR_NOOP("prism");
             if (coordSystem == HyperCoords::Edge)
                 return QT_TR_NOOP("edge weight");
+            if (coordSystem == HyperCoords::Arc)
+                return QT_TR_NOOP("triangle arc");
             return QT_TR_NOOP("unknown");
         }
     }
@@ -242,6 +250,8 @@ namespace Coordinates {
             return tri.size() * 10;
         else if (coordSystem == HyperCoords::Edge)
             return tri.countEdges();
+        else if (coordSystem == HyperCoords::Arc)
+            return tri.countTriangles() * 3;
         else
             return 0;
     }
@@ -363,6 +373,16 @@ namespace Coordinates {
                 return QString("%1: \u2202").arg(whichCoord);
             else
                 return QString("%1 (B)").arg(whichCoord);
+        } else if (coordSystem == HyperCoords::Arc) {
+            if (! tri.triangle(whichCoord / 3)->isBoundary())
+                return QString("%1: %2").
+                    arg(whichCoord / 3).arg(whichCoord % 3);
+            else if (ReginaPrefSet::global().displayUnicode)
+                return QString("\u2202 %1: %2").
+                    arg(whichCoord / 3).arg(whichCoord % 3);
+            else
+                return QString("B %1: %2").
+                    arg(whichCoord / 3).arg(whichCoord % 3);
         }
 
         return QString("Unknown");
@@ -507,6 +527,15 @@ namespace Coordinates {
             else
                 return context->tr("Weight of (internal) edge %1").
                     arg(whichCoord);
+        } else if (coordSystem == HyperCoords::Arc) {
+            if (! tri.triangle(whichCoord / 3)->isBoundary())
+                return context->tr(
+                    "Arcs on (internal) triangle %1 crossing triangle vertex %2").
+                    arg(whichCoord / 3).arg(whichCoord % 3);
+            else
+                return context->tr(
+                    "Arcs on (boundary) triangle %1 crossing triangle vertex %2").
+                    arg(whichCoord / 3).arg(whichCoord % 3);
         }
 
         return context->tr("This coordinate system is not known");
@@ -572,6 +601,8 @@ namespace Coordinates {
             return surface.prisms(whichCoord / 10, whichCoord % 10);
         } else if (coordSystem == HyperCoords::Edge) {
             return surface.edgeWeight(whichCoord);
+        } else if (coordSystem == HyperCoords::Arc) {
+            return surface.arcs(whichCoord / 3, whichCoord % 3);
         }
 
         return (long)0;

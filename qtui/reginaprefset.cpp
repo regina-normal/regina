@@ -56,64 +56,6 @@ namespace {
 
 ReginaPrefSet ReginaPrefSet::instance_;
 
-#ifdef Q_OS_WIN
-    const char* ReginaPrefSet::defaultGAPExec = "gap.exe";
-#else
-    const char* ReginaPrefSet::defaultGAPExec = "gap";
-#endif
-
-ReginaPrefSet::ReginaPrefSet() :
-        anglesCreationTaut(false),
-        fileRecentMax(10),
-        displaySimpleToolbars(false),
-        displayTagsInTree(false),
-        displayUnicode(true),
-        fileImportExportCodec("UTF-8"),
-        groupSimplification(GroupSimplification::Regina),
-        helpIntroOnStartup(true),
-        hypersurfacesCreationCoords(regina::HyperCoords::Standard),
-        hypersurfacesCreationList(regina::HyperList::Default),
-        linkCodeType(LinkCode::Gauss),
-        linkCreationType(0),
-        linkCrossingsStyle(CrossingStyle::Pictorial),
-        linkHomflyType(HomflyStyle::AZ),
-        linkInitialGraphType(TriGraph::TreeDecomposition),
-        pythonAutoIndent(true),
-        pythonSpacesPerTab(4),
-        pythonWordWrap(false),
-        snapPeaCreationType(0),
-        surfacesCompatThreshold(100),
-        surfacesCreationCoords(regina::NormalCoords::Standard),
-        surfacesCreationList(regina::NormalList::Default),
-        surfacesInitialCompat(CompatMatrix::Local),
-        surfacesSupportOriented(false),
-        threadCount(ThreadCount::Polite),
-        treeJumpSize(10),
-        tabDim2Tri(0),
-        tabDim2TriSkeleton(0),
-        tabDim3Tri(0),
-        tabDim3TriAlgebra(0),
-        tabDim3TriSkeleton(0),
-        tabDim4Tri(0),
-        tabDim4TriAlgebra(0),
-        tabDim4TriSkeleton(0),
-        tabHypersurfaceList(0),
-        tabLink(0),
-        tabLinkAlgebra(0),
-        tabSnapPeaTri(0),
-        tabSnapPeaTriAlgebra(0),
-        tabSurfaceList(0),
-        triDim2CreationType(0),
-        triDim3CreationType(0),
-        triDim4CreationType(0),
-        triGAPExec(defaultGAPExec),
-        triGraphvizLabels(true),
-        triInitialGraphType(TriGraph::DualGraph),
-        triSigVariant(TriSigVariant::Gen2),
-        triSurfacePropsThreshold(6),
-        warnOnNonEmbedded(true) {
-}
-
 QFont ReginaPrefSet::fixedWidthFont() {
     QFont ans;
 #ifdef Q_OS_MACOS
@@ -281,6 +223,7 @@ void ReginaPrefSet::readInternal() {
         linkInitialGraphType = ReginaPrefSet::TriGraph::NiceTreeDecomposition;
     else
         linkInitialGraphType = ReginaPrefSet::TriGraph::TreeDecomposition; /* default */
+    linkParityBase = settings.value("ParityBase", 2).toInt();
     settings.endGroup();
 
     settings.beginGroup("Python");
@@ -466,6 +409,7 @@ void ReginaPrefSet::saveInternal() const {
         default:
             settings.setValue("InitialGraphType", "Tree"); break;
     }
+    settings.setValue("ParityBase", linkParityBase);
     settings.endGroup();
 
     settings.beginGroup("Python");

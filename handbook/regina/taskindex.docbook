@@ -129,6 +129,11 @@
  </indexentry>
 
  <indexentry>
+  <primaryie><link linkend="link-polynomials">Alexander
+   polynomial</link></primaryie>
+ </indexentry>
+
+ <indexentry>
   <primaryie>almost normal surfaces</primaryie>
   <seeie>See: normal surfaces</seeie>
  </indexentry>
@@ -296,6 +301,10 @@
    knots and links</link></secondaryie>
   <secondaryie><link linkend="tri-census-examples">examples, for
    triangulations</link></secondaryie>
+  <secondaryie><link linkend="link-censuslookup">searching for a
+   knot/link across the census databases (&gui;)</link></secondaryie>
+  <secondaryie><link linkend="man-censuslookup">searching for a
+   knot/link across the census databases (command line)</link></secondaryie>
   <secondaryie><link linkend="tri-censuslookup">searching for a
    triangulation across the census databases (&gui;)</link></secondaryie>
   <secondaryie><link linkend="man-censuslookup">searching for a
@@ -1308,6 +1317,7 @@
   <secondaryie><link linkend="link-flip">orienting</link></secondaryie>
   <secondaryie><link linkend="link-new-cables">parallel cables,
    building</link></secondaryie>
+  <secondaryie><link linkend="link-new-parity">parity projection</link></secondaryie>
   <secondaryie><link linkend="link-new-code">planar diagram code,
    recreating from</link></secondaryie>
   <secondaryie><link linkend="link-codes">planar diagram code,
@@ -1418,6 +1428,12 @@
   <secondaryie><link linkend="packet-rename">packets</link></secondaryie>
   <secondaryie><link linkend="tri-editgluings">tetrahedra in a
    triangulation</link></secondaryie>
+ </indexentry>
+
+ <indexentry>
+  <primaryie>neosigs</primaryie>
+  <seeie>See: isomorphism signatures</seeie>
+  <seeie>See: knot/link signatures</seeie>
  </indexentry>
 
  <indexentry>
@@ -1602,6 +1618,10 @@
 
  <indexentry>
   <primaryie><link linkend="link-new-cables">parallel cables</link></primaryie>
+ </indexentry>
+
+ <indexentry>
+  <primaryie><link linkend="link-new-parity">parity projection</link></primaryie>
  </indexentry>
 
  <indexentry>
@@ -2125,6 +2145,11 @@
 
  <indexentry>
   <primaryie><link linkend="packet-text">text packets</link></primaryie>
+ </indexentry>
+
+ <indexentry>
+  <primaryie><link linkend="link-polynomials">theta
+   polynomial (Bar-Natan &amp; van der Veen)</link></primaryie>
  </indexentry>
 
  <indexentry>

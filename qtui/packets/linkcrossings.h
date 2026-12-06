@@ -42,7 +42,6 @@
 
 #include <vector>
 #include <QAbstractItemModel>
-#include <QDialog>
 #include <QStyledItemDelegate>
 
 class EditTableView;
@@ -129,7 +128,7 @@ class LinkCrossingsUI : public QObject, public PacketEditorTab {
          * Packet details
          */
         regina::PacketOf<regina::Link>* link;
- 
+
         /**
          * Internal components
          */
@@ -159,6 +158,7 @@ class LinkCrossingsUI : public QObject, public PacketEditorTab {
         QAction* actAlternating;
         QAction* actSelfFrame;
         QAction* actWhiteheadDouble;
+        QAction* actParity;
         QAction* actComplement;
         QAction* actSnapPea;
         std::vector<QAction*> actionList;
@@ -203,7 +203,6 @@ class LinkCrossingsUI : public QObject, public PacketEditorTab {
         void diagramComponents();
         void complement();
         void snapPea();
-        void parallel();
         void selfFrame();
         void composeWith();
         void insertLink();
@@ -222,38 +221,6 @@ class LinkCrossingsUI : public QObject, public PacketEditorTab {
          * Notify that preferences have changed.
          */
         void updatePreferences();
-};
-
-/**
- * A dialog used to select parameters for constructing parallel cables
- * of a link.
- *
- * This is for internal use by LinkCrossingsUI, but appears here in the
- * header so that automoc can find it.
- */
-class ParallelDialog : public QDialog {
-    private:
-        regina::PacketOf<regina::Link>* link_;
-        ReginaMain* mainWindow_;
-
-        /**
-         * Internal components
-         */
-        QLineEdit* nCables;
-        QComboBox* framing;
-
-    public:
-        /**
-         * Constructor.
-         */
-        ParallelDialog(QWidget* parent, regina::PacketOf<regina::Link>* link,
-            ReginaMain* mainWindow);
-
-    protected:
-        /**
-         * Ok has been clicked.
-         */
-        void slotOk();
 };
 
 inline const regina::StrandRef& CrossingModel::strandAt(
