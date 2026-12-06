@@ -329,6 +329,7 @@ class BoolSet {
          * Any letters in this code will be upper-case.
          */
         constexpr const char* stringCode() const;
+#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
         /**
          * Deprecated routine that sets this to be the boolean set represented
          * by the given string code.  See stringCode() for more information
@@ -363,6 +364,13 @@ class BoolSet {
          * created.
          */
         constexpr static BoolSet fromStringCode(const std::string& code);
+#else
+        // Under gcc-11, std::string::size() is not constexpr, which makes the
+        // implementations of setStringCode() and fromStringCode() generate
+        // compile errors.  Just make these non-constexpr.
+        [[deprecated]] bool setStringCode(const std::string& code);
+        static BoolSet fromStringCode(const std::string& code);
+#endif
 
     private:
         /**
@@ -498,7 +506,11 @@ inline constexpr const char* BoolSet::stringCode() const {
     return stringCodes[code_];
 }
 
+#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
 inline constexpr BoolSet BoolSet::fromStringCode(const std::string& code) {
+#else
+inline BoolSet BoolSet::fromStringCode(const std::string& code) {
+#endif
     if (code.length() == 2) {
         ByteCode byteCode = 0;
         switch (code[0]) {
@@ -518,7 +530,11 @@ inline constexpr BoolSet BoolSet::fromStringCode(const std::string& code) {
         throw InvalidArgument("Not a valid string code");
 }
 
+#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
 inline constexpr bool BoolSet::setStringCode(const std::string& code) {
+#else
+inline bool BoolSet::setStringCode(const std::string& code) {
+#endif
     try {
         *this = fromStringCode(code);
         return true;

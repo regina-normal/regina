@@ -12,6 +12,7 @@
 #ifndef BXZSTR_BXZSTR_HPP
 #define BXZSTR_BXZSTR_HPP
 
+#include <cstdint>
 #include <fstream>
 #include <memory>
 #include <stdexcept>

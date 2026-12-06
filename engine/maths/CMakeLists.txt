@@ -31,6 +31,7 @@ if (${REGINA_INSTALL_DEV})
     cyclotomic.h
     forward.h
     integer.h
+    interval.h
     laurent.h
     laurent2.h
     matrix.h

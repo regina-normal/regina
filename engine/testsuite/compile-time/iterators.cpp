@@ -89,7 +89,7 @@ static_assert(std::forward_iterator<
 static_assert(std::input_iterator<regina::PermGroup<5>::iterator>);
 
 static_assert(std::forward_iterator<
-    regina::DiscSpecIterator<regina::DiscSetTet>>);
+    regina::DiscSetSurfaceData<int>::DiscIterator>);
 
 static_assert(std::input_iterator<regina::TableView<int, 4>::iterator>);
 static_assert(std::input_iterator<regina::TableView<char, 2, 3>::iterator>);

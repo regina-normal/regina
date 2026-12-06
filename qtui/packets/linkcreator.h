@@ -67,6 +67,8 @@ class LinkCreator : public PacketCreator {
         PacketChooser* parallelCablesFrom;
         QLineEdit* nCables;
         QComboBox* framing;
+        PacketChooser* parityProjectionFrom;
+        QLineEdit* modBase;
 
     public:
         /**

@@ -80,7 +80,7 @@ class CompatCanvas : public QGraphicsScene {
          * surfaces/hypersurfaces.
          *
          * \exception UnsolvedCase Potentially thrown by fillGlobal(), due to
-         * its use of connectivity and disjointness testing.
+         * its use of disjointness testing.
          */
         void fillLocal(const regina::NormalSurfaces& surfaces);
         void fillLocal(const regina::NormalHypersurfaces& surfaces);
