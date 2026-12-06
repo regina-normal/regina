@@ -35,6 +35,7 @@
 #ifndef __LINKPOLY_H
 #define __LINKPOLY_H
 
+#include "elidedlabel.h"
 #include "packettabui.h"
 #include "patiencedialog.h"
 #include "progressdialogs.h"
@@ -66,7 +67,7 @@ class LinkPolynomial : public QWidget {
         template <size_t n> using Decorations = std::array<QWidget*, n>;
 
     private:
-        QLabel* value_;
+        ElidedLabel* value_;
         QAbstractButton* compute_;
         QWidget* options_;
         bool known_ { false };
@@ -299,8 +300,7 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
     auto* sublayout = new QHBoxLayout();
     sublayout->setContentsMargins(0, 0, 0, 0);
     sublayout->setSpacing(0);
-    value_ = new QLabel(parent);
-    value_->setWordWrap(true);
+    value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
     sublayout->addWidget(value_, 1);
     compute_ = new QPushButton(ReginaSupport::themeIcon("system-run"),
@@ -380,8 +380,7 @@ LinkPolynomial::LinkPolynomial(LinkPolynomialUI* ui,
 
     blockLayout->addSpacing(5);
 
-    value_ = new QLabel(parent);
-    value_->setWordWrap(true);
+    value_ = new ElidedLabel(parent);
     value_->setWhatsThis(valueWhatsThis);
     blockLayout->addWidget(value_);
 

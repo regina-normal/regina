@@ -47,7 +47,8 @@
  *
  * - the text is always elided to the right;
  * - the text is always centred vertically, and left-aligned horizontally;
- * - the size hint is always precisely the size of the full text;
+ * - the width hint is always the width of the full text;
+ * - the height hint is the full height of the font, even if the text is empty;
  * - rich text is not supported at all.
  *
  * More functionality will be added if/when this becomes necessary.
