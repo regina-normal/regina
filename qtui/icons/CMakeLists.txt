@@ -65,6 +65,7 @@ set (IMGS
   packet_triangulation15
   packet_view
   parallel
+  parity
   puncture
   randomise
   refine
