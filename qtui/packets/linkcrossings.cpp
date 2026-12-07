@@ -520,7 +520,7 @@ LinkCrossingsUI::LinkCrossingsUI(regina::PacketOf<regina::Link>* packet,
     actParity = new QAction(this);
     actParity->setText(tr("Build Parity Pro&jection..."));
     actParity->setIconText(tr("Parity"));
-    // TODO actParity->setIcon(ReginaSupport::regIcon("parity"));
+    actParity->setIcon(ReginaSupport::regIcon("parity"));
     actParity->setToolTip(tr("Build a parity projection"));
     actParity->setWhatsThis(tr("Builds the parity projection of this knot, "
         "modulo a chosen base.  "
