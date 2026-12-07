@@ -203,6 +203,7 @@ ReginaAbout::ReginaAbout(QWidget* parent) :
         "Experimental Research in Mathematics, Brown University";
     thanksInstitutions << "The Institute for the Physics and "
         "Mathematics of the Universe, Tokyo";
+    thanksInstitutions << "MATRIX Mathematical Research Institute";
     thanksInstitutions << "Oklahoma State University, USA";
     thanksInstitutions << "Queensland Cyber Infrastructure Foundation";
     thanksInstitutions << "RMIT University, Australia";
