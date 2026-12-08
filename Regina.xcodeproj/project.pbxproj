@@ -2897,6 +2897,9 @@
 		05431FD51C40F67C009BC072 /* skeleton.test */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = skeleton.test; sourceTree = "<group>"; };
 		0544A25830C83C66007F505C /* braid.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = braid.cpp; sourceTree = "<group>"; };
 		0544A25930C83C66007F505C /* braid-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "braid-impl.h"; sourceTree = "<group>"; };
+		0544A25D30C8CC4F007F505C /* entities.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = entities.out; sourceTree = "<group>"; };
+		0544A25E30C8CC4F007F505C /* entities.rga */ = {isa = PBXFileReference; lastKnownFileType = file; path = entities.rga; sourceTree = "<group>"; };
+		0544A25F30C8CC4F007F505C /* entities.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = entities.test; sourceTree = "<group>"; };
 		0544BBA42B0D6AD500FF26CD /* LinkAlgebra.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkAlgebra.swift; sourceTree = "<group>"; };
 		0544BBA52B0D6AD500FF26CD /* LinkCrossings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkCrossings.swift; sourceTree = "<group>"; };
 		0544BBA62B0D6AD500FF26CD /* LinkGraphs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkGraphs.swift; sourceTree = "<group>"; };
@@ -5396,6 +5399,9 @@
 				050F5D871B9BAB9C00C1F681 /* dodec.orb */,
 				0577E6DF1F97087A00CBDF15 /* embeddings.out */,
 				0577E6EA1F97088000CBDF15 /* embeddings.test */,
+				0544A25D30C8CC4F007F505C /* entities.out */,
+				0544A25E30C8CC4F007F505C /* entities.rga */,
+				0544A25F30C8CC4F007F505C /* entities.test */,
 				05CAE60D27429B19007C93F3 /* enumerate.out */,
 				05CAE60A27429B18007C93F3 /* enumerate.test */,
 				05431FD21C40F67C009BC072 /* equality.out */,
