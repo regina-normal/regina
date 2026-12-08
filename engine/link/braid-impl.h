@@ -41,7 +41,6 @@
 #endif
 
 #include <cstdlib>  // For std::abs
-#include <unordered_set>
 
 namespace regina {
 
@@ -162,7 +161,7 @@ Link Link::fromBraid(Iterator begin, Iterator end) {
 
     // At this point, we have effectively built the braid, but haven't done
     // the closure yet.
-    std::unordered_set<size_t> untraversedRows;
+    FixedArray<bool> needsTraversal(numRows, true);
     for (row = 0; row < numRows; ++row) {
         if (previousStrand[row]) {
             // Close up this row.
@@ -171,31 +170,31 @@ Link Link::fromBraid(Iterator begin, Iterator end) {
             // In a moment, we will need to traverse the leftmost strand of
             // this row to find all the components of the link with at least
             // one crossing.
-            untraversedRows.insert(row);
         } else {
             // This row isn't involved in any crossings at all, so it simply
             // forms a zero-crossing unknotted component of the link.
             ans.components_.emplace_back();
+            needsTraversal[row] = false;
         }
     }
 
     // All that remains is to find all the components (with at least one
     // crossing). Note that cycles of rowPerm correspond to components of the
     // closed braid.
-    size_t firstRow;
-    size_t currentRow;
-    while (not untraversedRows.empty()) {
-        firstRow = *untraversedRows.begin();
-        untraversedRows.erase( untraversedRows.begin() );
-        ans.components_.push_back( leftmostStrand[firstRow] );
+    for (row = 0; row < numRows; ++row) {
+        if (needsTraversal[row]) {
+            ans.components_.push_back( leftmostStrand[row] );
 
-        // Traverse and erase all the other leftmost strands that belong to
-        // this component.
-        currentRow = rowPerm[firstRow];
-        while (currentRow != firstRow) {
-            untraversedRows.erase(currentRow);
-            currentRow = rowPerm[currentRow];
+            // We do not need to traverse any other leftmost strands that
+            // belong to this component.
+            size_t currentRow = rowPerm[row];
+            while (currentRow != row) {
+                needsTraversal[currentRow] = false;
+                currentRow = rowPerm[currentRow];
+            }
         }
+        // We could set needsTraversal[row] = false now, but there is no point
+        // since we will never come back to this row again.
     }
     return ans;
 }
