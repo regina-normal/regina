@@ -7,9 +7,9 @@
  *  Copyright (c) 1999-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -520,7 +520,7 @@ LinkCrossingsUI::LinkCrossingsUI(regina::PacketOf<regina::Link>* packet,
     actParity = new QAction(this);
     actParity->setText(tr("Build Parity Pro&jection..."));
     actParity->setIconText(tr("Parity"));
-    // TODO actParity->setIcon(ReginaSupport::regIcon("parity"));
+    actParity->setIcon(ReginaSupport::regIcon("parity"));
     actParity->setToolTip(tr("Build a parity projection"));
     actParity->setWhatsThis(tr("Builds the parity projection of this knot, "
         "modulo a chosen base.  "

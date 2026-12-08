@@ -7,9 +7,9 @@
  *  Copyright (c) 2021-2026, Rhuaidi Antonio Burke                        *
  *  For further details contact Rhuaidi Burke (r.antonio.burke@gmail.com).*
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
