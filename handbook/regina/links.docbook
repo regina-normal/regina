@@ -813,6 +813,24 @@
     </inlinemediaobject>
    </para>
    <para>
+    Some polynomials might be very long.  To open a pop-up box where you can
+    scroll through the entire polynomial or copy it to the clipboard,
+    press the corresponding <guilabel>Detail</guilabel> button.
+    In this pop-up, the <guilabel>Copy</guilabel> button will copy the
+    polynomial exactly as it appears
+    (using <link linkend="options-unicode">unicode symbols</link> if
+    you have these enabled), and the <guilabel>Copy Plain</guilabel> button
+    will copy the polynomial using only plain &ascii; symbols, using a simple
+    &ldquo;pidgin &tex;&rdquo;.
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="link-polynomials-detail"/>
+     </imageobject>
+    </inlinemediaobject>
+   </para>
+   <para>
     The polynomials that you might see include:
     <glosslist>
      <glossentry>
@@ -977,18 +995,6 @@
      </imageobject>
     </inlinemediaobject>
    </para>
-   <tip>
-    <para>
-     You can copy any of these polynomials to the clipboard by
-     right-clicking and selecting either
-     <guilabel>Copy</guilabel> or <guilabel>Copy plain text</guilabel>.
-     If you press <guilabel>Copy</guilabel> then the polynomial will be
-     copied using <link linkend="options-unicode">unicode symbols</link>,
-     and if you press <guilabel>Copy plain text</guilabel> then the
-     polynomial will be copied in plain &ascii; symbols using a simple
-     &ldquo;pidgin &tex;&rdquo;.
-    </para>
-   </tip>
    <tip>
     <para>
      If you find the polynomial exponents hard to read

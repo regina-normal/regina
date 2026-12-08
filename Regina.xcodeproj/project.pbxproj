@@ -919,10 +919,8 @@
 		05669D961DCB0E9A00C870C6 /* facetpairing3.h in Headers */ = {isa = PBXBuildFile; fileRef = 05669D931DCB0E9A00C870C6 /* facetpairing3.h */; };
 		0567B4AD2581ABA20022EA5D /* libgmp.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4AC2581ABA20022EA5D /* libgmp.xcframework */; };
 		0567B4BE2581ABA60022EA5D /* libgmpxx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; };
-		0567B4CF2581ABAA0022EA5D /* libtokyocabinet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; };
 		0567B4DF2581ABF00022EA5D /* libgmp.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4AC2581ABA20022EA5D /* libgmp.xcframework */; };
 		0567B4EF2581ABF20022EA5D /* libgmpxx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; };
-		0567B4FE2581AC070022EA5D /* libtokyocabinet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; };
 		0568742520C5D86B001C435B /* tangle.h in Headers */ = {isa = PBXBuildFile; fileRef = 0568741F20C5D868001C435B /* tangle.h */; };
 		0568742620C5D86B001C435B /* algebra.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0568742020C5D868001C435B /* algebra.cpp */; };
 		0568742820C5D86B001C435B /* gauss-tangle-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 0568742120C5D869001C435B /* gauss-tangle-impl.h */; };
@@ -1008,7 +1006,6 @@
 		05754D18258D834E00236ED7 /* randutils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05754D17258D834E00236ED7 /* randutils.cpp */; };
 		05754E74258F92CA00236ED7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05754E73258F92CA00236ED7 /* Assets.xcassets */; };
 		05754ECF25900DBA00236ED7 /* x-regina.icns in Resources */ = {isa = PBXBuildFile; fileRef = 05561D191811F27A00FD6E2E /* x-regina.icns */; };
-		05754F762590F0A700236ED7 /* libtokyocabinet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; };
 		05772EB7270CF97100D26D8A /* angleflags.h in Headers */ = {isa = PBXBuildFile; fileRef = 05772EB6270CF97100D26D8A /* angleflags.h */; };
 		05772EC0270CF98F00D26D8A /* xmlsnappeawriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772EB8270CF98E00D26D8A /* xmlsnappeawriter.cpp */; };
 		05772EC1270CF98F00D26D8A /* xmlanglestructwriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772EB9270CF98E00D26D8A /* xmlanglestructwriter.cpp */; };
@@ -1070,8 +1067,6 @@
 		057EDAF52581D965004F0068 /* libqcocoa.dylib in Copy Qt Plugins (platforms) */ = {isa = PBXBuildFile; fileRef = 057EDAF42581D95B004F0068 /* libqcocoa.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		057EDAF62581D965004F0068 /* libqminimal.dylib in Copy Qt Plugins (platforms) */ = {isa = PBXBuildFile; fileRef = 057EDAF22581D95B004F0068 /* libqminimal.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		057EDAF72581D965004F0068 /* libqoffscreen.dylib in Copy Qt Plugins (platforms) */ = {isa = PBXBuildFile; fileRef = 057EDAF32581D95B004F0068 /* libqoffscreen.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		057EDBAD2581EA83004F0068 /* libtokyocabinet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; };
-		057EDBAE2581EA83004F0068 /* libtokyocabinet.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		057EDBBF2581EA9D004F0068 /* libgmpxx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; };
 		057EDBC02581EA9D004F0068 /* libgmpxx.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		057EDC332581EEE5004F0068 /* libgmp.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4AC2581ABA20022EA5D /* libgmp.xcframework */; };
@@ -1296,8 +1291,6 @@
 		05A6282C2AE930630049739E /* libgmp.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4AC2581ABA20022EA5D /* libgmp.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		05A6282E2AE930650049739E /* libgmpxx.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; };
 		05A6282F2AE930650049739E /* libgmpxx.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		05A628332AE932700049739E /* libtokyocabinet.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; };
-		05A628342AE932700049739E /* libtokyocabinet.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		05A6284B2AE9FDA50049739E /* libbz2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 059D6168258866370011E905 /* libbz2.tbd */; };
 		05A6284C2AE9FDA70049739E /* libiconv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 05E0EFEC258241E100965440 /* libiconv.tbd */; };
 		05A6284D2AE9FDAC0049739E /* libxml2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 05E0EFED258241E100965440 /* libxml2.tbd */; };
@@ -1382,6 +1375,13 @@
 		05B7FFC925AC22D3003BAF5C /* cone_dual_mode.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05431F3D1C40F3C9009BC072 /* cone_dual_mode.cpp */; settings = {COMPILER_FLAGS = "-w"; }; };
 		05B7FFCA25AC22D3003BAF5C /* descent.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05B4D2A7229F376700B7B11C /* descent.cpp */; settings = {COMPILER_FLAGS = "-w"; }; };
 		05B7FFCB25AC22D3003BAF5C /* cone.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05431F411C40F3C9009BC072 /* cone.cpp */; settings = {COMPILER_FLAGS = "-w"; }; };
+		05B8276830C3001300AF3EB4 /* libtkrzw.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; };
+		05B8276B30C3001300AF3EB4 /* libtkrzw.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; };
+		05B8276C30C3003100AF3EB4 /* libtkrzw.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; };
+		05B8276D30C300D200AF3EB4 /* libtkrzw.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; };
+		05B8276E30C300D200AF3EB4 /* libtkrzw.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		05B8276F30C300DE00AF3EB4 /* libtkrzw.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; };
+		05B8277030C300DE00AF3EB4 /* libtkrzw.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		05B9EC1B18245F2100DCACF3 /* euler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05B9EC1A18245F2100DCACF3 /* euler.cpp */; };
 		05BDA5622CB64CCD006F4738 /* binomial.h in Headers */ = {isa = PBXBuildFile; fileRef = 05BDA5562CB64CCD006F4738 /* binomial.h */; };
 		05BDA5632CB64CCD006F4738 /* binomial_containers.h in Headers */ = {isa = PBXBuildFile; fileRef = 05BDA5582CB64CCD006F4738 /* binomial_containers.h */; };
@@ -1981,10 +1981,10 @@
 				05B0E18D259AAFCB000B62A3 /* Python3.framework in Embed Frameworks */,
 				057ED8F72581B49E004F0068 /* QtDBus.framework in Embed Frameworks */,
 				057ED8F32581B49E004F0068 /* QtPrintSupport.framework in Embed Frameworks */,
-				057EDBAE2581EA83004F0068 /* libtokyocabinet.xcframework in Embed Frameworks */,
 				057ED8FB2581B49E004F0068 /* QtWidgets.framework in Embed Frameworks */,
 				057ED8F52581B49E004F0068 /* QtNetwork.framework in Embed Frameworks */,
 				050302EF284DAE060050903D /* QtSvgWidgets.framework in Embed Frameworks */,
+				05B8276E30C300D200AF3EB4 /* libtkrzw.xcframework in Embed Frameworks */,
 				057ED8EF2581B49E004F0068 /* QtSvg.framework in Embed Frameworks */,
 				057ED8F92581B49E004F0068 /* QtGui.framework in Embed Frameworks */,
 			);
@@ -2008,8 +2008,8 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				05B8277030C300DE00AF3EB4 /* libtkrzw.xcframework in Embed Frameworks */,
 				05A6282F2AE930650049739E /* libgmpxx.xcframework in Embed Frameworks */,
-				05A628342AE932700049739E /* libtokyocabinet.xcframework in Embed Frameworks */,
 				05A6282C2AE930630049739E /* libgmp.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
@@ -3220,7 +3220,6 @@
 		05669D931DCB0E9A00C870C6 /* facetpairing3.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = facetpairing3.h; sourceTree = "<group>"; };
 		0567B4AC2581ABA20022EA5D /* libgmp.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = libgmp.xcframework; sourceTree = "<group>"; };
 		0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = libgmpxx.xcframework; sourceTree = "<group>"; };
-		0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = libtokyocabinet.xcframework; sourceTree = "<group>"; };
 		05685F671F970E6200085B44 /* distcheck */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = distcheck; sourceTree = "<group>"; };
 		05685F6C1F970E6400085B44 /* RELEASE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = RELEASE.txt; sourceTree = "<group>"; };
 		05685F6E1F970E6500085B44 /* README.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = README.txt; sourceTree = "<group>"; };
@@ -3917,6 +3916,7 @@
 		05B7FF8625AC22AA003BAF5C /* face_lattice.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = face_lattice.cpp; sourceTree = "<group>"; };
 		05B7FF8725AC22AA003BAF5C /* nmz_nauty.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = nmz_nauty.cpp; sourceTree = "<group>"; };
 		05B8276530C21C5000AF3EB4 /* docstrings.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = docstrings.out; sourceTree = "<group>"; };
+		05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = libtkrzw.xcframework; sourceTree = "<group>"; };
 		05B9EC1A18245F2100DCACF3 /* euler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = euler.cpp; sourceTree = "<group>"; };
 		05BDA5562CB64CCD006F4738 /* binomial.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = binomial.h; sourceTree = "<group>"; };
 		05BDA5572CB64CCD006F4738 /* binomial.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = binomial.cpp; sourceTree = "<group>"; };
@@ -4510,10 +4510,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				05B8276830C3001300AF3EB4 /* libtkrzw.xcframework in Frameworks */,
 				0567B4EF2581ABF20022EA5D /* libgmpxx.xcframework in Frameworks */,
 				0567B4DF2581ABF00022EA5D /* libgmp.xcframework in Frameworks */,
 				050F5E621B9BAC5200C1F681 /* libregina-engine.dylib in Frameworks */,
-				05754F762590F0A700236ED7 /* libtokyocabinet.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4522,10 +4522,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				05A6282E2AE930650049739E /* libgmpxx.xcframework in Frameworks */,
-				05A628332AE932700049739E /* libtokyocabinet.xcframework in Frameworks */,
 				05A6282B2AE930630049739E /* libgmp.xcframework in Frameworks */,
 				05A6284B2AE9FDA50049739E /* libbz2.tbd in Frameworks */,
 				05A6284C2AE9FDA70049739E /* libiconv.tbd in Frameworks */,
+				05B8276F30C300DE00AF3EB4 /* libtkrzw.xcframework in Frameworks */,
 				05A6284D2AE9FDAC0049739E /* libxml2.tbd in Frameworks */,
 				054131162AFA2747006AAD75 /* graphviz.xcframework in Frameworks */,
 				05A6284E2AE9FDAF0049739E /* libz.tbd in Frameworks */,
@@ -4640,7 +4640,7 @@
 				057ED8F02581B49E004F0068 /* QtCore.framework in Frameworks */,
 				05B0E18C259AAFCB000B62A3 /* Python3.framework in Frameworks */,
 				057ED8F22581B49E004F0068 /* QtPrintSupport.framework in Frameworks */,
-				057EDBAD2581EA83004F0068 /* libtokyocabinet.xcframework in Frameworks */,
+				05B8276D30C300D200AF3EB4 /* libtkrzw.xcframework in Frameworks */,
 				057ED9C42581BAAE004F0068 /* graphviz.xcframework in Frameworks */,
 				057ED8F62581B49E004F0068 /* QtDBus.framework in Frameworks */,
 				057ED8FA2581B49E004F0068 /* QtWidgets.framework in Frameworks */,
@@ -4659,7 +4659,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0567B4CF2581ABAA0022EA5D /* libtokyocabinet.xcframework in Frameworks */,
+				05B8276B30C3001300AF3EB4 /* libtkrzw.xcframework in Frameworks */,
 				0567B4AD2581ABA20022EA5D /* libgmp.xcframework in Frameworks */,
 				0567B4BE2581ABA60022EA5D /* libgmpxx.xcframework in Frameworks */,
 				05E0F1CE2582428800965440 /* libiconv.tbd in Frameworks */,
@@ -4702,8 +4702,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				05B8276C30C3003100AF3EB4 /* libtkrzw.xcframework in Frameworks */,
 				05E62ABF2FC691BD00AE1B84 /* liblzma.xcframework in Frameworks */,
-				0567B4FE2581AC070022EA5D /* libtokyocabinet.xcframework in Frameworks */,
 				05E0F1722582427000965440 /* libz.tbd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -8354,7 +8354,7 @@
 				0567B4AC2581ABA20022EA5D /* libgmp.xcframework */,
 				0567B4BD2581ABA60022EA5D /* libgmpxx.xcframework */,
 				05E62ABE2FC691BD00AE1B84 /* liblzma.xcframework */,
-				0567B4CE2581ABAA0022EA5D /* libtokyocabinet.xcframework */,
+				05B8276630C3001300AF3EB4 /* libtkrzw.xcframework */,
 			);
 			name = "Local Frameworks";
 			sourceTree = LocalFrameworks;
@@ -9282,7 +9282,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "module=\"${BUILT_PRODUCTS_DIR}\"/engine.so\n\ninstall_name_tool -change @rpath/libgmp.dylib @loader_path/../../../Frameworks/libgmp.dylib \"${module}\"\ninstall_name_tool -change @rpath/libgmpxx.dylib @loader_path/../../../Frameworks/libgmpxx.dylib \"${module}\"\ninstall_name_tool -change @rpath/libtokyocabinet.dylib @loader_path/../../../Frameworks/libtokyocabinet.dylib \"${module}\"\n\ninstall_name_tool -change @loader_path/libregina-engine.dylib @loader_path/../../libregina-engine.dylib \"${module}\"\n";
+			shellScript = "module=\"${BUILT_PRODUCTS_DIR}\"/engine.so\n\ninstall_name_tool -change @rpath/libgmp.dylib @loader_path/../../../Frameworks/libgmp.dylib \"${module}\"\ninstall_name_tool -change @rpath/libgmpxx.dylib @loader_path/../../../Frameworks/libgmpxx.dylib \"${module}\"\ninstall_name_tool -change @rpath/libtkrzw.dylib @loader_path/../../../Frameworks/libtkrzw.dylib \"${module}\"\n\ninstall_name_tool -change @loader_path/libregina-engine.dylib @loader_path/../../libregina-engine.dylib \"${module}\"\n";
 		};
 		05B9295C259C148700A4503B /* Prepare and Sign Python */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -9356,7 +9356,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n\ninput=\"${SRCROOT}\"/engine/data/census\noutput=\"${BUILD_DIR}\"\n\nmkdir -p \"$output\"\n\n# The rpath points to the executable directory, but\n# the executable may be a symlink which means that\n# libtokyocabinet cannot be found.\n#\n# This issue is (in particular) seen when creating an archive.\n#\n# Put libtokyocabinet explicitly on the DYLD_LIBRARY_PATH.\nexport DYLD_LIBRARY_PATH=\"${BUILT_PRODUCTS_DIR}\"\n\nfor i in closed-hyp-census-full closed-{or,nor}-census-11 cusped-hyp-{or,nor}-census-9 christy-knots-links classical virtual green; do\n  \"${BUILT_PRODUCTS_DIR}\"/mkcensusdb \"$input\"/$i.xzsig \"$output\"/$i.tdb\ndone\n";
+			shellScript = "set -e\n\ninput=\"${SRCROOT}\"/engine/data/census\noutput=\"${BUILD_DIR}\"\n\nmkdir -p \"$output\"\n\n# The rpath points to the executable directory, but\n# the executable may be a symlink which means that\n# libtkrzw cannot be found.\n#\n# This issue is (in particular) seen when creating an archive.\n#\n# Put libtkrzw explicitly on the DYLD_LIBRARY_PATH.\nexport DYLD_LIBRARY_PATH=\"${BUILT_PRODUCTS_DIR}\"\n\nfor i in closed-hyp-census-full closed-{or,nor}-census-11 cusped-hyp-{or,nor}-census-9 christy-knots-links classical virtual green; do\n  \"${BUILT_PRODUCTS_DIR}\"/mkcensusdb \"$input\"/$i.xzsig \"$output\"/$i.tdb\ndone\n";
 		};
 		05DADB1021926A2300DC80E1 /* Copy Databases and Handbook */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -11526,7 +11526,7 @@
 				AUTOMATION_APPLE_EVENTS = NO;
 				CLANG_CXX_LIBRARY = "compiler-default";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
@@ -11586,7 +11586,7 @@
 				AUTOMATION_APPLE_EVENTS = NO;
 				CLANG_CXX_LIBRARY = "compiler-default";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
