@@ -7,9 +7,9 @@
  *  Copyright (c) 1999-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -364,10 +364,13 @@ class LightweightSequence {
             if (std::addressof(src) == this)
                 return *this;
 
-            size_ = src.size_;
-
-            delete[] data_;
-            data_ = new T[size_];
+            // If size_ is larger than needed, we just live with the wasted
+            // space because reallocation is expensive.
+            if (size_ < src.size_) {
+                size_ = src.size_;
+                delete[] data_;
+                data_ = new T[size_];
+            }
             std::copy(src.data_, src.data_ + size_, data_);
 
             return *this;

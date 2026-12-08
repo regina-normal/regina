@@ -2248,14 +2248,7 @@
     </inlinemediaobject>
    </para>
    <para>
-    The result will appear as soon as the calculation is done:
-   </para>
-   <para>
-    <inlinemediaobject>
-     <imageobject>
-      <imagedata multires="tri-s3-known"/>
-     </imageobject>
-    </inlinemediaobject>
+    The result will appear as soon as the calculation is done.
    </para>
    <para>
     You might see different properties appear on the
