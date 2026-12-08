@@ -7,9 +7,9 @@
  *  Copyright (c) 2014-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -37,7 +37,10 @@
 #include <string>
 #include "utilities/bxzstr/bxzstr.hpp" // Does not include regina-config.h
 
-#if defined(REGINA_KVSTORE_TOKYOCABINET)
+#if defined(REGINA_KVSTORE_TKRZW)
+  #include <tkrzw_dbm_hash.h>
+  #define DB_CLOSE(x) { x.Close(); }
+#elif defined(REGINA_KVSTORE_TOKYOCABINET)
   #include <cstdint>
   #include <tcbdb.h>
   #include <tcutil.h>
@@ -81,7 +84,18 @@ int main(int argc, char* argv[]) {
     }
 
     // Initialise the database.
-#if defined(REGINA_KVSTORE_TOKYOCABINET)
+#if defined(REGINA_KVSTORE_TKRZW)
+    tkrzw::HashDBM db;
+    auto status = db.Open(outputFile, true /* writable */,
+        tkrzw::File::OPEN_TRUNCATE | tkrzw::File::OPEN_NO_LOCK);
+    if (status != tkrzw::Status::SUCCESS) {
+        std::cerr << "ERROR: Could not open Tkrzw database: "
+            << outputFile << std::endl;
+        if (status.HasMessage())
+            std::cerr << "Detail: " << status.GetMessage() << std::endl;
+        std::exit(1);
+    }
+#elif defined(REGINA_KVSTORE_TOKYOCABINET)
     TCBDB* db = tcbdbnew();
     if (! tcbdbopen(db, outputFile.c_str(),
             BDBOWRITER | BDBOCREAT | BDBOTRUNC | BDBONOLCK)) {
@@ -169,14 +183,59 @@ int main(int argc, char* argv[]) {
                 usage(argv[0]);
             }
 
+            // We skip initial whitespace in each manifold name (which will
+            // always be present for the first name, since the initial
+            // `in >> sig` does not eat the separating whitespace).
+            // Note: we do _not_ skip final whitespace in the list of names,
+            // but instead we verify that there is none (remember, the Regina
+            // developers and not the users produce these databases).
+
+#if defined(REGINA_KVSTORE_TKRZW)
+            // This database backend insists on unique keys.
+            // We therefore keep all manifold names together in a single
+            // tab-separated string.
+            auto pos = name.begin();
+            while (pos != name.end() && std::isspace(*pos))
+                ++pos;
+            if (pos == name.end()) {
+                std::cerr << "ERROR: Signature " << sig
+                    << " has an empty name.\n\n";
+                db.Close();
+                usage(argv[0]);
+            }
+
+            // At this point, we know that names has positive string
+            // length since *pos is currently dereferenceable and non-space.
+            auto end = name.end();
+            if (std::isspace(*(end - 1))) {
+                std::cerr << "ERROR: Signature " << sig
+                    << " has a name with trailing whitespace.\n\n";
+                db.Close();
+                usage(argv[0]);
+            }
+
+            status = db.Set(sig, { pos, end }, false /* overwrite */);
+            if (status == tkrzw::Status::DUPLICATION_ERROR) {
+                std::cerr << "ERROR: Attempting to store duplicate "
+                    "signature " << sig << " in the database." << std::endl;
+                db.Close();
+                std::exit(1);
+            } else if (status != tkrzw::Status::SUCCESS) {
+                std::cerr << "ERROR: Could not store the record for "
+                    << sig << " in the database." << std::endl;
+                if (status.HasMessage())
+                    std::cerr << "Detail: " << status.GetMessage()
+                        << std::endl;
+                db.Close();
+                std::exit(1);
+            }
+
+            ++tot;
+#else
+            // All remaining database backends support duplicate keys.
+            // We therefore write each manifold name as a separate record.
             const char* pos = name.c_str();
             while (true) {
-                // Skip initial whitespace in the manifold name (which will
-                // always be present for the first name, since the initial
-                // `in >> sig` does not eat the separating whitespace).
-                // Note: we do _not_ skip final whitespace in names, but
-                // instead we verify that there is none (remember, the Regina
-                // developers and not the users produce these databases).
                 while (*pos && std::isspace(*pos))
                     ++pos;
                 if (! *pos) {
@@ -232,6 +291,7 @@ int main(int argc, char* argv[]) {
                 else
                     break; // end of names for this sig
             }
+#endif // databases that can handle duplicate keys
         }
     } catch (const std::exception& e) {
         std::cerr << "ERROR: Could not read input: " << e.what() << std::endl;
@@ -240,7 +300,16 @@ int main(int argc, char* argv[]) {
     }
 
     // Close and tidy up.
-#if defined(REGINA_KVSTORE_TOKYOCABINET)
+#if defined(REGINA_KVSTORE_TKRZW)
+    status = db.Close();
+    if (status != tkrzw::Status::SUCCESS) {
+        std::cerr << "ERROR: Could not close Tkrzw database: "
+            << outputFile << std::endl;
+        if (status.HasMessage())
+            std::cerr << "Detail: " << status.GetMessage() << std::endl;
+        std::exit(1);
+    }
+#elif defined(REGINA_KVSTORE_TOKYOCABINET)
     // The following call to tcbdboptimise() does not change any options
     // other than the bitwise compression option given in the final argument.
     if (! tcbdboptimize(db, 0, 0, 0, -1, -1, BDBTBZIP)) {
@@ -271,6 +340,9 @@ int main(int argc, char* argv[]) {
     ::mdb_env_close(db);
 #endif
 
+    // Note: the number of records displayed here will change according to
+    // whether we use a database backend that insists on unique keys or that
+    // can handle duplicate keys.
     std::cout << "Success: " << tot << " records." << std::endl;
     return 0;
 }
