@@ -51,6 +51,10 @@
 /* Define if langinfo.h and nl_langinfo() are available. */
 #define LANGINFO_FOUND
 
+/* Define if we implement key-value stores using Tkrzw.
+   Exactly one of these REGINA_KVSTORE_* macros should be defined. */
+/* #undef REGINA_KVSTORE_TKRZW */
+
 /* Define if we implement key-value stores using Tokyo Cabinet.
    Exactly one of these REGINA_KVSTORE_* macros should be defined. */
 #define REGINA_KVSTORE_TOKYOCABINET

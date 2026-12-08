@@ -9,9 +9,9 @@
 # This script reads an uncompressed database from standard input, and outputs
 # the largest size of 3-manifold triangulation that the database contains.
 #
-# This program is free software; you can redistribute it and/or
+# This program is free software: you can redistribute it and/or
 # modify it under the terms of the GNU General Public License as
-# published by the Free Software Foundation; either version 2 of the
+# published by the Free Software Foundation, either version 3 of the
 # License, or (at your option) any later version.
 #
 # As an exception, when this program is distributed through (i) the

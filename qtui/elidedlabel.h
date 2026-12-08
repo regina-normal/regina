@@ -7,9 +7,9 @@
  *  Copyright (c) 1999-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -47,7 +47,8 @@
  *
  * - the text is always elided to the right;
  * - the text is always centred vertically, and left-aligned horizontally;
- * - the size hint is always precisely the size of the full text;
+ * - the width hint is always the width of the full text;
+ * - the height hint is the full height of the font, even if the text is empty;
  * - rich text is not supported at all.
  *
  * More functionality will be added if/when this becomes necessary.
@@ -57,27 +58,24 @@ class ElidedLabel : public QWidget {
         QString fullText_;
 
     public:
-        ElidedLabel(QWidget* parent = nullptr);
-        ElidedLabel(const QString& text, QWidget* parent = nullptr);
+        ElidedLabel(QWidget* parent = nullptr) : QWidget(parent) {
+        }
+        ElidedLabel(const QString& text, QWidget* parent = nullptr) :
+                QWidget(parent), fullText_(text) {
+        }
 
-        void setText(const QString& text);
+        const QString& text() const {
+            return fullText_;
+        }
+        void setText(const QString& text) {
+            fullText_ = text;
+            update();
+        }
 
         QSize sizeHint() const override;
 
     protected:
         void paintEvent(QPaintEvent* event) override;
 };
-
-inline ElidedLabel::ElidedLabel(QWidget* parent) : QWidget(parent) {
-}
-
-inline ElidedLabel::ElidedLabel(const QString& text, QWidget* parent) :
-        QWidget(parent), fullText_(text) {
-}
-
-inline void ElidedLabel::setText(const QString& text) {
-    fullText_ = text;
-    update();
-}
 
 #endif

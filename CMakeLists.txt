@@ -692,6 +692,7 @@ set(CPACK_SOURCE_IGNORE_FILES
   "^${PROJECT_SOURCE_DIR}/admin/RELEASE.txt"
   "^${PROJECT_SOURCE_DIR}/admin/distcheck"
   "^${PROJECT_SOURCE_DIR}/engine/snappea/kernel/unused/"
+  "^${PROJECT_SOURCE_DIR}/engine/swift/"
   "^${PROJECT_SOURCE_DIR}/packaging/"
   "^${PROJECT_SOURCE_DIR}/python/docstrings/clang-support/"
   "^${PROJECT_SOURCE_DIR}/swiftui/"

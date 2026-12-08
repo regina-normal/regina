@@ -7,9 +7,9 @@
  *  Copyright (c) 1999-2026, Ben Burton                                   *
  *  For further details contact Ben Burton (bab@debian.org).              *
  *                                                                        *
- *  This program is free software; you can redistribute it and/or         *
+ *  This program is free software: you can redistribute it and/or         *
  *  modify it under the terms of the GNU General Public License as        *
- *  published by the Free Software Foundation; either version 2 of the    *
+ *  published by the Free Software Foundation, either version 3 of the    *
  *  License, or (at your option) any later version.                       *
  *                                                                        *
  *  As an exception, when this program is distributed through (i) the     *
@@ -36,17 +36,12 @@
 
 // UI includes:
 #include "tri3surfaces.h"
-#include "patiencedialog.h"
 #include "reginamain.h"
-#include "reginasupport.h"
 #include "packets/censuswidget.h"
 
 #include <QApplication>
 #include <QClipboard>
-#include <QLabel>
-#include <QLayout>
 #include <QMenu>
-#include <QPushButton>
 #include <QToolTip>
 #include <QWhatsThis>
 
@@ -86,205 +81,117 @@ Tri3SurfacesUI::Tri3SurfacesUI(regina::Triangulation<3>* tri,
     QString msg;
     int row = 0;
 
-    titleThreeSphere = new QLabel(tr("3-sphere?"), ui);
-    grid->addWidget(titleThreeSphere, row, 1);
-    threeSphere = new QLabel(ui);
-    grid->addWidget(threeSphere, row++, 3);
-    msg = tr("Is this a triangulation of the 3-sphere?");
-    titleThreeSphere->setWhatsThis(msg);
-    threeSphere->setWhatsThis(msg);
+    threeSphere = new Tri3Property(this, grid, row++,
+        tr("3-sphere?"),
+        tr("Calculate whether this is a 3-sphere"),
+        tr("Is this a triangulation of the 3-sphere?"),
+        tr("<qt>Calculate whether this is a triangulation of a 3-sphere.<p>"
+            "<b>Warning:</b> This calculation is occasionally quite slow for "
+            "larger triangulations (which is why 3-sphere recognition is not "
+            "always run automatically).</qt>"),
+        [this]() { tri_->isSphere(); });
 
-    titleHandlebody = new QLabel(tr("Handlebody?"), ui);
-    grid->addWidget(titleHandlebody, row, 1);
-    handlebody = new QLabel(ui);
-    grid->addWidget(handlebody, row++, 3);
-    msg = tr("Is this a triangulation of an orientable handlebody?  "
-        "If so, the genus of the handlebody will be shown here.");
-    titleHandlebody->setWhatsThis(msg);
-    handlebody->setWhatsThis(msg);
+    handlebody = new Tri3Property(this, grid, row++,
+        tr("Handlebody?"),
+        tr("Calculate whether this is an orientable handlebody"),
+        tr("Is this a triangulation of an orientable handlebody?  "
+            "If so, the genus of the handlebody will be shown here."),
+        tr("<qt>Calculate whether this "
+            "is a triangulation of an orientable handlebody.  "
+            "The triangulation may have real boundary triangles, "
+            "or it may be ideal (in which case I will assume that "
+            "any ideal vertices are truncated).<p>"
+            "<b>Warning:</b> This calculation is occasionally quite slow for "
+            "larger triangulations (which is why handlebody recognition is not "
+            "always run automatically).</qt>"),
+        [this]() { tri_->recogniseHandlebody(); });
 
-    titleTxI = new QLabel(tr("T × I?"), ui);
-    grid->addWidget(titleTxI, row, 1);
-    TxI = new QLabel(ui);
-    grid->addWidget(TxI, row++, 3);
-    msg = tr("Is this a triangulation of the product of the torus "
-        "with an interval?");
-    titleTxI->setWhatsThis(msg);
-    TxI->setWhatsThis(msg);
+    TxI = new Tri3Property(this, grid, row++,
+        tr("T × I?"),
+        tr("Calculate whether this is the product of the torus "
+            "with an interval"),
+        tr("Is this a triangulation of the product of the torus "
+            "with an interval?"),
+        tr("<qt>Calculate whether this "
+            "is a triangulation of the product of the torus with an interval.  "
+            "The triangulation may have real boundary triangles "
+            "and/or ideal vertices (which I will treated as though they were "
+            "truncated).<p>"
+            "<b>Warning:</b> This calculation is occasionally quite slow for "
+            "larger triangulations (which is why this recognition is not "
+            "always run automatically).</qt>"),
+        [this]() { tri_->isTxI(); });
 
-    titleZeroEff = new QLabel(tr("Zero-efficient?"), ui);
-    grid->addWidget(titleZeroEff, row, 1);
-    zeroEff = new QLabel(ui);
-    grid->addWidget(zeroEff, row++, 3);
-    msg = tr("<qt>Is this a 0-efficient triangulation?  "
-        "A <i>0-efficient triangulation</i> is one whose only normal "
-        "spheres or discs are vertex linking, and which has no 2-sphere "
-        "boundary components.</qt>");
-    titleZeroEff->setWhatsThis(msg);
-    zeroEff->setWhatsThis(msg);
+    zeroEff = new Tri3Property(this, grid, row++,
+        tr("Zero-efficient?"),
+        tr("Calculate 0-efficiency"),
+        tr("Is this a 0-efficient triangulation?  "
+            "A <i>0-efficient triangulation</i> is one whose only normal "
+            "spheres or discs are vertex linking, and which has no 2-sphere "
+            "boundary components."),
+        tr("<qt>Calculate whether this triangulation is 0-efficient.<p>"
+            "<b>Warning:</b> This calculation can be quite slow for larger "
+            "triangulations (which is why 0-efficiency is not always "
+            "calculated automatically).</qt>"),
+        [this]() { tri_->isZeroEfficient(); });
 
-    titleSplitting = new QLabel(tr("Splitting surface?"), ui);
-    grid->addWidget(titleSplitting, row, 1);
-    splitting = new QLabel(ui);
-    grid->addWidget(splitting, row++, 3);
-    msg = tr("<qt>Does this triangulation contain a splitting surface?  "
-        "A <i>splitting surface</i> is a normal surface containing precisely "
-        "one quadrilateral per tetrahedron and no other normal (or "
-        "almost normal) discs.</qt>");
-    titleSplitting->setWhatsThis(msg);
-    splitting->setWhatsThis(msg);
+    splitting = new Tri3Property(this, grid, row++,
+        tr("Splitting surface?"),
+        tr("Does this triangulation contain a splitting surface?  "
+            "A <i>splitting surface</i> is a normal surface containing "
+            "precisely one quadrilateral per tetrahedron and no other normal "
+            "(or almost normal) discs."));
 
-    titleIrreducible = new QLabel(tr("Irreducible?"), ui);
-    grid->addWidget(titleIrreducible, row, 1);
-    irreducible = new QLabel(ui);
-    grid->addWidget(irreducible, row++, 3);
-    msg = tr("<qt>Does this triangulation represent an "
-        "irreducible 3-manifold?  A closed orientable 3-manifold is "
-        "<i>irreducible</i> if every embedded sphere bounds a ball.</qt>");
-    titleIrreducible->setWhatsThis(msg);
-    irreducible->setWhatsThis(msg);
+    irreducible = new Tri3Property(this, grid, row++,
+        tr("Irreducible?"),
+        tr("Calculate whether this 3-manifold is irreducible"),
+        tr("Does this triangulation represent an "
+            "irreducible 3-manifold?  A closed orientable 3-manifold is "
+            "<i>irreducible</i> if every embedded sphere bounds a ball."),
+        tr("<qt>Calculate whether this "
+            "triangulation represents an irreducible 3-manifold.<p>"
+            "<b>Warning:</b> This calculation can be quite slow for larger "
+            "triangulations (which is why irreducibility is not always "
+            "tested automatically).</qt>"),
+        [this]() { tri_->isIrreducible(); });
 
-    titleHaken = new QLabel(tr("Haken?"), ui);
-    grid->addWidget(titleHaken, row, 1);
-    haken = new QLabel(ui);
-    grid->addWidget(haken, row++, 3);
-    msg = tr("<qt>Does this triangulation represent a Haken 3-manifold?  "
-        "A closed orientable irreducible 3-manifold is "
-        "<i>Haken</i> if it contains an embedded closed two-sided "
-        "incompressible surface.<p>"
-        "Hakenness testing is only available for irreducible "
-        "3-manifolds.</qt>");
-    titleHaken->setWhatsThis(msg);
-    haken->setWhatsThis(msg);
+    haken = new Tri3Property(this, grid, row++,
+        tr("Haken?"),
+        tr("Calculate whether this 3-manifold is Haken"),
+        tr("Does this triangulation represent a Haken 3-manifold?  "
+            "A closed orientable irreducible 3-manifold is "
+            "<i>Haken</i> if it contains an embedded closed two-sided "
+            "incompressible surface.<p>"
+            "Hakenness testing is only available for irreducible 3-manifolds."),
+        tr("<qt>Calculate whether this "
+            "triangulation represents a Haken 3-manifold.<p>"
+            "Hakenness testing is only available for irreducible "
+            "3-manifolds.<p>"
+            "<b>Warning:</b> This calculation can be quite slow for larger "
+            "triangulations (which is why Hakenness is not always "
+            "tested automatically).</qt>"),
+        [this]() { tri_->isHaken(); });
 
-    titleStrict = new QLabel(tr("Strict angle structure?"), ui);
-    grid->addWidget(titleStrict, row, 1);
-    strict = new QLabel(ui);
-    grid->addWidget(strict, row++, 3);
-    msg = tr("<qt>Does this triangulation support a strict angle structure?  "
-        "A <i>strict</i> angle structure is one in which all angles "
-        "are strictly positive.</qt>");
-    titleStrict->setWhatsThis(msg);
-    strict->setWhatsThis(msg);
+    strict = new Tri3Property(this, grid, row++,
+        tr("Strict angle structure?"),
+        tr("Calculate whether this triangulation supports a "
+            "strict angle structure"),
+        tr("Does this triangulation support a strict angle structure?  "
+            "A <i>strict</i> angle structure is one in which all angles "
+            "are strictly positive."),
+        tr("<qt>Calculate whether this "
+            "triangulation supports a strict angle structure.<p>"
+            "<b>Warning:</b> This calculation is fast for moderate-sized "
+            "triangulations, but can become slow if the triangulation "
+            "is extremely large (which is why this property is not always "
+            "tested automatically).</qt>"),
+        [this]() { tri_->hasStrictAngleStructure(); });
 
-    titleHyperbolic = new QLabel(tr("Hyperbolic?"), ui);
-    grid->addWidget(titleHyperbolic, row, 1);
-    hyperbolic = new QLabel(ui);
-    grid->addWidget(hyperbolic, row++, 3);
-    msg = tr("<qt>Does this triangulation "
-        "represent a finite-volume hyperbolic 3-manifold?<p>"
-        "Any answer shown here will be rigorously certified.</qt>");
-    titleHyperbolic->setWhatsThis(msg);
-    hyperbolic->setWhatsThis(msg);
-
-    row = 0;
-
-    btnThreeSphere = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnThreeSphere->setToolTip(tr("Calculate whether this is a 3-sphere"));
-    btnThreeSphere->setWhatsThis(tr("<qt>Calculate whether this "
-        "is a triangulation of a 3-sphere.<p>"
-        "<b>Warning:</b> This calculation is occasionally quite slow for "
-        "larger triangulations (which is why 3-sphere recognition is not "
-        "always run automatically).</qt>"));
-    grid->addWidget(btnThreeSphere, row++, 5);
-    connect(btnThreeSphere, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateThreeSphere);
-
-    btnHandlebody = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnHandlebody->setToolTip(tr("Calculate whether this is an orientable handlebody"));
-    btnHandlebody->setWhatsThis(tr("<qt>Calculate whether this "
-        "is a triangulation of an orientable handlebody.  "
-        "The triangulation may have real boundary triangles, "
-        "or it may be ideal (in which case I will assume that "
-        "any ideal vertices are truncated).<p>"
-        "<b>Warning:</b> This calculation is occasionally quite slow for "
-        "larger triangulations (which is why handlebody recognition is not "
-        "always run automatically).</qt>"));
-    grid->addWidget(btnHandlebody, row++, 5);
-    connect(btnHandlebody, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateHandlebody);
-
-    btnTxI = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnTxI->setToolTip(tr("Calculate whether this is the product of the "
-        "torus with an interval"));
-    btnTxI->setWhatsThis(tr("<qt>Calculate whether this "
-        "is a triangulation of the product of the torus with an interval.  "
-        "The triangulation may have real boundary triangles "
-        "and/or ideal vertices (which I will treated as though they were "
-        "truncated).<p>"
-        "<b>Warning:</b> This calculation is occasionally quite slow for "
-        "larger triangulations (which is why this recognition is not "
-        "always run automatically).</qt>"));
-    grid->addWidget(btnTxI, row++, 5);
-    connect(btnTxI, &QPushButton::clicked, this, &Tri3SurfacesUI::calculateTxI);
-
-    btnZeroEff = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnZeroEff->setToolTip(tr("Calculate 0-efficiency"));
-    btnZeroEff->setWhatsThis(tr("<qt>Calculate whether this "
-        "triangulation is 0-efficient.<p>"
-        "<b>Warning:</b> This calculation can be quite slow for larger "
-        "triangulations (which is why 0-efficiency is not always "
-        "calculated automatically).</qt>"));
-    grid->addWidget(btnZeroEff, row++, 5);
-    connect(btnZeroEff, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateZeroEff);
-
-    btnSplitting = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnSplitting->setToolTip(tr("Calculate existence of a splitting "
-        "surface"));
-    btnSplitting->setWhatsThis(tr("<qt>Calculate whether this "
-        "triangulation contains a splitting surface.<p>"
-        "<b>Warning:</b> This calculation can be quite slow for larger "
-        "triangulations (which is why the existence of a splitting "
-        "surface is not always determined automatically).</qt>"));
-    grid->addWidget(btnSplitting, row++, 5);
-    connect(btnSplitting, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateSplitting);
-
-    btnIrreducible = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnIrreducible->setToolTip(tr("Calculate whether this 3-manifold "
-        "is irreducible"));
-    btnIrreducible->setWhatsThis(tr("<qt>Calculate whether this "
-        "triangulation represents an irreducible 3-manifold.<p>"
-        "<b>Warning:</b> This calculation can be quite slow for larger "
-        "triangulations (which is why irreducibility is not always "
-        "tested automatically).</qt>"));
-    grid->addWidget(btnIrreducible, row++, 5);
-    connect(btnIrreducible, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateIrreducible);
-
-    btnHaken = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnHaken->setToolTip(tr("Calculate whether this 3-manifold is Haken"));
-    btnHaken->setWhatsThis(tr("<qt>Calculate whether this "
-        "triangulation represents a Haken 3-manifold.<p>"
-        "Hakenness testing is only available for irreducible 3-manifolds.<p>"
-        "<b>Warning:</b> This calculation can be quite slow for larger "
-        "triangulations (which is why Hakenness is not always "
-        "tested automatically).</qt>"));
-    grid->addWidget(btnHaken, row++, 5);
-    connect(btnHaken, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateHaken);
-
-    btnStrict = new QPushButton(ReginaSupport::themeIcon("system-run"),
-        tr("Calculate"), ui);
-    btnStrict->setToolTip(tr("Calculate whether this triangulation "
-        "supports a strict angle structure"));
-    btnStrict->setWhatsThis(tr("<qt>Calculate whether this "
-        "triangulation supports a strict angle structure.<p>"
-        "<b>Warning:</b> This calculation is fast for moderate-sized "
-        "triangulations, but can become slow if the triangulation "
-        "is extremely large (which is why this property is not always "
-        "tested automatically).</qt>"));
-    grid->addWidget(btnStrict, row++, 5);
-    connect(btnStrict, &QPushButton::clicked, this,
-        &Tri3SurfacesUI::calculateStrict);
+    hyperbolic = new Tri3Property(this, grid, row++,
+        tr("Hyperbolic?"),
+        tr("<qt>Does this triangulation "
+            "represent a finite-volume hyperbolic 3-manifold?<p>"
+            "Any answer shown here will be rigorously certified.</qt>"));
 
     layout->addStretch(1);
 
@@ -361,302 +268,125 @@ void Tri3SurfacesUI::refresh() {
     }
 
     if (! tri_->isSnapPea()) {
-        titleZeroEff->setVisible(true);
-        zeroEff->setVisible(true);
-        btnZeroEff->setVisible(true);
+        if (tri_->knowsZeroEfficient() || tri_->size() <= autoCalcThreshold)
+            zeroEff->setTrueFalse(tri_->isZeroEfficient());
+        else
+            zeroEff->setUnknown();
 
-        titleSplitting->setVisible(true);
-        splitting->setVisible(true);
-        btnSplitting->setVisible(true);
-
-        if (tri_->knowsZeroEfficient() || tri_->size() <= autoCalcThreshold) {
-            if (tri_->isZeroEfficient()) {
-                zeroEff->setText(tr("True"));
-                QPalette pal = zeroEff->palette();
-                pal.setColor(zeroEff->foregroundRole(), Qt::darkGreen);
-                zeroEff->setPalette(pal);
-            } else {
-                zeroEff->setText(tr("False"));
-                QPalette pal = zeroEff->palette();
-                pal.setColor(zeroEff->foregroundRole(), Qt::darkRed);
-                zeroEff->setPalette(pal);
-            }
-            btnZeroEff->setEnabled(false);
-        } else {
-            zeroEff->setText(tr("Unknown"));
-            QPalette pal = zeroEff->palette();
-            pal.setColor(zeroEff->foregroundRole(), Qt::darkGray);
-            zeroEff->setPalette(pal);
-            btnZeroEff->setEnabled(true);
-        }
-
-        // Now that hasSplittingSurface() is fast, we will always compute it.
-        // Eventually we should get rid of the Calculate button, which
-        // will now be forever disabled.
-        if (tri_->hasSplittingSurface()) {
-            splitting->setText(tr("True"));
-            QPalette pal = splitting->palette();
-            pal.setColor(splitting->foregroundRole(), Qt::darkGreen);
-            splitting->setPalette(pal);
-        } else {
-            splitting->setText(tr("False"));
-            QPalette pal = splitting->palette();
-            pal.setColor(splitting->foregroundRole(), Qt::darkRed);
-            splitting->setPalette(pal);
-        }
-        btnSplitting->setEnabled(false);
+        // Now that hasSplittingSurface() is fast, we always compute it.
+        splitting->setTrueFalse(tri_->hasSplittingSurface());
     } else {
-        titleZeroEff->setVisible(false);
-        zeroEff->setVisible(false);
-        btnZeroEff->setVisible(false);
-
-        titleSplitting->setVisible(false);
-        splitting->setVisible(false);
-        btnSplitting->setVisible(false);
+        zeroEff->hide();
+        splitting->hide();
     }
 
     if (tri_->isClosed()) {
-        titleThreeSphere->setVisible(true);
-        threeSphere->setVisible(true);
-        btnThreeSphere->setVisible(true);
-
         if (tri_->knowsSphere() || tri_->size() <= autoCalcThreshold) {
             if (tri_->isSphere()) {
-                threeSphere->setText(tr("True"));
-                QPalette pal = threeSphere->palette();
-                pal.setColor(threeSphere->foregroundRole(), Qt::darkGreen);
-                threeSphere->setPalette(pal);
-
+                threeSphere->setTrueFalse(true);
                 isHyp = false;
                 if (name.empty())
                     name = "S3";
             } else {
-                threeSphere->setText(tr("False"));
-                QPalette pal = threeSphere->palette();
-                pal.setColor(threeSphere->foregroundRole(), Qt::darkRed);
-                threeSphere->setPalette(pal);
+                threeSphere->setTrueFalse(false);
             }
-            btnThreeSphere->setEnabled(false);
         } else {
-            threeSphere->setText(tr("Unknown"));
-            QPalette pal = threeSphere->palette();
-            pal.setColor(threeSphere->foregroundRole(), Qt::darkGray);
-            threeSphere->setPalette(pal);
-            btnThreeSphere->setEnabled(true);
+            threeSphere->setUnknown();
         }
     } else {
-        titleThreeSphere->setVisible(false);
-        threeSphere->setVisible(false);
-        btnThreeSphere->setVisible(false);
+        threeSphere->hide();
     }
 
     if (tri_->isOrientable() && tri_->countBoundaryComponents() > 0) {
-        titleHandlebody->setVisible(true);
-        handlebody->setVisible(true);
-        btnHandlebody->setVisible(true);
-
-        titleTxI->setVisible(true);
-        TxI->setVisible(true);
-        btnTxI->setVisible(true);
-
         if (tri_->knowsHandlebody() || tri_->size() <= autoCalcThreshold) {
             ssize_t genus = tri_->recogniseHandlebody();
 
             if (genus >= 0) {
-                handlebody->setText(tr("Genus %1").arg(genus));
-                QPalette pal = handlebody->palette();
-                pal.setColor(handlebody->foregroundRole(), Qt::darkGreen);
-                handlebody->setPalette(pal);
-
+                handlebody->setValue(tr("Genus %1").arg(genus), Qt::darkGreen);
                 isHyp = false;
                 if (name.empty())
                     name = regina::Handlebody(genus).name();
             } else {
-                handlebody->setText(tr("False"));
-                QPalette pal = handlebody->palette();
-                pal.setColor(handlebody->foregroundRole(), Qt::darkRed);
-                handlebody->setPalette(pal);
+                handlebody->setTrueFalse(false);
             }
-            btnHandlebody->setEnabled(false);
         } else {
-            handlebody->setText(tr("Unknown"));
-            QPalette pal = handlebody->palette();
-            pal.setColor(handlebody->foregroundRole(), Qt::darkGray);
-            handlebody->setPalette(pal);
-            btnHandlebody->setEnabled(true);
+            handlebody->setUnknown();
         }
 
         if (tri_->knowsTxI() || tri_->size() <= autoCalcThreshold) {
             if (tri_->isTxI()) {
-                TxI->setText(tr("True"));
-                QPalette pal = TxI->palette();
-                pal.setColor(TxI->foregroundRole(), Qt::darkGreen);
-                TxI->setPalette(pal);
-
+                TxI->setTrueFalse(true);
                 isHyp = false;
                 if (name.empty())
                     name = "T × I";
             } else {
-                TxI->setText(tr("False"));
-                QPalette pal = TxI->palette();
-                pal.setColor(TxI->foregroundRole(), Qt::darkRed);
-                TxI->setPalette(pal);
+                TxI->setTrueFalse(false);
             }
-            btnTxI->setEnabled(false);
         } else {
-            TxI->setText(tr("Unknown"));
-            QPalette pal = TxI->palette();
-            pal.setColor(TxI->foregroundRole(), Qt::darkGray);
-            TxI->setPalette(pal);
-            btnTxI->setEnabled(true);
+            TxI->setUnknown();
         }
     } else {
-        titleHandlebody->setVisible(false);
-        handlebody->setVisible(false);
-        btnHandlebody->setVisible(false);
-
-        titleTxI->setVisible(false);
-        TxI->setVisible(false);
-        btnTxI->setVisible(false);
+        handlebody->hide();
+        TxI->hide();
     }
 
     if (tri_->isOrientable() && tri_->isClosed() && tri_->isValid() &&
             tri_->isConnected()) {
-        titleIrreducible->setVisible(true);
-        irreducible->setVisible(true);
-        btnIrreducible->setVisible(true);
-
         if (tri_->knowsIrreducible() || tri_->size() <= autoCalcThreshold) {
             if (tri_->isIrreducible()) {
-                irreducible->setText(tr("True"));
-                QPalette pal = irreducible->palette();
-                pal.setColor(irreducible->foregroundRole(), Qt::darkGreen);
-                irreducible->setPalette(pal);
+                irreducible->setTrueFalse(true);
             } else {
-                irreducible->setText(tr("False"));
-                QPalette pal = irreducible->palette();
-                pal.setColor(irreducible->foregroundRole(), Qt::darkRed);
-                irreducible->setPalette(pal);
-
+                irreducible->setTrueFalse(false);
                 isHyp = false;
             }
-            btnIrreducible->setEnabled(false);
         } else {
-            irreducible->setText(tr("Unknown"));
-            QPalette pal = irreducible->palette();
-            pal.setColor(irreducible->foregroundRole(), Qt::darkGray);
-            irreducible->setPalette(pal);
-            btnIrreducible->setEnabled(true);
+            irreducible->setUnknown();
         }
     } else {
-        titleIrreducible->setVisible(false);
-        irreducible->setVisible(false);
-        btnIrreducible->setVisible(false);
+        irreducible->hide();
     }
 
     // Use the same threshold adjustment as for 3-sphere recognition.
     if (tri_->isOrientable() && tri_->isClosed() && tri_->isValid() &&
             tri_->isConnected()) {
-        titleHaken->setVisible(true);
-        haken->setVisible(true);
-        btnHaken->setVisible(true);
-
         if (tri_->knowsIrreducible() && ! tri_->isIrreducible()) {
             // We are not allowed to test Hakenness in this situation.
-            haken->setText(tr("N/A"));
-            QPalette pal = haken->palette();
-            pal.setColor(haken->foregroundRole(), Qt::darkYellow);
-            haken->setPalette(pal);
-            btnHaken->setEnabled(false);
+            haken->setValue(tr("N/A"), Qt::darkYellow);
         } else if (tri_->knowsHaken() ||
                 tri_->size() + HAKEN_AUTO_CALC_ADJUSTMENT
                 <= autoCalcThreshold) {
             // This will not trigger new knowledge about irreducibility,
             // since if the triangulation has few tetrahedra we would
             // have just run an irreducibility test in the previous section.
-            if (tri_->isHaken()) {
-                haken->setText(tr("True"));
-                QPalette pal = haken->palette();
-                pal.setColor(haken->foregroundRole(), Qt::darkGreen);
-                haken->setPalette(pal);
-            } else {
-                haken->setText(tr("False"));
-                QPalette pal = haken->palette();
-                pal.setColor(haken->foregroundRole(), Qt::darkRed);
-                haken->setPalette(pal);
-            }
-            btnHaken->setEnabled(false);
+            haken->setTrueFalse(tri_->isHaken());
         } else {
-            haken->setText(tr("Unknown"));
-            QPalette pal = haken->palette();
-            pal.setColor(haken->foregroundRole(), Qt::darkGray);
-            haken->setPalette(pal);
-            btnHaken->setEnabled(true);
+            haken->setUnknown();
         }
     } else {
-        titleHaken->setVisible(false);
-        haken->setVisible(false);
-        btnHaken->setVisible(false);
+        haken->hide();
     }
 
     if (tri_->isIdeal() && ! tri_->hasBoundaryTriangles()) {
-        titleStrict->setVisible(true);
-        strict->setVisible(true);
-        btnStrict->setVisible(true);
-
-        titleHyperbolic->setVisible(true);
-        hyperbolic->setVisible(true);
-
         if (tri_->knowsStrictAngleStructure() ||
                 tri_->size() <= STRICT_AUTO_CALC_THRESHOLD) {
             if (tri_->hasStrictAngleStructure()) {
-                strict->setText("Yes");
-                QPalette pal = strict->palette();
-                pal.setColor(strict->foregroundRole(), Qt::darkGreen);
-                strict->setPalette(pal);
-
+                strict->setYesNo(true);
                 if (tri_->isValid() && tri_->isStandard())
                     isHyp = true;
             } else {
-                strict->setText("No");
-                QPalette pal = strict->palette();
-                pal.setColor(strict->foregroundRole(), Qt::darkRed);
-                strict->setPalette(pal);
+                strict->setYesNo(false);
             }
-            btnStrict->setEnabled(false);
         } else {
-            strict->setText(tr("Unknown"));
-            QPalette pal = strict->palette();
-            pal.setColor(strict->foregroundRole(), Qt::darkGray);
-            strict->setPalette(pal);
-            btnStrict->setEnabled(true);
+            strict->setUnknown();
         }
 
-        if (isHyp.has_value()) {
-            if (*isHyp) {
-                hyperbolic->setText("Yes");
-                QPalette pal = hyperbolic->palette();
-                pal.setColor(hyperbolic->foregroundRole(), Qt::darkGreen);
-                hyperbolic->setPalette(pal);
-            } else {
-                hyperbolic->setText("No");
-                QPalette pal = hyperbolic->palette();
-                pal.setColor(hyperbolic->foregroundRole(), Qt::darkRed);
-                hyperbolic->setPalette(pal);
-            }
-        } else {
-                hyperbolic->setText("Unknown");
-                QPalette pal = hyperbolic->palette();
-                pal.setColor(hyperbolic->foregroundRole(), Qt::darkGray);
-                hyperbolic->setPalette(pal);
-        }
+        if (isHyp.has_value())
+            hyperbolic->setYesNo(*isHyp);
+        else
+            hyperbolic->setUnknown();
     } else {
-        titleStrict->setVisible(false);
-        strict->setVisible(false);
-        btnStrict->setVisible(false);
-
-        titleHyperbolic->setVisible(false);
-        hyperbolic->setVisible(false);
+        strict->hide();
+        hyperbolic->hide();
     }
 
     if (! name.empty()) {
@@ -668,125 +398,6 @@ void Tri3SurfacesUI::refresh() {
     }
 
     census->refresh();
-}
-
-void Tri3SurfacesUI::calculateZeroEff() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Deciding whether a triangulation is 0-efficient\n"
-        "can be quite slow for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isZeroEfficient();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateSplitting() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Deciding whether a splitting surface exists can\n"
-        "be quite slow for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->hasSplittingSurface();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateThreeSphere() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "3-sphere recognition can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isSphere();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateThreeBall() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "3-ball recognition can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isBall();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateSolidTorus() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Solid torus recognition can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isSolidTorus();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateHandlebody() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Handlebody recognition can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->recogniseHandlebody();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateTxI() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "(T × I) recognition can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isTxI();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateIrreducible() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Testing irreducibility can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->isIrreducible();
-    delete dlg;
-
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateHaken() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Hakenness testing can be quite slow\n"
-        "for larger triangulations.\n\n"
-        "Please be patient."), ui);
-    try {
-        tri_->isHaken();
-    } catch (const regina::UnsolvedCase&) {
-        delete dlg;
-
-        ReginaSupport::warn(ui, tr("Calculation not possible"),
-            tr("The Hakenness testing algorithm encountered a normal "
-            "surface with coordinates so large that it created an "
-            "impossible memory requirement for this hardware."));
-        return;
-    }
-    delete dlg;
-    refresh();
-}
-
-void Tri3SurfacesUI::calculateStrict() {
-    PatienceDialog* dlg = PatienceDialog::warn(tr(
-        "Testing for a strict angle structure may be slow\n"
-        "for extremely large triangulations.\n\n"
-        "Please be patient."), ui);
-    tri_->hasStrictAngleStructure();
-    delete dlg;
-
-    refresh();
 }
 
 void Tri3SurfacesUI::contextManifold(const QPoint& pos) {
