@@ -13,9 +13,9 @@
 # first-generation to second-generation signatures in 2026 (for Regina 8.0).
 # It has been archived here in case it ever becomes useful again later.
 #
-# This program is free software; you can redistribute it and/or
+# This program is free software: you can redistribute it and/or
 # modify it under the terms of the GNU General Public License as
-# published by the Free Software Foundation; either version 2 of the
+# published by the Free Software Foundation, either version 3 of the
 # License, or (at your option) any later version.
 #
 # As an exception, when this program is distributed through (i) the
