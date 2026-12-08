@@ -199,7 +199,8 @@ Version 8.0  [ 21 December, 2026 ]
             - New empty type, to support conditional member variables.
         Class Example<2>:
             - Routines orientable() and nonOrientable() now return minimal
-              triangulations regardless of the number of punctures; thanks to
+              triangulations regardless of the number of punctures, and
+              orientable() now returns an oriented triangulation; thanks to
               Alex He.
             - New routine polygon(), thanks again to Alex He.
         Class Example<3>:
