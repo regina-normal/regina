@@ -488,6 +488,9 @@
 		0543AE9A1811E12A002758F8 /* examplesaction.h in Sources */ = {isa = PBXBuildFile; fileRef = 0564A4231811D91E002CC2AE /* examplesaction.h */; };
 		0543AEA01811E12A002758F8 /* packeteditiface.h in Sources */ = {isa = PBXBuildFile; fileRef = 0564A57E1811D920002CC2AE /* packeteditiface.h */; };
 		0543AEC01811E12A002758F8 /* recentfilesaction.h in Sources */ = {isa = PBXBuildFile; fileRef = 0564A5DF1811D920002CC2AE /* recentfilesaction.h */; };
+		0544A25A30C83C66007F505C /* braid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0544A25830C83C66007F505C /* braid.cpp */; };
+		0544A25B30C83C66007F505C /* braid-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 0544A25930C83C66007F505C /* braid-impl.h */; };
+		0544A25C30C83C66007F505C /* braid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0544A25830C83C66007F505C /* braid.cpp */; };
 		0544BBA92B0D6AD600FF26CD /* LinkAlgebra.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0544BBA42B0D6AD500FF26CD /* LinkAlgebra.swift */; };
 		0544BBAA2B0D6AD600FF26CD /* LinkCrossings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0544BBA52B0D6AD500FF26CD /* LinkCrossings.swift */; };
 		0544BBAB2B0D6AD600FF26CD /* LinkGraphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0544BBA62B0D6AD500FF26CD /* LinkGraphs.swift */; };
@@ -2892,6 +2895,11 @@
 		05431FD31C40F67C009BC072 /* equality.test */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = equality.test; sourceTree = "<group>"; };
 		05431FD41C40F67C009BC072 /* skeleton.out */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = skeleton.out; sourceTree = "<group>"; };
 		05431FD51C40F67C009BC072 /* skeleton.test */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = skeleton.test; sourceTree = "<group>"; };
+		0544A25830C83C66007F505C /* braid.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = braid.cpp; sourceTree = "<group>"; };
+		0544A25930C83C66007F505C /* braid-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "braid-impl.h"; sourceTree = "<group>"; };
+		0544A25D30C8CC4F007F505C /* entities.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = entities.out; sourceTree = "<group>"; };
+		0544A25E30C8CC4F007F505C /* entities.rga */ = {isa = PBXFileReference; lastKnownFileType = file; path = entities.rga; sourceTree = "<group>"; };
+		0544A25F30C8CC4F007F505C /* entities.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = entities.test; sourceTree = "<group>"; };
 		0544BBA42B0D6AD500FF26CD /* LinkAlgebra.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkAlgebra.swift; sourceTree = "<group>"; };
 		0544BBA52B0D6AD500FF26CD /* LinkCrossings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkCrossings.swift; sourceTree = "<group>"; };
 		0544BBA62B0D6AD500FF26CD /* LinkGraphs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LinkGraphs.swift; sourceTree = "<group>"; };
@@ -5391,6 +5399,9 @@
 				050F5D871B9BAB9C00C1F681 /* dodec.orb */,
 				0577E6DF1F97087A00CBDF15 /* embeddings.out */,
 				0577E6EA1F97088000CBDF15 /* embeddings.test */,
+				0544A25D30C8CC4F007F505C /* entities.out */,
+				0544A25E30C8CC4F007F505C /* entities.rga */,
+				0544A25F30C8CC4F007F505C /* entities.test */,
 				05CAE60D27429B19007C93F3 /* enumerate.out */,
 				05CAE60A27429B18007C93F3 /* enumerate.test */,
 				05431FD21C40F67C009BC072 /* equality.out */,
@@ -7384,6 +7395,8 @@
 				05C7A5C82DF7D9BA00CD4551 /* affineindex.cpp */,
 				0568742020C5D868001C435B /* algebra.cpp */,
 				051CBE822DE561370019D73D /* arrow.cpp */,
+				0544A25830C83C66007F505C /* braid.cpp */,
+				0544A25930C83C66007F505C /* braid-impl.h */,
 				0529AB8E2DEF98CF00F02D9C /* complement.cpp */,
 				05721ECF1F97153C00A83FFC /* data-impl.h */,
 				05F2033120A17C1E00FC74ED /* dt-impl.h */,
@@ -8552,6 +8565,7 @@
 				052FA02E180600FB00FAE4DF /* normalsurface.h in Headers */,
 				05669D941DCB0E9A00C870C6 /* facetpairing.h in Headers */,
 				052F9FA0180600FB00FAE4DF /* tersest_triangulation.h in Headers */,
+				0544A25B30C83C66007F505C /* braid-impl.h in Headers */,
 				0591E7F41C4F75C300793A9C /* gluingpermsearcher4.h in Headers */,
 				05F09FDB1DBF01B600117BFC /* triangulation2.h in Headers */,
 				052F9F0D180600FB00FAE4DF /* dehydration.h in Headers */,
@@ -9758,6 +9772,7 @@
 				0553FB162AEBE70F00BE89A7 /* uimessages.cpp in Sources */,
 				0553FB772AEBE7F700BE89A7 /* tables.cpp in Sources */,
 				0553FB1C2AEBE71C00BE89A7 /* signature.cpp in Sources */,
+				0544A25C30C83C66007F505C /* braid.cpp in Sources */,
 				0553FB632AEBE7E100BE89A7 /* fundamental_group.cpp in Sources */,
 				05FE04FE2DBEB3E1001432AC /* operations.cpp in Sources */,
 				0553FB152AEBE70800BE89A7 /* fundgroup.cpp in Sources */,
@@ -10607,6 +10622,7 @@
 				05BDA5682CB64CCD006F4738 /* binomial.cpp in Sources */,
 				05BDA56A2CB64CCD006F4738 /* binomial_containers.cpp in Sources */,
 				05EDDA4B27E3102A001743C1 /* chunk.cpp in Sources */,
+				0544A25A30C83C66007F505C /* braid.cpp in Sources */,
 				05BDA56C2CB64CCD006F4738 /* collect_lat.cpp in Sources */,
 				05B7FF8C25AC22AA003BAF5C /* collection.cpp in Sources */,
 				05B7FFC925AC22D3003BAF5C /* cone_dual_mode.cpp in Sources */,
