@@ -882,11 +882,11 @@ Precondition:
     this routine is called.
 
 .. warning::
-    This routine can be infeasibly slow for large triangulations
+    This routine could be infeasibly slow for large triangulations
     (particularly those that are non-orientable or have multiple
-    vertices), since it may need to perform a full enumeration of
-    vertex normal surfaces, and since it might perform "large"
-    operations on these surfaces such as cutting along them. See
+    vertices), since in the worst case it _might_ need to perform a
+    full enumeration of vertex normal surfaces and perform "large"
+    operations (such as cutting the triangulation open) upon them. See
     hasSimpleCompressingDisc() for a "heuristic shortcut" that is
     faster but might not give a definitive answer.
 
@@ -1400,15 +1400,26 @@ disc (1, 2 and 1) or (1, 1 and 0) times respectively.
 The new tetrahedra will be inserted at the end of the list of
 tetrahedra in the triangulation.
 
-Precondition:
-    0 ≤ *cuts0* ≤ *cuts1*;
+We allow arbitrary-precision integers for the arguments *cuts0* and
+*cuts1*, since the number of tetrahedra required _could_ in the best
+case be merely logarithmic in the intersection numbers (i.e., the
+construction could be genuinely feasible even for enormous
+intersection numbers that do not fit into any native C++ integer
+type). Of course, if you attempt to build a layered solid torus that
+requires too many tetrahedra, you will eventually exhaust the
+available memory on your machine.
 
 Precondition:
-    gcd(*cuts0*, *cuts1*) = 1.
+    The given arguments satisfy ``0 ≤ cuts0 ≤ cuts1`` and ``gcd(cuts0,
+    cuts1) = 1``.
+
+Python:
+    The supported argument types are ``long`` and regina::Integer.
 
 Exception ``InvalidArgument``:
-    The preconditions above do not hold; that is, either *cuts0* >
-    *cuts1*, and/or *cuts0* and *cuts1* are not coprime.
+    The preconditions above do not hold; that is, either ``cuts0 <
+    0``, ``cuts1 < cuts0``, and/or *cuts0* and *cuts1* are not
+    coprime.
 
 Parameter ``cuts0``:
     the smallest of the three desired intersection numbers.
@@ -1480,7 +1491,10 @@ Precondition:
     This triangulation is valid, closed, orientable, and connected.
 
 .. warning::
-    This routine could be very slow for larger triangulations.
+    This routine could be infeasibly slow for large triangulations,
+    since it may need to perform a full enumeration of vertex normal
+    surfaces and perform "large" operations (such as cutting the
+    triangulation open) upon these surfaces.
 
 Exception ``FailedPrecondition``:
     This triangulation is not valid, closed, orientable, and

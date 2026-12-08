@@ -197,6 +197,11 @@ Version 8.0  [ 21 December, 2026 ]
             - New exception class.
         Struct Empty:
             - New empty type, to support conditional member variables.
+        Class Example<2>:
+            - Routines orientable() and nonOrientable() now return minimal
+              triangulations regardless of the number of punctures; thanks to
+              Alex He.
+            - New routine polygon(), thanks again to Alex He.
         Class Example<3>:
             - Routine lst() now takes arguments of any integer type, including
               the arbitrary-precision Integer or LargeInteger.

@@ -247,12 +247,23 @@ Note that the current construction does _not_ give an oriented
 triangulation (due to the specific choice of labelling); this may
 change in a future version of Regina.
 
+We allow arbitrary-precision integers for the arguments *a* and *b*,
+since the number of tetrahedra required _could_ in the best case be
+merely logarithmic in these arguments (i.e., the construction could be
+genuinely feasible even for enormous values of *a* and *b* that do not
+fit into any native C++ integer type). Of course, if you attempt to
+build a layered solid torus that requires too many tetrahedra, you
+will eventually exhaust the available memory on your machine.
+
 Precondition:
-    gcd(*a*, *b*) = 1.
+    The arguments *and* *b* are non-negative and coprime.
+
+Python:
+    The supported argument types are ``long`` and regina::Integer.
 
 Exception ``InvalidArgument``:
     The preconditions above do not hold; that is, *a* and *b* are not
-    coprime.
+    both non-negative and coprime.
 
 Parameter ``a``:
     the first parameter of the layered solid torus.
