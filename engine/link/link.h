@@ -5695,8 +5695,8 @@ class Link :
          */
         bool pdAmbiguous() const;
 
-        //TODO Use Vogel's algorithm to implement braid(), ie convert a link
-        //  diagram into a braid word.
+        // TODO: Use Vogel's algorithm to implement braid(), to convert a link
+        // diagram into a braid word.
 
         /**
          * Outputs the underlying 4-valent multigraph for this link diagram
@@ -7049,11 +7049,10 @@ class Link :
          * the strands in order from bottom to top by 0 to <i>n</i> - 1
          * (inclusive). A braid word for such an <i>n</i>-strand braid is
          * given by a (nonempty) sequence of nonzero integers between
-         * 1 - <i>n</i> and <i>n</i> - 1 (inclusive), where:
+         * `-(n - 1)` and `(n - 1)` inclusive, where:
          *
-         * - A positive integer <i>s</i> in the braid word indicates an
-         *   exchange of strands <i>s</i> - 1 and <i>s</i> via a positive
-         *   crossing.
+         * - A positive integer `s` in the braid word indicates an
+         *   exchange of strands `s - 1` and `s` via a positive crossing.
              \verbatim
              ___   ___
                 \ /
@@ -7061,9 +7060,8 @@ class Link :
              ___/ \___
              \endverbatim
          *
-         * - A negative integer -<i>s</i> in the braid word indicates an
-         *   exchange of strands <i>s</i> - 1 and <i>s</i> via a negative
-         *   crossing.
+         * - A negative integer `-s` in the braid word indicates an
+         *   exchange of strands `s - 1` and `s` via a negative crossing.
              \verbatim
              ___   ___
                 \ /
@@ -7101,13 +7099,13 @@ class Link :
          * The corresponding link is constructed by taking the closure of the
          * braid; that is, by taking strand <i>s</i> on the right and joining
          * it with strand <i>s</i> on the left, for each <i>s</i> between 0 and
-         * <i>n</i> - 1 (inclusive). Depending on how the braid word permutes
+         * `n - 1` (inclusive). Depending on how the braid word permutes
          * the strands as we go from left to right, this produces a link with
          * up to <i>n</i> components. For example, in the 4-strand example
          * above, the closure will be a 3-component link.
          *
          * The conventions for braids described above are chosen to be
-         * consistent with those used in SnapPy 3.0/Spherogram 2.0 and newer.
+         * consistent with those used in SnapPy 3.0 / Spherogram 2.0 and newer.
          *
          * For the special case where the braid word is empty, this routine
          * returns a zero-crossing unknot.
@@ -7126,10 +7124,10 @@ class Link :
          *
          * \author Alex He
          *
-         * \param str a braid word for a classical link, as described above.
-         * \return the reconstructed link.
+         * \param word a braid word for a classical link, as described above.
+         * \return the braid closure, as described above.
          */
-        static Link fromBraid(const std::string& str);
+        static Link fromBraid(const std::string& word);
 
         /**
          * Creates a new classical link from a braid word, presented as an
@@ -7137,7 +7135,8 @@ class Link :
          *
          * See fromBraid(const std::string&) for a full description of the
          * notation for braid words, as well as a detailed discussion of how
-         * Regina constructs classical links from such notation.
+         * Regina constructs classical links from such notation using the
+         * braid closure.
          *
          * This routine is a variant of fromBraid(const std::string&) which,
          * instead of taking a human-readable string, takes a machine-readable
@@ -7147,9 +7146,8 @@ class Link :
          * \exception InvalidArgument The given sequence was not a valid braid
          * word for a classical link.
          *
-         * \python Instead of a pair of begin and past-the-end
-         * iterators, this routine takes a sequence (such as a Python list) of
-         * integers.
+         * \python Instead of a pair of begin and past-the-end iterators,
+         * this routine takes a Python list of integers.
          *
          * \author Alex He
          *
@@ -7157,7 +7155,7 @@ class Link :
          * sequence of integers for the braid word for a classical link.
          * \param end an iterator that points past the end of the
          * sequence of integers for the braid word for a classical link.
-         * \return the reconstructed link.
+         * \return the braid closure.
          */
         template <std::random_access_iterator Iterator>
         requires SignedCppInteger<std::iter_value_t<Iterator>>
