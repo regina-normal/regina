@@ -27,6 +27,7 @@ set (IMGS
   drilledge
   eltmoves
   examples
+  expand-frame
   fill
   filter_comb
   filter_prop
@@ -64,6 +65,7 @@ set (IMGS
   packet_triangulation15
   packet_view
   parallel
+  parity
   puncture
   randomise
   refine

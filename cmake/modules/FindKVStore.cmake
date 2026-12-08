@@ -9,12 +9,12 @@
 #
 # Also sets exactly one of the following booleans to true, according to
 # which library was configured and found:
+#    REGINA_KVSTORE_TKRZW
 #    REGINA_KVSTORE_TOKYOCABINET
 #    REGINA_KVSTORE_LMDB
 #
-# When adding a new key-value store library to the list of options, ensure:
-# - the library supports reading from multiple processes (e.g., not LevelDB);
-# - the library supports duplicate keys (e.g., not Kyoto Cabinet).
+# When adding a new key-value store library to the list of options, ensure
+# that the library supports reading from multiple processes (e.g., not LevelDB).
 #
 # Copyright (c) 2021-2026, Ben Burton <bab@debian.org>
 #
@@ -22,7 +22,7 @@
 # For details see the accompanying COPYING-CMAKE-SCRIPTS file.
 
 
-SET(KVStore_OPTIONS "any tokyocabinet lmdb")
+SET(KVStore_OPTIONS "any tkrzw tokyocabinet lmdb")
 
 IF (NOT REGINA_KVSTORE)
   SET (REGINA_KVSTORE any CACHE STRING
@@ -35,10 +35,31 @@ IF (${REGINA_KVSTORE} STREQUAL qdbm OR REGINA_KVSTORE_QDBM OR QDBM)
     "The QDBM key-value store is no longer supported. Please set REGINA_KVSTORE to a different value instead.")
 ENDIF ()
 
-SET(KVStore_DISPLAYNAME "Tokyo Cabinet / LMDB")
-SET(KVStore_DISPLAYURL "http://fallabs.com/tokyocabinet/")
+SET(KVStore_DISPLAYNAME "Tkrzw / Tokyo Cabinet / LMDB")
+SET(KVStore_DISPLAYURL "https://dbmx.net/tkrzw/")
 
 SET(REGINA_KVSTORE_OPTION_FOUND FALSE)
+
+IF (${REGINA_KVSTORE} STREQUAL tkrzw OR REGINA_KVSTORE_TKRZW OR
+    (${REGINA_KVSTORE} STREQUAL any AND NOT KVStore_FOUND))
+  SET(REGINA_KVSTORE_OPTION_FOUND TRUE)
+  PKG_CHECK_MODULES(KVStore tkrzw)
+  IF (NOT KVStore_FOUND)
+    # Either pkg-config is missing or it could not find the library.
+    find_path(KVStore_INCLUDE_DIRS NAMES tkrzw_dbm.h)
+    find_library(KVStore_LIBRARIES NAMES tkrzw libtkrzw)
+    IF (KVStore_INCLUDE_DIRS AND KVStore_LIBRARIES)
+      SET(KVStore_FOUND TRUE CACHE INTERNAL "")
+    ENDIF (KVStore_INCLUDE_DIRS AND KVStore_LIBRARIES)
+  ENDIF (NOT KVStore_FOUND)
+
+  IF (${REGINA_KVSTORE} STREQUAL tkrzw OR KVStore_FOUND)
+    SET(REGINA_KVSTORE_TKRZW TRUE CACHE INTERNAL "")
+    SET(KVStore_DISPLAYNAME "Tkrzw")
+    SET(KVStore_DISPLAYURL "https://dbmx.net/tkrzw/")
+    SET(DB_EXT "tkdb")
+  ENDIF (${REGINA_KVSTORE} STREQUAL tkrzw OR KVStore_FOUND)
+ENDIF()
 
 IF (${REGINA_KVSTORE} STREQUAL tokyocabinet OR REGINA_KVSTORE_TOKYOCABINET OR
     (${REGINA_KVSTORE} STREQUAL any AND NOT KVStore_FOUND))
