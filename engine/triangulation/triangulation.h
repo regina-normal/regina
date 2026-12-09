@@ -2655,19 +2655,6 @@ class TriangulationBase :
         Triangulation<dim> doubleOverBoundary() const;
 
         /**
-         * Deprecated routine that converts this triangulation into its
-         * orientable double cover.  This triangulation wll be modified
-         * directly.
-         *
-         * \deprecated This routine has been replaced by doubleCover(), which
-         * returns the result as a new triangulation and leaves the original
-         * triangulation untouched.
-         *
-         * See doubleCover() for further details.
-         */
-        [[deprecated]] void makeDoubleCover();
-
-        /**
          * Does a barycentric subdivision of the triangulation.  This is done 
          * in-place, i.e., the triangulation will be modified directly.
          *
@@ -6400,11 +6387,6 @@ std::optional<Triangulation<dim>> TriangulationBase<dim>::withShellBoundary(
         static_cast<const Triangulation<dim>&>(*this));
     ans->internalShellBoundary(ans->simplex(simplex->index()), false, true);
     return ans;
-}
-
-template <int dim> requires (supportedDim(dim))
-void TriangulationBase<dim>::makeDoubleCover() {
-    *this = doubleCover();
 }
 
 template <int dim> requires (supportedDim(dim))

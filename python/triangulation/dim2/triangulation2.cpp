@@ -328,9 +328,6 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
         .def("finiteToIdeal", &Triangulation<2>::finiteToIdeal,
             rbase::finiteToIdeal)
         .def("doubleCover", &Triangulation<2>::doubleCover, rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<2>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<2>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("subdivide", &Triangulation<2>::subdivide, rbase::subdivide)

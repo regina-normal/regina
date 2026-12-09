@@ -103,8 +103,7 @@ def vitalStats(tri, name):
 	# and skeletal details.  We'd like to keep the output files small,
 	# so dump checksums of the details instead of the details themselves.
 	print("Double cover:")
-	t = regina.Triangulation3(tri)
-	t.makeDoubleCover()
+	t = regina.Triangulation3(tri).doubleCover()
 	print("Checksum =", checksum(t.detail()))
 	
 	print("Ideal to finite:")

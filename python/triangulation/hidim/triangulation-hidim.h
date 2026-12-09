@@ -247,9 +247,6 @@ void addTriangulation(pybind11::module_& m, pybind11::module_& internal,
         .def("with20", &Triangulation<dim>::template with20<2>, rbase::with20)
         .def("doubleCover", &Triangulation<dim>::doubleCover,
             rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<dim>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<dim>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("isIsomorphicTo", &Triangulation<dim>::isIsomorphicTo,

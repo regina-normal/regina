@@ -654,9 +654,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::improveTreewidth)
         .def("doubleCover", &Triangulation<3>::doubleCover, rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<3>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<3>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("truncateIdeal", &Triangulation<3>::truncateIdeal,

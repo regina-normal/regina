@@ -233,14 +233,6 @@ Version 8.0  [ 21 December, 2026 ]
               linkType() has been removed, but you can easily access the same
               information through other member functions (such as isIdeal(),
               isStandard(), linkEulerChar(), isLinkOrientable(), etc.).
-        Class Face<3, 2>:
-            - In Triangle<3> many things were deprecated in Regina 7.4, in
-              favour of new entities that are available to triangles in all
-              dimensions.  These deprecated entities included the functions
-              type(), subtype(), isMobiusBand() and isCone(), the type Type,
-              and several enum constants (e.g., CONE).  These old deprecated
-              entities have now been removed completely as part of the move
-              to a unified Face<dim, subdim> implementation.
         Class FaceEmbedding<dim, subdim>:
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
@@ -251,10 +243,6 @@ Version 8.0  [ 21 December, 2026 ]
               and the old base class FacetPairingBase is gone.
             - New routine hasDoubleEdge(); also, hasTripleEdge() is now
               available in all dimensions.
-            - The deprecated version of FacetPairing<3>::followChain() that
-              takes an unsigned integer reference has been removed completely.
-              You should use the newer version (from Regina 7.1) that takes a
-              signed integer reference instead.
         Class FaithfulAssignment:
             - Deprecated, since this can be tested via std::common_type_t.
         Class FileInfo:
@@ -398,8 +386,6 @@ Version 8.0  [ 21 December, 2026 ]
                 polynomials.
             - For the iterator-based constructor and init() routine, the
               iterator type is now required to be random access.
-            - Removed the exponent-based constructor Laurent(exp) and
-              initialiser init(exp), which were deprecated in Regina 7.4.
             - Remove the iterator-based init(minExp, begin, end), though the
               corresponding constructor remains.
             - New constructors, assignment operators and comparison operators
@@ -434,9 +420,6 @@ Version 8.0  [ 21 December, 2026 ]
               please browse through the Laurent class API for details.
             - Mostly, the new class Laurent<T, 2> should be a drop-in
               replacement for the old class Laurent2<T>.  The exceptions are:
-              + Removed the constructor Laurent2(xExp, yExp) and initialiser
-                init(xExp, yExp), which were deprecated in Regina 7.4; you can
-                now use initExp(xExp, yExp) or monomial(xExp, yExp) instead.
               + Removed the shift constructor Laurent2(poly, xShift, yShift);
                 now use poly.shifted(xShift, yShift) instead.
               + Deprecated invertX() and invertY() in favour of a new template
@@ -486,9 +469,6 @@ Version 8.0  [ 21 December, 2026 ]
             - All knows...() routines now take an optional boolean argument,
               indicating whether to consider trivial computations (the default),
               or to only check whether the value is already cached.
-            - Removed all deprecated Reidemeister move functions that took
-              (check, perform) arguments; instead use the new variants that
-              were introduced in Regina 7.4.
             - Removed the Boost Graph Library (BGL) interface for links
               (link/graph.h).  This is because Regina has not used Boost since
               December 2021, and so this code is essentially untested nowadays.
@@ -664,8 +644,6 @@ Version 8.0  [ 21 December, 2026 ]
         Class Polynomial<T>:
             - For the iterator-based constructor and init() routine, the
               iterator type is now required to be random access.
-            - Removed the exponent-based constructor Polynomial(degree) and
-              initialiser init(degree), which were deprecated in Regina 7.4.
             - Remove the iterator-based init(begin, end), though the
               corresponding constructor remains.
             - New constructors, assignment operators and comparison operators
@@ -738,10 +716,6 @@ Version 8.0  [ 21 December, 2026 ]
             - The type std::iterator_traits<SubtreeIterator<...>>::value_type
               is now just Packet (without any const qualifiers), regardless of
               whether the SubtreeIterator argument const_ is true or false.
-        Class Tangle:
-            - Removed all deprecated Reidemeister move functions that took
-              (check, perform) arguments; instead use the new variants that
-              were introduced in Regina 7.4.
         Class TreeDecomposition:
             - In the version of reroot() that uses costs, the cost type T no
               no longer treats zero in a special manner; it is only the total
@@ -795,9 +769,6 @@ Version 8.0  [ 21 December, 2026 ]
               argument that takes both a triangulation and its signature, the
               signature will now be passed as a second-generation signature
               using a binary encoding (so as a byte sequence, not a string).
-            - Removed all deprecated local move functions that took (check,
-              perform) arguments; instead use the new variants that were
-              introduced in Regina 7.4.
             - Removed the Boost Graph Library (BGL) interface for triangulations
               (triangulation/graph.h).  This is because Regina has not used
               Boost since December 2021, and so this code is essentially
