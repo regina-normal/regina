@@ -669,8 +669,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def("truncate", &Triangulation<3>::truncate,
             "vertex"_a, "lockBoundary"_a = false, rdoc::truncate)
         .def("subdivide", &Triangulation<3>::subdivide, rbase::subdivide)
-        .def("barycentricSubdivision", // deprecated
-            &Triangulation<3>::subdivide, rbase::barycentricSubdivision)
         .def("pinchEdge", &Triangulation<3>::pinchEdge, rdoc::pinchEdge)
         .def("puncture", overload_cast<regina::Triangle<3>*>(
             &Triangulation<3>::puncture),

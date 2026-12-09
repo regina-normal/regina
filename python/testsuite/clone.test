@@ -78,7 +78,7 @@ print(not tri2.samePacket(s2.triangulation().packet()))
 
 # Angle structure test:
 
-tri = PacketOfTriangulation3(Example3.whiteheadLink())
+tri = PacketOfTriangulation3(Example3.whitehead())
 list = PacketOfAngleStructures(tri)
 tri.append(list)
 root.append(tri)

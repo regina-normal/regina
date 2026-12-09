@@ -90,10 +90,6 @@ void addNormalHypersurface(pybind11::module_& m) {
             return new NormalHypersurface(t, enc, std::move(v));
         }), rdoc::__init_4)
         .def("swap", &NormalHypersurface::swap, rdoc::swap)
-        .def("doubleHypersurface", [](const NormalHypersurface& s) {
-            // This is deprecated, so we reimplement it ourselves.
-            return s * 2;
-        }, rdoc::doubleHypersurface)
         .def("tetrahedra", &NormalHypersurface::tetrahedra, rdoc::tetrahedra)
         .def("prisms", &NormalHypersurface::prisms, rdoc::prisms)
         .def("edgeWeight", &NormalHypersurface::edgeWeight, rdoc::edgeWeight)

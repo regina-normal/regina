@@ -404,14 +404,6 @@ class Perm {
          */
         static constexpr Index nPerms = factorial(n);
 
-        /**
-         * Deprecated constant holding the total number of permutations on
-         * `n-1` elements.
-         *
-         * \deprecated Just use `Perm<n-1>::nPerms` instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = factorial(n-1);
-
     private:
         /**
          * A bitmask that can be applied to an image pack to isolate the

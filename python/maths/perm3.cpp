@@ -98,7 +98,6 @@ void addPerm3(pybind11::module_& m) {
         .def_readonly_static("degree", &Perm<3>::degree)
         .def_readonly_static("codeType", &Perm<3>::codeType)
         .def_readonly_static("nPerms", &Perm<3>::nPerms)
-        .def_readonly_static("nPerms_1", &Perm<2>::nPerms) // deprecated
         .def_readonly_static("S3", &Perm<3>::S3)
         .def_readonly_static("Sn", &Perm<3>::Sn)
         .def_readonly_static("orderedS3", &Perm<3>::orderedS3)
@@ -110,22 +109,6 @@ void addPerm3(pybind11::module_& m) {
         .def_readonly_static("code201", &Perm<3>::code201)
         .def_readonly_static("code210", &Perm<3>::code210)
     ;
-    #if defined(__GNUC__)
-    // The following members are deprecated, but we still need to bind
-    // them.  Silence the inevitable deprecation warnings that will occur.
-    #pragma GCC diagnostic push
-    #if defined(__clang__)
-    #pragma GCC diagnostic ignored "-Wdeprecated"
-    #else
-    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    #endif
-    #endif
-    c.def_readonly_static("S2", &Perm<3>::S2) // deprecated
-        .def_readonly_static("Sn_1", &Perm<3>::S2) // deprecated
-    ;
-    #if defined(__GNUC__)
-    #pragma GCC diagnostic pop
-    #endif
     regina::for_constexpr<4, 17>([&c](auto i) {
         c.def_static("contract", &Perm<3>::template contract<i>,
             rdoc::contract);

@@ -2733,23 +2733,6 @@ class TriangulationBase :
             requires (standardDim(dim));
 
         /**
-         * Deprecated routine that performs a barycentric subdivision of the
-         * triangulation.
-         *
-         * \deprecated This routine has been renamed to subdivide(), both to
-         * shorten the name but also to make it clearer that this triangulation
-         * will be modified directly.  See subdivide() for further details.
-         *
-         * \exception LockViolation This triangulation contains at least one
-         * locked top-dimensional simplex and/or facet.  This exception will be
-         * thrown before any changes are made.  See Simplex<dim>::lock() and
-         * Simplex<dim>::lockFacet() for further details on how such locks work
-         * and what their implications are.
-         */
-        [[deprecated]] void barycentricSubdivision()
-            requires (standardDim(dim));
-
-        /**
          * Converts each real boundary component into a cusp (i.e., an
          * ideal vertex).  Only boundary components formed from real
          * (<i>dim</i>-1)-faces will be affected; ideal boundary components
@@ -6441,12 +6424,6 @@ std::optional<Triangulation<dim>> TriangulationBase<dim>::withShellBoundary(
 template <int dim> requires (supportedDim(dim))
 void TriangulationBase<dim>::makeDoubleCover() {
     *this = doubleCover();
-}
-
-template <int dim> requires (supportedDim(dim))
-inline void TriangulationBase<dim>::barycentricSubdivision()
-        requires (standardDim(dim)) {
-    subdivide();
 }
 
 template <int dim> requires (supportedDim(dim))

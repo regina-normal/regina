@@ -98,7 +98,7 @@ SnapPeaTriangulation ExampleSnapPea::trefoil() {
 "  2.000000000000   0.000000000000\n");
 }
 
-SnapPeaTriangulation ExampleSnapPea::whiteheadLink() {
+SnapPeaTriangulation ExampleSnapPea::whitehead() {
     return SnapPeaTriangulation(
 "% Triangulation\n"
 "m129\n"
@@ -146,6 +146,10 @@ SnapPeaTriangulation ExampleSnapPea::whiteheadLink() {
 "  0  0  0  0 -1  0  0  1 -1  1  0  0  1  0 -1  0\n"
 "  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0\n"
 "  0.500000000000   0.500000000000\n");
+}
+
+SnapPeaTriangulation ExampleSnapPea::whiteheadLink() { // deprecated
+    return whitehead();
 }
 
 SnapPeaTriangulation ExampleSnapPea::gieseking() {

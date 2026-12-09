@@ -798,25 +798,6 @@ class Packet : public std::enable_shared_from_this<Packet>,
         void prepend(std::shared_ptr<Packet> child);
 
         /**
-         * Deprecated routine that inserts the given packet as the
-         * first child of this packet.
-         *
-         * \deprecated This routine has been renamed to prepend().
-         * See prepend() for further details.
-         *
-         * \pre The given child has no parent packet.
-         * \pre This packet is not a descendant of the given child.
-         *
-         * \exception InvalidArgument The argument \a child already has a
-         * parent packet.  Note that, although this tests _one_ of our
-         * preconditions, there are other preconditions that are _not_
-         * tested, and for which no exceptions are thrown.
-         *
-         * \param child the child to insert.
-         */
-        [[deprecated]] void insertChildFirst(std::shared_ptr<Packet> child);
-
-        /**
          * Inserts the given packet as the last child of this packet.
          *
          * This packet will take ownership of \a child, in the sense that
@@ -838,25 +819,6 @@ class Packet : public std::enable_shared_from_this<Packet>,
          * \param child the child to insert.
          */
         void append(std::shared_ptr<Packet> child);
-
-        /**
-         * Deprecated routine that inserts the given packet as the
-         * last child of this packet.
-         *
-         * \deprecated This routine has been renamed to append().
-         * See append() for further details.
-         *
-         * \pre The given child has no parent packet.
-         * \pre This packet is not a descendant of the given child.
-         *
-         * \exception InvalidArgument The argument \a child already has a
-         * parent packet.  Note that, although this tests _one_ of our
-         * preconditions, there are other preconditions that are _not_
-         * tested, and for which no exceptions are thrown.
-         *
-         * \param child the child to insert.
-         */
-        [[deprecated]] void insertChildLast(std::shared_ptr<Packet> child);
 
         /**
          * Inserts the given packet as a child of this packet at the
@@ -887,31 +849,6 @@ class Packet : public std::enable_shared_from_this<Packet>,
          * is to be the first child of this packet.
          */
         void insert(std::shared_ptr<Packet> newChild,
-            std::shared_ptr<Packet> prevChild);
-
-        /**
-         * Deprecated routine that inserts the given packet as a child of
-         * this packet at the given location in this packet's child list.
-         *
-         * \deprecated This routine has been renamed to insert().
-         * See insert() for further details.
-         *
-         * \pre Parameter \a newChild has no parent packet.
-         * \pre This packet is already the parent of \a prevChild.
-         * \pre This packet is not a descendant of \a newChild.
-         *
-         * \exception InvalidArgument The argument \a newChild already has a
-         * parent packet, and/or the argument \a prevChild is non-null and
-         * does not have this packet as its parent.  Note that, although this
-         * tests _some_ of our preconditions, there are other preconditions
-         * that are _not_ tested, and for which no exceptions are thrown.
-         *
-         * \param newChild the child to insert.
-         * \param prevChild the preexisting child of this packet after
-         * which \a newChild will be inserted, or \c null if \a newChild
-         * is to be the first child of this packet.
-         */
-        [[deprecated]] void insertChildAfter(std::shared_ptr<Packet> newChild,
             std::shared_ptr<Packet> prevChild);
 
         /**
@@ -4285,19 +4222,6 @@ inline PacketData<Held>::PacketChangeSpan::~PacketChangeSpan() {
 template <typename Held>
 inline Held& PacketData<Held>::PacketChangeSpan::held() const {
     return static_cast<Held&>(data_);
-}
-
-inline void Packet::insertChildFirst(std::shared_ptr<Packet> child) {
-    prepend(std::move(child));
-}
-
-inline void Packet::insertChildLast(std::shared_ptr<Packet> child) {
-    append(std::move(child));
-}
-
-inline void Packet::insertChildAfter(std::shared_ptr<Packet> newChild,
-        std::shared_ptr<Packet> prevChild) {
-    insert(std::move(newChild), std::move(prevChild));
 }
 
 inline SubtreeIterator<false> Packet::begin() {

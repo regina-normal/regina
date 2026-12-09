@@ -148,6 +148,6 @@ vitalStats(regina.Example3.smallClosedNonOrblHyperbolic(), 'Closed non-orientabl
 vitalStats(regina.Example3.lst(3,4), 'LST(3,4,7)')
 vitalStats(regina.Example3.solidKleinBottle(), 'Solid Klein bottle')
 vitalStats(regina.Example3.figureEight(), 'Figure eight knot complement')
-vitalStats(regina.Example3.whiteheadLink(), 'Whitehead link complement')
+vitalStats(regina.Example3.whitehead(), 'Whitehead link complement')
 vitalStats(regina.Example3.gieseking(), 'Gieseking manifold')
-vitalStats(regina.Example3.cuspedGenusTwoTorus(), 'Cusped genus two solid torus')
+vitalStats(regina.Example3.idealGenusTwoHandlebody(), 'Cusped genus two solid torus')

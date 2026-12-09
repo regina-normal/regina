@@ -137,14 +137,6 @@ class Perm<7> {
         static constexpr Index nPerms = 5040;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * six elements.
-         *
-         * \deprecated Just use Perm<6>::nPerms instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 720;
-
-        /**
          * Indicates the number of bits used in an image pack to store the
          * image of a single integer.
          *

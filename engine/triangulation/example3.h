@@ -459,18 +459,6 @@ class Example<3> : public detail::ExampleBase<3> {
         static Triangulation<3> whitehead();
 
         /**
-         * Deprecated alias for whitehead(), which returns a four-tetrahedron
-         * ideal triangulation of the Whitehead link complement.
-         *
-         * \deprecated This routine has been renamed to whitehead().
-         *
-         * \return the Whitehead link complement.
-         */
-        [[deprecated]] static Triangulation<3> whiteheadLink() {
-            return whitehead();
-        }
-
-        /**
          * Returns the one-tetrahedron ideal triangulation of the
          * non-orientable Gieseking manifold.
          *
@@ -492,21 +480,6 @@ class Example<3> : public detail::ExampleBase<3> {
          * \return the solid genus two handlebody with ideal boundary.
          */
         static Triangulation<3> idealGenusTwoHandlebody();
-
-        /**
-         * Deprecated routine that returns a triangulation of a solid genus
-         * two handlebody with ideal boundary.
-         *
-         * \deprecated This has been renamed to idealGenusTwoHandlebody(),
-         * which is a little less loose with language.
-         *
-         * See idealGenusTwoHandlebody() for further details.
-         *
-         * \return the solid genus two handlebody with ideal boundary.
-         */
-        [[deprecated]] static Triangulation<3> cuspedGenusTwoTorus() {
-            return idealGenusTwoHandlebody();
-        }
 
         /*@}*/
 };

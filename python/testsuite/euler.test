@@ -60,11 +60,11 @@ printEuler(tri, "Solid ball")
 # Ideal:
 printEuler(regina.Example3.figureEight(),
 	"Figure eight knot complement")
-printEuler(regina.Example3.whiteheadLink(),
+printEuler(regina.Example3.whitehead(),
 	"Whitehead link complement")
 printEuler(regina.Example3.gieseking(),
 	"Gieseking manifold")
-printEuler(regina.Example3.cuspedGenusTwoTorus(),
+printEuler(regina.Example3.idealGenusTwoHandlebody(),
 	"Cusped genus two torus")
 
 # Edge joined to itself:

@@ -444,8 +444,6 @@ void addTriangulation4(pybind11::module_& m, pybind11::module_& internal) {
         .def("doubleOverBoundary", &Triangulation<4>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("subdivide", &Triangulation<4>::subdivide, rbase::subdivide)
-        .def("barycentricSubdivision", // deprecated
-            &Triangulation<4>::subdivide, rbase::barycentricSubdivision)
         .def("truncateIdeal", &Triangulation<4>::truncateIdeal,
             rdoc::truncateIdeal)
         .def("idealToFinite", &Triangulation<4>::idealToFinite,

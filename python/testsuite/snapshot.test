@@ -39,7 +39,7 @@ class Watcher(PacketListener):
 
 # Make sure that snapshotting works.
 
-t = PacketOfTriangulation3(Example3.whiteheadLink())
+t = PacketOfTriangulation3(Example3.whitehead())
 w1 = Watcher(t, 'original')
 print(t.neoSig(), t.isReadOnlySnapshot())
 
@@ -63,7 +63,7 @@ print()
 
 # Test that snapshotting happens when we nullify a SnapPea triangulation.
 
-t = ExampleSnapPea.whiteheadLink()
+t = ExampleSnapPea.whitehead()
 print(t.neoSig(), t.isReadOnlySnapshot())
 
 a = AngleStructures(t)

@@ -334,8 +334,6 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
         .def("doubleOverBoundary", &Triangulation<2>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("subdivide", &Triangulation<2>::subdivide, rbase::subdivide)
-        .def("barycentricSubdivision", // deprecated
-            &Triangulation<2>::subdivide, rbase::barycentricSubdivision)
         .def("insertTriangulation",
             overload_cast<const Triangulation<2>&>(
                 &Triangulation<2>::insertTriangulation),

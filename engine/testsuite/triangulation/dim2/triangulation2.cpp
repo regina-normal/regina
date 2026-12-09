@@ -335,8 +335,8 @@ TEST_F(Dim2Test, shellBoundary) {
     testManualCases(TriangulationTest<2>::verifyShellBoundary);
     runCensusAllBounded(TriangulationTest<2>::verifyShellBoundary);
 }
-TEST_F(Dim2Test, barycentricSubdivision) {
-    testManualCases(TriangulationTest<2>::verifyBarycentricSubdivision);
+TEST_F(Dim2Test, subdivide) {
+    testManualCases(TriangulationTest<2>::verifySubdivide);
 }
 TEST_F(Dim2Test, tightEncoding) {
     testManualCases(TriangulationTest<2>::verifyTightEncoding);

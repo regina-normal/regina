@@ -130,14 +130,6 @@ class Perm<2> {
         static constexpr Index nPerms = 2;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * one element.
-         *
-         * \deprecated This is a trivial case: just use the constant 1 instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 1;
-
-        /**
          * Indicates the native unsigned integer type used to store the
          * internal permutation code.
          */
@@ -235,36 +227,6 @@ class Perm<2> {
          * available for small \a n.
          */
         static constexpr PermSn<2, PermOrder::Lex> orderedS2 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations of
-         * one element.  Of course, this list is trivial: it contains just the
-         * identity permutation.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S1[i]`.  The index \a i must be 0.
-         * Unlike \a Sn, you cannot iterate over \a S1 in C++ (though you can
-         * still do this in Python).
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Just use the identity permutation directly.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<2, 1> S1 {};
-
-        /**
-         * Deprecated alias for \a S1, which gives fast array-like access to
-         * all possible permutations of one element.
-         *
-         * See the S1 documentation for further information.
-         *
-         * \deprecated Just use the identity permutation directly.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<2, 1> Sn_1 {};
 
     protected:
         Code code_;

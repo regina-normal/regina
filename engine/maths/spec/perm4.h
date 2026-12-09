@@ -137,14 +137,6 @@ class Perm<4> {
         static constexpr Index nPerms = 24;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * three elements.
-         *
-         * \deprecated Just use Perm<3>::nPerms instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 6;
-
-        /**
          * Indicates the native unsigned integer type used to store a
          * single image pack.  See the class notes for more information
          * on image packs, and how they are used to build the old
@@ -290,92 +282,6 @@ class Perm<4> {
          * available for small \a n.
          */
         static constexpr PermSn<4, PermOrder::Lex> orderedS4 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of three elements in a sign-based order.  In each permutation,
-         * 3 maps to 3.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S3[i]`.  The index \a i must be
-         * between 0 and 5 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S3 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<3>::S3`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<4>::S3[i]`, you can use
-         * `Perm<4>::extend(Perm<3>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<4, 3> S3 {};
-
-        /**
-         * Deprecated alias for \a S3, which gives fast array-like access to
-         * all possible permutations of three elements in a sign-based order.
-         *
-         * See the S3 documentation for further information.
-         *
-         * \deprecated Instead of `Perm<4>::Sn_1[i]`, you can use
-         * `Perm<4>::extend(Perm<3>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<4, 3> Sn_1 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of three elements in lexicographical order.  In each permutation,
-         * 3 maps to 3.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `orderedS3[i]`.  The index \a i
-         * must be between 0 and 5 inclusive.  Unlike \a Sn, you cannot iterate
-         * over \a orderedS3 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same lexicographical ordering as
-         * `Perm<3>::orderedS3`: specifically, it treats each permutation
-         * \a p as the ordered tuple `(p[0], ..., p[2])`.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<4>::orderedS3[i]`, you can use
-         * `Perm<4>::extend(Perm<3>::orderedSn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<4, 3, PermOrder::Lex>
-            orderedS3 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations of
-         * two elements.  In each permutation, 2 maps to 2 and 3 maps to 3.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S2[i]`.  The index \a i must be
-         * between 0 and 1 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S2 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<2>::S2`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<4>::S2[i]`, you can use
-         * `Perm<4>::extend(Perm<2>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<4, 2> S2 {};
 
     protected:
         Code2 code_;

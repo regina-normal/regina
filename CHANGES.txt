@@ -207,6 +207,9 @@ Version 8.0  [ 21 December, 2026 ]
         Class Example<3>:
             - Routine lst() now takes arguments of any integer type, including
               the arbitrary-precision Integer or LargeInteger.
+        Class ExampleSnapPea:
+            - Renamed whiteheadLink() to whitehead(), for consistency with
+              Example<3>.  The old name is kept as a deprecated alias.
         Class Face<dim, subdim>, FaceNumbering<dim, subdim>, :
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,

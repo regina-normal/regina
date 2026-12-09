@@ -1366,8 +1366,8 @@ TEST_F(Dim3Test, shellBoundary) {
     runCensusAllIdeal(TriangulationTest<3>::verifyShellBoundary);
 }
 
-TEST_F(Dim3Test, barycentricSubdivision) {
-    testManualCases(TriangulationTest<3>::verifyBarycentricSubdivision);
+TEST_F(Dim3Test, subdivide) {
+    testManualCases(TriangulationTest<3>::verifySubdivide);
 }
 
 TEST_F(Dim3Test, tightEncoding) {
