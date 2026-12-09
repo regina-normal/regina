@@ -1724,15 +1724,6 @@ class Packet : public std::enable_shared_from_this<Packet>,
         };
 
         /**
-         * Deprecated alias for PacketChangeSpan, which facilitates firing
-         * packetToBeChanged() and packetWasChanged() events.
-         *
-         * \deprecated This type has been renamed to PacketChangeSpan, to make
-         * it clear that it only matters for objects held by packets.
-         */
-        using ChangeEventSpan [[deprecated]] = PacketChangeSpan;
-
-        /**
          * A type alias for PacketChangeSpan, used when a span is being used
          * purely for optimisation purposes.
          *
@@ -2577,15 +2568,6 @@ class PacketData {
                 PacketChangeSpan(const PacketChangeSpan&) = delete;
                 PacketChangeSpan& operator = (const PacketChangeSpan&) = delete;
         };
-
-        /**
-         * Deprecated alias for PacketChangeSpan, which facilitates firing
-         * packetToBeChanged() and packetWasChanged() events.
-         *
-         * \deprecated This type has been renamed to PacketChangeSpan, to make
-         * it clear that it only matters for objects held by packets.
-         */
-        using ChangeEventSpan [[deprecated]] = PacketChangeSpan;
 
         /**
          * A type alias for PacketChangeSpan, used when a span is being used
