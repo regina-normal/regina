@@ -221,7 +221,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * together set detailed policies for which moves/techniques to use
          * in each simplification context.
          *
-         * There is no generic implementatation; instead this class is
+         * There is no generic implementation; instead this class is
          * specialised for each value of SimplifyContext.  The names and
          * meanings of the compile-time constants can be found in these
          * specialisations, and are subject to change in future versions of

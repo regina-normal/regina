@@ -598,7 +598,6 @@ template bool Triangulation<3>::simplifyToLocalMinimumInternal<
 
 bool Triangulation<3>::simplifyUpDown( ssize_t max23, bool alwaysModify,
         ProgressTrackerObjective* tracker ) {
-    //TODO Review use of tracker.
     if ( (not alwaysModify) and size() == countComponents() ) {
         if (tracker) {
             tracker->setFinished();
