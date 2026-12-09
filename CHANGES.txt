@@ -478,8 +478,8 @@ Version 8.0  [ 21 December, 2026 ]
         Class LinkSigData, LinkSigPrintable, LinkSigBinary:
             - New types to support the generation of knot/link signatures.
         Class ListView<...>:
-            - Deprecated and no longer used.  Wherever Regina used to return
-              a ListView, it now returns a lightweight view from the new C++20
+            - Removed entirely.  Wherever Regina used to return a ListView,
+              it now returns a lightweight view from the new C++20
               std::ranges library.
         Class LPCol<...>:
             - This is now an internal class in the namespace regina::detail,

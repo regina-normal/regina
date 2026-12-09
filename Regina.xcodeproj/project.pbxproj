@@ -201,7 +201,6 @@
 		0518BA3729D595DB0020ADC1 /* triangulations.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0518BA3529D595DB0020ADC1 /* triangulations.cpp */; };
 		0518BA3929D595DB0020ADC1 /* unix_file_io.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0518BA3629D595DB0020ADC1 /* unix_file_io.cpp */; };
 		05199A3925C63BEA0006B8FA /* sageSetup.py in Copy Python Scripts */ = {isa = PBXBuildFile; fileRef = 05199A2D25C63B3C0006B8FA /* sageSetup.py */; };
-		05199A5C25C63CCE0006B8FA /* listview.h in Headers */ = {isa = PBXBuildFile; fileRef = 05199A5A25C63CCE0006B8FA /* listview.h */; };
 		05199A5D25C63CCE0006B8FA /* typeutils.h in Headers */ = {isa = PBXBuildFile; fileRef = 05199A5B25C63CCE0006B8FA /* typeutils.h */; };
 		051A407F2F7D6AC000106DCA /* linksig.h in Headers */ = {isa = PBXBuildFile; fileRef = 051A407E2F7D6AC000106DCA /* linksig.h */; };
 		051A40812F7DE59500106DCA /* linksig-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 051A40802F7DE59500106DCA /* linksig-impl.h */; };
@@ -2155,7 +2154,6 @@
 		05098AAD28F44AAF005E4716 /* vector.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vector.h; sourceTree = "<group>"; };
 		05098AAE28F44AAF005E4716 /* matrix.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = matrix.h; sourceTree = "<group>"; };
 		05098AAF28F44AAF005E4716 /* laurent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = laurent.h; sourceTree = "<group>"; };
-		05098AB028F44ADD005E4716 /* listview.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = listview.h; sourceTree = "<group>"; };
 		05098AB228F44AF2005E4716 /* packet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = packet.h; sourceTree = "<group>"; };
 		05098AB328F452C6005E4716 /* vector.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = vector.cpp; sourceTree = "<group>"; };
 		05098AB628F4C4CF005E4716 /* matrix.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = matrix.cpp; sourceTree = "<group>"; };
@@ -2512,7 +2510,6 @@
 		05199A3625C63B7F0006B8FA /* integer.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = integer.test; sourceTree = "<group>"; };
 		05199A3725C63B7F0006B8FA /* listener.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = listener.test; sourceTree = "<group>"; };
 		05199A3825C63B7F0006B8FA /* iterators.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = iterators.test; sourceTree = "<group>"; };
-		05199A5A25C63CCE0006B8FA /* listview.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = listview.h; sourceTree = "<group>"; };
 		05199A5B25C63CCE0006B8FA /* typeutils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = typeutils.h; sourceTree = "<group>"; };
 		051A407E2F7D6AC000106DCA /* linksig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = linksig.h; sourceTree = "<group>"; };
 		051A40802F7DE59500106DCA /* linksig-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "linksig-impl.h"; sourceTree = "<group>"; };
@@ -2534,7 +2531,6 @@
 		052274BE2F73CE8D0054172A /* view.out */ = {isa = PBXFileReference; lastKnownFileType = text; path = view.out; sourceTree = "<group>"; };
 		052274BF2F73CE8D0054172A /* view.test */ = {isa = PBXFileReference; lastKnownFileType = text; path = view.test; sourceTree = "<group>"; };
 		052274C02F73CEBD0054172A /* aggregator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = aggregator.h; sourceTree = "<group>"; };
-		052274C12F73CF140054172A /* compat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = compat.h; sourceTree = "<group>"; };
 		052774101C55743E00140918 /* hypercreator.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = hypercreator.cpp; sourceTree = "<group>"; };
 		052774111C55743E00140918 /* hypercreator.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = hypercreator.h; sourceTree = "<group>"; };
 		052909472AE5EA090028990D /* Regina.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Regina.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -3882,6 +3878,8 @@
 		05ACC9F32AFC674C000CF07F /* spatiallink.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = spatiallink.h; sourceTree = "<group>"; };
 		05ACC9FB2AFC676A000CF07F /* spatiallink.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = spatiallink.cpp; sourceTree = "<group>"; };
 		05ACCA002AFC775B000CF07F /* SpatialLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialLinkView.swift; sourceTree = "<group>"; };
+		05AF826E30CA166F00298DAF /* bytesequence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bytesequence.h; sourceTree = "<group>"; };
+		05AF826F30CA166F00298DAF /* unionfind.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = unionfind.h; sourceTree = "<group>"; };
 		05AF8FD227F66B4E00D3A383 /* hilbertprimal.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = hilbertprimal.cpp; sourceTree = "<group>"; };
 		05B0E139259AAC87000B62A3 /* Python3.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Python3.framework; path = Library/Frameworks/Python3.framework; sourceTree = DEVELOPER_DIR; };
 		05B14EA319B423A0002138C0 /* mkcensusdb */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mkcensusdb; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -4804,13 +4802,12 @@
 				05098A8928F24D98005E4716 /* bitmanip.h */,
 				05098A8528F24D98005E4716 /* bitmask.h */,
 				05098A8328F24D98005E4716 /* boolset.h */,
-				052274C12F73CF140054172A /* compat.h */,
+				05AF826E30CA166F00298DAF /* bytesequence.h */,
 				05098A8B28F24D98005E4716 /* exception.h */,
 				051806AD2C2BC447001470F1 /* fixedarray.h */,
 				05098AB928F62200005E4716 /* flags.h */,
 				05098A8A28F24D98005E4716 /* i18nutils.h */,
 				05098A8028F24D98005E4716 /* intutils.h */,
-				05098AB028F44ADD005E4716 /* listview.h */,
 				05098A8E28F24D98005E4716 /* osutils.h */,
 				05098A8D28F24D98005E4716 /* qitmask.h */,
 				05098A8228F24D98005E4716 /* randutils.h */,
@@ -4820,6 +4817,7 @@
 				05098B0128FC0E1A005E4716 /* tableview.h */,
 				05098A8628F24D98005E4716 /* tightencoding.h */,
 				05098A7F28F24D98005E4716 /* trieset.h */,
+				05AF826F30CA166F00298DAF /* unionfind.h */,
 				05098A8728F24D98005E4716 /* xmlutils.h */,
 			);
 			path = utilities;
@@ -6445,7 +6443,6 @@
 				052F9E65180600FB00FAE4DF /* i18nutils.cpp */,
 				052F9E66180600FB00FAE4DF /* i18nutils.h */,
 				052F9E67180600FB00FAE4DF /* intutils.h */,
-				05199A5A25C63CCE0006B8FA /* listview.h */,
 				052F9E6D180600FB00FAE4DF /* markedvector.h */,
 				0534FADF22DFDDA6000A96A3 /* memstream.cpp */,
 				0534FAE122DFDDA7000A96A3 /* memstream.h */,
@@ -8685,7 +8682,6 @@
 				05721EE31F97153E00A83FFC /* data-impl.h in Headers */,
 				05A067091DFA68190047872E /* augtrisolidtorus.h in Headers */,
 				054208861DF0D0B50018AB24 /* textstyledata_p.h in Headers */,
-				05199A5C25C63CCE0006B8FA /* listview.h in Headers */,
 				0541AF4C1B8BE2F5002E166B /* cyclotomic.h in Headers */,
 				0545A0192F9F68AE008D3ADB /* siglist-impl.h in Headers */,
 				0545A01A2F9F68AE008D3ADB /* siglist.h in Headers */,
