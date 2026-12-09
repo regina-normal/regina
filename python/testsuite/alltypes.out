@@ -707,13 +707,11 @@ digit : function
 discOrientationFollowsEdge : function
 faceOppositeEdge : function
 factorial : function
-gcd : function
 gcdWithCoeffs : function
 hasInt128 : function
 isBase64 : function
 isTriangulation : function
 isqrt : function
-lcm : function
 makeAngleEquations : function
 makeEmbeddedConstraints : function
 makeMatchingEquations : function
