@@ -32,14 +32,6 @@
 #include "triangulation/dim3.h"
 #include "utilities/randutils.h"
 
-// If you define PINCH_NOT_COLLAPSE, then simplify() will use
-// pinchEdge() instead of collapseEdge() to reduce the number of vertices.
-// This may *increase* the number of tetrahedra, and so it should be used with
-// great care -- it may break the requirements of simplify(), and
-// so may adversely affect other code that expects monotonic behaviour.
-//
-// #define PINCH_NOT_COLLAPSE
-
 namespace regina {
 
 bool Triangulation<3>::minimiseBoundary() {
@@ -464,20 +456,8 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
             if (countVertices() > components().size() &&
                     countVertices() > countBoundaryComponents()) {
                 for (Edge<3>* edge : edges()) {
-#ifdef PINCH_NOT_COLLAPSE
-                    if (edge->vertex(0) != edge->vertex(1) &&
-                            (edge->vertex(0)->isInternal() ||
-                             edge->vertex(1)->isInternal())) {
-                        // There must be a pinch-edge move here.
-                        // Note: this *increases* the number of tetrahedra.
-                        // We return true anyway, since this matches the
-                        // behaviour when perform == true.
-                        return true;
-                    }
-#else
                     if (hasCollapseEdge(edge))
                         return true;
-#endif
                 }
             }
         }
@@ -537,21 +517,10 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
                 if (countVertices() > components().size() &&
                         countVertices() > countBoundaryComponents()) {
                     for (Edge<3>* edge : edges()) {
-#ifdef PINCH_NOT_COLLAPSE
-                        if (edge->vertex(0) != edge->vertex(1) &&
-                                (edge->vertex(0)->isInternal() ||
-                                 edge->vertex(1)->isInternal())) {
-                            // Note: this *increases* the number of tetrahedra.
-                            pinchEdge(edge);
-                            changedNow = changed = true;
-                            break;
-                        }
-#else
                         if (collapseEdge(edge)) {
                             changedNow = changed = true;
                             break;
                         }
-#endif
                     }
                     if (changedNow)
                         continue;
