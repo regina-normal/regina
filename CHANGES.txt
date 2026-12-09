@@ -641,6 +641,9 @@ Version 8.0  [ 21 December, 2026 ]
               return booleans (which used to indicate success or failure).
         Class PermClass<n>:
             - Everything in this class is now constexpr.
+        Class PermSubSn<n, m>:
+            - Removed the Python bindings for this class, since this class is
+              an internal implementation detail.
         Class Polynomial<T>:
             - For the iterator-based constructor and init() routine, the
               iterator type is now required to be random access.

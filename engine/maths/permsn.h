@@ -703,18 +703,11 @@ namespace detail {
  * essentially identical.
  *
  * \warning This class may be altered or removed without notice from a future
- * version of Regina, since this is essentially an internal class designed to
- * support deprecated constants such as `Perm<4>::S3`.  The "officially
- * supported" way of accessing the <i>i</i>th permutation of \a m objects
- * using the type `Perm<n>` is `Perm<n>::extend(Perm<m>::Sn[i])`.
+ * version of Regina, since this class is an internal implementation detail.
+ * The "officially supported" way of accessing the <i>i</i>th permutation of
+ * \a m objects using the type `Perm<n>` is `Perm<n>::extend(Perm<m>::Sn[i])`.
  *
- * \python As an internal class, this is subject to change or removal without
- * notice (see the warning above).  Moreover, Python does not support templates,
- * and so the name of this class is constructed by appending \a n, \a m and
- * \a order as suffixes (e.g., PermSubSn4_3_Sign, or PermSubSn5_3_Lex).
- * The only template parameters that are bound in Python are those that are
- * used in Regina's public-facing API (specifically, those that are used by
- * deprecated constants such as `Perm4.S3`).
+ * \nopython
  *
  * \tparam n indicates the return type: permutations of \a m objects will be
  * returned as the larger type `Perm<n>`.
