@@ -199,6 +199,38 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
                      if the computation has not yet been attempted, or \c true
                      if it is confirmed that no such angle structure exists. */
 
+        /**
+         * Represents different contexts in which a member function might try
+         * to simplify a triangulation.
+         */
+        enum class SimplifyContext {
+            /**
+             * Indicates that we want to use all available techniques to
+             * simplify the triangulation as much as possible.
+             */
+            Best,
+            /**
+             * Indicates that we are within a "down" sequence of
+             * simplifyUpDown().
+             */
+            UpDownDescent
+        };
+
+        /**
+         * An internal class containing many compile-time constants that
+         * together set detailed policies for which moves/techniques to use
+         * in each simplification context.
+         *
+         * There is no generic implementatation; instead this class is
+         * specialised for each value of SimplifyContext.  The names and
+         * meanings of the compile-time constants can be found in these
+         * specialisations, and are subject to change in future versions of
+         * Regina.  The specialisations are provided in the same C++ source
+         * file as the simplification code (not here in this header).
+         */
+        template<SimplifyContext>
+        struct SimplifyPolicy;
+
     public:
         /**
          * \name Constructors and Destructors
@@ -1683,9 +1715,10 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * minimiseVertices() in combination with random 4-4 moves,
          * book opening moves and book closing moves.
          *
-         * Although simplify() works very well most of the time,
-         * it can occasionally get stuck; in such cases you may wish to try
-         * the more powerful but (much) slower simplifyExhaustive() instead.
+         * Although simplify() works very well most of the time, it can
+         * occasionally get stuck; in such cases you may instead wish to try the
+         * well-climbing routine simplifyUpDown(), or the the more powerful
+         * but (much) slower simplifyExhaustive().
          *
          * If this triangulation is currently oriented, then this operation
          * will preserve the orientation.
@@ -1706,8 +1739,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * \note For long-term users of Regina: this is the routine that was
          * for a long time called intelligentSimplify().  It was renamed to
          * simplify() in Regina 7.4.
-         *
-         * \todo \opt Include random 2-3 moves to get out of wells.
          *
          * \return \c true if and only if the triangulation was successfully
          * simplified.  Otherwise this triangulation will not be changed.
@@ -1732,8 +1763,9 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * End users will probably not want to call this routine.
          * You should call simplify() if you want a fast (and
          * usually effective) means of simplifying a triangulation, or
-         * you should call simplifyExhaustive() if you are still stuck
-         * and you want to try a slower but more powerful method instead.
+         * you should call simplifyUpDown() or simplifyExhaustive() if you are
+         * still stuck and you want to try a slower but more powerful method
+         * instead.
          *
          * The moves used by this routine include 3-2, 2-0 (edge and vertex),
          * 2-1 and boundary shelling moves.
@@ -1765,6 +1797,62 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * that it is capable of performing such a change.
          */
         bool simplifyToLocalMinimum(bool perform = true);
+
+        /**
+         * Attempts to simplify this triangulation by making increasingly long
+         * sequences of random 2-3 moves, and then simplifying back down.
+         *
+         * This is a well-climbing heuristic that can be used when `simplify()`
+         * fails. It is partly inspired by techniques used in both the
+         * `Triangulation<4>::simplifyUpDown()` routine (which predates this
+         * routine), as well as SnapPea's `randomize_triangulation()` routine.
+         *
+         * If this triangulation is currently oriented, then this operation
+         * will preserve the orientation.
+         *
+         * If any tetrahedra and/or triangles are locked, these locks will be
+         * respected: that is, this routine will avoid any moves that would
+         * violate these locks (and in particular, no LockViolation exceptions
+         * should be thrown).  Of course, however, having locks may make the
+         * simplification less effective in reducing the number of tetrahedra.
+         *
+         * This routine might take a little time for larger triangulations
+         * and/or larger values of `max23`, so you can pass a progress tracker
+         * to this routine. This routine will notify the tracker each time it
+         * starts a new stage of the procedure, where each stage consists of a
+         * sequence of consecutive random 2-3 moves followed by an attempted
+         * simplification. At each stage, the value of the tracker's objective
+         * will be set to the size of the triangulation reached at the end of
+         * the previous completed stage.
+         *
+         * \warning The specific behaviour of this routine is likely to change
+         * between releases.
+         *
+         * \python The global interpreter lock will be released while this
+         * function runs, so you can run it as a background computation
+         * without blocking the main Python thread.
+         *
+         * \param max23 the maximum number of consecutive random 2-3 moves to
+         * perform in a single "up" sequence. Note that this routine will
+         * usually attempt several "up" sequences of differing lengths, and in
+         * particular may eventually pass through triangulations with more
+         * than `size() + max23` tetrahedra. If this is -1, then a sensible
+         * default will be chosen.
+         * \param alwaysModify `true` if this triangulation should always be
+         * modified after this operation, even if the final endpoint has _more_
+         * tetrahedra than the triangulation began with, or `false` if this
+         * triangulation should only be modified if this operation succeeded in
+         * strictly reducing the total number of tetrahedra.
+         * \param tracker a progress tracker through which progress will be
+         * reported, or `null` if no progress reporting is required.
+         *
+         * \return `true` if and only if the number of tetrahedra was strictly
+         * reduced.
+         *
+         * \author Alex He
+         */
+        bool simplifyUpDown(ssize_t max23 = -1, bool alwaysModify = false,
+                ProgressTrackerObjective* tracker = nullptr);
 
         /**
          * Attempts to simplify this triangulation using a slow but
@@ -4833,6 +4921,35 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         bool truncateInternal(Vertex<3>* vertex, bool lockBoundary);
 
+        /**
+         * Implements simplifyToLocalMinimum().
+         *
+         * The template argument \a SimplifyContext indicates the context of
+         * the simplification, which determines the moves that we are allowed
+         * to use.
+         *
+         * As with simplifyToLocalMinimum(), this routine will only change the
+         * triangulation if \a perform is `true`.  If it _is_ `true`, then
+         * any change that is made to the triangulation is guaranteed to
+         * strictly reduce the total number of tetrahedra.
+         *
+         * See simplifyToLocalMinimum() for further details.
+         */
+        template <SimplifyContext>
+        bool simplifyToLocalMinimumInternal(bool perform);
+
+        /**
+         * Implements simplify().
+         *
+         * The template argument \a SimplifyContext indicates the context of
+         * the simplification, which determines the moves that we are allowed
+         * to use.
+         *
+         * See simplify() for further details.
+         */
+        template <SimplifyContext>
+        bool simplifyInternal();
+
         void stretchBoundaryForestFromVertex(Vertex<3>*, std::set<Edge<3>*>&,
                 std::set<Vertex<3>*>&) const;
             /**< Internal to maximalForestInBoundary(). */
@@ -5251,6 +5368,14 @@ inline bool Triangulation<3>::knowsHomologyH2Z2(bool) const {
 inline const Triangulation<3>::TuraevViroSet&
         Triangulation<3>::allCalculatedTuraevViro() const {
     return prop_.turaevViroCache_;
+}
+
+inline bool Triangulation<3>::simplifyToLocalMinimum(bool perform) {
+    return simplifyToLocalMinimumInternal<SimplifyContext::Best>(perform);
+}
+
+inline bool Triangulation<3>::simplify() {
+    return simplifyInternal<SimplifyContext::Best>();
 }
 
 inline bool Triangulation<3>::intelligentSimplify() {
