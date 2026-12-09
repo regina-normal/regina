@@ -71,9 +71,6 @@ void addPerm(pybind11::module_& m, const char* name) {
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("cachedComp", overload_cast<const Perm<n>&>(
             &Perm<n>::cachedComp, pybind11::const_), rdoc::cachedComp)
-        .def("cachedComp", [](Perm<n> p, Perm<n> q, Perm<n> r) { // deprecated
-            return p.cachedComp(q).cachedComp(r);
-        }, rdoc::cachedComp_2)
         .def("inverse", &Perm<n>::inverse, rdoc::inverse)
         .def("cachedInverse", &Perm<n>::cachedInverse, rdoc::cachedInverse)
         .def("conjugate", &Perm<n>::conjugate, rdoc::conjugate)

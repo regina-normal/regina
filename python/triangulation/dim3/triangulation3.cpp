@@ -346,9 +346,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def("setGroupPresentation",
              &Triangulation<3>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<3>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<3>::cachedGroup, rbase::cachedGroup)
         .def("homology",
             static_cast<AbelianGroup (Triangulation<3>::*)(int) const>(
@@ -478,12 +475,8 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         }, "height"_a, "threads"_a, "action"_a, rdoc::retriangulate)
         .def("minimiseBoundary", &Triangulation<3>::minimiseBoundary,
             rdoc::minimiseBoundary)
-        .def("minimizeBoundary", // deprecated
-            &Triangulation<3>::minimiseBoundary, rdoc::minimizeBoundary)
         .def("minimiseVertices", &Triangulation<3>::minimiseVertices,
             rdoc::minimiseVertices)
-        .def("minimizeVertices", // deprecated
-            &Triangulation<3>::minimiseVertices, rdoc::minimizeVertices)
         .def("pachner",
             static_cast<bool (Triangulation<3>::*)(Simplex<3>*)>(
                 &Triangulation<3>::pachner),
@@ -599,9 +592,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             rdoc::withCollapseEdge)
         .def("reorderBFS", &Triangulation<3>::reorderBFS,
             "reverse"_a = false, rbase::reorderBFS)
-        .def("reorderTetrahedraBFS",
-            &Triangulation<3>::reorderBFS, // deprecated
-            "reverse"_a = false, rdoc::reorderTetrahedraBFS)
         .def("randomiseLabelling", &Triangulation<3>::randomiseLabelling,
             "preserveOrientation"_a = true, rbase::randomiseLabelling)
         .def("orient", &Triangulation<3>::orient, rbase::orient)
@@ -667,14 +657,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def("puncture", overload_cast<regina::Triangle<3>*>(
             &Triangulation<3>::puncture),
             "location"_a = nullptr, rdoc::puncture)
-        .def("puncture", [](Triangulation<3>& tri,
-                    regina::Tetrahedron<3>* tet) {
-                // This is deprecated; reimplement it here.
-                if (tet)
-                    tri.puncture(tet->triangle(0));
-                else
-                    tri.puncture();
-            }, rdoc::puncture_2)
         .def("layerOn", &Triangulation<3>::layerOn,
             pybind11::return_value_policy::reference, rdoc::layerOn)
         .def("fillTorus",

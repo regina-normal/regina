@@ -292,9 +292,6 @@ void addTriangulation4(pybind11::module_& m, pybind11::module_& internal) {
         .def("setGroupPresentation",
              &Triangulation<4>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<4>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<4>::cachedGroup, rbase::cachedGroup)
         .def("homology",
             static_cast<AbelianGroup (Triangulation<4>::*)(int) const>(

@@ -251,9 +251,6 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
         .def("setGroupPresentation",
              &Triangulation<2>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<2>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<2>::cachedGroup, rbase::cachedGroup)
         .def("isMinimal", &Triangulation<2>::isMinimal, rdoc::isMinimal)
         .def("isSphere", &Triangulation<2>::isSphere, rdoc::isSphere)

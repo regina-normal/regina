@@ -207,9 +207,6 @@ void addTriangulation(pybind11::module_& m, pybind11::module_& internal,
         .def("setGroupPresentation",
              &Triangulation<dim>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<dim>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<dim>::cachedGroup,
             rbase::cachedGroup)
         .def("homology",

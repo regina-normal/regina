@@ -1441,26 +1441,6 @@ class TriangulationBase :
         void setGroupPresentation(GroupPresentation pres);
 
         /**
-         * Deprecated alias for setGroupPresentation(), which allows the
-         * specific presentation of the fundamental group to be changed by
-         * some other (external) means.
-         *
-         * \deprecated This routine has been renamed to setGroupPresentation().
-         *
-         * \pre This triangulation has at most one component.
-         *
-         * \pre The given presentation \a pres is indeed a presentation of the
-         * fundamental group of this triangulation, as described by group().
-         *
-         * \exception FailedPrecondition This triangulation has more than one
-         * component.
-         *
-         * \param pres a new presentation of the fundamental group of this
-         * triangulation.
-         */
-        [[deprecated]] void simplifiedFundamentalGroup(GroupPresentation pres);
-
-        /**
          * Is a presentation of the fundamental group currently cached?
          * See group() for further details.
          *
@@ -6445,17 +6425,6 @@ inline const GroupPresentation& TriangulationBase<dim>::fundamentalGroup()
 template <int dim> requires (supportedDim(dim))
 inline void TriangulationBase<dim>::setGroupPresentation(
         GroupPresentation pres) {
-    if (countComponents() > 1)
-        throw FailedPrecondition("Working with fundamental group requires "
-            "the triangulation to have ≤ 1 component");
-    fundGroup_ = std::move(pres);
-}
-
-template <int dim> requires (supportedDim(dim))
-inline void TriangulationBase<dim>::simplifiedFundamentalGroup(
-        GroupPresentation pres) {
-    // Reimplement instead of calling setGroupPresentation(), to avoid two
-    // moves.
     if (countComponents() > 1)
         throw FailedPrecondition("Working with fundamental group requires "
             "the triangulation to have ≤ 1 component");

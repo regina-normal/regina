@@ -130,9 +130,7 @@ void addTreeDecomposition(pybind11::module_& m) {
         .def("contains", &TreeBag::contains, rdoc::contains)
         .def("index", &TreeBag::index, rdoc::index)
         .def("niceType", &TreeBag::niceType, rdoc::niceType)
-        .def("type", &TreeBag::niceType, rdoc::type) // deprecated
         .def("niceIndex", &TreeBag::niceIndex, rdoc::niceIndex)
-        .def("subtype", &TreeBag::niceIndex, rdoc::subtype) // deprecated
         .def("compare", &TreeBag::compare, rdoc::compare)
         .def("next", &TreeBag::next,
             pybind11::return_value_policy::reference, rdoc::next)

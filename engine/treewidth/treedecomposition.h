@@ -416,25 +416,6 @@ class TreeBag : public ShortOutput<TreeBag> {
          */
         NiceType niceType() const;
         /**
-         * Deprecated function that returns the role that this bag plays in a
-         * nice tree decomposition, if this information is known.
-         *
-         * \deprecated This function has been named to niceType(), which
-         * returns a properly-typed NiceType instead of an \c int.
-         * See niceType() for further details.
-         *
-         * \python For Python users, this function returns a NiceType, not an
-         * \c int, so that comparisons with the NiceType constants works as
-         * expected.  This is because, now that NiceType is a scoped enum,
-         * Python comparisons between _any_ integer and _any_ NiceType constant
-         * will always return that the values are not equal.
-         *
-         * \return the non-zero integer value of a NiceType constant indicating
-         * the role that this bag plays in a nice tree decomposition, or zero
-         * if this information is not available.
-         */
-        [[deprecated]] int type() const;
-        /**
          * Returns additional details on the role that an introduce or forget
          * bag plays in a nice tree decomposition.
          *
@@ -458,19 +439,6 @@ class TreeBag : public ShortOutput<TreeBag> {
          * NiceType::Introduce or NiceType::Forget).
          */
         ssize_t niceIndex() const;
-        /**
-         * Deprecated function that returns additional details on the role
-         * that an introduce or forget bag plays in a nice tree decomposition.
-         *
-         * \deprecated This function has been renamed to niceIndex().
-         * See niceIndex() for further details.
-         *
-         * \return details on the role that an introduce or forget bag plays
-         * in a nice tree decomposition, or undefined if this information is
-         * unknown and/or irrelevant (i.e., niceType() does not return either
-         * NiceType::Introduce or NiceType::Forget).
-         */
-        [[deprecated]] ssize_t subtype() const;
 
         /**
          * Determines if there is a subset/superset relationship between
@@ -1641,15 +1609,7 @@ inline NiceType TreeBag::niceType() const {
     return niceType_;
 }
 
-inline int TreeBag::type() const {
-    return static_cast<int>(niceType_);
-}
-
 inline ssize_t TreeBag::niceIndex() const {
-    return niceIndex_;
-}
-
-inline ssize_t TreeBag::subtype() const {
     return niceIndex_;
 }
 

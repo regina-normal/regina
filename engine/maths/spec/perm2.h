@@ -386,30 +386,6 @@ class Perm<2> {
         Perm<2> cachedComp(const Perm<2>& q) const;
 
         /**
-         * Deprecated alias for using the composition operator twice, provided
-         * to assist with writing generic code.
-         *
-         * The permutation that is returned is the same as you would
-         * obtain by calling `(*this) * q * r`.
-         *
-         * \deprecated The three-way cachedComp() was originally written to
-         * support conjugation.  If you are indeed conjugating, then call
-         * cachedConjugate() instead; otherwise just call the two-way
-         * cachedComp() twice.
-         *
-         * \pre You _must_ have called precompute() at least once in the
-         * lifetime of this program before calling cachedComp().  For Perm<2>,
-         * precompute() does nothing; however, for other Perm<n> classes
-         * a failure to do this will almost certainly crash your program.
-         *
-         * \param q the first permutation to compose this with.
-         * \param r the second permutation to compose this with.
-         * \return the composition of both permutations.
-         */
-        [[deprecated]] Perm<2> cachedComp(const Perm<2>& q, const Perm<2>& r)
-            const;
-
-        /**
          * Computes the conjugate of this permutation by \a q.
          *
          * Specifically, calling `p.conjugate(q)` is equivalent to computing
@@ -1030,10 +1006,6 @@ inline constexpr Perm<2> Perm<2>::operator * (const Perm<2>& q) const {
 
 inline Perm<2> Perm<2>::cachedComp(const Perm<2>& q) const {
     return Perm<2>(code_ ^ q.code_);
-}
-
-inline Perm<2> Perm<2>::cachedComp(const Perm<2>& q, const Perm<2>& r) const {
-    return Perm<2>(code_ ^ q.code_ ^ r.code_);
 }
 
 inline constexpr Perm<2> Perm<2>::conjugate(const Perm<2>& q) const {

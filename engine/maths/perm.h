@@ -755,30 +755,6 @@ class Perm {
         Perm cachedComp(const Perm& q) const;
 
         /**
-         * Deprecated alias for using the composition operator twice, provided
-         * to assist with writing generic code.
-         *
-         * The permutation that is returned is the same as you would
-         * obtain by calling `(*this) * q * r`.
-         *
-         * \deprecated The three-way cachedComp() was originally written to
-         * support conjugation.  If you are indeed conjugating, then call
-         * cachedConjugate() instead; otherwise just call the two-way
-         * cachedComp() twice.
-         *
-         * \pre You _must_ have called precompute() at least once in the
-         * lifetime of this program before calling cachedComp().  For generic
-         * Perm<n>, precompute() does not affect compositions; however, for
-         * other Perm<n> classes a failure to do this will almost certainly
-         * crash your program.
-         *
-         * \param q the first permutation to compose this with.
-         * \param r the second permutation to compose this with.
-         * \return the composition of both permutations.
-         */
-        [[deprecated]] Perm cachedComp(const Perm& q, const Perm& r) const;
-
-        /**
          * Computes the conjugate of this permutation by \a q.
          *
          * Specifically, calling `p.conjugate(q)` is equivalent to computing
@@ -1786,16 +1762,6 @@ inline Perm<n> Perm<n>::cachedComp(const Perm& q) const {
     int bits = 0;
     for (int i = 0; i < n; ++i, bits += imageBits)
         c |= (static_cast<Code>((*this)[(q.code_ >> bits) & imageMask])
-            << bits);
-    return Perm<n>(c);
-}
-
-template <int n> requires (2 <= n && n <= maxPermDegree())
-inline Perm<n> Perm<n>::cachedComp(const Perm& q, const Perm& r) const {
-    Code c = 0;
-    int bits = 0;
-    for (int i = 0; i < n; ++i, bits += imageBits)
-        c |= (static_cast<Code>((*this)[q[(r.code_ >> bits) & imageMask]])
             << bits);
     return Perm<n>(c);
 }

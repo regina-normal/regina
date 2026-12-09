@@ -321,36 +321,18 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
         .def("alexander", &Link::alexander,
             pybind11::return_value_policy::reference_internal,
             rdoc::alexander)
-        .def("bracket",
-            overload_cast<regina::Algorithm, int, regina::ProgressTracker*>(
-                &Link::bracket, pybind11::const_),
+        .def("bracket", &Link::bracket,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "threads"_a = 1,
             "tracker"_a = nullptr,
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::bracket)
-        .def("bracket", // deprecated
-            [](const Link& link, regina::Algorithm alg, ProgressTracker* t) {
-                return link.bracket(alg, 1 /* single-threaded */, t);
-            },
-            pybind11::return_value_policy::reference_internal,
-            pybind11::call_guard<regina::python::GILScopedRelease>(),
-            rdoc::bracket_2)
-        .def("jones",
-            overload_cast<regina::Algorithm, int, regina::ProgressTracker*>(
-                &Link::jones, pybind11::const_),
+        .def("jones", &Link::jones,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "threads"_a = 1,
             "tracker"_a = nullptr,
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::jones)
-        .def("jones", // deprecated
-            [](const Link& link, regina::Algorithm alg, ProgressTracker* t) {
-                return link.jones(alg, 1 /* single-threaded */, t);
-            },
-            pybind11::return_value_policy::reference_internal,
-            pybind11::call_guard<regina::python::GILScopedRelease>(),
-            rdoc::jones_2)
         .def("homfly", &Link::homfly,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "tracker"_a = nullptr,

@@ -428,19 +428,6 @@ class Matrix : public Output<Matrix<T>> {
         void fill(const T& value) {
             std::fill(data_, data_ + rows_ * cols_, value);
         }
-        /**
-         * Deprecated function that sets every entry in this matrix to the
-         * given value.
-         *
-         * \deprecated This routine has been renamed to fill(), to make it
-         * clear that it has nothing to do with initialised versus
-         * uninitialised matrices.
-         *
-         * \param value the value to assign to each entry.
-         */
-        [[deprecated]] void initialise(const T& value) {
-            fill(value);
-        }
 
         /**
          * Swaps the contents of this and the given matrix.
