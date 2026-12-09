@@ -1333,7 +1333,7 @@ void Tri3GluingsUI::drillEdge() {
                         e->vertex(1)->isInternal()) {
                     // We are drilling an edge between two internal vertices.
                     // Topologically, this is just a puncture.
-                    // Make sure that we puncture a tetrahedron that
+                    // Make sure that we puncture a triangle that
                     // belongs to the correct connected component.
                     ans = regina::make_packet<Triangulation<3>>(
                         std::in_place, *tri);

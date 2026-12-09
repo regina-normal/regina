@@ -116,69 +116,6 @@ enum class AngleAlg {
 };
 
 /**
- * A deprecated type alias representing options and variants of algorithms for
- * enumerating angle structures on 3-manifold triangulations.
- *
- * \deprecated As of Regina 7.4, AngleAlgFlags is simply an alias for the
- * enumeration type AngleAlg.  A bitwise _combination_ of such values will
- * have the type `Flags<AngleAlg>`, though there is usually no need for end
- * users to explicitly refer to the flags type by name.
- *
- * \ingroup angle
- */
-using AngleAlgFlags [[deprecated]] = AngleAlg;
-
-/**
- * A deprecated constant indicating an algorithm variant for enumerating
- * angle structures on a 3-manifold triangulation.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * AngleAlg::Default.
- */
-[[deprecated]] inline static constexpr AngleAlg AS_ALG_DEFAULT =
-    AngleAlg::Default;
-
-/**
- * A deprecated constant indicating an algorithm variant for enumerating
- * angle structures on a 3-manifold triangulation.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * AngleAlg::Tree.
- */
-[[deprecated]] inline static constexpr AngleAlg AS_ALG_TREE =
-    AngleAlg::Tree;
-
-/**
- * A deprecated constant indicating an algorithm variant for enumerating
- * angle structures on a 3-manifold triangulation.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * AngleAlg::DD.
- */
-[[deprecated]] inline static constexpr AngleAlg AS_ALG_DD =
-    AngleAlg::DD;
-
-/**
- * A deprecated constant indicating an algorithm variant for enumerating
- * angle structures on a 3-manifold triangulation.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * AngleAlg::Legacy.
- */
-[[deprecated]] inline static constexpr AngleAlg AS_ALG_LEGACY =
-    AngleAlg::Legacy;
-
-/**
- * A deprecated constant indicating an algorithm variant for enumerating
- * angle structures on a 3-manifold triangulation.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * AngleAlg::Custom.
- */
-[[deprecated]] inline static constexpr AngleAlg AS_ALG_CUSTOM =
-    AngleAlg::Custom;
-
-/**
  * Returns the bitwise OR of the two given flags.
  *
  * \param lhs the first flag to combine.

@@ -45,15 +45,5 @@ void addAngleFlags(pybind11::module_& m) {
             { "Custom", regina::AngleAlg::Custom, rdoc::Custom }
         }, rdoc::__class, rdoc::__bor);
 
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("AngleAlgFlags") = m.attr("AngleAlg");
-    m.attr("AS_ALG_DEFAULT") = regina::AngleAlg::Default;
-    m.attr("AS_ALG_TREE") = regina::AngleAlg::Tree;
-    m.attr("AS_ALG_DD") = regina::AngleAlg::DD;
-    m.attr("AS_ALG_LEGACY") = regina::AngleAlg::Legacy;
-    m.attr("AS_ALG_CUSTOM") = regina::AngleAlg::Custom;
-
     RDOC_SCOPE_END
 }

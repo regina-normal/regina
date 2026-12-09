@@ -72,9 +72,6 @@ void addPerm5(pybind11::module_& m) {
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("cachedComp", overload_cast<const Perm<5>&>(
             &Perm<5>::cachedComp, pybind11::const_), rdoc::cachedComp)
-        .def("cachedComp", [](Perm<5> p, Perm<5> q, Perm<5> r) { // deprecated
-            return p.cachedComp(q).cachedComp(r);
-        }, rdoc::cachedComp_2)
         .def("inverse", &Perm<5>::inverse, rdoc::inverse)
         .def("cachedInverse", &Perm<5>::cachedInverse, rdoc::cachedInverse)
         .def("conjugate", &Perm<5>::conjugate, rdoc::conjugate)
@@ -116,32 +113,11 @@ void addPerm5(pybind11::module_& m) {
         .def_readonly_static("imageBits", &Perm<5>::imageBits)
         .def_readonly_static("imageMask", &Perm<5>::imageMask)
         .def_readonly_static("nPerms", &Perm<5>::nPerms)
-        .def_readonly_static("nPerms_1", &Perm<4>::nPerms) // deprecated
         .def_readonly_static("S5", &Perm<5>::S5)
         .def_readonly_static("Sn", &Perm<5>::Sn)
         .def_readonly_static("orderedS5", &Perm<5>::orderedS5)
         .def_readonly_static("orderedSn", &Perm<5>::orderedSn)
     ;
-    #if defined(__GNUC__)
-    // The following members are deprecated, but we still need to bind
-    // them.  Silence the inevitable deprecation warnings that will occur.
-    #pragma GCC diagnostic push
-    #if defined(__clang__)
-    #pragma GCC diagnostic ignored "-Wdeprecated"
-    #else
-    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    #endif
-    #endif
-    c.def_readonly_static("Sn_1", &Perm<5>::S4) // deprecated
-        .def_readonly_static("S4", &Perm<5>::S4) // deprecated
-        .def_readonly_static("orderedS4", &Perm<5>::orderedS4) // deprecated
-        .def_readonly_static("S3", &Perm<5>::S3) // deprecated
-        .def_readonly_static("orderedS3", &Perm<5>::orderedS3) // deprecated
-        .def_readonly_static("S2", &Perm<5>::S2) // deprecated
-    ;
-    #if defined(__GNUC__)
-    #pragma GCC diagnostic pop
-    #endif
     regina::for_constexpr<6, 17>([&c](auto i) {
         c.def_static("contract", &Perm<5>::template contract<i>,
             rdoc::contract);

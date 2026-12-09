@@ -269,16 +269,6 @@ class PolynomialTest : public testing::Test {
 
             auto [q, r] = x.divisionAlg(divisor);
 
-            /* deprecated verison of divisionAlg():
-            {
-                Polynomial<Rational> q2, r2;
-                x.divisionAlg(divisor, q2, r2);
-
-                verifyEqual(q, q2);
-                verifyEqual(r, r2);
-            }
-            */
-
             verifyEqual(x, q * divisor + r);
             if (! r.isZero())
                 EXPECT_LT(r.degree(), divisor.degree());

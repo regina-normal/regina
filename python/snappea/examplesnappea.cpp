@@ -45,7 +45,8 @@ void addExampleSnapPea(pybind11::module_& m) {
         .def_static("figureEight", &ExampleSnapPea::figureEight,
             rdoc::figureEight)
         .def_static("trefoil", &ExampleSnapPea::trefoil, rdoc::trefoil)
-        .def_static("whiteheadLink", &ExampleSnapPea::whiteheadLink,
+        .def_static("whitehead", &ExampleSnapPea::whitehead, rdoc::whitehead)
+        .def_static("whiteheadLink", &ExampleSnapPea::whitehead, // deprecated
             rdoc::whiteheadLink)
         .def_static("gieseking", &ExampleSnapPea::gieseking, rdoc::gieseking)
         .def_static("x101", &ExampleSnapPea::x101, rdoc::x101)

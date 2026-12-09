@@ -227,18 +227,6 @@ void addSnapPeaTriangulation(pybind11::module_& m,
 #endif
     ;
 
-    // Deprecated type alias and constants:
-    c2.attr("SolutionType") = c2.attr("Solution");
-    c2.attr("not_attempted") = SnapPeaTriangulation::Solution::NotAttempted;
-    c2.attr("geometric_solution") = SnapPeaTriangulation::Solution::Geometric;
-    c2.attr("nongeometric_solution") =
-        SnapPeaTriangulation::Solution::Nongeometric;
-    c2.attr("flat_solution") = SnapPeaTriangulation::Solution::Flat;
-    c2.attr("degenerate_solution") = SnapPeaTriangulation::Solution::Degenerate;
-    c2.attr("other_solution") = SnapPeaTriangulation::Solution::Other;
-    c2.attr("no_solution") = SnapPeaTriangulation::Solution::None;
-    c2.attr("externally_computed") = SnapPeaTriangulation::Solution::External;
-
 #if REGINA_PYBIND11_VERSION == 3
     pybind11::native_enum<SnapPeaTriangulation::CoverEnumeration>(c2,
             "CoverEnumeration", "enum.Enum", rdoc::CoverEnumeration::__class)
@@ -256,11 +244,6 @@ void addSnapPeaTriangulation(pybind11::module_& m,
         .finalize()
 #endif
     ;
-
-    // Deprecated type alias and constants:
-    c2.attr("CoverEnumerationType") = c2.attr("CoverEnumeration");
-    c2.attr("cyclic_covers") = SnapPeaTriangulation::CoverEnumeration::Cyclic;
-    c2.attr("all_covers") = SnapPeaTriangulation::CoverEnumeration::All;
 
 #if REGINA_PYBIND11_VERSION == 3
     pybind11::native_enum<SnapPeaTriangulation::Cover>(c2, "Cover", "enum.Enum",
@@ -283,13 +266,6 @@ void addSnapPeaTriangulation(pybind11::module_& m,
         .finalize()
 #endif
     ;
-
-    // Deprecated type alias and constants:
-    c2.attr("CoverType") = c2.attr("Cover");
-    c2.attr("unknown_cover") = SnapPeaTriangulation::Cover::Unknown;
-    c2.attr("irregular_cover") = SnapPeaTriangulation::Cover::Irregular;
-    c2.attr("regular_cover") = SnapPeaTriangulation::Cover::Regular;
-    c2.attr("cyclic_cover") = SnapPeaTriangulation::Cover::Cyclic;
 
     RDOC_SCOPE_SWITCH(Triangulation)
 

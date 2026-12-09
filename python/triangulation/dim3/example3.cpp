@@ -94,13 +94,9 @@ void addExample3(pybind11::module_& m) {
         .def_static("figureEight", &Example<3>::figureEight, rdoc::figureEight)
         .def_static("trefoil", &Example<3>::trefoil, rdoc::trefoil)
         .def_static("whitehead", &Example<3>::whitehead, rdoc::whitehead)
-        .def_static("whiteheadLink", &Example<3>::whitehead, // deprecated
-            rdoc::whiteheadLink)
         .def_static("gieseking", &Example<3>::gieseking, rdoc::gieseking)
         .def_static("idealGenusTwoHandlebody",
             &Example<3>::idealGenusTwoHandlebody, rdoc::idealGenusTwoHandlebody)
-        .def_static("cuspedGenusTwoTorus", // deprecated
-            &Example<3>::idealGenusTwoHandlebody, rdoc::cuspedGenusTwoTorus)
     ;
     regina::python::no_eq_static(c);
 

@@ -332,7 +332,7 @@ std::shared_ptr<regina::Packet> SnapPeaTriangulationCreator::createPacket(
                 return make_packet(ExampleSnapPea::trefoil(),
                     "Trefoil knot complement");
             case EXAMPLE_WHITEHEAD:
-                return make_packet(ExampleSnapPea::whiteheadLink(),
+                return make_packet(ExampleSnapPea::whitehead(),
                     "Whitehead link complement");
             case EXAMPLE_X101:
                 return make_packet(ExampleSnapPea::x101(), "x101");

@@ -81,8 +81,6 @@ void addFacetPairing3(pybind11::module_& m) {
         .def("findAutomorphisms", &FacetPairing<3>::findAutomorphisms,
             rdoc::findAutomorphisms)
         .def("textRep", &FacetPairing<3>::textRep, rdoc::textRep)
-        .def("toTextRep", &FacetPairing<3>::textRep, // deprecated
-            rdoc::toTextRep)
         .def_static("fromTextRep", &FacetPairing<3>::fromTextRep,
             rdoc::fromTextRep)
         .def("dot", &FacetPairing<3>::dot,
@@ -97,8 +95,7 @@ void addFacetPairing3(pybind11::module_& m) {
             rdoc::hasDoubleEdge)
         .def("hasTripleEdge", &FacetPairing<3>::hasTripleEdge,
             rdoc::hasTripleEdge)
-        .def("followChain", overload_cast<ssize_t&, regina::FacePair&>(
-            &FacetPairing<3>::followChain, pybind11::const_),
+        .def("followChain", &FacetPairing<3>::followChain,
             rdoc::followChain)
         .def("hasBrokenDoubleEndedChain", overload_cast<>(
             &FacetPairing<3>::hasBrokenDoubleEndedChain, pybind11::const_),

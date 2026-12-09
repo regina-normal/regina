@@ -57,7 +57,7 @@ w = Watcher()
 
 # Without a packet:
 
-t = SnapPeaTriangulation(Example3.whiteheadLink())
+t = SnapPeaTriangulation(Example3.whitehead())
 
 print(t.homologyFilled())
 dummy = t.fill(3, 4, 0)
@@ -71,7 +71,7 @@ print()
 
 # With a packet, but without a listener:
 
-t = PacketOfSnapPeaTriangulation(Example3.whiteheadLink())
+t = PacketOfSnapPeaTriangulation(Example3.whitehead())
 
 print(t.homologyFilled())
 dummy = t.fill(3, 4, 0)
@@ -85,7 +85,7 @@ print()
 
 # With a packet and a listener:
 
-t = PacketOfSnapPeaTriangulation(Example3.whiteheadLink())
+t = PacketOfSnapPeaTriangulation(Example3.whitehead())
 dummy = t.listen(w)
 
 print(t.homologyFilled())

@@ -102,37 +102,6 @@ class Attachment : public Packet {
             DeepCopy
         };
 
-        /**
-         * A deprecated constant indicating one of the data ownership policies.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * OwnershipPolicy::OwnMalloc.
-         *
-         * \nopython The OwnershipPolicy enumeration is not available to Python.
-         */
-        [[deprecated]] inline static constexpr OwnershipPolicy OWN_MALLOC =
-            OwnershipPolicy::OwnMalloc;
-        /**
-         * A deprecated constant indicating one of the data ownership policies.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * OwnershipPolicy::OwnNew.
-         *
-         * \nopython The OwnershipPolicy enumeration is not available to Python.
-         */
-        [[deprecated]] inline static constexpr OwnershipPolicy OWN_NEW =
-            OwnershipPolicy::OwnNew;
-        /**
-         * A deprecated constant indicating one of the data ownership policies.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * OwnershipPolicy::DeepCopy.
-         *
-         * \nopython The OwnershipPolicy enumeration is not available to Python.
-         */
-        [[deprecated]] inline static constexpr OwnershipPolicy DEEP_COPY =
-            OwnershipPolicy::DeepCopy;
-
     private:
         char* data_;
             /**< The binary data of the file attachment that is stored in this

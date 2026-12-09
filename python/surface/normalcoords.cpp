@@ -71,18 +71,6 @@ void addNormalCoords(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("NS_STANDARD") = NormalCoords::Standard;
-    m.attr("NS_QUAD") = NormalCoords::Quad;
-    m.attr("NS_QUAD_CLOSED") = NormalCoords::QuadClosed;
-    m.attr("NS_AN_STANDARD") = NormalCoords::AlmostNormal;
-    m.attr("NS_AN_LEGACY") = NormalCoords::LegacyAlmostNormal;
-    m.attr("NS_AN_QUAD_OCT") = NormalCoords::QuadOct;
-    m.attr("NS_AN_QUAD_OCT_CLOSED") = NormalCoords::QuadOctClosed;
-    m.attr("NS_EDGE_WEIGHT") = NormalCoords::Edge;
-    m.attr("NS_TRIANGLE_ARCS") = NormalCoords::Arc;
-    m.attr("NS_ANGLE") = NormalCoords::Angle;
-
     RDOC_SCOPE_SWITCH(NormalEncoding)
 
     auto e = pybind11::class_<NormalEncoding>(m, "NormalEncoding",

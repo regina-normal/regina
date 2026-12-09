@@ -277,7 +277,7 @@ print()
 
 print('Enumerating covers:')
 c = [ (a[0].neoSig(), a[1]) for a in \
-    ExampleSnapPea.whiteheadLink().enumerateCovers(3, \
+    ExampleSnapPea.whitehead().enumerateCovers(3, \
     SnapPeaTriangulation.CoverEnumeration.All) ]
 c.sort()
 for i in c:

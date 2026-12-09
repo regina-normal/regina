@@ -88,8 +88,6 @@ void addFacetPairing(pybind11::module_& m, const char* name) {
         .def("findAutomorphisms", &FacetPairing<dim>::findAutomorphisms,
             rdoc::findAutomorphisms)
         .def("textRep", &FacetPairing<dim>::textRep, rdoc::textRep)
-        .def("toTextRep", &FacetPairing<dim>::textRep, // deprecated
-            rdoc::toTextRep)
         .def_static("fromTextRep", &FacetPairing<dim>::fromTextRep,
             rdoc::fromTextRep)
         .def("dot", &FacetPairing<dim>::dot,

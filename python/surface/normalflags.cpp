@@ -57,18 +57,6 @@ void addNormalFlags(pybind11::module_& m) {
             { "Custom", NormalList::Custom, rdoc::Custom }
         }, rdoc::__class, rdoc::__bor);
 
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("NormalListFlags") = m.attr("NormalList");
-    m.attr("NS_LIST_DEFAULT") = NormalList::Default;
-    m.attr("NS_EMBEDDED_ONLY") = NormalList::EmbeddedOnly;
-    m.attr("NS_IMMERSED_SINGULAR") = NormalList::ImmersedSingular;
-    m.attr("NS_VERTEX") = NormalList::Vertex;
-    m.attr("NS_FUNDAMENTAL") = NormalList::Fundamental;
-    m.attr("NS_LEGACY") = NormalList::Legacy;
-    m.attr("NS_CUSTOM") = NormalList::Custom;
-
     RDOC_SCOPE_SWITCH(NormalAlg)
 
     regina::python::add_flags<NormalAlg>(m, "NormalAlg", {
@@ -87,22 +75,6 @@ void addNormalFlags(pybind11::module_& m) {
             { "Legacy", NormalAlg::Legacy, rdoc::Legacy },
             { "Custom", NormalAlg::Custom, rdoc::Custom }
         }, rdoc::__class, rdoc::__bor);
-
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("NormalAlgFlags") = m.attr("NormalAlg");
-    m.attr("NS_ALG_DEFAULT") = NormalAlg::Default;
-    m.attr("NS_VERTEX_VIA_REDUCED") = NormalAlg::VertexViaReduced;
-    m.attr("NS_VERTEX_STD_DIRECT") = NormalAlg::VertexStandardDirect;
-    m.attr("NS_VERTEX_TREE") = NormalAlg::VertexTree;
-    m.attr("NS_VERTEX_DD") = NormalAlg::VertexDD;
-    m.attr("NS_HILBERT_PRIMAL") = NormalAlg::HilbertPrimal;
-    m.attr("NS_HILBERT_DUAL") = NormalAlg::HilbertDual;
-    m.attr("NS_HILBERT_CD") = NormalAlg::HilbertCD;
-    m.attr("NS_HILBERT_FULLCONE") = NormalAlg::HilbertFullCone;
-    m.attr("NS_ALG_LEGACY") = NormalAlg::Legacy;
-    m.attr("NS_ALG_CUSTOM") = NormalAlg::Custom;
 
     RDOC_SCOPE_SWITCH(NormalTransform)
 
@@ -130,15 +102,6 @@ void addNormalFlags(pybind11::module_& m) {
         .finalize()
 #endif
         ;
-
-    // Deprecated constants:
-    m.attr("NS_CONV_REDUCED_TO_STD") =
-        NormalTransform::ConvertReducedToStandard;
-    m.attr("NS_CONV_STD_TO_REDUCED") =
-        NormalTransform::ConvertStandardToReduced;
-    m.attr("NS_FILTER_COMPATIBLE") = NormalTransform::FilterCompatible;
-    m.attr("NS_FILTER_DISJOINT") = NormalTransform::FilterDisjoint;
-    m.attr("NS_FILTER_INCOMPRESSIBLE") = NormalTransform::FilterIncompressible;
 
     RDOC_SCOPE_END
 }

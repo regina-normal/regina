@@ -4,7 +4,7 @@
 # Copyright (c) 2015-2026, Ben Burton
 # For further details contact Ben Burton (bab@debian.org).
 #
-# Tests the behaviour of the various dumpConstruction() functions.
+# Tests the behaviour of the various source() functions.
 #
 # This file is a single component of Regina's Python test suite.  To run
 # the Python test suite, move to the main python directory in the source

@@ -92,37 +92,6 @@ void addPermSn(pybind11::module_& m, const char* name) {
     RDOC_SCOPE_END
 }
 
-template <int n, int m, PermOrder order>
-void addPermSubSn(pybind11::module_& mod, const char* name) {
-    using Class = regina::detail::PermSubSn<n, m, order>;
-
-    RDOC_SCOPE_BEGIN(detail::PermSubSn)
-
-    auto c = pybind11::class_<Class>(mod, name, rdoc::__class)
-        .def("__getitem__", [](Class sub, int i) {
-            // Give Python users range checking, since the exception that we
-            // throw here allows Python to use iteration.
-            if (i < 0 || i >= sub.size())
-                throw pybind11::index_error("Array index out of range");
-            return sub[i];
-        }, rdoc::__array)
-        .def_static("at", &Class::at, rdoc::at)
-        .def("size", &Class::size, rdoc::size)
-        .def("__len__", &Class::size, rdoc::size)
-    ;
-    regina::python::add_output_custom(c, [](Class sub, std::ostream& out) {
-        // All of these classes use small m.
-        // Just output the entire array.
-        out << "[ ";
-        for (int i = 0; i < sub.size(); ++i)
-            out << sub[i] << ' ';
-        out << "]";
-    });
-    regina::python::add_eq_operators(c, rdoc::__eq);
-
-    RDOC_SCOPE_END
-}
-
 void addPermSn(pybind11::module_& m) {
     addPermSn<2, PermOrder::Sign>(m, "PermSn2_Sign");
     addPermSn<3, PermOrder::Sign>(m, "PermSn3_Sign");
@@ -155,17 +124,5 @@ void addPermSn(pybind11::module_& m) {
     addPermSn<14, PermOrder::Lex>(m, "PermSn14_Lex");
     addPermSn<15, PermOrder::Lex>(m, "PermSn15_Lex");
     addPermSn<16, PermOrder::Lex>(m, "PermSn16_Lex");
-
-    addPermSubSn<2, 1, PermOrder::Sign>(m, "PermSubSn2_1_Sign");
-    addPermSubSn<3, 2, PermOrder::Sign>(m, "PermSubSn3_2_Sign");
-    addPermSubSn<4, 2, PermOrder::Sign>(m, "PermSubSn4_2_Sign");
-    addPermSubSn<5, 2, PermOrder::Sign>(m, "PermSubSn5_2_Sign");
-    addPermSubSn<4, 3, PermOrder::Sign>(m, "PermSubSn4_3_Sign");
-    addPermSubSn<5, 3, PermOrder::Sign>(m, "PermSubSn5_3_Sign");
-    addPermSubSn<5, 4, PermOrder::Sign>(m, "PermSubSn5_4_Sign");
-
-    addPermSubSn<4, 3, PermOrder::Lex>(m, "PermSubSn4_3_Lex");
-    addPermSubSn<5, 3, PermOrder::Lex>(m, "PermSubSn5_3_Lex");
-    addPermSubSn<5, 4, PermOrder::Lex>(m, "PermSubSn5_4_Lex");
 }
 

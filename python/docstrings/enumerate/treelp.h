@@ -85,7 +85,7 @@ state, and so provides most of its functionality through ordinary
   will in turn forward them to the constructor for this ban
   constraint.
 
-* A function ``void enforceBans(LPData<Constraint, IntType&>) const``,
+* A function ``void enforceBans(LPData<IntType, Constraint&>) const``,
   which enforces all coordinate bans in the given tableaux. Typically
   this function would call ``LPData::constrainZero()`` for each column
   of the tableaux corresponding to a banned coordinate.
@@ -733,8 +733,8 @@ Returns:
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the given tableaux.
 
-This global routine simply calls LPData<Constraint, IntType>::swap();
-it is provided so that LPData<Constraint, IntType> meets the C++
+This global routine simply calls LPData<IntType, Constraint>::swap();
+it is provided so that LPData<IntType, Constraint> meets the C++
 Swappable requirements.
 
 Parameter ``a``:

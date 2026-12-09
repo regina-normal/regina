@@ -136,14 +136,6 @@ class Perm<5> {
         static constexpr Index nPerms = 120;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * four elements.
-         *
-         * \deprecated Just use Perm<4>::nPerms instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 24;
-
-        /**
          * Indicates the number of bits used in an image pack to store the
          * image of a single integer.
          *
@@ -299,144 +291,6 @@ class Perm<5> {
          * available for small \a n.
          */
         static constexpr PermSn<5, PermOrder::Lex> orderedS5 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of four elements in a sign-based order.  In each permutation,
-         * 4 maps to 4.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S4[i]`.  The index \a i must be
-         * between 0 and 23 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S4 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<4>::S4`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<5>::S4[i]`, you can use
-         * `Perm<5>::extend(Perm<4>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 4> S4 {};
-
-        /**
-         * Deprecated alias for \a S4, which gives fast array-like access to
-         * all possible permutations of four elements in a sign-based order.
-         *
-         * See the S4 documentation for further information.
-         *
-         * \deprecated Instead of `Perm<5>::Sn_1[i]`, you can use
-         * `Perm<5>::extend(Perm<4>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 4> Sn_1 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of four elements in lexicographical order.  In each permutation,
-         * 4 maps to 4.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `orderedS4[i]`.  The index \a i must be
-         * between 0 and 23 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a orderedS4 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same lexicographical ordering as
-         * `Perm<4>::orderedS4`: specifically, it treats each permutation
-         * \a p as the ordered tuple `(p[0], ..., p[3])`.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<5>::orderedS4[i]`, you can use
-         * `Perm<5>::extend(Perm<4>::orderedSn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 4, PermOrder::Lex>
-            orderedS4 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of three elements in a sign-based order.  In each permutation,
-         * 3 maps to 3 and 4 maps to 4.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S3[i]`.  The index \a i must be
-         * between 0 and 5 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S3 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<3>::S3`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<5>::S3[i]`, you can use
-         * `Perm<5>::extend(Perm<3>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 3> S3 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations
-         * of three elements in lexicographical order.  In each permutation,
-         * 3 maps to 3 and 4 maps to 4.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `orderedS3[i]`.  The index \a i
-         * must be between 0 and 5 inclusive.  Unlike \a Sn, you cannot iterate
-         * over \a orderedS3 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same lexicographical ordering as
-         * `Perm<3>::orderedS3`: specifically, it treats each permutation
-         * \a p as the ordered tuple `(p[0], ..., p[2])`.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<5>::orderedS3[i]`, you can use
-         * `Perm<5>::extend(Perm<3>::orderedSn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 3, PermOrder::Lex>
-            orderedS3 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations of
-         * two elements.  In each permutation, 2 maps to 2, 3 maps to 3,
-         * and 4 maps to 4.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S2[i]`.  The index \a i must be
-         * between 0 and 1 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S2 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<2>::S2`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<5>::S2[i]`, you can use
-         * `Perm<5>::extend(Perm<2>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<5, 2> S2 {};
 
     protected:
         Code2 code2_;
@@ -723,30 +577,6 @@ class Perm<5> {
          * \return the composition of both permutations.
          */
         Perm<5> cachedComp(const Perm<5>& q) const;
-
-        /**
-         * Deprecated alias for using the composition operator twice, provided
-         * to assist with writing generic code.
-         *
-         * The permutation that is returned is the same as you would
-         * obtain by calling `(*this) * q * r`.
-         *
-         * \deprecated The three-way cachedComp() was originally written to
-         * support conjugation.  If you are indeed conjugating, then call
-         * cachedConjugate() instead; otherwise just call the two-way
-         * cachedComp() twice.
-         *
-         * \pre You _must_ have called precompute() at least once in the
-         * lifetime of this program before calling cachedComp().  For Perm<5>,
-         * precompute() does nothing; however, for other Perm<n> classes
-         * a failure to do this will almost certainly crash your program.
-         *
-         * \param q the first permutation to compose this with.
-         * \param r the second permutation to compose this with.
-         * \return the composition of both permutations.
-         */
-        [[deprecated]] Perm<5> cachedComp(const Perm<5>& q, const Perm<5>& r)
-            const;
 
         /**
          * Computes the conjugate of this permutation by \a q.
@@ -1744,10 +1574,6 @@ inline constexpr Perm<5> Perm<5>::operator *(const Perm<5>& q) const {
 
 inline Perm<5> Perm<5>::cachedComp(const Perm<5>& q) const {
     return Perm<5>(productTable[code2_][q.code2_]);
-}
-
-inline Perm<5> Perm<5>::cachedComp(const Perm<5>& q, const Perm<5>& r) const {
-    return Perm<5>(productTable[code2_][productTable[q.code2_][r.code2_]]);
 }
 
 inline constexpr Perm<5> Perm<5>::conjugate(const Perm<5>& q) const {

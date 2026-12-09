@@ -920,18 +920,6 @@ The string returned will contain no newlines.
 Returns:
     a text-based representation of this facet pairing.)doc";
 
-// Docstring regina::python::doc::FacetPairing::toTextRep
-static constexpr const char toTextRep[] =
-R"doc(Deprecated routine that returns a text-based representation that can
-be used to reconstruct this facet pairing.
-
-.. deprecated::
-    This routine has been renamed to textRep(). See the textRep()
-    documentation for further details.
-
-Returns:
-    a text-based representation of this facet pairing.)doc";
-
 }; // struct FacetPairing
 
 } // namespace regina::python::doc

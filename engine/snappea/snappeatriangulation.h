@@ -544,95 +544,6 @@ class SnapPeaTriangulation :
         };
 
         /**
-         * A deprecated type alias that represents a type of solution that can
-         * be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to Solution, and is now a
-         * scoped enumeration.
-         */
-        using SolutionType [[deprecated]] = Solution;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::NotAttempted.
-         */
-        [[deprecated]] inline static constexpr Solution not_attempted =
-            Solution::NotAttempted;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::Geometric.
-         */
-        [[deprecated]] inline static constexpr Solution geometric_solution =
-            Solution::Geometric;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::Nongeometric.
-         */
-        [[deprecated]] inline static constexpr Solution nongeometric_solution =
-            Solution::Nongeometric;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::Flat.
-         */
-        [[deprecated]] inline static constexpr Solution flat_solution =
-            Solution::Flat;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::Degenerate.
-         */
-        [[deprecated]] inline static constexpr Solution degenerate_solution =
-            Solution::Degenerate;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::Other.
-         */
-        [[deprecated]] inline static constexpr Solution other_solution =
-            Solution::Other;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::None.
-         */
-        [[deprecated]] inline static constexpr Solution no_solution =
-            Solution::None;
-
-        /**
-         * A deprecated constant indicating one of the types of solution that
-         * can be found when solving for a hyperbolic structure.
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Solution::External.
-         */
-        [[deprecated]] inline static constexpr Solution externally_computed =
-            Solution::External;
-
-        /**
          * Indicates which types of covers should be enumerated when calling
          * enumerateCovers().
          *
@@ -658,35 +569,6 @@ class SnapPeaTriangulation :
              */
             All
         };
-
-        /**
-         * A deprecated type alias that represents which types of covers
-         * should be enumerated when calling enumerateCovers().
-         *
-         * \deprecated This has been renamed to CoverEnumeration, and is now a
-         * scoped enumeration.
-         */
-        using CoverEnumerationType [[deprecated]] = CoverEnumeration;
-
-        /**
-         * A deprecated constant indicating one of the types of covers that
-         * can be enumerated when calling enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * CoverEnumeration::Cyclic.
-         */
-        [[deprecated]] inline static constexpr CoverEnumeration cyclic_covers =
-            CoverEnumeration::Cyclic;
-
-        /**
-         * A deprecated constant indicating one of the types of covers that
-         * can be enumerated when calling enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * CoverEnumeration::All.
-         */
-        [[deprecated]] inline static constexpr CoverEnumeration all_covers =
-            CoverEnumeration::All;
 
         /**
          * Indicates the different types of covers that can be produced
@@ -727,55 +609,6 @@ class SnapPeaTriangulation :
              */
             Cyclic
         };
-
-        /**
-         * A deprecated type alias that represents a type of cover that could
-         * be produced by enumerateCovers().
-         *
-         * \deprecated This has been renamed to Cover, and is now a scoped
-         * enumeration.
-         */
-        using CoverType [[deprecated]] = Cover;
-
-        /**
-         * A deprecated constant indicating one of the types of cover that
-         * could be produced by enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Cover::Unknown.
-         */
-        [[deprecated]] inline static constexpr Cover unknown_cover =
-            Cover::Unknown;
-
-        /**
-         * A deprecated constant indicating one of the types of cover that
-         * could be produced by enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Cover::Irregular.
-         */
-        [[deprecated]] inline static constexpr Cover irregular_cover =
-            Cover::Irregular;
-
-        /**
-         * A deprecated constant indicating one of the types of cover that
-         * could be produced by enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Cover::Regular.
-         */
-        [[deprecated]] inline static constexpr Cover regular_cover =
-            Cover::Regular;
-
-        /**
-         * A deprecated constant indicating one of the types of cover that
-         * could be produced by enumerateCovers().
-         *
-         * \deprecated This has been renamed to the scoped enumeration constant
-         * Cover::Cyclic.
-         */
-        [[deprecated]] inline static constexpr Cover cyclic_cover =
-            Cover::Cyclic;
 
     private:
         regina::snappea::Triangulation* data_;

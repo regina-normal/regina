@@ -73,8 +73,14 @@ XMLParser::XMLParser(XMLParserCallback& callback) : _parser_callback(callback) {
 
     _context = xmlCreatePushParserCtxt(&sax_handler, this, nullptr, 0, nullptr);
 
-    // Ensure that entities in attributes are replaced.
-    _context->replaceEntities = 1;
+    // Ensure that entities in attributes are substituted correctly
+    // (XML_PARSE_NOENT).  With libxml2 ≥ 2.13 we can also disable loading of
+    // external entities (XML_PARSE_NO_XXE), which is good for security reasons.
+    #if LIBXML_VERSION >= 21300
+    xmlCtxtUseOptions(_context, XML_PARSE_NOENT | XML_PARSE_NO_XXE);
+    #else
+    xmlCtxtUseOptions(_context, XML_PARSE_NOENT);
+    #endif
 }
 
 xmlEntityPtr XMLParser::_get_entity(void*, const xmlChar* n) {
