@@ -574,23 +574,6 @@ class Triangulation<4> : public detail::TriangulationBase<4> {
          */
         bool simplify(ProgressTrackerObjective* tracker = nullptr);
         /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * triangulation as intelligently as possible using relatively fast
-         * heuristics.
-         *
-         * Since this routine exists to support code written against older
-         * versions of Regina, it just calls simplify() with no additional
-         * arguments.  In particular, unlike simplify(), this deprecated
-         * routine does not support progress tracking, and for Python users it
-         * does not release the global interpreter lock.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if the triangulation was changed.
-         */
-        [[deprecated]] bool intelligentSimplify();
-        /**
          * Uses all known simplification moves to reduce the triangulation
          * monotonically to some local minimum number of pentachora.
          *
@@ -1656,10 +1639,6 @@ inline bool Triangulation<4>::isIdeal() const {
 inline bool Triangulation<4>::isClosed() const {
     ensureSkeleton();
     return boundaryComponents().empty();
-}
-
-inline bool Triangulation<4>::intelligentSimplify() {
-    return simplify();
 }
 
 inline bool Triangulation<4>::simplifyToLocalMinimum(bool perform) {

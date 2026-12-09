@@ -1745,18 +1745,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         bool simplify();
         /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * triangulation as intelligently as possible using fast and greedy
-         * heuristics.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if the triangulation was successfully
-         * simplified.  Otherwise this triangulation will not be changed.
-         */
-        [[deprecated]] bool intelligentSimplify();
-        /**
          * Uses all known simplification moves to reduce the triangulation
          * monotonically to some local minimum number of tetrahedra.
          *
@@ -5376,10 +5364,6 @@ inline bool Triangulation<3>::simplifyToLocalMinimum(bool perform) {
 
 inline bool Triangulation<3>::simplify() {
     return simplifyInternal<SimplifyContext::Best>();
-}
-
-inline bool Triangulation<3>::intelligentSimplify() {
-    return simplify();
 }
 
 template <typename Action, typename... Args>

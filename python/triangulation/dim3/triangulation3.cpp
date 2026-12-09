@@ -454,8 +454,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             pybind11::return_value_policy::reference_internal,
             "canJoinBoundaries"_a = true, rdoc::maximalForestInSkeleton)
         .def("simplify", &Triangulation<3>::simplify, rdoc::simplify)
-        .def("intelligentSimplify", &Triangulation<3>::simplify, // deprecated
-            rdoc::intelligentSimplify)
         .def("simplifyToLocalMinimum",
             &Triangulation<3>::simplifyToLocalMinimum,
             "perform"_a = true, rdoc::simplifyToLocalMinimum)

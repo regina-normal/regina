@@ -2926,18 +2926,6 @@ class Link :
          */
         bool simplify();
         /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * link diagram as intelligently as possible using fast and greedy
-         * heuristics.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if the link diagram was successfully
-         * simplified.
-         */
-        [[deprecated]] bool intelligentSimplify();
-        /**
          * Uses type I and II Reidemeister moves to reduce the link
          * monotonically to some local minimum number of crossings.
          *
@@ -8359,10 +8347,6 @@ inline StrandRef Link::translate(const StrandRef& other) const {
     return (other.crossing() ?
         crossings_[other.crossing()->index()]->strand(other.strand()) :
         StrandRef(nullptr, other.strand()));
-}
-
-inline bool Link::intelligentSimplify() {
-    return simplify();
 }
 
 template <typename Action, typename... Args>

@@ -612,8 +612,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
         .def("hasReducingPass", &Link::hasReducingPass, rdoc::hasReducingPass)
         .def("selfFrame", &Link::selfFrame, rdoc::selfFrame)
         .def("simplify", &Link::simplify, rdoc::simplify)
-        .def("intelligentSimplify", &Link::simplify, // deprecated
-            rdoc::intelligentSimplify)
         .def("simplifyToLocalMinimum", &Link::simplifyToLocalMinimum,
             "perform"_a = true, rdoc::simplifyToLocalMinimum)
         .def("simplifyExhaustive", &Link::simplifyExhaustive,
