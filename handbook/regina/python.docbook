@@ -435,7 +435,7 @@
    &snappea;'s), it is essentially read-only: any attempt to modify the
    triangulation using &regina;'s native routines (e.g.,
    <function>pachner()</function> or
-   <function>barycentricSubdivision()</function>) will cause the
+   <function>subdivide()</function>) will cause the
    &snappea; triangulation to delete itself and become a
    &ldquo;null triangulation&rdquo; instead.
   </para>

@@ -60,11 +60,6 @@ void addSurfaceFilterType(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("NS_FILTER_LEGACY_DEFAULT") = SurfaceFilterType::LegacyDefault;
-    m.attr("NS_FILTER_PROPERTIES") = SurfaceFilterType::Properties;
-    m.attr("NS_FILTER_COMBINATION") = SurfaceFilterType::Combination;
-
     RDOC_SCOPE_END
 }
 

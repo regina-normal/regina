@@ -866,8 +866,8 @@ TEST_F(Dim4Test, shellBoundary) {
     }
 }
 
-TEST_F(Dim4Test, barycentricSubdivision) {
-    testManualCases(TriangulationTest<4>::verifyBarycentricSubdivision,
+TEST_F(Dim4Test, subdivide) {
+    testManualCases(TriangulationTest<4>::verifySubdivide,
         false /* small triangulations only */);
 
     // The following triangulation remains invalid under barycentric

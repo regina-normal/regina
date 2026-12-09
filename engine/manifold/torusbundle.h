@@ -237,8 +237,8 @@ class TorusBundle : public Manifold<3> {
          * this judgement is made is purely aesthetic on the part of the
          * author, and is subject to change in future versions of Regina.
          *
-         * Note that this routine is not equivalent to the global
-         * simpler(const Matrix2&, const Matrix2&).  This routine is
+         * Note that this routine does not follow the global
+         * simplerThreeWay(const Matrix2&, const Matrix2&).  This routine is
          * tweaked specifically for use with torus bundle monodromies.
          *
          * \pre Both matrices consist entirely of non-negative elements.

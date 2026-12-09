@@ -11,54 +11,6 @@
 namespace regina::python::doc {
 
 
-// Docstring regina::python::doc::simpler
-inline constexpr const char simpler[] =
-R"doc(Deprecated routine that determines whether the first given matrix is
-more aesthetically pleasing than the second.
-
-.. deprecated::
-    This routine is implemented using simplerThreeWay(), and new code
-    should use that routine instead. See simplerThreeWay() for further
-    discussion.
-
-Parameter ``m1``:
-    the first matrix to examine.
-
-Parameter ``m2``:
-    the second matrix to examine.
-
-Returns:
-    ``True`` if *m1* is deemed to be more pleasing than *m2*, or
-    ``False`` if either the matrices are equal or *m2* is more
-    pleasing than *m1*.)doc";
-
-// Docstring regina::python::doc::simpler_2
-inline constexpr const char simpler_2[] =
-R"doc(Deprecated routine that determines whether the first given pair of
-matrices is more aesthetically pleasing than the second pair.
-
-.. deprecated::
-    This routine is implemented using simplerThreeWay(), and new code
-    should use that routine instead. See simplerThreeWay() for further
-    discussion.
-
-Parameter ``pair1first``:
-    the first matrix of the first pair to examine.
-
-Parameter ``pair1second``:
-    the second matrix of the first pair to examine.
-
-Parameter ``pair2first``:
-    the first matrix of the second pair to examine.
-
-Parameter ``pair2second``:
-    the second matrix of the second pair to examine.
-
-Returns:
-    ``True`` if the first pair is deemed to be more pleasing than the
-    second pair, or ``False`` if either the ordered pairs are equal or
-    the second pair is more pleasing than the first.)doc";
-
 // Docstring regina::python::doc::simplerThreeWay
 inline constexpr const char simplerThreeWay[] =
 R"doc(Compare two matrices to determine which is more aesthetically

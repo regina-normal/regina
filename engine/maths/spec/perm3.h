@@ -119,14 +119,6 @@ class Perm<3> {
         static constexpr Index nPerms = 6;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * two elements.
-         *
-         * \deprecated Just use Perm<2>::nPerms instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 2;
-
-        /**
          * Indicates the native unsigned integer type used to store the
          * internal permutation code.
          */
@@ -244,41 +236,6 @@ class Perm<3> {
          * available for small \a n.
          */
         static constexpr PermSn<3, PermOrder::Lex> orderedS3 {};
-
-        /**
-         * Deprecated array-like object that lists all possible permutations of
-         * two elements.  In each permutation, 2 maps to 2.
-         *
-         * To access the permutation at index \a i, you simply use the
-         * square bracket operator: `S2[i]`.  The index \a i must be
-         * between 0 and 1 inclusive.  Unlike \a Sn, you cannot iterate over
-         * \a S2 in C++ (though you can still do this in Python).
-         *
-         * This array uses the same sign-based ordering as `Perm<2>::S2`:
-         * it begins with the identity and alternates between even and odd
-         * permutations.
-         *
-         * In Regina 6.0.1 and earlier, this was a hard-coded C-style array;
-         * since Regina 7.0 it has changed type, but accessing elements as
-         * described above remains extremely fast.  This is now a lightweight
-         * object, and is defined in the headers only; in particular, you
-         * cannot make a reference to it (but you can always make a copy).
-         *
-         * \deprecated Instead of `Perm<3>::S2[i]`, you can use
-         * `Perm<3>::extend(Perm<2>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<3, 2> S2 {};
-
-        /**
-         * Deprecated alias for \a S2, which gives fast array-like access to
-         * all possible permutations of two elements in a sign-based order.
-         *
-         * See the S2 documentation for further information.
-         *
-         * \deprecated Instead of `Perm<3>::Sn_1[i]`, you can use
-         * `Perm<3>::extend(Perm<2>::Sn[i])`.
-         */
-        [[deprecated]] static constexpr detail::PermSubSn<3, 2> Sn_1 {};
 
         /**
          * The internal code for the permutation (0,1,2).
@@ -487,30 +444,6 @@ class Perm<3> {
          * \return the composition of both permutations.
          */
         Perm<3> cachedComp(const Perm<3>& q) const;
-
-        /**
-         * Deprecated alias for using the composition operator twice, provided
-         * to assist with writing generic code.
-         *
-         * The permutation that is returned is the same as you would
-         * obtain by calling `(*this) * q * r`.
-         *
-         * \deprecated The three-way cachedComp() was originally written to
-         * support conjugation.  If you are indeed conjugating, then call
-         * cachedConjugate() instead; otherwise just call the two-way
-         * cachedComp() twice.
-         *
-         * \pre You _must_ have called precompute() at least once in the
-         * lifetime of this program before calling cachedComp().  For Perm<3>,
-         * precompute() does nothing; however, for other Perm<n> classes
-         * a failure to do this will almost certainly crash your program.
-         *
-         * \param q the first permutation to compose this with.
-         * \param r the second permutation to compose this with.
-         * \return the composition of both permutations.
-         */
-        [[deprecated]] Perm<3> cachedComp(const Perm<3>& q, const Perm<3>& r)
-            const;
 
         /**
          * Computes the conjugate of this permutation by \a q.
@@ -1258,10 +1191,6 @@ inline constexpr Perm<3> Perm<3>::operator * (const Perm<3>& q) const {
 
 inline Perm<3> Perm<3>::cachedComp(const Perm<3>& q) const {
     return Perm<3>(productTable[code_][q.code_]);
-}
-
-inline Perm<3> Perm<3>::cachedComp(const Perm<3>& q, const Perm<3>& r) const {
-    return Perm<3>(productTable[code_][productTable[q.code_][r.code_]]);
 }
 
 inline constexpr Perm<3> Perm<3>::conjugate(const Perm<3>& q) const {

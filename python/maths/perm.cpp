@@ -71,9 +71,6 @@ void addPerm(pybind11::module_& m, const char* name) {
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("cachedComp", overload_cast<const Perm<n>&>(
             &Perm<n>::cachedComp, pybind11::const_), rdoc::cachedComp)
-        .def("cachedComp", [](Perm<n> p, Perm<n> q, Perm<n> r) { // deprecated
-            return p.cachedComp(q).cachedComp(r);
-        }, rdoc::cachedComp_2)
         .def("inverse", &Perm<n>::inverse, rdoc::inverse)
         .def("cachedInverse", &Perm<n>::cachedInverse, rdoc::cachedInverse)
         .def("conjugate", &Perm<n>::conjugate, rdoc::conjugate)
@@ -107,7 +104,6 @@ void addPerm(pybind11::module_& m, const char* name) {
         .def_readonly_static("imageBits", &Perm<n>::imageBits)
         .def_readonly_static("imageMask", &Perm<n>::imageMask)
         .def_readonly_static("nPerms", &Perm<n>::nPerms)
-        .def_readonly_static("nPerms_1", &Perm<n-1>::nPerms) // deprecated
         .def_readonly_static("Sn", &Perm<n>::Sn)
         .def_readonly_static("orderedSn", &Perm<n>::orderedSn)
     ;
@@ -172,10 +168,6 @@ void addPerm(pybind11::module_& m) {
         .finalize()
 #endif
         ;
-
-    // Deprecated constants:
-    m.attr("PERM_CODE_IMAGES") = PermCodeType::Images;
-    m.attr("PERM_CODE_INDEX") = PermCodeType::Index;
 
     RDOC_SCOPE_SWITCH(PermOrder)
 

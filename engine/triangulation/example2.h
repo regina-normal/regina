@@ -69,10 +69,10 @@ class Example<2> : public detail::ExampleBase<2> {
         /**
          * Returns a minimal triangulation of the given orientable surface.
          *
-         * \param genus the genus of the surface; this must be greater
-         * than or equal to zero.
-         * \param punctures the number of punctures in the surface;
-         * this must be greater than or equal to zero.
+         * The resulting triangulation will be oriented.
+         *
+         * \param genus the genus of the surface.
+         * \param punctures the number of punctures in the surface.
          * \return the requested orientable surface.
          *
          * \author Alex He, B.B.
@@ -83,11 +83,9 @@ class Example<2> : public detail::ExampleBase<2> {
         /**
          * Returns a minimal triangulation of the given non-orientable surface.
          *
-         * \param genus the non-orientable genus of the surface, i.e.,
-         * the number of crosscaps that it contains; this must be greater
-         * than or equal to one.
-         * \param punctures the number of punctures in the surface;
-         * this must be greater than or equal to zero.
+         * \param genus the non-orientable genus of the surface, i.e., the
+         * number of crosscaps that it contains; this must be at least one.
+         * \param punctures the number of punctures in the surface.
          * \return the requested non-orientable surface.
          *
          * \author Alex He, B.B.
@@ -165,15 +163,16 @@ class Example<2> : public detail::ExampleBase<2> {
         /**
          * Returns an oriented triangulation of an `n`-sided polygon.
          *
-         * For `n <= 2`, this routine returns a triangulation built from `n`
+         * For `n ≤ 2`, this routine returns a triangulation built from `n`
          * triangles.
          *
-         * For `n >= 3`, this routine returns a triangulation built from
+         * For `n ≥ 3`, this routine returns a triangulation built from
          * `n - 2` triangles by gluing edge `(01)` of triangle `i` to edge
-         * `(02)` of triangle `i - 1`, for each `i` from 1 to `n - 3`
-         * (inclusive).
+         * `(02)` of triangle `i - 1`, for each `i = 1, ..., n - 3`.
          *
          * \param n the number of boundary edges of the constructed polygon.
+         * It is safe to pass `n = 0`, in which case this routine will return
+         * an empty triangulation.
          *
          * \return the polygon.
          *
@@ -182,13 +181,12 @@ class Example<2> : public detail::ExampleBase<2> {
         static Triangulation<2> polygon(size_t n);
 
     private:
-
         /**
          * Adds punctures to the given once-punctured surface until it has
          * the given number of punctures.
          *
          * This routine modifies \a surf directly. Adding the punctures
-         * increases the size of \a surf by `3*punctures - 3`.
+         * increases the size of \a surf by `3 * punctures - 3`.
          *
          * \pre \a surf has exactly one boundary edge, and this boundary edge
          * is given by edge (01) of triangle 0.
@@ -200,8 +198,7 @@ class Example<2> : public detail::ExampleBase<2> {
          *
          * \author Alex He
          */
-        static void addPunctures(
-                Triangulation<2>& surf, size_t punctures);
+        static void addPunctures(Triangulation<2>& surf, size_t punctures);
 };
 
 inline Triangulation<2> Example<2>::sphereTetrahedron() {

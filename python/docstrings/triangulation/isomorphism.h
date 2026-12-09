@@ -272,64 +272,6 @@ Precondition:
 Returns:
     the composition of both isomorphisms.)doc";
 
-// Docstring regina::python::doc::Isomorphism::apply
-static constexpr const char apply[] =
-R"doc(Deprecated routine that applies this isomorphism to the given
-triangulation, and returns the result as a new triangulation.
-
-If the given triangulation has any locks on top-dimensional simplices
-and/or their facets, then the triangulation that is returned will have
-matching locks that have been carried through the isomorphism
-correctly (i.e., the locks will be copied over to the appropriate
-destination simplices and/or facets).
-
-.. deprecated::
-    If this isomorphism is *iso*, then this routine is equivalent to
-    calling ``iso(tri)``. See the bracket operator for further
-    details.
-
-Precondition:
-    The simplex images are precisely 0,1,...,size()-1 in some order
-    (i.e., this isomorphism does not represent a mapping from a
-    smaller triangulation into a larger triangulation).
-
-Exception ``InvalidArgument``:
-    The number of top-dimensional simplices in the given triangulation
-    is not equal to size() for this isomorphism.
-
-Parameter ``tri``:
-    the triangulation to which this isomorphism should be applied.
-
-Returns:
-    the new isomorphic triangulation.)doc";
-
-// Docstring regina::python::doc::Isomorphism::applyInPlace
-static constexpr const char applyInPlace[] =
-R"doc(Deprecated routine that applies this isomorphism to the given
-triangulation, modifying the given triangulation directly.
-
-If the given triangulation has any locks on top-dimensional simplices
-and/or their facets, then these locks will be carried through the
-isomorphism correctly (i.e., the locks will be moved to the
-appropriate destination simplices and/or facets).
-
-.. deprecated::
-    If this isomorphism is *iso*, then this routine is equivalent to
-    calling ``tri = iso(tri)``. See the bracket operator for further
-    details.
-
-Precondition:
-    The simplex images are precisely 0,1,...,size()-1 in some order
-    (i.e., this isomorphism does not represent a mapping from a
-    smaller triangulation into a larger triangulation).
-
-Exception ``InvalidArgument``:
-    The number of top-dimensional simplices in the given triangulation
-    is not equal to size() for this isomorphism.
-
-Parameter ``tri``:
-    the triangulation to which this isomorphism should be applied.)doc";
-
 // Docstring regina::python::doc::Isomorphism::edgePerm
 static constexpr const char edgePerm[] =
 R"doc(An alias for facetPerm() in dimension 2.

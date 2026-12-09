@@ -106,11 +106,6 @@ void addPermGroup(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("PERM_GROUP_TRIVIAL") = regina::NamedPermGroup::Trivial;
-    m.attr("PERM_GROUP_SYMMETRIC") = regina::NamedPermGroup::Symmetric;
-    m.attr("PERM_GROUP_ALTERNATING") = regina::NamedPermGroup::Alternating;
-
     RDOC_SCOPE_END
 
     addPermGroup<2>(m, "PermGroup2");

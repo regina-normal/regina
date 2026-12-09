@@ -62,10 +62,10 @@ class Dim2Test : public TriangulationTest<2> {
             "Non-or, g=2 + 3 punctures" };
 
         // Polygons.
-        TestCase poly1 { Example<2>::polygon(1), "Polygon, 1 side" };
-        TestCase poly2 { Example<2>::polygon(2), "Polygon, 2 sides" };
-        TestCase poly3 { Example<2>::polygon(3), "Polygon, 3 sides" };
-        TestCase poly4 { Example<2>::polygon(4), "Polygon, 4 sides" };
+        TestCase poly1 { Example<2>::polygon(1), "1-gon" };
+        TestCase poly2 { Example<2>::polygon(2), "2-gon" };
+        TestCase poly3 { Example<2>::polygon(3), "3-gon" };
+        TestCase poly4 { Example<2>::polygon(4), "4-gon" };
 
         // Disconnected triangulations (we build these in the constructor):
         TestCase disjoint2 { {}, "Torus U Mobius" };
@@ -335,8 +335,8 @@ TEST_F(Dim2Test, shellBoundary) {
     testManualCases(TriangulationTest<2>::verifyShellBoundary);
     runCensusAllBounded(TriangulationTest<2>::verifyShellBoundary);
 }
-TEST_F(Dim2Test, barycentricSubdivision) {
-    testManualCases(TriangulationTest<2>::verifyBarycentricSubdivision);
+TEST_F(Dim2Test, subdivide) {
+    testManualCases(TriangulationTest<2>::verifySubdivide);
 }
 TEST_F(Dim2Test, tightEncoding) {
     testManualCases(TriangulationTest<2>::verifyTightEncoding);
@@ -370,8 +370,7 @@ TEST_F(Dim2Test, fundGroup) {
     EXPECT_EQ(s2Oct.tri.group().recogniseGroup(), "0");
     EXPECT_EQ(torus2.tri.group().recogniseGroup(), "");
     EXPECT_EQ(rp2.tri.group().recogniseGroup(), "Z_2");
-    EXPECT_EQ(kb.tri.group().recogniseGroup(),
-            "Z~Z w/monodromy a ↦ a^-1");
+    EXPECT_EQ(kb.tri.group().recogniseGroup(), "Z~Z w/monodromy a ↦ a^-1");
 
     // We cannot call group() on disjoint triangulations.
 
@@ -400,18 +399,65 @@ TEST_F(Dim2Test, dualToPrimal) {
 TEST_F(Dim2Test, copyMove) {
     testManualCases(TriangulationTest<2>::verifyCopyMove);
 }
-TEST_F(Dim2Test, minimalSize) {
-    // Check that promises of minimality are fulfilled.
-    EXPECT_EQ(Example<2>::orientable(0, 0).size(), 2);
-    EXPECT_EQ(Example<2>::orientable(0, 1).size(), 1);
-    EXPECT_EQ(torus2.tri.size(), 6);
-    EXPECT_EQ(rp2.tri.size(), 2);
-    EXPECT_EQ(kb.tri.size(), 2);
-    EXPECT_EQ(pants.tri.size(), 5);
-    EXPECT_EQ(orPunc1.tri.size(), 7);
-    EXPECT_EQ(orPunc3.tri.size(), 13);
-    EXPECT_EQ(norPunc1.tri.size(), 3);
-    EXPECT_EQ(norPunc3.tri.size(), 9);
+
+TEST_F(Dim2Test, orientable) {
+    // Make genus and punctures signed here, because we will combine them to
+    // compute Euler characteristic.
+    for (int genus = 0; genus <= 5; ++genus) {
+        SCOPED_TRACE_NUMERIC(genus);
+        for (int punctures = 0; punctures <= 5; ++punctures) {
+            SCOPED_TRACE_NUMERIC(punctures);
+            auto t = Example<2>::orientable(genus, punctures);
+
+            EXPECT_TRUE(t.isConnected());
+            EXPECT_TRUE(t.isOrientable());
+            EXPECT_TRUE(t.isOriented());
+            EXPECT_EQ(t.eulerChar(), 2 - 2 * genus - punctures);
+            EXPECT_EQ(t.countBoundaryComponents(), punctures);
+
+            // To test minimality, we count vertices (which, except for a few
+            // special cases, should be the smallest number topologically
+            // possible).
+            if (punctures == 0) {
+                // Expect one internal vertex, except for S^2.
+                EXPECT_EQ(t.countVertices(), genus == 0 ? 3 : 1);
+            } else {
+                // Expect one vertex per boundary component, except for D^2.
+                if (genus == 0 && punctures == 1)
+                    EXPECT_EQ(t.size(), 1);
+                else
+                    EXPECT_EQ(t.countVertices(), punctures);
+            }
+        }
+    }
+}
+
+TEST_F(Dim2Test, nonOrientable) {
+    // Make genus and punctures signed here, because we will combine them to
+    // compute Euler characteristic.
+    for (size_t genus = 1; genus <= 5; ++genus) {
+        SCOPED_TRACE_NUMERIC(genus);
+        for (size_t punctures = 0; punctures <= 5; ++punctures) {
+            SCOPED_TRACE_NUMERIC(punctures);
+            auto t = Example<2>::nonOrientable(genus, punctures);
+
+            EXPECT_TRUE(t.isConnected());
+            EXPECT_FALSE(t.isOrientable());
+            EXPECT_EQ(t.eulerChar(), 2 - genus - punctures);
+            EXPECT_EQ(t.countBoundaryComponents(), punctures);
+
+            // Again, to test minimality we count vertices (which, except for
+            // a few special cases, should be the smallest number topologically
+            // possible).
+            if (punctures == 0) {
+                // Expect one internal vertex, except for RP^2.
+                EXPECT_EQ(t.countVertices(), genus == 1 ? 2 : 1);
+            } else {
+                // Expect one vertex per boundary component.
+                EXPECT_EQ(t.countVertices(), punctures);
+            }
+        }
+    }
 }
 
 static void verifyPolygon(
@@ -444,6 +490,7 @@ static void verifyPolygon(
     }
 }
 TEST_F(Dim2Test, polygon) {
+    EXPECT_TRUE(Example<2>::polygon(0).isEmpty());
     verifyPolygon( poly1, 1 );
     verifyPolygon( poly2, 2 );
     verifyPolygon( poly3, 3 );

@@ -11,26 +11,6 @@
 namespace regina::python::doc {
 
 
-// Docstring regina::python::doc::gcd
-inline constexpr const char gcd[] =
-R"doc(Deprecated routine that calculates the greatest common divisor of two
-signed integers. This routine is not recursive.
-
-Although the arguments may be negative, the result is guaranteed to be
-non-negative. As a special case, gcd(0,0) is considered to be zero.
-
-.. deprecated::
-    Simply use std::gcd(), which was introduced with C++17.
-
-Parameter ``a``:
-    one of the two integers to work with.
-
-Parameter ``b``:
-    the other integer with which to work.
-
-Returns:
-    the greatest common divisor of *a* and *b*.)doc";
-
 // Docstring regina::python::doc::gcdWithCoeffs
 inline constexpr const char gcdWithCoeffs[] =
 R"doc(Calculates the greatest common divisor of two given integers and finds
@@ -67,30 +47,6 @@ Parameter ``b``:
 Returns:
     a tuple containing: the greatest common divisor of *a* and *b*;
     the final coefficient of *a*; and the final coefficient of *b*.)doc";
-
-// Docstring regina::python::doc::lcm
-inline constexpr const char lcm[] =
-R"doc(Deprecated routine that calculates the lowest common multiple of two
-signed integers. Although the arguments may be negative, the result is
-guaranteed to be non-negative.
-
-If either of the arguments is zero, the return value will also be
-zero.
-
-Regarding possible overflow: This routine does not create any
-temporary integers that are larger in magnitude than the final LCM.
-
-.. deprecated::
-    Simply use std::lcm(), which was introduced with C++17.
-
-Parameter ``a``:
-    one of the two integers to work with.
-
-Parameter ``b``:
-    the other integer with which to work.
-
-Returns:
-    the lowest common multiple of *a* and *b*.)doc";
 
 // Docstring regina::python::doc::modularInverse
 inline constexpr const char modularInverse[] =

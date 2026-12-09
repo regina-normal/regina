@@ -1175,18 +1175,6 @@ Parameter ``size``:
 Returns:
     an identity matrix of the given size.)doc";
 
-// Docstring regina::python::doc::Matrix::initialise
-static constexpr const char initialise[] =
-R"doc(Deprecated function that sets every entry in this matrix to the given
-value.
-
-.. deprecated::
-    This routine has been renamed to fill(), to make it clear that it
-    has nothing to do with initialised versus uninitialised matrices.
-
-Parameter ``value``:
-    the value to assign to each entry.)doc";
-
 // Docstring regina::python::doc::Matrix::inverse
 static constexpr const char inverse[] =
 R"doc(Computes the inverse of this matrix, if this exists as an integer

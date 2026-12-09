@@ -37,7 +37,6 @@ if (${REGINA_INSTALL_DEV})
     flags.h
     i18nutils.h
     intutils.h
-    listview.h
     markedvector.h
     memstream.h
     osutils.h

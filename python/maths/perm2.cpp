@@ -41,10 +41,6 @@ using namespace pybind11::literals;
 using pybind11::overload_cast;
 using regina::Perm;
 
-namespace {
-    static const int nPerms_1 = 1; // supporting deprecated constant below
-}
-
 void addPerm2(pybind11::module_& m) {
     RDOC_SCOPE_BEGIN(Perm2)
 
@@ -63,9 +59,6 @@ void addPerm2(pybind11::module_& m) {
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("cachedComp", overload_cast<const Perm<2>&>(
             &Perm<2>::cachedComp, pybind11::const_), rdoc::cachedComp)
-        .def("cachedComp", [](Perm<2> p, Perm<2> q, Perm<2> r) { // deprecated
-            return p.cachedComp(q).cachedComp(r);
-        }, rdoc::cachedComp_2)
         .def("inverse", &Perm<2>::inverse, rdoc::inverse)
         .def("cachedInverse", &Perm<2>::cachedInverse, rdoc::cachedInverse)
         .def("conjugate", &Perm<2>::conjugate, rdoc::conjugate)
@@ -98,28 +91,11 @@ void addPerm2(pybind11::module_& m) {
         .def_readonly_static("degree", &Perm<2>::degree)
         .def_readonly_static("codeType", &Perm<2>::codeType)
         .def_readonly_static("nPerms", &Perm<2>::nPerms)
-        .def_readonly_static("nPerms_1", &nPerms_1) // deprecated
         .def_readonly_static("S2", &Perm<2>::S2)
         .def_readonly_static("Sn", &Perm<2>::Sn)
         .def_readonly_static("orderedS2", &Perm<2>::orderedS2)
         .def_readonly_static("orderedSn", &Perm<2>::orderedSn)
     ;
-    #if defined(__GNUC__)
-    // The following members are deprecated, but we still need to bind
-    // them.  Silence the inevitable deprecation warnings that will occur.
-    #pragma GCC diagnostic push
-    #if defined(__clang__)
-    #pragma GCC diagnostic ignored "-Wdeprecated"
-    #else
-    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    #endif
-    #endif
-    c.def_readonly_static("S1", &Perm<2>::S1) // deprecated
-        .def_readonly_static("Sn_1", &Perm<2>::S1) // deprecated
-    ;
-    #if defined(__GNUC__)
-    #pragma GCC diagnostic pop
-    #endif
     regina::for_constexpr<3, 17>([&c](auto i) {
         c.def_static("contract", &Perm<2>::template contract<i>,
             rdoc::contract);

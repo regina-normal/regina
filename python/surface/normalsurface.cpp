@@ -93,10 +93,6 @@ void addNormalSurface(pybind11::module_& m, pybind11::module_& internal) {
             return new NormalSurface(t, enc, std::move(v));
         }), rdoc::__init_4)
         .def("swap", &NormalSurface::swap, rdoc::swap)
-        .def("doubleSurface", [](const NormalSurface& s) {
-            // This is deprecated, so we reimplement it ourselves.
-            return s * 2;
-        }, rdoc::doubleSurface)
         .def("triangles", &NormalSurface::triangles, rdoc::triangles)
         .def("quads", &NormalSurface::quads, rdoc::quads)
         .def("octs", &NormalSurface::octs, rdoc::octs)
