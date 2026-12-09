@@ -487,16 +487,6 @@ PermSn8_Lex : class -> EqualityType.ByValue
 PermSn8_Sign : class -> EqualityType.ByValue
 PermSn9_Lex : class -> EqualityType.ByValue
 PermSn9_Sign : class -> EqualityType.ByValue
-PermSubSn2_1_Sign : class -> EqualityType.ByValue
-PermSubSn3_2_Sign : class -> EqualityType.ByValue
-PermSubSn4_2_Sign : class -> EqualityType.ByValue
-PermSubSn4_3_Lex : class -> EqualityType.ByValue
-PermSubSn4_3_Sign : class -> EqualityType.ByValue
-PermSubSn5_2_Sign : class -> EqualityType.ByValue
-PermSubSn5_3_Lex : class -> EqualityType.ByValue
-PermSubSn5_3_Sign : class -> EqualityType.ByValue
-PermSubSn5_4_Lex : class -> EqualityType.ByValue
-PermSubSn5_4_Sign : class -> EqualityType.ByValue
 PillowTwoSphere : class -> EqualityType.ByValue
 PlugTriSolidTorus : class -> EqualityType.ByValue
 PluggedTorusBundle : class -> EqualityType.ByValue
