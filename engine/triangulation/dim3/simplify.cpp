@@ -201,9 +201,7 @@ Triangulation<3>::SimplifyContext::Best> {
     //      coefficient.
     static constexpr bool random44AlwaysModify = false;
     static constexpr bool scaleCoeff44 = false;
-    static constexpr size_t constantCoeff44 = 5; // Used if (! scaleCoeff44)
-    static constexpr size_t minimumCoeff44 = 5; // Used if (scaleCoeff44)
-    static constexpr size_t scale44Divisor = 20; // Used if (scaleCoeff44)
+    static constexpr size_t constantCoeff44 = 5; // Used only if (!scaleCoeff44)
     // Use all available techniques to simplify the triangulation as much as
     // possible.
     static constexpr bool allowMinimiseVertices = true;
@@ -229,9 +227,8 @@ Triangulation<3>::SimplifyContext::UpDownDescent> {
     //      tries to find a balance between effectiveness and running time.
     static constexpr bool random44AlwaysModify = true;
     static constexpr bool scaleCoeff44 = true;
-    static constexpr size_t constantCoeff44 = 5; // Used if (! scaleCoeff44)
-    static constexpr size_t minimumCoeff44 = 5; // Used if (scaleCoeff44)
-    static constexpr size_t scale44Divisor = 20; // Used if (scaleCoeff44)
+    static constexpr size_t minimumCoeff44 = 5; // Used only if (scaleCoeff44)
+    static constexpr size_t scale44Divisor = 20; // Used only if (scaleCoeff44)
     // At present, "down" sequences of simplifyUpDown() only use 2-0 edge
     // moves, 2-1 edge moves, 2-0 vertex moves, and 4-4 moves.
     static constexpr bool allowMinimiseVertices = false;
@@ -266,10 +263,11 @@ bool Triangulation<3>::simplifyInternal() {
                 try {
                     tmp.minimiseVertices();
                 } catch (const LockViolation&) {
-                    // Calling minimiseVertices() could cause a lock violation if
-                    // there are locked boundary triangles.  In this case it could
-                    // still have performed some moves, and it guarantees that the
-                    // resulting triangulation is sensible.  Keep whatever we got.
+                    // Calling minimiseVertices() could cause a lock violation
+                    // if there are locked boundary triangles.  In this case it
+                    // could still have performed some moves, and it guarantees
+                    // that the resulting triangulation is sensible.
+                    // Keep whatever we got.
                 }
                 tmp.simplifyToLocalMinimumInternal<context>(true);
                 if (tmp.size() <= size()) {
@@ -367,80 +365,79 @@ bool Triangulation<3>::simplifyInternal() {
 
             // At this point we have decided that 4-4 moves will help us
             // no more.
-            if constexpr (! SimplifyPolicy<context>::allowOpenAndCloseBook) {
-                break;
-            }
 
             // --- Open book and close book moves ---
 
-            if (hasBoundaryTriangles()) {
-                // Clone again, always -- we don't want to create gratuitous
-                // boundary triangles if they won't be of any help.
-                //
-                // Again, don't clone properties, but do clone locks.
-                use = new Triangulation<3>(*this, false, true);
+            if constexpr (SimplifyPolicy<context>::allowOpenAndCloseBook) {
+                if (hasBoundaryTriangles()) {
+                    // Clone again, always -- we don't want to create gratuitous
+                    // boundary triangles if they won't be of any help.
+                    //
+                    // Again, don't clone properties, but do clone locks.
+                    use = new Triangulation<3>(*this, false, true);
 
-                // Perform every book opening move we can find.
-                bool opened = false;
-                bool openedNow = true;
-                while (openedNow) {
-                    openedNow = false;
+                    // Perform every book opening move we can find.
+                    bool opened = false;
+                    bool openedNow = true;
+                    while (openedNow) {
+                        openedNow = false;
 
-                    for (Triangle<3>* t : use->triangles())
-                        if (use->openBook(t)) {
-                            opened = openedNow = true;
+                        for (Triangle<3>* t : use->triangles())
+                            if (use->openBook(t)) {
+                                opened = openedNow = true;
+                                break;
+                            }
+                    }
+
+                    // If we're lucky, we now have an edge that we can collapse.
+                    if (opened) {
+                        if (use->simplifyToLocalMinimumInternal<context>(true)) {
+                            // Yay!
+                            swap(*use);
+                            changed = true;
+                        } else {
+                            // No good.
+                            // Ditch use and don't open anything.
+                            opened = false;
+                        }
+                    }
+
+                    delete use;
+
+                    // If we did any book opening stuff, start all over again.
+                    if (opened)
+                        continue;
+
+                    // If we've made it this far then there seems to be
+                    // nothing left to do.
+                    //
+                    // Perform book *closing* moves to simplify the boundary
+                    // of the triangulation, even if this does not actually
+                    // reduce the number of tetrahedra.
+                    //
+                    // Since we always want to simplify the boundary, make
+                    // the changes directly to this triangulation.
+                    bool closed = false;
+
+                    for (Edge<3>* edge : edges())
+                        if (closeBook(edge)) {
+                            closed = true;
+                            changed = true;
+
+                            // We don't actually care whether we reduce the
+                            // number of tetrahedra or not. Ignore the return
+                            // value from simplifyToLocalMinimumInternal().
+                            simplifyToLocalMinimumInternal<context>(true);
+
                             break;
                         }
+
+                    // If we *did* manage to close a book, there might be
+                    // further internal simplifications that we can now do.
+                    // Back to the top.
+                    if (closed)
+                        continue;
                 }
-
-                // If we're lucky, we now have an edge that we can collapse.
-                if (opened) {
-                    if (use->simplifyToLocalMinimumInternal<context>(true)) {
-                        // Yay!
-                        swap(*use);
-                        changed = true;
-                    } else {
-                        // No good.
-                        // Ditch use and don't open anything.
-                        opened = false;
-                    }
-                }
-
-                delete use;
-
-                // If we did any book opening stuff, start all over again.
-                if (opened)
-                    continue;
-
-                // If we've made it this far then there seems to be
-                // nothing left to do.
-                //
-                // Perform book *closing* moves to simplify the boundary
-                // of the triangulation, even if this does not actually
-                // reduce the number of tetrahedra.
-                //
-                // Since we always want to simplify the boundary, make
-                // the changes directly to this triangulation.
-                bool closed = false;
-
-                for (Edge<3>* edge : edges())
-                    if (closeBook(edge)) {
-                        closed = true;
-                        changed = true;
-
-                        // We don't actually care whether we reduce the number
-                        // of tetrahedra or not. Ignore the return value from
-                        // simplifyToLocalMinimumInternal().
-                        simplifyToLocalMinimumInternal<context>(true);
-
-                        break;
-                    }
-
-                // If we *did* manage to close a book, there might be
-                // further internal simplifications that we can now do.
-                // Back to the top.
-                if (closed)
-                    continue;
             }
 
             // Nothing more we can do here.
@@ -473,8 +470,8 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
                              edge->vertex(1)->isInternal())) {
                         // There must be a pinch-edge move here.
                         // Note: this *increases* the number of tetrahedra.
-                        // We return true anyway, since this matches the behaviour
-                        // when perform == true.
+                        // We return true anyway, since this matches the
+                        // behaviour when perform == true.
                         return true;
                     }
 #else
@@ -556,21 +553,14 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
                         }
 #endif
                     }
-                    //TODO perform should always be true at this point.
-                    if (changedNow) {
-                        if (perform)
-                            continue;
-                        else
-                            return true;
-                    }
+                    if (changedNow)
+                        continue;
                 }
             }
 
             // Look for internal simplifications.
             for (Edge<3>* edge : edges()) {
                 if constexpr (SimplifyPolicy<context>::allow32) {
-                    // Intermediate "down" sequences in simplifyUpDown() should
-                    // not use 3-2 moves.
                     if (pachner(edge)) {
                         changedNow = changed = true;
                         break;
@@ -593,26 +583,16 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
                     }
                 }
             }
-            if (changedNow) {
-                //TODO perform should always be true at this point.
-                if (perform)
-                    continue;
-                else
-                    return true;
-            }
+            if (changedNow)
+                continue;
             if constexpr (SimplifyPolicy<context>::allowVertex20) {
                 for (Vertex<3>* vertex : vertices())
                     if (move20(vertex)) {
                         changedNow = changed = true;
                         break;
                     }
-                if (changedNow) {
-                    //TODO perform should always be true at this point.
-                    if (perform)
-                        continue;
-                    else
-                        return true;
-                }
+                if (changedNow)
+                    continue;
             }
 
             // Look for boundary simplifications.
@@ -629,13 +609,8 @@ bool Triangulation<3>::simplifyToLocalMinimumInternal(bool perform) {
                         if (changedNow)
                             break;
                     }
-                    if (changedNow) {
-                        //TODO perform should always be true at this point.
-                        if (perform)
-                            continue;
-                        else
-                            return true;
-                    }
+                    if (changedNow)
+                        continue;
                 }
             }
         }
@@ -653,12 +628,15 @@ template bool Triangulation<3>::simplifyToLocalMinimumInternal<
 bool Triangulation<3>::simplifyUpDown( ssize_t max23, bool alwaysModify,
         ProgressTrackerObjective* tracker ) {
     //TODO Review use of tracker.
-    if ( (not alwaysModify) and size() <= 1 ) {
+    if ( (not alwaysModify) and size() == countComponents() ) {
         if (tracker) {
             tracker->setFinished();
         }
         return false;
     }
+
+    if (tracker)
+        tracker->setObjective(size());
 
     // We want our default max23 to be big enough that this routine is often
     // effective at simplifying triangulations that are otherwise difficult
@@ -723,11 +701,9 @@ bool Triangulation<3>::simplifyUpDown( ssize_t max23, bool alwaysModify,
     }
 
     // Finish up by trying really hard to simplify.
-    bool simplified = working.simplify(); // Did working.simplify() succeed?
-    while (simplified) {
-        simplified = working.simplify();
-    }
-    simplified = ( working.size() < origSize ); // Did we reduce size overall?
+    while (working.simplify())
+        ;
+    bool simplified = working.size() < origSize; // Did we reduce size overall?
     if ( simplified or alwaysModify ) {
         swap(working);
     }

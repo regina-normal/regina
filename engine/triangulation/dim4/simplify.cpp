@@ -236,8 +236,10 @@ bool Triangulation<4>::simplifyGreedyInternal(
 
     // ---------- Reduce to local minimum ----------
 
-    if (tracker)
+    if (tracker) {
         tracker->newStage("Reducing to local minimum");
+        tracker->setObjective(size());
+    }
     if (simplifyToLocalMinimumInternal<context>(true, tracker)) {
         if (tracker)
             if (! tracker->setObjective(size()))

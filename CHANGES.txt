@@ -792,6 +792,7 @@ Version 8.0  [ 21 December, 2026 ]
               Boost since December 2021, and so this code is essentially
               untested nowadays.
         Class Triangulation<3>:
+            - New routine simplifyUpDown(), thanks to Alex He.
             - New routines knowsHomologyRel() and knowsHomologyH2Z2().
             - Routine layerOn() now preserves orientation (thanks to Alex He).
             - Routine insertLayeredSolidTorus() now takes arguments of any

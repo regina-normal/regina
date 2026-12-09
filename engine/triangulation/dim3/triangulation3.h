@@ -217,8 +217,16 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         };
 
         /**
-         * Used to set the policy for which moves/techniques to use in each
-         * simplification context.
+         * An internal class containing many compile-time constants that
+         * together set detailed policies for which moves/techniques to use
+         * in each simplification context.
+         *
+         * There is no generic implementatation; instead this class is
+         * specialised for each value of SimplifyContext.  The names and
+         * meanings of the compile-time constants can be found in these
+         * specialisations, and are subject to change in future versions of
+         * Regina.  The specialisations are provided in the same C++ source
+         * file as the simplification code (not here in this header).
          */
         template<SimplifyContext>
         struct SimplifyPolicy;
@@ -1707,9 +1715,10 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * minimiseVertices() in combination with random 4-4 moves,
          * book opening moves and book closing moves.
          *
-         * Although simplify() works very well most of the time,
-         * it can occasionally get stuck; in such cases you may wish to try
-         * the more powerful but (much) slower simplifyExhaustive() instead.
+         * Although simplify() works very well most of the time, it can
+         * occasionally get stuck; in such cases you may instead wish to try the
+         * well-climbing routine simplifyUpDown(), or the the more powerful
+         * but (much) slower simplifyExhaustive().
          *
          * If this triangulation is currently oriented, then this operation
          * will preserve the orientation.
@@ -1730,8 +1739,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * \note For long-term users of Regina: this is the routine that was
          * for a long time called intelligentSimplify().  It was renamed to
          * simplify() in Regina 7.4.
-         *
-         * \todo \opt Include random 2-3 moves to get out of wells.
          *
          * \return \c true if and only if the triangulation was successfully
          * simplified.  Otherwise this triangulation will not be changed.
@@ -1756,8 +1763,9 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * End users will probably not want to call this routine.
          * You should call simplify() if you want a fast (and
          * usually effective) means of simplifying a triangulation, or
-         * you should call simplifyExhaustive() if you are still stuck
-         * and you want to try a slower but more powerful method instead.
+         * you should call simplifyUpDown() or simplifyExhaustive() if you are
+         * still stuck and you want to try a slower but more powerful method
+         * instead.
          *
          * The moves used by this routine include 3-2, 2-0 (edge and vertex),
          * 2-1 and boundary shelling moves.
@@ -1843,8 +1851,8 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \author Alex He
          */
-        bool simplifyUpDown( ssize_t max23 = -1, bool alwaysModify = false,
-                ProgressTrackerObjective* tracker = nullptr );
+        bool simplifyUpDown(ssize_t max23 = -1, bool alwaysModify = false,
+                ProgressTrackerObjective* tracker = nullptr);
 
         /**
          * Attempts to simplify this triangulation using a slow but
@@ -4920,14 +4928,15 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * the simplification, which determines the moves that we are allowed
          * to use.
          *
-         * If \a perform is `true` (the default), then if this routine does
-         * actually change the triangulation, it is guaranteed that this change
-         * will have reduced the total number of tetrahedra.
+         * As with simplifyToLocalMinimum(), this routine will only change the
+         * triangulation if \a perform is `true`.  If it _is_ `true`, then
+         * any change that is made to the triangulation is guaranteed to
+         * strictly reduce the total number of tetrahedra.
          *
          * See simplifyToLocalMinimum() for further details.
          */
         template <SimplifyContext>
-        bool simplifyToLocalMinimumInternal(bool perform = true);
+        bool simplifyToLocalMinimumInternal(bool perform);
 
         /**
          * Implements simplify().
@@ -4935,10 +4944,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * The template argument \a SimplifyContext indicates the context of
          * the simplification, which determines the moves that we are allowed
          * to use.
-         *
-         * If this routine does actually change the triangulation, then it is
-         * guaranteed that this change will have reduced the total number of
-         * tetrahedra.
          *
          * See simplify() for further details.
          */
