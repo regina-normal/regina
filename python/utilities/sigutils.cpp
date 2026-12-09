@@ -125,7 +125,7 @@ namespace regina::python {
 }
 
 void addSigUtils(pybind11::module_& m) {
-    RDOC_SCOPE_SWITCH(Base64Encoder)
+    RDOC_SCOPE_BEGIN(Base64Encoder)
 
     auto c = pybind11::class_<Base64Encoder>(m, "Base64Encoder", rdoc::__class)
         .def(pybind11::init<>(), rdoc::__default)
