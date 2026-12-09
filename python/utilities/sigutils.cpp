@@ -39,7 +39,6 @@
 using namespace pybind11::literals;
 
 using regina::Base64Encoder;
-using regina::Base64SigEncoding;
 using regina::Bitmask;
 
 namespace regina::python {
@@ -126,55 +125,6 @@ namespace regina::python {
 }
 
 void addSigUtils(pybind11::module_& m) {
-    RDOC_SCOPE_BEGIN(Base64SigEncoding)
-
-    #if defined(__GNUC__)
-    // The class Base64SigEncoding is deprecated, but we still need to bind it.
-    // Silence the inevitable deprecation warning that will occur.
-    #pragma GCC diagnostic push
-    #if defined(__clang__)
-    #pragma GCC diagnostic ignored "-Wdeprecated"
-    #else
-    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    #endif
-    #endif
-    auto c = pybind11::class_<Base64SigEncoding>(m, "Base64SigEncoding",
-            rdoc::__class)
-        .def_static("decodeSingle", &Base64SigEncoding::decodeSingle,
-            rdoc::decodeSingle)
-        .def_static("encodeSingle", &Base64SigEncoding::encodeSingle,
-            rdoc::encodeSingle)
-        .def_static("isValid", &Base64SigEncoding::isValid, rdoc::isValid)
-        .def_static("encodeInt", &Base64SigEncoding::encodeInt<long>,
-            rdoc::encodeInt)
-        .def_static("decodeInt", &Base64SigEncoding::decodeInt<long>,
-            rdoc::decodeInt)
-        .def_static("encodeTrits",
-            pybind11::overload_cast<const std::array<uint8_t, 0>&>(
-                &Base64SigEncoding::encodeTrits<0>),
-            rdoc::encodeTrits)
-        .def_static("encodeTrits",
-            pybind11::overload_cast<const std::array<uint8_t, 1>&>(
-                &Base64SigEncoding::encodeTrits<1>),
-            rdoc::encodeTrits)
-        .def_static("encodeTrits",
-            pybind11::overload_cast<const std::array<uint8_t, 2>&>(
-                &Base64SigEncoding::encodeTrits<2>),
-            rdoc::encodeTrits)
-        .def_static("encodeTrits",
-            pybind11::overload_cast<const std::array<uint8_t, 3>&>(
-                &Base64SigEncoding::encodeTrits<3>),
-            rdoc::encodeTrits)
-        // overload_cast cannot handle template vs non-template overloads.
-        .def_static("decodeTrits", static_cast<std::array<uint8_t, 3>(&)(char)>(
-                Base64SigEncoding::decodeTrits),
-            rdoc::decodeTrits)
-    ;
-    regina::python::no_eq_static(c);
-    #if defined(__GNUC__)
-    #pragma GCC diagnostic pop
-    #endif
-
     RDOC_SCOPE_SWITCH(Base64Encoder)
 
     auto c = pybind11::class_<Base64Encoder>(m, "Base64Encoder", rdoc::__class)

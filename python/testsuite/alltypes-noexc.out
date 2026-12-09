@@ -22,7 +22,6 @@ Base64Decoder : class -> EqualityType.ByReference
 Base64Encoder : class -> EqualityType.ByReference
 Base64SigDecoder : alias -> Base64Decoder
 Base64SigEncoder : alias -> Base64Encoder
-Base64SigEncoding : class -> EqualityType.NeverInstantiated
 BitDecoder : class -> EqualityType.ByReference
 BitEncoder : class -> EqualityType.ByReference
 BitManipulator : class -> EqualityType.NeverInstantiated
