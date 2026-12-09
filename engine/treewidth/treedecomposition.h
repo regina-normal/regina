@@ -98,25 +98,6 @@ enum class TreeDecompositionAlg {
 };
 
 /**
- * A deprecated constant indicating an algorithm for computing tree
- * decompositions.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * TreeDecompositionAlg::Upper.
- */
-[[deprecated]] inline constexpr TreeDecompositionAlg TD_UPPER =
-    TreeDecompositionAlg::Upper;
-/**
- * A deprecated constant indicating an algorithm for computing tree
- * decompositions.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * TreeDecompositionAlg::UpperGreedyFillIn.
- */
-[[deprecated]] inline constexpr TreeDecompositionAlg TD_UPPER_GREEDY_FILL_IN =
-    TreeDecompositionAlg::UpperGreedyFillIn;
-
-/**
  * Indicates the relationship between two bags in a tree decomposition.
  *
  * \ingroup treewidth
@@ -139,42 +120,6 @@ enum class BagComparison {
      */
     Unrelated = 2
 };
-
-/**
- * A deprecated constant indicating a relationship between bags in a tree
- * decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * BagComparison::Equal.
- */
-[[deprecated]] inline constexpr BagComparison BAG_EQUAL = BagComparison::Equal;
-/**
- * A deprecated constant indicating a relationship between bags in a tree
- * decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * BagComparison::Subset.
- */
-[[deprecated]] inline constexpr BagComparison BAG_SUBSET =
-    BagComparison::Subset;
-/**
- * A deprecated constant indicating a relationship between bags in a tree
- * decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * BagComparison::Superset.
- */
-[[deprecated]] inline constexpr BagComparison BAG_SUPERSET =
-    BagComparison::Superset;
-/**
- * A deprecated constant indicating a relationship between bags in a tree
- * decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * BagComparison::Unrelated.
- */
-[[deprecated]] inline constexpr BagComparison BAG_UNRELATED =
-    BagComparison::Unrelated;
 
 /**
  * Used to indicate the type of each bag in a _nice_ tree decomposition.
@@ -224,28 +169,6 @@ enum class NiceType {
      */
     Join = 3
 };
-
-/**
- * A deprecated constant indicating a type of bag in a nice tree decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NiceType::Introduce.
- */
-[[deprecated]] inline constexpr NiceType NICE_INTRODUCE = NiceType::Introduce;
-/**
- * A deprecated constant indicating a type of bag in a nice tree decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NiceType::Forget.
- */
-[[deprecated]] inline constexpr NiceType NICE_FORGET = NiceType::Forget;
-/**
- * A deprecated constant indicating a type of bag in a nice tree decomposition.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NiceType::Join.
- */
-[[deprecated]] inline constexpr NiceType NICE_JOIN = NiceType::Join;
 
 /**
  * Represents a single bag in a tree decomposition.

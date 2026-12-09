@@ -2,7 +2,6 @@ AbelianGroup : class -> EqualityType.ByValue
 AdjugateAlgorithm : enum
 Algorithm : enum
 AngleAlg : enum
-AngleAlgFlags : alias -> enum AngleAlg
 AngleStructure : class -> EqualityType.ByValue
 AngleStructures : class -> EqualityType.ByValue
 ArbitraryPrecisionInteger : concept
@@ -49,7 +48,6 @@ CensusCollectionLink : class -> EqualityType.NeverInstantiated
 CensusDB : class -> EqualityType.ByValue
 CensusHit : class -> EqualityType.ByValue
 CensusPurge : enum
-CensusPurgeFlags : alias -> enum CensusPurge
 CensusSearchable : concept
 ChildIterator : class -> EqualityType.ByValue
 ClosedPrimeMinSearcher : class -> EqualityType.ByReference
@@ -233,12 +231,10 @@ HomGroupPresentation : class -> EqualityType.ByValue
 HomMarkedAbelianGroup : class -> EqualityType.Disabled
 HomologicalData : class -> EqualityType.Disabled
 HyperAlg : enum
-HyperAlgFlags : alias -> enum HyperAlg
 HyperCoords : enum
 HyperEncoding : class -> EqualityType.ByValue
 HyperInfo : class -> EqualityType.NeverInstantiated
 HyperList : enum
-HyperListFlags : alias -> enum HyperList
 HyperbolicMinSearcher : class -> EqualityType.ByReference
 ImpossibleScenario : exception
 Integer : class -> EqualityType.ByValue
@@ -358,14 +354,12 @@ NamedPermGroup : enum
 NiceType : enum
 NoSolution : exception
 NormalAlg : enum
-NormalAlgFlags : alias -> enum NormalAlg
 NormalCoords : enum
 NormalEncoding : class -> EqualityType.ByValue
 NormalHypersurface : class -> EqualityType.ByValue
 NormalHypersurfaces : class -> EqualityType.ByValue
 NormalInfo : class -> EqualityType.NeverInstantiated
 NormalList : enum
-NormalListFlags : alias -> enum NormalList
 NormalSurface : class -> EqualityType.ByValue
 NormalSurfaces : class -> EqualityType.ByValue
 NormalTransform : enum
@@ -586,7 +580,6 @@ StrictWeakOrder : concept
 Stringifiable : concept
 SubtreeIterator : class -> EqualityType.ByValue
 SurfaceExport : enum
-SurfaceExportFields : alias -> enum SurfaceExport
 SurfaceFilter : class -> EqualityType.NeverInstantiated
 SurfaceFilterCombination : class -> EqualityType.ByValue
 SurfaceFilterProperties : class -> EqualityType.ByValue

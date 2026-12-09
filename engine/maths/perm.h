@@ -174,23 +174,6 @@ enum class PermOrder {
 
 namespace regina {
 
-/**
- * A deprecated constant indicating a type of internal permutation code.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * PermCodeType::Images.
- */
-[[deprecated]] inline constexpr PermCodeType PERM_CODE_IMAGES =
-    PermCodeType::Images;
-/**
- * A deprecated constant indicating a type of internal permutation code.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * PermCodeType::Index.
- */
-[[deprecated]] inline constexpr PermCodeType PERM_CODE_INDEX =
-    PermCodeType::Index;
-
 namespace detail {
     /**
      * Stores the total number of conjugacy classes of permutations on

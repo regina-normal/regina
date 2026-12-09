@@ -680,8 +680,7 @@ namespace detail {
  * \a S_n for some `n > m`.
  *
  * This class is not intended for end users.  Its main purpose is to support
- * other parts of Regina's API, such as `Perm<n>::extend()`, and some old (and
- * now deprecated) permutation class constants such as `Perm<4>::S3`.  This
+ * other parts of Regina's API, such as `Perm<n>::extend()`.  This
  * class is hard-coded only for some specific small values of \a n and \a m
  * (where the operations are trivial or the compiler can use small lookup
  * tables).  If you need to express a smaller permutation using a larger

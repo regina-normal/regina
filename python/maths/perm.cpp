@@ -169,10 +169,6 @@ void addPerm(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("PERM_CODE_IMAGES") = PermCodeType::Images;
-    m.attr("PERM_CODE_INDEX") = PermCodeType::Index;
-
     RDOC_SCOPE_SWITCH(PermOrder)
 
 #if REGINA_PYBIND11_VERSION == 3

@@ -71,10 +71,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("FRAMING_SEIFERT") = Framing::Seifert;
-    m.attr("FRAMING_BLACKBOARD") = Framing::Blackboard;
-
     RDOC_SCOPE_SWITCH(StrandRef)
 
     auto s = pybind11::class_<StrandRef>(m, "StrandRef", rdoc::__class)

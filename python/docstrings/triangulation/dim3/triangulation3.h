@@ -2554,70 +2554,6 @@ Returns:
     ``True`` if the triangulation was changed, or ``False`` if the
     number of vertices was already minimal to begin with.)doc";
 
-// Docstring regina::python::doc::Triangulation3::minimizeBoundary
-static constexpr const char minimizeBoundary[] =
-R"doc(A deprecated synonym for minimiseBoundary(). This ensures that the
-boundary contains the smallest possible number of triangles,
-potentially adding tetrahedra to do this.
-
-See minimiseBoundary() for further details.
-
-.. deprecated::
-    Regina uses British English throughout its API. This synonym was a
-    special case where Regina used to offer both British and American
-    alternatives, but this will be removed in a future release. See
-    the page on spelling throughout Regina for further details.
-
-Precondition:
-    This triangulation is valid.
-
-Precondition:
-    This triangulation does not have any locked boundary triangles.
-
-Exception ``LockViolation``:
-    This operation attempted a move that would violate a lock on a
-    boundary triangle. Note that some moves might have been performed
-    already before this exception is thrown, though the topology of
-    the manifold should remain safely unchanged. See
-    Simplex<3>::lockFacet() for further details on how facet locks
-    work and what their implications are.
-
-Returns:
-    ``True`` if the triangulation was changed, or ``False`` if every
-    boundary component was already minimal to begin with.)doc";
-
-// Docstring regina::python::doc::Triangulation3::minimizeVertices
-static constexpr const char minimizeVertices[] =
-R"doc(A deprecated synonym for minimiseVertices(). This ensures that the
-triangulation contains the smallest possible number of vertices,
-potentially adding tetrahedra to do this.
-
-See minimiseVertices() for further details.
-
-.. deprecated::
-    Regina uses British English throughout its API. This synonym was a
-    special case where Regina used to offer both British and American
-    alternatives, but this will be removed in a future release. See
-    the page on spelling throughout Regina for further details.
-
-Precondition:
-    This triangulation is valid.
-
-Precondition:
-    This triangulation does not have any locked boundary triangles.
-
-Exception ``LockViolation``:
-    This operation attempted a move that would violate a lock on a
-    boundary triangle. Note that some moves might have been performed
-    already before this exception is thrown, though the topology of
-    the manifold should remain safely unchanged. See
-    Simplex<3>::lockFacet() for further details on how facet locks
-    work and what their implications are.
-
-Returns:
-    ``True`` if the triangulation was changed, or ``False`` if the
-    number of vertices was already minimal to begin with.)doc";
-
 // Docstring regina::python::doc::Triangulation3::move02
 static constexpr const char move02[] =
 R"doc(If possible, performs a 0-2 move about the two specified triangles.
@@ -3244,32 +3180,6 @@ Parameter ``location``:
     may be ``None`` (the default), in which case facet 0 of
     tetrahedron 0 will be used.)doc";
 
-// Docstring regina::python::doc::Triangulation3::puncture_2
-static constexpr const char puncture_2[] =
-R"doc(Deprecated routine that punctures this manifold by removing a 3-ball
-from the interior of the given tetrahedron.
-
-.. deprecated::
-    Since the operation in fact involves prying open a triangle,
-    puncture() now takes a triangle instead of a tetrahedron to
-    indicate the location for the operation. If *tet* is null, then
-    this function is equivalent to calling ``puncture()``; otherwise
-    it is equivalent to calling ``puncture(tet->triangle(0))``. See
-    puncture(Triangle<3>*) for further details.
-
-Precondition:
-    This triangulation is non-empty, and if ``tet`` is non-null then
-    it is in fact a tetrahedron of this triangulation.
-
-Exception ``InvalidArgument``:
-    The given tetrahedron is non-null but not a tetrahedron of this
-    triangulation, or the given tetrahedron is null but this
-    triangulation is empty.
-
-Parameter ``tet``:
-    the tetrahedron indicating where the puncture will be taken. This
-    may be ``None``, in which case tetrahedron 0 will be used.)doc";
-
 // Docstring regina::python::doc::Triangulation3::recogniseHandlebody
 static constexpr const char recogniseHandlebody[] =
 R"doc(Determines whether this is a triangulation of an orientable
@@ -3392,20 +3302,6 @@ Exception ``LockViolation``:
 Parameter ``index``:
     specifies which tetrahedron to remove; this must be between 0 and
     size()-1 inclusive.)doc";
-
-// Docstring regina::python::doc::Triangulation3::reorderTetrahedraBFS
-static constexpr const char reorderTetrahedraBFS[] =
-R"doc(Deprecated alias for reorderBFS(), which reorders the tetrahedra of
-this triangulation using a breadth-first search.
-
-.. deprecated::
-    This routine has been renamed reorderBFS() (and is now available
-    for triangulations in all dimension). See reorderBFS() for further
-    details.
-
-Parameter ``reverse``:
-    ``True`` if the new tetrahedron numbers should be assigned in
-    reverse order, as described above.)doc";
 
 // Docstring regina::python::doc::Triangulation3::retriangulate
 static constexpr const char retriangulate[] =

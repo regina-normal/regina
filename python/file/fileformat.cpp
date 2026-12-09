@@ -57,12 +57,6 @@ void addFileFormat(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("REGINA_BINARY_GEN_1") = regina::FileFormat::BinaryGen1;
-    m.attr("REGINA_XML_GEN_2") = regina::FileFormat::XmlGen2;
-    m.attr("REGINA_XML_GEN_3") = regina::FileFormat::XmlGen3;
-    m.attr("REGINA_CURRENT_FILE_FORMAT") = regina::FileFormat::Current;
-
     RDOC_SCOPE_END
 }
 

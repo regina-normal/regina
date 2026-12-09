@@ -3182,28 +3182,6 @@ need it.
 Returns:
     access to the list of all top-dimensional simplices.)doc";
 
-// Docstring regina::python::doc::detail::TriangulationBase::simplifiedFundamentalGroup
-static constexpr const char simplifiedFundamentalGroup[] =
-R"doc(Deprecated alias for setGroupPresentation(), which allows the specific
-presentation of the fundamental group to be changed by some other
-(external) means.
-
-.. deprecated::
-    This routine has been renamed to setGroupPresentation().
-
-Precondition:
-    This triangulation has at most one component.
-
-Precondition:
-    The given presentation *pres* is indeed a presentation of the
-    fundamental group of this triangulation, as described by group().
-
-Exception ``FailedPrecondition``:
-    This triangulation has more than one component.
-
-Parameter ``pres``:
-    a new presentation of the fundamental group of this triangulation.)doc";
-
 // Docstring regina::python::doc::detail::TriangulationBase::size
 static constexpr const char size[] =
 R"doc(Returns the number of top-dimensional simplices in the triangulation.
