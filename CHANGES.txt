@@ -540,7 +540,8 @@ Version 8.0  [ 21 December, 2026 ]
               no longer makes sense and has been removed completely.
             - You can now read, write and modify matrix entries in-place
               using the more natural syntax `matrix(row, column)` in C++,
-              or `matrix[row, column]` in Python.
+              or `matrix[row, column]` in Python.  The old entry() and set()
+              are now deprecated.
             - New addition and subtraction operators +, -, += and -=.
             - New unary negation operator -.
             - New scalar multiplication operators * and *=.
@@ -998,6 +999,9 @@ Version 8.0  [ 21 December, 2026 ]
             - Merged into maths/matrix.h, and moved its global functions into
               member functions of Matrix<Integer>.  The old header and global
               functions are kept but deprecated.
+        Header subcomplex/standardtri.h:
+            - Merged into the new header subcomplex/standardsubcomplex.h.
+              The old header is kept but deprecated.
         Header triangulation/facetpairing3.h:
             - Merged into triangulation/facetpairing.h.  The old header is
               kept but deprecated.
