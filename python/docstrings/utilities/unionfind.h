@@ -35,7 +35,14 @@ amortised "almost constant" running time (specifically, amortised
 inverse Ackermann running time).
 
 Internally, this structure stores a rooted tree for each connected
-component.)doc";
+component.
+
+This class implements C++ move semantics and adheres to the C++
+Swappable requirement. It is designed to avoid deep copies wherever
+possible, even when passing or returning objects by value.
+
+Python:
+    The node index type *Index* is taken to be ``ssize_t``.)doc";
 
 // Docstring regina::python::doc::UnionFind::__copy
 static constexpr const char __copy[] = R"doc(Creates a new copy of the given union-find structure.)doc";
@@ -68,6 +75,10 @@ Returns:
 // Docstring regina::python::doc::UnionFind::global_swap
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the two given union-find structures.
+
+This global routine simply calls `UnionFind<Index>::swap().; it is
+provided so that ``UnionFind<Index>`` meets the C++ Swappable
+requirements.
 
 Parameter ``a``:
     the first structure whose contents should be swapped.

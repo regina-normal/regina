@@ -319,23 +319,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         Triangulation(Triangulation&& src) noexcept = default;
         /**
-         * Deprecated constructor that creates a new ideal triangulation
-         * representing the complement of the given link diagram.
-         *
-         * \deprecated The preferred way of building the complement of a link
-         * diagram is to call `Link::complement()`.  See that routine for
-         * further details on exactly what this routine does, including how
-         * the tetrahedra will be oriented, and how the construction deals
-         * with virtual and/or disconnected link diagrams.
-         *
-         * \param link the link diagram whose complement we should build.
-         * \param simplify \c true if and only if the resulting triangulation
-         * should be simplified to use as few tetrahedra as possible.
-         * This simplification process will preserve the orientations of
-         * the tetrahedra.
-         */
-        [[deprecated]] Triangulation(const Link& link, bool simplify = true);
-        /**
          * "Magic" constructor that tries to find some way to interpret
          * the given string as a triangulation.
          *

@@ -113,20 +113,6 @@ to Bing's house with two rooms.
 Returns:
     a 3-sphere triangulation dual to Bing's house.)doc";
 
-// Docstring regina::python::doc::Example3::cuspedGenusTwoTorus
-static constexpr const char cuspedGenusTwoTorus[] =
-R"doc(Deprecated routine that returns a triangulation of a solid genus two
-handlebody with ideal boundary.
-
-.. deprecated::
-    This has been renamed to idealGenusTwoHandlebody(), which is a
-    little less loose with language.
-
-See idealGenusTwoHandlebody() for further details.
-
-Returns:
-    the solid genus two handlebody with ideal boundary.)doc";
-
 // Docstring regina::python::doc::Example3::figureEight
 static constexpr const char figureEight[] =
 R"doc(Returns a two-tetrahedron ideal triangulation of the figure eight knot
@@ -455,17 +441,6 @@ Returns:
 static constexpr const char whitehead[] =
 R"doc(Returns a four-tetrahedron ideal triangulation of the Whitehead link
 complement.
-
-Returns:
-    the Whitehead link complement.)doc";
-
-// Docstring regina::python::doc::Example3::whiteheadLink
-static constexpr const char whiteheadLink[] =
-R"doc(Deprecated alias for whitehead(), which returns a four-tetrahedron
-ideal triangulation of the Whitehead link complement.
-
-.. deprecated::
-    This routine has been renamed to whitehead().
 
 Returns:
     the Whitehead link complement.)doc";

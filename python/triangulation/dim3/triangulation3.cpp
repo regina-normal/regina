@@ -123,13 +123,10 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def(pybind11::init<const Triangulation<3>&>(), rdoc::__copy)
         .def(pybind11::init<const Triangulation<3>&, bool, bool>(),
             "src"_a, "cloneProps"_a, "cloneLocks"_a = true, rdoc::__init)
-        .def(pybind11::init([](const regina::Link& link, bool simplify) {
-            return link.complement(simplify); // deprecated constructor
-        }), "link"_a, "simplify"_a = true, rdoc::__init_2)
-        .def(pybind11::init<const std::string&>(), rdoc::__init_3)
+        .def(pybind11::init<const std::string&>(), rdoc::__init_2)
         .def(pybind11::init([](const regina::python::SnapPyObject& obj) {
             return new Triangulation<3>(obj.string_);
-        }), rdoc::__init_4)
+        }), rdoc::__init_3)
         .def("isReadOnlySnapshot", &Triangulation<3>::isReadOnlySnapshot,
             rbase2::isReadOnlySnapshot)
         .def("inAnyPacket", overload_cast<>(&Triangulation<3>::inAnyPacket),

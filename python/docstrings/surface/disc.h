@@ -18,8 +18,11 @@ disc of the given type follows the given directed normal arc. Natural
 boundary orientation is defined by arrays regina::triDiscArcs,
 regina::quadDiscArcs and regina::octDiscArcs.
 
+Octagonal almost normal discs are also supported by this routine.
+
 Precondition:
-    The given normal arc lies on a normal disc of the given type.
+    The given normal arc lies on a normal or almost normal disc of the
+    given type.
 
 Parameter ``discType``:
     the normal disc type under consideration; this should be between 0
@@ -38,6 +41,8 @@ Parameter ``edgeEnd``:
 inline constexpr const char numberDiscsAwayFromVertex[] =
 R"doc(Determines whether or not normal discs of the given type are numbered
 away from the given vertex.
+
+Octagonal almost normal discs are also supported by this routine.
 
 Parameter ``discType``:
     the normal disc type under consideration; this should be between 0
@@ -58,8 +63,8 @@ struct DiscSetSurfaceData {
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the two given disc sets.
 
-This global routine simply calls DiscSetSurfaceData::swap(); it is
-provided so that DiscSetSurfaceData meets the C++ Swappable
+This global routine simply calls ``DiscSetSurfaceData<T>::swap()``; it
+is provided so that DiscSetSurfaceData meets the C++ Swappable
 requirements.
 
 Parameter ``a``:
@@ -101,10 +106,14 @@ class, it does _not_ use arbitrary precision integers: instead the
 number of discs of each type within each tetrahedron is assumed to fit
 inside a native ``size_t``. This is because the purpose of this class
 is to support algorithms that iterate through all discs in a surface
-(e.g., naïve orientability or two-sidedness testing, or triangulation
-of normal hypersurfaces). In such applications, if you have more discs
-than can fit inside a ``size_t`` then your algorithm has no chance of
-finishing within any practical time or memory bounds.
+(e.g., naïve orientability testing, or triangulation of normal
+hypersurfaces). In such applications, if you have more discs than can
+fit inside a ``size_t`` then your algorithm has no chance of finishing
+within any practical time or memory bounds.
+
+This class is fully compatible with almost normal surfaces: any
+mention of "normal discs" or "normal surfaces" in the class
+documentation includes the almost normal case also.
 
 This class can only be used with _embedded_ normal surfaces.
 

@@ -304,25 +304,6 @@ Exception ``LockViolation``:
 Returns:
     ``True`` if and only if the triangulation was changed.)doc";
 
-// Docstring regina::python::doc::Triangulation4::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which attempts to simplify this
-triangulation as intelligently as possible using relatively fast
-heuristics.
-
-Since this routine exists to support code written against older
-versions of Regina, it just calls simplify() with no additional
-arguments. In particular, unlike simplify(), this deprecated routine
-does not support progress tracking, and for Python users it does not
-release the global interpreter lock.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    ``True`` if and only if the triangulation was changed.)doc";
-
 // Docstring regina::python::doc::Triangulation4::intersectionForm
 static constexpr const char intersectionForm[] =
 R"doc(Returns the intersection form of this 4-manifold.

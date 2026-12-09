@@ -68,12 +68,10 @@ R"doc(Returns a minimal triangulation of the given non-orientable surface.
 
 Parameter ``genus``:
     the non-orientable genus of the surface, i.e., the number of
-    crosscaps that it contains; this must be greater than or equal to
-    one.
+    crosscaps that it contains; this must be at least one.
 
 Parameter ``punctures``:
-    the number of punctures in the surface; this must be greater than
-    or equal to zero.
+    the number of punctures in the surface.
 
 Returns:
     the requested non-orientable surface.
@@ -88,12 +86,10 @@ R"doc(Returns a minimal triangulation of the given orientable surface.
 The resulting triangulation will be oriented.
 
 Parameter ``genus``:
-    the genus of the surface; this must be greater than or equal to
-    zero.
+    the genus of the surface.
 
 Parameter ``punctures``:
-    the number of punctures in the surface; this must be greater than
-    or equal to zero.
+    the number of punctures in the surface.
 
 Returns:
     the requested orientable surface.

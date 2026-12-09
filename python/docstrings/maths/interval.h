@@ -81,17 +81,18 @@ decreasing map).
 
 This routine will harmlessly do nothing at all if you pass (i) a non-
 positive *size*, (ii) a duplicate of an existing isometry, or (iii) an
-identity map.
+identity map. It also does not matter whether ``a < b``, ``a == b`` or
+``a > b``, and it does not matter whether the domain and range of this
+isometry overlap; this routine will take care of any necessary
+transformations required to put the isometry in canonical form.
 
 Parameter ``a``:
     the (inclusive) lower bound of the first subinterval. This must
-    satisfy ``0 ≤ a < bound()``. It does not matter whether *a* is
-    less than, equal to, or greater than *b*.
+    satisfy ``0 ≤ a < bound()``.
 
 Parameter ``b``:
     the (inclusive) lower bound of the second subinterval. This must
-    satisfy ``0 ≤ b < bound()``. It does not matter whether *a* is
-    less than, equal to, or greater than *b*.
+    satisfy ``0 ≤ b < bound()``.
 
 Parameter ``size``:
     the size of each subinterval. If this is positive, then it must

@@ -94,27 +94,6 @@ Parameter ``cloneLocks``:
 
 // Docstring regina::python::doc::Triangulation3::__init_2
 static constexpr const char __init_2[] =
-R"doc(Deprecated constructor that creates a new ideal triangulation
-representing the complement of the given link diagram.
-
-.. deprecated::
-    The preferred way of building the complement of a link diagram is
-    to call ``Link::complement()``. See that routine for further
-    details on exactly what this routine does, including how the
-    tetrahedra will be oriented, and how the construction deals with
-    virtual and/or disconnected link diagrams.
-
-Parameter ``link``:
-    the link diagram whose complement we should build.
-
-Parameter ``simplify``:
-    ``True`` if and only if the resulting triangulation should be
-    simplified to use as few tetrahedra as possible. This
-    simplification process will preserve the orientations of the
-    tetrahedra.)doc";
-
-// Docstring regina::python::doc::Triangulation3::__init_3
-static constexpr const char __init_3[] =
 R"doc("Magic" constructor that tries to find some way to interpret the given
 string as a triangulation.
 
@@ -143,8 +122,8 @@ Exception ``InvalidArgument``:
 Parameter ``description``:
     a string that describes a 3-manifold triangulation.)doc";
 
-// Docstring regina::python::doc::Triangulation3::__init_4
-static constexpr const char __init_4[] =
+// Docstring regina::python::doc::Triangulation3::__init_3
+static constexpr const char __init_3[] =
 R"doc(Python-only constructor that copies the given SnapPy manifold.
 
 Although the argument *m* would typically be a ``SnapPy.Manifold``, it
@@ -1432,20 +1411,6 @@ Returns:
 
 See also:
     LayeredSolidTorus)doc";
-
-// Docstring regina::python::doc::Triangulation3::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which attempts to simplify this
-triangulation as intelligently as possible using fast and greedy
-heuristics.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    ``True`` if and only if the triangulation was successfully
-    simplified. Otherwise this triangulation will not be changed.)doc";
 
 // Docstring regina::python::doc::Triangulation3::isBall
 static constexpr const char isBall[] =
@@ -3688,8 +3653,9 @@ minimiseVertices() in combination with random 4-4 moves, book opening
 moves and book closing moves.
 
 Although simplify() works very well most of the time, it can
-occasionally get stuck; in such cases you may wish to try the more
-powerful but (much) slower simplifyExhaustive() instead.
+occasionally get stuck; in such cases you may instead wish to try the
+well-climbing routine simplifyUpDown(), or the the more powerful but
+(much) slower simplifyExhaustive().
 
 If this triangulation is currently oriented, then this operation will
 preserve the orientation.
@@ -3823,9 +3789,9 @@ monotonically to some local minimum number of tetrahedra.
 
 End users will probably not want to call this routine. You should call
 simplify() if you want a fast (and usually effective) means of
-simplifying a triangulation, or you should call simplifyExhaustive()
-if you are still stuck and you want to try a slower but more powerful
-method instead.
+simplifying a triangulation, or you should call simplifyUpDown() or
+simplifyExhaustive() if you are still stuck and you want to try a
+slower but more powerful method instead.
 
 The moves used by this routine include 3-2, 2-0 (edge and vertex), 2-1
 and boundary shelling moves.
