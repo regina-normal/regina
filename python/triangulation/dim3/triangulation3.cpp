@@ -742,10 +742,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rbase::source)
-        .def("dumpConstruction", [](const Triangulation<3>& tri) {
-            // Deprecated, so reimplement this ourselves.
-            return tri.source(regina::Language::Cxx);
-        }, rbase::dumpConstruction)
         .def("dot", &Triangulation<3>::dot,
             "labels"_a = false, rbase::dot)
         .def("snapPea", overload_cast<>(

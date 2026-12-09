@@ -259,7 +259,7 @@ for i in range(t.size()):
 	iso.setSimpImage(i, t.size() - i - 1)
 	iso.setFacetPerm(i, Perm4(3,2,1,0))
 
-t2 = iso.apply(t)
+t2 = iso(t)
 b3 = BlockedSFSTriple.recognise(t2)
 cmp('BlockedSFSTriple', b1, b3)
 cmp('BlockedSFSTriple.manifold()', b1.manifold(), b3.manifold())

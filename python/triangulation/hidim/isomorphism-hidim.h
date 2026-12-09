@@ -71,13 +71,6 @@ void addIsomorphism(pybind11::module_& m, const char* name) {
             &Isomorphism<dim>::operator(), pybind11::const_), rdoc::__call_2)
         .def("__call__", overload_cast<const regina::FacetPairing<dim>&>(
             &Isomorphism<dim>::operator(), pybind11::const_), rdoc::__call_3)
-        .def("apply", overload_cast<const regina::Triangulation<dim>&>(
-            &Isomorphism<dim>::operator(), pybind11::const_), // deprecated
-            rdoc::apply)
-        .def("applyInPlace", // deprecated
-                [](const Isomorphism<dim>& iso, regina::Triangulation<dim>& t) {
-            t = iso(t);
-        }, rdoc::applyInPlace)
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("inverse", &Isomorphism<dim>::inverse, rdoc::inverse)
         .def("inc", [](Isomorphism<dim>& iso) { ++iso; }, rdoc::__inc)

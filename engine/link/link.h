@@ -5766,19 +5766,6 @@ class Link :
         std::string source(Language language = Language::Current) const;
 
         /**
-         * Deprecated routine that returns C++ code to reconstruct this link.
-         *
-         * \deprecated This is equivalent to calling `source(Language::Cxx)`,
-         * for compatibility with older versions of Regina.  In particular,
-         * it is _not_ equivalent to calling `source()` (which defaults to the
-         * programming language currently being used).  See source() for
-         * further details.
-         *
-         * \return the C++ code that was generated.
-         */
-        [[deprecated]] std::string dumpConstruction() const;
-
-        /**
          * Constructs the _signature_ for this knot or link diagram.
          *
          * Most users will not need to use this routine, which is extremely
@@ -8464,10 +8451,6 @@ inline Link Link::fromOrientedGauss(Iterator begin, Iterator end) {
 template <RandomAccessIteratorFor<std::string> Iterator>
 inline Link Link::fromSignedGauss(Iterator begin, Iterator end) {
     return fromEnhancedGauss<GaussEnhancement::Signed, Iterator>(begin, end);
-}
-
-inline std::string Link::dumpConstruction() const {
-    return source(Language::Cxx);
 }
 
 inline void swap(Link& lhs, Link& rhs) {

@@ -487,10 +487,6 @@ void addTriangulation4(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rbase::source)
-        .def("dumpConstruction", [](const Triangulation<4>& tri) {
-            // Deprecated, so reimplement this ourselves.
-            return tri.source(regina::Language::Cxx);
-        }, rbase::dumpConstruction)
         .def("dot", &Triangulation<4>::dot,
             "labels"_a = false, rbase::dot)
         .def_static("fromGluings", [](size_t size, const std::vector<

@@ -3652,20 +3652,6 @@ class TriangulationBase :
         std::string source(Language language = Language::Current) const;
 
         /**
-         * Deprecated routine that returns C++ code to reconstruct this
-         * triangulation.
-         *
-         * \deprecated This is equivalent to calling `source(Language::Cxx)`,
-         * for compatibility with older versions of Regina.  In particular,
-         * it is _not_ equivalent to calling `source()` (which defaults to the
-         * programming language currently being used).  See source() for
-         * further details.
-         *
-         * \return the C++ code that was generated.
-         */
-        [[deprecated]] std::string dumpConstruction() const;
-
-        /**
          * Writes the dual graph of this triangulation in the Graphviz DOT
          * language.
          *
@@ -6061,11 +6047,6 @@ void TriangulationBase<dim>::insertTriangulation(Triangulation<dim>&& source) {
         simplices_.push_back(s);
     }
     source.simplices_.clear();
-}
-
-template <int dim> requires (supportedDim(dim))
-std::string TriangulationBase<dim>::dumpConstruction() const {
-    return source(Language::Cxx);
 }
 
 template <int dim> requires (supportedDim(dim))

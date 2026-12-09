@@ -531,10 +531,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rdoc::source)
-        .def("dumpConstruction", [](const Link& link) {
-            // Deprecated, so reimplement this ourselves.
-            return link.source(regina::Language::Cxx);
-        }, rdoc::dumpConstruction)
         .def("r1", overload_cast<Crossing*>(&Link::r1), rdoc::r1)
         .def("r1", overload_cast<StrandRef, int, int>(&Link::r1), rdoc::r1_2)
         .def("r2", overload_cast<StrandRef>(&Link::r2), rdoc::r2)
