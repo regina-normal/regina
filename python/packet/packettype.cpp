@@ -85,35 +85,6 @@ void addPacketType(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("PACKET_NONE") = PacketType::None;
-    m.attr("PACKET_CONTAINER") = PacketType::Container;
-    m.attr("PACKET_TEXT") = PacketType::Text;
-    m.attr("PACKET_SCRIPT") = PacketType::Script;
-    m.attr("PACKET_ATTACHMENT") = PacketType::Attachment;
-    m.attr("PACKET_ANGLESTRUCTURES") = PacketType::AngleStructures;
-    m.attr("PACKET_NORMALSURFACES") = PacketType::NormalSurfaces;
-    m.attr("PACKET_SURFACEFILTER") = PacketType::SurfaceFilter;
-    m.attr("PACKET_NORMALHYPERSURFACES") = PacketType::NormalHypersurfaces;
-    m.attr("PACKET_SNAPPEATRIANGULATION") = PacketType::SnapPea;
-    m.attr("PACKET_LINK") = PacketType::Link;
-    m.attr("PACKET_TRIANGULATION2") = PacketType::Triangulation2;
-    m.attr("PACKET_TRIANGULATION3") = PacketType::Triangulation3;
-    m.attr("PACKET_TRIANGULATION4") = PacketType::Triangulation4;
-    m.attr("PACKET_TRIANGULATION5") = PacketType::Triangulation5;
-    m.attr("PACKET_TRIANGULATION6") = PacketType::Triangulation6;
-    m.attr("PACKET_TRIANGULATION7") = PacketType::Triangulation7;
-    m.attr("PACKET_TRIANGULATION8") = PacketType::Triangulation8;
-#ifdef REGINA_HIGHDIM
-    m.attr("PACKET_TRIANGULATION9") = PacketType::Triangulation9;
-    m.attr("PACKET_TRIANGULATION10") = PacketType::Triangulation10;
-    m.attr("PACKET_TRIANGULATION11") = PacketType::Triangulation11;
-    m.attr("PACKET_TRIANGULATION12") = PacketType::Triangulation12;
-    m.attr("PACKET_TRIANGULATION13") = PacketType::Triangulation13;
-    m.attr("PACKET_TRIANGULATION14") = PacketType::Triangulation14;
-    m.attr("PACKET_TRIANGULATION15") = PacketType::Triangulation15;
-#endif
-
     RDOC_SCOPE_SWITCH(PacketInfo)
 
     auto i = pybind11::class_<regina::PacketInfo>(m, "PacketInfo",

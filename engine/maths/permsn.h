@@ -680,8 +680,7 @@ namespace detail {
  * \a S_n for some `n > m`.
  *
  * This class is not intended for end users.  Its main purpose is to support
- * other parts of Regina's API, such as `Perm<n>::extend()`, and some old (and
- * now deprecated) permutation class constants such as `Perm<4>::S3`.  This
+ * other parts of Regina's API, such as `Perm<n>::extend()`.  This
  * class is hard-coded only for some specific small values of \a n and \a m
  * (where the operations are trivial or the compiler can use small lookup
  * tables).  If you need to express a smaller permutation using a larger
@@ -704,18 +703,11 @@ namespace detail {
  * essentially identical.
  *
  * \warning This class may be altered or removed without notice from a future
- * version of Regina, since this is essentially an internal class designed to
- * support deprecated constants such as `Perm<4>::S3`.  The "officially
- * supported" way of accessing the <i>i</i>th permutation of \a m objects
- * using the type `Perm<n>` is `Perm<n>::extend(Perm<m>::Sn[i])`.
+ * version of Regina, since this class is an internal implementation detail.
+ * The "officially supported" way of accessing the <i>i</i>th permutation of
+ * \a m objects using the type `Perm<n>` is `Perm<n>::extend(Perm<m>::Sn[i])`.
  *
- * \python As an internal class, this is subject to change or removal without
- * notice (see the warning above).  Moreover, Python does not support templates,
- * and so the name of this class is constructed by appending \a n, \a m and
- * \a order as suffixes (e.g., PermSubSn4_3_Sign, or PermSubSn5_3_Lex).
- * The only template parameters that are bound in Python are those that are
- * used in Regina's public-facing API (specifically, those that are used by
- * deprecated constants such as `Perm4.S3`).
+ * \nopython
  *
  * \tparam n indicates the return type: permutations of \a m objects will be
  * returned as the larger type `Perm<n>`.

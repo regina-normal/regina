@@ -224,35 +224,6 @@ Parameter ``q``:
 Returns:
     the composition of both permutations.)doc";
 
-// Docstring regina::python::doc::Perm2::cachedComp_2
-static constexpr const char cachedComp_2[] =
-R"doc(Deprecated alias for using the composition operator twice, provided to
-assist with writing generic code.
-
-The permutation that is returned is the same as you would obtain by
-calling ``(*this) * q * r``.
-
-.. deprecated::
-    The three-way cachedComp() was originally written to support
-    conjugation. If you are indeed conjugating, then call
-    cachedConjugate() instead; otherwise just call the two-way
-    cachedComp() twice.
-
-Precondition:
-    You _must_ have called precompute() at least once in the lifetime
-    of this program before calling cachedComp(). For Perm<2>,
-    precompute() does nothing; however, for other Perm<n> classes a
-    failure to do this will almost certainly crash your program.
-
-Parameter ``q``:
-    the first permutation to compose this with.
-
-Parameter ``r``:
-    the second permutation to compose this with.
-
-Returns:
-    the composition of both permutations.)doc";
-
 // Docstring regina::python::doc::Perm2::cachedConjugate
 static constexpr const char cachedConjugate[] =
 R"doc(An alias for conjugate(), provided to assist with writing generic

@@ -233,12 +233,6 @@ Returns:
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("ALG_DEFAULT") = regina::Algorithm::Default;
-    m.attr("ALG_BACKTRACK") = regina::Algorithm::Backtrack;
-    m.attr("ALG_TREEWIDTH") = regina::Algorithm::Treewidth;
-    m.attr("ALG_NAIVE") = regina::Algorithm::Naive;
-
     RDOC_SCOPE_SWITCH(Language)
 
 #if REGINA_PYBIND11_VERSION == 3

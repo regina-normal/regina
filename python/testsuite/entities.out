@@ -1,0 +1,13 @@
+Tri & <you> mü
+<me> & â
+More <text> & stüff
+
+<?xml version="1.0"?>
+<regina engine="8.0">
+<container label="">
+<tri dim="3" size="1" perm="index" label="Tri &amp; &lt;you&gt; mü">
+  <simplex desc="&lt;me&gt; &amp; â"> 0 9 0 19 0 1 0 1 </simplex>
+</tri>
+<textdata label="Text">More &lt;text&gt; &amp; stüff</textdata>
+</container>
+</regina>

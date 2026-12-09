@@ -71,31 +71,6 @@ enum class NamedPermGroup {
 };
 
 /**
- * A deprecated constant indicating a well-known class of permutation groups.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NamedPermGroup::Trivial.
- */
-[[deprecated]] inline constexpr NamedPermGroup PERM_GROUP_TRIVIAL =
-    NamedPermGroup::Trivial;
-/**
- * A deprecated constant indicating a well-known class of permutation groups.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NamedPermGroup::Symmetric.
- */
-[[deprecated]] inline constexpr NamedPermGroup PERM_GROUP_SYMMETRIC =
-    NamedPermGroup::Symmetric;
-/**
- * A deprecated constant indicating a well-known class of permutation groups.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * NamedPermGroup::Alternating.
- */
-[[deprecated]] inline constexpr NamedPermGroup PERM_GROUP_ALTERNATING =
-    NamedPermGroup::Alternating;
-
-/**
  * Represents a group of permutations on \a n elements.  This is a subgroup
  * of the symmetric group `S_n`.
  *

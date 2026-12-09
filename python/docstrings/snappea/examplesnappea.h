@@ -40,9 +40,20 @@ R"doc(Returns a new triangulation of the trefoil knot complement.
 Returns:
     the trefoil knot complement.)doc";
 
+// Docstring regina::python::doc::ExampleSnapPea::whitehead
+static constexpr const char whitehead[] =
+R"doc(Returns a new triangulation of the Whitehead link complement.
+
+Returns:
+    the Whitehead link complement.)doc";
+
 // Docstring regina::python::doc::ExampleSnapPea::whiteheadLink
 static constexpr const char whiteheadLink[] =
-R"doc(Returns a new triangulation of the Whitehead link complement.
+R"doc(Deprecated alias for whitehead(), which returns a new triangulation of
+the Whitehead link complement.
+
+.. deprecated::
+    This routine has been renamed to whitehead().
 
 Returns:
     the Whitehead link complement.)doc";

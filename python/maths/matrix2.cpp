@@ -169,14 +169,6 @@ See the main class Matrix2 for further details.)doc")
         return 0;
     }, rdoc::simplerThreeWay_2);
 
-    m.def("simpler", [](const Matrix2& a, const Matrix2& b) { // deprecated
-        return simplerThreeWay(a, b) == std::strong_ordering::less;
-    }, rdoc::simpler);
-    m.def("simpler", [](const Matrix2& a, const Matrix2& b,
-                        const Matrix2& c, const Matrix2& d) { // deprecated
-        return simplerThreeWay(a, b, c, d) == std::strong_ordering::less;
-    }, rdoc::simpler_2);
-
     RDOC_SCOPE_END
 }
 

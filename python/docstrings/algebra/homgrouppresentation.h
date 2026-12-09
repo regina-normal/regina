@@ -193,34 +193,6 @@ Parameter ``lhs``:
 Parameter ``rhs``:
     the homomorphism whose contents should be swapped with *lhs*.)doc";
 
-// Docstring regina::python::doc::HomGroupPresentation::intelligentNielsen
-static constexpr const char intelligentNielsen[] =
-R"doc(Deprecated alias for nielsen(), which simplifies the domain and
-codomain using only Nielsen moves, keeping track of the resulting map
-in the progress.
-
-.. deprecated::
-    This routine has been renamed to nielsen(). See nielsen() for
-    further details.
-
-Returns:
-    ``True`` if and only if either presentation and/or the map was
-    changed.)doc";
-
-// Docstring regina::python::doc::HomGroupPresentation::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which simultaneously simplifies the
-presentation of the domain, the presentation of the codomain, and the
-description of the map.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    ``True`` if and only if either presentation and/or the map was
-    changed.)doc";
-
 // Docstring regina::python::doc::HomGroupPresentation::invEvaluate
 static constexpr const char invEvaluate[] =
 R"doc(Evaluate the isomorphisms's inverse at an element of the codomain.

@@ -302,7 +302,7 @@ Returns:
 
 // Docstring regina::python::doc::Example4::s2xs2Twisted
 static constexpr const char s2xs2Twisted[] =
-R"doc(Returns a six-pentachoron triangulation of the twisted product ``S² x~
+R"doc(Returns a six-pentachoron triangulation of the twisted product ``S² ×~
 S²``. This manifold is diffeomorphic to ``CP² # -CP²``, where ``-CP²``
 denotes ``CP²`` with its orientation reversed. This triangulation is
 minimal.
@@ -321,11 +321,11 @@ Returns:
 // Docstring regina::python::doc::Example4::s3xs1Twisted
 static constexpr const char s3xs1Twisted[] =
 R"doc(Returns a two-pentachoron triangulation of the twisted product space
-``S³ x~ S¹``. This is identical to calling the generic routine
+``S³ ×~ S¹``. This is identical to calling the generic routine
 twistedSphereBundle().
 
 Returns:
-    the twisted product ``S³ x~ S¹``.)doc";
+    the twisted product ``S³ ×~ S¹``.)doc";
 
 // Docstring regina::python::doc::Example4::simplicialFourSphere
 static constexpr const char simplicialFourSphere[] =

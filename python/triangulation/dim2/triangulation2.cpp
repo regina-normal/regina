@@ -251,9 +251,6 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
         .def("setGroupPresentation",
              &Triangulation<2>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<2>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<2>::cachedGroup, rbase::cachedGroup)
         .def("isMinimal", &Triangulation<2>::isMinimal, rdoc::isMinimal)
         .def("isSphere", &Triangulation<2>::isSphere, rdoc::isSphere)
@@ -328,14 +325,9 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
         .def("finiteToIdeal", &Triangulation<2>::finiteToIdeal,
             rbase::finiteToIdeal)
         .def("doubleCover", &Triangulation<2>::doubleCover, rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<2>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<2>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("subdivide", &Triangulation<2>::subdivide, rbase::subdivide)
-        .def("barycentricSubdivision", // deprecated
-            &Triangulation<2>::subdivide, rbase::barycentricSubdivision)
         .def("insertTriangulation",
             overload_cast<const Triangulation<2>&>(
                 &Triangulation<2>::insertTriangulation),
@@ -367,10 +359,6 @@ void addTriangulation2(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rbase::source)
-        .def("dumpConstruction", [](const Triangulation<2>& tri) {
-            // Deprecated, so reimplement this ourselves.
-            return tri.source(regina::Language::Cxx);
-        }, rbase::dumpConstruction)
         .def("dot", &Triangulation<2>::dot,
             "labels"_a = false, rbase::dot)
         .def_static("fromGluings", [](size_t size, const std::vector<

@@ -624,7 +624,7 @@ TEST_F(SnapPeaTest, swapping) {
     // and snappea data correctly.
     {
         SnapPeaTriangulation a = ExampleSnapPea::figureEight();
-        SnapPeaTriangulation b = ExampleSnapPea::whiteheadLink();
+        SnapPeaTriangulation b = ExampleSnapPea::whitehead();
 
         a.volume();
         b.volume();
@@ -652,7 +652,7 @@ TEST_F(SnapPeaTest, swapping) {
     // SnapPea triangulations.
     {
         SnapPeaTriangulation a = ExampleSnapPea::figureEight();
-        SnapPeaTriangulation b = ExampleSnapPea::whiteheadLink();
+        SnapPeaTriangulation b = ExampleSnapPea::whitehead();
 
         a.volume();
         b.volume();
@@ -666,7 +666,7 @@ TEST_F(SnapPeaTest, swapping) {
         // Verify that swap() via the Triangulation<3> interface nullifies
         // both SnapPea triangulations.
         SnapPeaTriangulation a = ExampleSnapPea::figureEight();
-        SnapPeaTriangulation b = ExampleSnapPea::whiteheadLink();
+        SnapPeaTriangulation b = ExampleSnapPea::whitehead();
 
         a.volume();
         b.volume();
@@ -678,7 +678,7 @@ TEST_F(SnapPeaTest, swapping) {
     }
     {
         SnapPeaTriangulation a = ExampleSnapPea::figureEight();
-        SnapPeaTriangulation b = ExampleSnapPea::whiteheadLink();
+        SnapPeaTriangulation b = ExampleSnapPea::whitehead();
 
         a.volume();
         b.volume();

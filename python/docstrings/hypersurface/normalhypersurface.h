@@ -314,7 +314,8 @@ Returns:
 
 // Docstring regina::python::doc::NormalHypersurface::countBoundaries
 static constexpr const char countBoundaries[] =
-R"doc(Returns the number of real boundary components of this hypersurface.
+R"doc(Returns the number of disjoint boundary components of this
+hypersurface.
 
 This routine caches its results, which means that once it has been
 called for a particular hypersurface, subsequent calls return the
@@ -329,7 +330,7 @@ Precondition:
     This normal hypersurface is compact and embedded.
 
 Returns:
-    the number of real boundary components.)doc";
+    the number of disjoint boundary components.)doc";
 
 // Docstring regina::python::doc::NormalHypersurface::countComponents
 static constexpr const char countComponents[] =
@@ -349,18 +350,6 @@ Precondition:
 
 Returns:
     the number of connected components.)doc";
-
-// Docstring regina::python::doc::NormalHypersurface::doubleHypersurface
-static constexpr const char doubleHypersurface[] =
-R"doc(Deprecated routine that returns the double of this hypersurface.
-
-.. deprecated::
-    Normal hypersurfaces can now be multiplied by integer constants.
-    In particular, this routine has exactly the same effect as
-    multiplying the hypersurface by 2.
-
-Returns:
-    the double of this normal hypersurface.)doc";
 
 // Docstring regina::python::doc::NormalHypersurface::edgeWeight
 static constexpr const char edgeWeight[] =
@@ -416,6 +405,10 @@ static constexpr const char hasRealBoundary[] =
 R"doc(Determines if this hypersurface has any real boundary, that is,
 whether it meets any boundary tetrahedra of the triangulation.
 
+For compact embedded hypersurfaces, this is equivalent to testing
+whether ``countBoundaries() > 0`` (but in some circumstances this
+routine can be considerably faster).
+
 This routine caches its results, which means that once it has been
 called for a particular hypersurface, subsequent calls return the
 answer immediately.
@@ -443,8 +436,17 @@ Precondition:
     This normal hypersurface is compact and embedded.
 
 .. warning::
-    This routine explicitly builds the normal pieces, and so may run
-    out of memory if the normal coordinates are extremely large.
+    This routine explicitly builds all of the normal pieces in this
+    hypersurface. If the normal coordinates are extremely large, this
+    could lead to performance problems. In extreme cases, this routine
+    will throw an exception (see below).
+
+Exception ``UnsolvedCase``:
+    This algorithm has encountered an impossible memory requirement,
+    due to the need to store more items than can fit into a native C++
+    ``size_t``. This is rarely seen in practice: on a typical 64-bit
+    machine, this would mean that the algorithm has encountered a
+    normal hypersurface with some coordinate at least ``2^64``.
 
 Returns:
     the first homology group.)doc";
@@ -645,8 +647,17 @@ Precondition:
     This normal hypersurface is compact and embedded.
 
 .. warning::
-    This routine explicitly builds the normal pieces, and so may run
-    out of memory if the normal coordinates are extremely large.
+    This routine explicitly builds all of the normal pieces in this
+    hypersurface. If the normal coordinates are extremely large, this
+    could lead to performance problems. In extreme cases, this routine
+    will throw an exception (see below).
+
+Exception ``UnsolvedCase``:
+    This algorithm has encountered an impossible memory requirement,
+    due to the need to store more items than can fit into a native C++
+    ``size_t``. This is rarely seen in practice: on a typical 64-bit
+    machine, this would mean that the algorithm has encountered a
+    normal hypersurface with some coordinate at least ``2^64``.
 
 Returns:
     ``True`` if this hypersurface is orientable, or ``False`` if this
@@ -757,12 +768,13 @@ This routine caches its results, which means that once it has been
 called for a particular hypersurface, subsequent calls return the
 answer immediately.
 
+As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
+Thurston orbit counting machinery, which makes it fast even in the
+presence of extremely large normal coordinates. Specifically, the
+running time is logarithmic in the number of normal pieces.
+
 Precondition:
     This normal hypersurface is compact and embedded.
-
-.. warning::
-    This routine explicitly builds the normal pieces, and so may run
-    out of memory if the normal coordinates are extremely large.
 
 Returns:
     ``True`` if this hypersurface is two-sided, or ``False`` if this
@@ -959,13 +971,27 @@ static constexpr const char triangulate[] =
 R"doc(Returns a 3-manifold triangulation describing this normal
 hypersurface.
 
-The triangulation will be simplified via Triangulation<3>::simplify(),
-which means that the tetrahedra of the final triangulation are not
-likely to correspond to any particular tetrahedron/prism pieces of
-this normal hypersurface.
+The triangulation will be simplified via
+``Triangulation<3>::simplify()``, which means that the tetrahedra of
+the final triangulation are not likely to correspond to any particular
+tetrahedron/prism pieces of this normal hypersurface.
+
+.. warning::
+    The number of tetrahedra in the new triangulation is proportional
+    to the number of normal _pieces_ in this hypersurface. If your
+    hypersurface has large normal coordinates, then the resulting
+    triangulation could be enormous. In extreme cases, this routine
+    could even throw an exception (see below).
 
 Precondition:
     This normal hypersurface is compact and embedded.
+
+Exception ``UnsolvedCase``:
+    This algorithm has encountered an impossible memory requirement,
+    due to the need to store more items than can fit into a native C++
+    ``size_t``. This is rarely seen in practice: on a typical 64-bit
+    machine, this would mean that the algorithm has encountered a
+    normal hypersurface with some coordinate at least ``2^64``.
 
 Returns:
     a triangulation of this normal hypersurface.)doc";

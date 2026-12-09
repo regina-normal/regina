@@ -121,22 +121,6 @@ enum class Framing {
 };
 
 /**
- * A deprecated constant indicating one of the standard link framings.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Framing::Seifert.
- */
-[[deprecated]] inline constexpr Framing FRAMING_SEIFERT = Framing::Seifert;
-/**
- * A deprecated constant indicating one of the standard link framings.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Framing::Blackboard.
- */
-[[deprecated]] inline constexpr Framing FRAMING_BLACKBOARD =
-    Framing::Blackboard;
-
-/**
  * A reference to one of the two strands of a link that pass each other
  * at a crossing.
  *
@@ -2926,18 +2910,6 @@ class Link :
          */
         bool simplify();
         /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * link diagram as intelligently as possible using fast and greedy
-         * heuristics.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if the link diagram was successfully
-         * simplified.
-         */
-        [[deprecated]] bool intelligentSimplify();
-        /**
          * Uses type I and II Reidemeister moves to reduce the link
          * monotonically to some local minimum number of crossings.
          *
@@ -3894,38 +3866,6 @@ class Link :
         const Laurent<Integer>& bracket(Algorithm alg = Algorithm::Default,
             int threads = 1, ProgressTracker* tracker = nullptr) const;
         /**
-         * Deprecated routine that returns the Kauffman bracket polynomial of
-         * this link diagram, using a single thread and an explicit
-         * progress tracker.
-         *
-         * This routine is provided for backward compatibility: its only
-         * purpose is to offer a syntax that was supported in old versions of
-         * Regina but is not consistent with the new form of bracket() that
-         * supports multithreading.
-         *
-         * See bracket(Algorithm, int, ProgressTracker*) for further details
-         * on what this routine does and relevant warnings that you should be
-         * aware of.
-         *
-         * \deprecated If you need to use this form of bracket() (i.e.,
-         * single-threaded with an explicit progress tracker), you should call
-         * `bracket(alg, 1, tracker)` instead.
-         *
-         * \exception NotImplemented This link is \e so large that the total
-         * number of strands cannot fit into a signed \c int.
-         *
-         * \python The global interpreter lock will be released while this
-         * function runs, so you can use it with Python-based multithreading.
-         *
-         * \param alg the algorithm with which to compute the polynomial.
-         * \param tracker a progress tracker through which progress will
-         * be reported, or \c null if no progress reporting is required.
-         * \return the bracket polynomial, or the zero polynomial if the
-         * calculation was cancelled via the given progress tracker.
-         */
-        [[deprecated]] const Laurent<Integer>& bracket(
-            Algorithm alg, ProgressTracker* tracker) const;
-        /**
          * Is the Kauffman bracket polynomial of this link diagram already
          * known (or trivial to determine)?  See bracket() for further details.
          *
@@ -4024,38 +3964,6 @@ class Link :
          */
         const Laurent<Integer>& jones(Algorithm alg = Algorithm::Default,
             int threads = 1, ProgressTracker* tracker = nullptr) const;
-        /**
-         * Deprecated routine that returns the Jones polynomial of this link
-         * with all exponents doubled, using a single thread and an explicit
-         * progress tracker.
-         *
-         * This routine is provided for backward compatibility: its only
-         * purpose is to offer a syntax that was supported in old versions of
-         * Regina but is not consistent with the new form of jones() that
-         * supports multithreading.
-         *
-         * See jones(Algorithm, int, ProgressTracker*) for further details
-         * on what this routine does and relevant warnings that you should be
-         * aware of.
-         *
-         * \deprecated If you need to use this form of jones() (i.e.,
-         * single-threaded with an explicit progress tracker), you should call
-         * `jones(alg, 1, tracker)` instead.
-         *
-         * \exception NotImplemented This link is \e so large that the total
-         * number of strands cannot fit into a signed \c int.
-         *
-         * \python The global interpreter lock will be released while this
-         * function runs, so you can use it with Python-based multithreading.
-         *
-         * \param alg the algorithm with which to compute the polynomial.
-         * \param tracker a progress tracker through which progress will
-         * be reported, or \c null if no progress reporting is required.
-         * \return the Jones polynomial, or the zero polynomial if the
-         * calculation was cancelled via the given progress tracker.
-         */
-        [[deprecated]] const Laurent<Integer>& jones(
-            Algorithm alg, ProgressTracker* tracker) const;
         /**
          * Is the Jones polynomial of this link already known (or trivial to
          * determine)?  See jones() for further details.
@@ -5695,6 +5603,9 @@ class Link :
          */
         bool pdAmbiguous() const;
 
+        // TODO: Use Vogel's algorithm to implement braid(), to convert a link
+        // diagram into a braid word.
+
         /**
          * Outputs the underlying 4-valent multigraph for this link diagram
          * using the PACE text format.  This format is described in detail at
@@ -5773,19 +5684,6 @@ class Link :
          * \return the source code that was generated.
          */
         std::string source(Language language = Language::Current) const;
-
-        /**
-         * Deprecated routine that returns C++ code to reconstruct this link.
-         *
-         * \deprecated This is equivalent to calling `source(Language::Cxx)`,
-         * for compatibility with older versions of Regina.  In particular,
-         * it is _not_ equivalent to calling `source()` (which defaults to the
-         * programming language currently being used).  See source() for
-         * further details.
-         *
-         * \return the C++ code that was generated.
-         */
-        [[deprecated]] std::string dumpConstruction() const;
 
         /**
          * Constructs the _signature_ for this knot or link diagram.
@@ -7037,6 +6935,127 @@ class Link :
         }
         static Link fromPD(Iterator begin, Iterator end);
 
+        /**
+         * Creates a new classical link from a braid word, presented as a
+         * string.
+         *
+         * For a braid on <i>n</i> strands (not to be confused with strands of
+         * a link diagram), orient the strands from left to right, and label
+         * the strands in order from bottom to top by 0 to <i>n</i> - 1
+         * (inclusive). A braid word for such an <i>n</i>-strand braid is
+         * given by a (nonempty) sequence of nonzero integers between
+         * `-(n - 1)` and `(n - 1)` inclusive, where:
+         *
+         * - A positive integer `s` in the braid word indicates an
+         *   exchange of strands `s - 1` and `s` via a positive crossing.
+             \verbatim
+             ___   ___
+                \ /
+                 \
+             ___/ \___
+             \endverbatim
+         *
+         * - A negative integer `-s` in the braid word indicates an
+         *   exchange of strands `s - 1` and `s` via a negative crossing.
+             \verbatim
+             ___   ___
+                \ /
+                 /
+             ___/ \___
+             \endverbatim
+         *
+         * This routine automatically infers the number <i>n</i> of strands to
+         * be one more than the maximum absolute value appearing in the given
+         * braid word; this is the smallest possible number of strands that
+         * supports the given braid. In effect, this means that the given
+         * braid must have at least one crossing involving the uppermost
+         * strand. (But there is no requirement that the lowermost strand is
+         * involved in any crossings.)
+         *
+         * As an example, the braid word
+           \verbatim
+           1 -3 -3 2 1
+           \endverbatim
+         * describes the following 4-strand braid:
+         *
+           \verbatim
+           _________   ___   _______________
+                    \ /   \ /
+                     /     /
+           _________/ \___/ \___   _________
+                                \ /
+                                 \
+           ___   _______________/ \___   ___
+              \ /                     \ /
+               \                       \
+           ___/ \_____________________/ \___
+           \endverbatim
+         *
+         * The corresponding link is constructed by taking the closure of the
+         * braid; that is, by taking strand <i>s</i> on the right and joining
+         * it with strand <i>s</i> on the left, for each <i>s</i> between 0 and
+         * `n - 1` (inclusive). Depending on how the braid word permutes
+         * the strands as we go from left to right, this produces a link with
+         * up to <i>n</i> components. For example, in the 4-strand example
+         * above, the closure will be a 3-component link.
+         *
+         * The conventions for braids described above are chosen to be
+         * consistent with those used in SnapPy 3.0 / Spherogram 2.0 and newer.
+         *
+         * For the special case where the braid word is empty, this routine
+         * returns a zero-crossing unknot.
+         *
+         * There are two variants of this routine. This variant takes a single
+         * string, where the integers have been combined together and separated
+         * by whitespace. The other variant takes a sequence of integers,
+         * defined by a pair of iterators.
+         *
+         * In this variant (the string variant), the exact form of the
+         * whitespace does not matter, and additional whitespace at the
+         * beginning or end of the string is allowed.
+         *
+         * \exception InvalidArgument The given string was not a valid braid
+         * word for a classical link.
+         *
+         * \author Alex He
+         *
+         * \param word a braid word for a classical link, as described above.
+         * \return the braid closure, as described above.
+         */
+        static Link fromBraid(const std::string& word);
+
+        /**
+         * Creates a new classical link from a braid word, presented as an
+         * integer sequence.
+         *
+         * See fromBraid(const std::string&) for a full description of the
+         * notation for braid words, as well as a detailed discussion of how
+         * Regina constructs classical links from such notation using the
+         * braid closure.
+         *
+         * This routine is a variant of fromBraid(const std::string&) which,
+         * instead of taking a human-readable string, takes a machine-readable
+         * sequence of integers. This sequence is given by passing a pair of
+         * begin/end iterators.
+         *
+         * \exception InvalidArgument The given sequence was not a valid braid
+         * word for a classical link.
+         *
+         * \python Instead of a pair of begin and past-the-end iterators,
+         * this routine takes a Python list of integers.
+         *
+         * \author Alex He
+         *
+         * \param begin an iterator that points to the beginning of the
+         * sequence of integers for the braid word for a classical link.
+         * \param end an iterator that points past the end of the
+         * sequence of integers for the braid word for a classical link.
+         * \return the braid closure.
+         */
+        template <std::random_access_iterator Iterator>
+        requires SignedCppInteger<std::iter_value_t<Iterator>>
+        static Link fromBraid(Iterator begin, Iterator end);
+
         /*@}*/
 
     private:
@@ -7953,14 +7972,6 @@ inline Triangulation<3> Link::complement(bool simplify) const {
     return ans;
 }
 
-inline const Laurent<Integer>& Link::bracket(Algorithm alg,
-        ProgressTracker* tracker) const {
-    return bracket(alg, 1 /* single-threaded */, tracker);
-}
-inline const Laurent<Integer>& Link::jones(Algorithm alg,
-        ProgressTracker* tracker) const {
-    return jones(alg, 1 /* single-threaded */, tracker);
-}
 inline const Laurent<Integer, 2>& Link::homfly(Algorithm alg,
         ProgressTracker* tracker) const {
     return homflyAZ(alg, tracker);
@@ -8237,10 +8248,6 @@ inline StrandRef Link::translate(const StrandRef& other) const {
         StrandRef(nullptr, other.strand()));
 }
 
-inline bool Link::intelligentSimplify() {
-    return simplify();
-}
-
 template <typename Action, typename... Args>
 requires
     TerminatingCallback<Action, Link&&, Args...> ||
@@ -8358,10 +8365,6 @@ inline Link Link::fromSignedGauss(Iterator begin, Iterator end) {
     return fromEnhancedGauss<GaussEnhancement::Signed, Iterator>(begin, end);
 }
 
-inline std::string Link::dumpConstruction() const {
-    return source(Language::Cxx);
-}
-
 inline void swap(Link& lhs, Link& rhs) {
     lhs.swap(rhs);
 }
@@ -8373,6 +8376,7 @@ inline void swap(Link& lhs, Link& rhs) {
 #include "link/gauss-impl.h"
 #include "link/jenkins-impl.h"
 #include "link/pd-impl.h"
+#include "link/braid-impl.h"
 
 #endif
 

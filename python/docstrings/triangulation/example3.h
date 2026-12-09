@@ -113,20 +113,6 @@ to Bing's house with two rooms.
 Returns:
     a 3-sphere triangulation dual to Bing's house.)doc";
 
-// Docstring regina::python::doc::Example3::cuspedGenusTwoTorus
-static constexpr const char cuspedGenusTwoTorus[] =
-R"doc(Deprecated routine that returns a triangulation of a solid genus two
-handlebody with ideal boundary.
-
-.. deprecated::
-    This has been renamed to idealGenusTwoHandlebody(), which is a
-    little less loose with language.
-
-See idealGenusTwoHandlebody() for further details.
-
-Returns:
-    the solid genus two handlebody with ideal boundary.)doc";
-
 // Docstring regina::python::doc::Example3::figureEight
 static constexpr const char figureEight[] =
 R"doc(Returns a two-tetrahedron ideal triangulation of the figure eight knot
@@ -247,12 +233,23 @@ Note that the current construction does _not_ give an oriented
 triangulation (due to the specific choice of labelling); this may
 change in a future version of Regina.
 
+We allow arbitrary-precision integers for the arguments *a* and *b*,
+since the number of tetrahedra required _could_ in the best case be
+merely logarithmic in these arguments (i.e., the construction could be
+genuinely feasible even for enormous values of *a* and *b* that do not
+fit into any native C++ integer type). Of course, if you attempt to
+build a layered solid torus that requires too many tetrahedra, you
+will eventually exhaust the available memory on your machine.
+
 Precondition:
-    gcd(*a*, *b*) = 1.
+    The arguments *and* *b* are non-negative and coprime.
+
+Python:
+    The supported argument types are ``long`` and regina::Integer.
 
 Exception ``InvalidArgument``:
     The preconditions above do not hold; that is, *a* and *b* are not
-    coprime.
+    both non-negative and coprime.
 
 Parameter ``a``:
     the first parameter of the layered solid torus.
@@ -444,17 +441,6 @@ Returns:
 static constexpr const char whitehead[] =
 R"doc(Returns a four-tetrahedron ideal triangulation of the Whitehead link
 complement.
-
-Returns:
-    the Whitehead link complement.)doc";
-
-// Docstring regina::python::doc::Example3::whiteheadLink
-static constexpr const char whiteheadLink[] =
-R"doc(Deprecated alias for whitehead(), which returns a four-tetrahedron
-ideal triangulation of the Whitehead link complement.
-
-.. deprecated::
-    This routine has been renamed to whitehead().
 
 Returns:
     the Whitehead link complement.)doc";

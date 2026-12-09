@@ -561,6 +561,10 @@ surfaces as well as normal surfaces. That is, it can now handle
 octagons, including cases with multiple octagons in the same
 tetrahedron and/or octagons in multiple tetrahedra.
 
+As of Regina 8.0, calling ``cutAlong()`` will now simplify the
+resulting triangulation. You can prevent this by calling
+``cutAlong(false)``.
+
 This operation does _not_ preserve orientation. That is, even if the
 original triangulation is oriented, there are no guarantees regarding
 the orientation of the tetrahedra in the cut-open triangulation. The
@@ -578,9 +582,8 @@ will not have any locks at all.
     The number of tetrahedra in the new triangulation is proportional
     to the number of normal _discs_ in this surface. If your surface
     has large normal coordinates, then the resulting triangulation
-    could be enormous. You _will_ want to simplify the resulting
-    triangulation. In extreme cases, this routine could even throw an
-    exception (see below).
+    could be enormous. In extreme cases, this routine could even throw
+    an exception (see below).
 
 Precondition:
     This normal surface is compact and embedded.
@@ -591,6 +594,12 @@ Exception ``UnsolvedCase``:
     ``size_t``. This is rarely seen in practice: on a typical 64-bit
     machine, this would mean that the algorithm has encountered a
     normal surface with some coordinate at least ``2^64``.
+
+Parameter ``simplify``:
+    indicates whether the resulting triangulation should be
+    simplified. The default value (``True``) is highly recommended
+    unless you have a good reason to leave the triangulation in its
+    (often much larger) unsimplified form.
 
 Returns:
     the resulting cut-open triangulation.)doc";
@@ -635,18 +644,6 @@ Returns:
     ``True`` if both surfaces can be embedded without intersecting
     anywhere, or ``False`` if this and the given surface are forced to
     intersect at some point.)doc";
-
-// Docstring regina::python::doc::NormalSurface::doubleSurface
-static constexpr const char doubleSurface[] =
-R"doc(Deprecated routine that returns the double of this surface.
-
-.. deprecated::
-    Normal surfaces can now be multiplied by integer constants. In
-    particular, this routine has exactly the same effect as
-    multiplying the surface by 2.
-
-Returns:
-    the double of this normal surface.)doc";
 
 // Docstring regina::python::doc::NormalSurface::edgeWeight
 static constexpr const char edgeWeight[] =
