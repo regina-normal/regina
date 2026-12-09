@@ -34,6 +34,73 @@
 
 namespace regina {
 
+// Set the policies for which moves/techniques to use in each simplification
+// context.
+//
+// Regarding random 4-4 moves:
+//  --- At present, the implementation of simplifyInternal() uses these in all
+//      contexts, and we do not bother with providing a toggle for these. But
+//      this may change in future.
+//  --- The number of attempted 4-4 moves is partly determined by a
+//      coefficient which may depend on the context.
+//      The current implementation of simplifyInternal() allows the following
+//      options:
+//      --> A constant coefficient.
+//      --> A coefficient which, above some minimum value, scales with the
+//          size of the triangulation.
+
+template<>
+struct Triangulation<3>::SimplifyPolicy<
+Triangulation<3>::SimplifyContext::Best> {
+    // Policies for random 4-4 moves.
+    //  --- Only modify the triangulation if we successfully reduced the size.
+    //  --- Determine the number of 4-4 moves to attempt using a constant
+    //      coefficient.
+    static constexpr bool random44AlwaysModify = false;
+    static constexpr bool scaleCoeff44 = false;
+    static constexpr size_t constantCoeff44 = 5; // Used only if (!scaleCoeff44)
+    // Use all available techniques to simplify the triangulation as much as
+    // possible.
+    static constexpr bool allowMinimiseVertices = true;
+    static constexpr bool allowOpenAndCloseBook = true;
+    static constexpr bool allowShellBoundary = true;
+    static constexpr bool allowCollapseEdge = true;
+    static constexpr bool allow32 = true;
+    // At present, the moves below are allowed in all contexts, but we include
+    // these toggles to make future modifications easier.
+    static constexpr bool allowEdge20 = true;
+    static constexpr bool allowEdge21 = true;
+    static constexpr bool allowVertex20 = true;
+};
+
+template<>
+struct Triangulation<3>::SimplifyPolicy<
+Triangulation<3>::SimplifyContext::UpDownDescent> {
+    // Policies for random 4-4 moves.
+    //  --- Since these moves might be helpful for escaping wells, always
+    //      modify the triangulation even if we did not reduce the size.
+    //  --- Determine the number of 4-4 moves to attempt using a coefficient
+    //      that scales with the size. The 1/20 scaling factor is chosen based
+    //      on experimentation with some hard 3-sphere triangulations, and
+    //      tries to find a balance between effectiveness and running time.
+    static constexpr bool random44AlwaysModify = true;
+    static constexpr bool scaleCoeff44 = true;
+    static constexpr size_t minimumCoeff44 = 5; // Used only if (scaleCoeff44)
+    static constexpr size_t scale44Divisor = 20; // Used only if (scaleCoeff44)
+    // At present, "down" sequences of simplifyUpDown() only use 2-0 edge
+    // moves, 2-1 edge moves, 2-0 vertex moves, and 4-4 moves.
+    static constexpr bool allowMinimiseVertices = false;
+    static constexpr bool allowOpenAndCloseBook = false;
+    static constexpr bool allowShellBoundary = false;
+    static constexpr bool allowCollapseEdge = false;
+    static constexpr bool allow32 = false;
+    // At present, the moves below are allowed in all contexts, but we include
+    // these toggles to make future modifications easier.
+    static constexpr bool allowEdge20 = true;
+    static constexpr bool allowEdge21 = true;
+    static constexpr bool allowVertex20 = true;
+};
+
 bool Triangulation<3>::minimiseBoundary() {
     // Regina doesn't usually check preconditions, but this one is trivial.
     if (! isValid())
@@ -169,71 +236,6 @@ startLoop:
         return result;
     }
 }
-
-// Set the policies for which moves/techniques to use in each simplification
-// context.
-//
-// Regarding random 4-4 moves:
-//  --- At present, the implementation of simplifyInternal() uses these in all
-//      contexts, and we do not bother with providing a toggle for these. But
-//      this may change in future.
-//  --- The number of attempted 4-4 moves is partly determined by a
-//      coefficient which may depend on the context.
-//      The current implementation of simplifyInternal() allows the following
-//      options:
-//      --> A constant coefficient.
-//      --> A coefficient which, above some minimum value, scales with the
-//          size of the triangulation.
-template<>
-struct Triangulation<3>::SimplifyPolicy<
-Triangulation<3>::SimplifyContext::Best> {
-    // Policies for random 4-4 moves.
-    //  --- Only modify the triangulation if we successfully reduced the size.
-    //  --- Determine the number of 4-4 moves to attempt using a constant
-    //      coefficient.
-    static constexpr bool random44AlwaysModify = false;
-    static constexpr bool scaleCoeff44 = false;
-    static constexpr size_t constantCoeff44 = 5; // Used only if (!scaleCoeff44)
-    // Use all available techniques to simplify the triangulation as much as
-    // possible.
-    static constexpr bool allowMinimiseVertices = true;
-    static constexpr bool allowOpenAndCloseBook = true;
-    static constexpr bool allowShellBoundary = true;
-    static constexpr bool allowCollapseEdge = true;
-    static constexpr bool allow32 = true;
-    // At present, the moves below are allowed in all contexts, but we include
-    // these toggles to make future modifications easier.
-    static constexpr bool allowEdge20 = true;
-    static constexpr bool allowEdge21 = true;
-    static constexpr bool allowVertex20 = true;
-};
-template<>
-struct Triangulation<3>::SimplifyPolicy<
-Triangulation<3>::SimplifyContext::UpDownDescent> {
-    // Policies for random 4-4 moves.
-    //  --- Since these moves might be helpful for escaping wells, always
-    //      modify the triangulation even if we did not reduce the size.
-    //  --- Determine the number of 4-4 moves to attempt using a coefficient
-    //      that scales with the size. The 1/20 scaling factor is chosen based
-    //      on experimentation with some hard 3-sphere triangulations, and
-    //      tries to find a balance between effectiveness and running time.
-    static constexpr bool random44AlwaysModify = true;
-    static constexpr bool scaleCoeff44 = true;
-    static constexpr size_t minimumCoeff44 = 5; // Used only if (scaleCoeff44)
-    static constexpr size_t scale44Divisor = 20; // Used only if (scaleCoeff44)
-    // At present, "down" sequences of simplifyUpDown() only use 2-0 edge
-    // moves, 2-1 edge moves, 2-0 vertex moves, and 4-4 moves.
-    static constexpr bool allowMinimiseVertices = false;
-    static constexpr bool allowOpenAndCloseBook = false;
-    static constexpr bool allowShellBoundary = false;
-    static constexpr bool allowCollapseEdge = false;
-    static constexpr bool allow32 = false;
-    // At present, the moves below are allowed in all contexts, but we include
-    // these toggles to make future modifications easier.
-    static constexpr bool allowEdge20 = true;
-    static constexpr bool allowEdge21 = true;
-    static constexpr bool allowVertex20 = true;
-};
 
 template <Triangulation<3>::SimplifyContext context>
 bool Triangulation<3>::simplifyInternal() {
