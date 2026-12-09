@@ -93,7 +93,6 @@ void addMatrixOf(pybind11::module_& m, const char* className) {
             return m;
         }), rdoc::__init_3)
         .def("fill", &Matrix::fill, rdoc::fill)
-        .def("initialise", &Matrix::fill, rdoc::initialise) // deprecated
         .def("swap", &Matrix::swap, rdoc::swap)
         .def("rows", &Matrix::rows, rdoc::rows)
         .def("columns", &Matrix::columns, rdoc::columns)

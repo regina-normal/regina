@@ -207,9 +207,6 @@ void addTriangulation(pybind11::module_& m, pybind11::module_& internal,
         .def("setGroupPresentation",
              &Triangulation<dim>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<dim>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<dim>::cachedGroup,
             rbase::cachedGroup)
         .def("homology",
@@ -247,9 +244,6 @@ void addTriangulation(pybind11::module_& m, pybind11::module_& internal,
         .def("with20", &Triangulation<dim>::template with20<2>, rbase::with20)
         .def("doubleCover", &Triangulation<dim>::doubleCover,
             rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<dim>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<dim>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("isIsomorphicTo", &Triangulation<dim>::isIsomorphicTo,
@@ -315,10 +309,6 @@ void addTriangulation(pybind11::module_& m, pybind11::module_& internal,
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rbase::source)
-        .def("dumpConstruction", [](const Triangulation<dim>& tri) {
-            // Deprecated, so reimplement this ourselves.
-            return tri.source(regina::Language::Cxx);
-        }, rbase::dumpConstruction)
         .def("dot", &Triangulation<dim>::dot,
             "labels"_a = false, rbase::dot)
         .def_static("fromGluings", [](size_t size, const std::vector<

@@ -50,18 +50,6 @@ void addHyperFlags(pybind11::module_& m) {
             { "Custom", regina::HyperList::Custom, rdoc::Custom }
         }, rdoc::__class, rdoc::__bor);
 
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("HyperListFlags") = m.attr("HyperList");
-    m.attr("HS_LIST_DEFAULT") = regina::HyperList::Default;
-    m.attr("HS_EMBEDDED_ONLY") = regina::HyperList::EmbeddedOnly;
-    m.attr("HS_IMMERSED_SINGULAR") = regina::HyperList::ImmersedSingular;
-    m.attr("HS_VERTEX") = regina::HyperList::Vertex;
-    m.attr("HS_FUNDAMENTAL") = regina::HyperList::Fundamental;
-    m.attr("HS_LEGACY") = regina::HyperList::Legacy;
-    m.attr("HS_CUSTOM") = regina::HyperList::Custom;
-
     RDOC_SCOPE_SWITCH(HyperAlg)
 
     regina::python::add_flags<regina::HyperAlg>(m, "HyperAlg", {
@@ -73,17 +61,6 @@ void addHyperFlags(pybind11::module_& m) {
             { "Legacy", regina::HyperAlg::Legacy, rdoc::Legacy },
             { "Custom", regina::HyperAlg::Custom, rdoc::Custom }
         }, rdoc::__class, rdoc::__bor);
-
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("HyperAlgFlags") = m.attr("HyperAlg");
-    m.attr("HS_ALG_DEFAULT") = regina::HyperAlg::Default;
-    m.attr("HS_VERTEX_DD") = regina::HyperAlg::VertexDD;
-    m.attr("HS_HILBERT_PRIMAL") = regina::HyperAlg::HilbertPrimal;
-    m.attr("HS_HILBERT_DUAL") = regina::HyperAlg::HilbertDual;
-    m.attr("HS_ALG_LEGACY") = regina::HyperAlg::Legacy;
-    m.attr("HS_ALG_CUSTOM") = regina::HyperAlg::Custom;
 
     RDOC_SCOPE_END
 }

@@ -70,11 +70,6 @@ void addTreeDecomposition(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("TD_UPPER") = regina::TreeDecompositionAlg::Upper;
-    m.attr("TD_UPPER_GREEDY_FILL_IN") =
-        regina::TreeDecompositionAlg::UpperGreedyFillIn;
-
     RDOC_SCOPE_SWITCH(BagComparison)
 
 #if REGINA_PYBIND11_VERSION == 3
@@ -94,12 +89,6 @@ void addTreeDecomposition(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("BAG_EQUAL") = regina::BagComparison::Equal;
-    m.attr("BAG_SUBSET") = regina::BagComparison::Subset;
-    m.attr("BAG_SUPERSET") = regina::BagComparison::Superset;
-    m.attr("BAG_UNRELATED") = regina::BagComparison::Unrelated;
-
     RDOC_SCOPE_SWITCH(NiceType)
 
 #if REGINA_PYBIND11_VERSION == 3
@@ -118,10 +107,6 @@ void addTreeDecomposition(pybind11::module_& m) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("NICE_INTRODUCE") = regina::NiceType::Introduce;
-    m.attr("NICE_FORGET") = regina::NiceType::Forget;
-    m.attr("NICE_JOIN") = regina::NiceType::Join;
     RDOC_SCOPE_SWITCH(TreeBag)
 
     auto tb = pybind11::class_<TreeBag>(m, "TreeBag", rdoc::__class)
@@ -130,9 +115,7 @@ void addTreeDecomposition(pybind11::module_& m) {
         .def("contains", &TreeBag::contains, rdoc::contains)
         .def("index", &TreeBag::index, rdoc::index)
         .def("niceType", &TreeBag::niceType, rdoc::niceType)
-        .def("type", &TreeBag::niceType, rdoc::type) // deprecated
         .def("niceIndex", &TreeBag::niceIndex, rdoc::niceIndex)
-        .def("subtype", &TreeBag::niceIndex, rdoc::subtype) // deprecated
         .def("compare", &TreeBag::compare, rdoc::compare)
         .def("next", &TreeBag::next,
             pybind11::return_value_policy::reference, rdoc::next)

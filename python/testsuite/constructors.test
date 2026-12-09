@@ -50,10 +50,10 @@ tri3From(Example3.figureEight())
 tri3From(Example3.figureEight(), False)
 
 # Regina's SnapPeaTriangulation class
-tri3From(ExampleSnapPea.whiteheadLink())
+tri3From(ExampleSnapPea.whitehead())
 
 # Regina's SnapPeaTriangulation class, without cloning properties
-tri3From(ExampleSnapPea.whiteheadLink(), False)
+tri3From(ExampleSnapPea.whitehead(), False)
 
 # Iso sig (1st gen)
 tri3From('cPcbbbiht')

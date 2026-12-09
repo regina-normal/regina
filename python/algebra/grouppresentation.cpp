@@ -199,8 +199,6 @@ void addGroupPresentation(pybind11::module_& m) {
         .def("isValid", &GroupPresentation::isValid, rdoc::isValid)
         .def("simplify", &GroupPresentation::simplify,
             rdoc::simplify)
-        .def("intelligentSimplify", &GroupPresentation::simplify, // deprecated
-            rdoc::intelligentSimplify)
         .def("smallCancellation", &GroupPresentation::smallCancellation,
             rdoc::smallCancellation)
         .def("simplifyAndConjugate", overload_cast<GroupExpression&>(
@@ -220,8 +218,6 @@ void addGroupPresentation(pybind11::module_& m) {
         .def("nielsenCombine", &GroupPresentation::nielsenCombine,
             "i"_a, "j"_a, "k"_a, "rightMult"_a = true, rdoc::nielsenCombine)
         .def("nielsen", &GroupPresentation::nielsen, rdoc::nielsen)
-        .def("intelligentNielsen", &GroupPresentation::nielsen, // deprecated
-            rdoc::intelligentNielsen)
         .def("homologicalAlignment", &GroupPresentation::homologicalAlignment,
             rdoc::homologicalAlignment)
         .def("prettyRewriting", &GroupPresentation::prettyRewriting,

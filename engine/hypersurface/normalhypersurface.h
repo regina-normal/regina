@@ -545,17 +545,6 @@ class NormalHypersurface : public ShortOutput<NormalHypersurface> {
         void swap(NormalHypersurface& other) noexcept;
 
         /**
-         * Deprecated routine that returns the double of this hypersurface.
-         *
-         * \deprecated Normal hypersurfaces can now be multiplied by integer
-         * constants.  In particular, this routine has exactly the same
-         * effect as multiplying the hypersurface by 2.
-         *
-         * \return the double of this normal hypersurface.
-         */
-        [[deprecated]] NormalHypersurface doubleHypersurface() const;
-
-        /**
          * Returns the sum of this and the given hypersurface.  This will
          * combine all tetrahedra and/or prisms from both surfaces.
          *
@@ -1650,10 +1639,6 @@ inline NormalHypersurface NormalHypersurface::operator + (
     // This means that we can just add the vectors directly.
     return NormalHypersurface(triangulation_, enc_ + rhs.enc_,
             vector_ + rhs.vector_);
-}
-
-inline NormalHypersurface NormalHypersurface::doubleHypersurface() const {
-    return (*this) * 2;
 }
 
 inline void swap(NormalHypersurface& a, NormalHypersurface& b) noexcept {

@@ -66,6 +66,7 @@ void addExample2(pybind11::module_& m) {
         .def_static("torus", &Example<2>::torus, rdoc::torus)
         .def_static("rp2", &Example<2>::rp2, rdoc::rp2)
         .def_static("kb", &Example<2>::kb, rdoc::kb)
+        .def_static("polygon", &Example<2>::polygon, rdoc::polygon)
     ;
     regina::python::no_eq_static(c);
 

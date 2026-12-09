@@ -72,9 +72,6 @@ void addPerm6(pybind11::module_& m) {
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("cachedComp", overload_cast<const Perm<6>&>(
             &Perm<6>::cachedComp, pybind11::const_), rdoc::cachedComp)
-        .def("cachedComp", [](Perm<6> p, Perm<6> q, Perm<6> r) { // deprecated
-            return p.cachedComp(q).cachedComp(r);
-        }, rdoc::cachedComp_2)
         .def("inverse", &Perm<6>::inverse, rdoc::inverse)
         .def("cachedInverse", &Perm<6>::cachedInverse, rdoc::cachedInverse)
         .def("conjugate", &Perm<6>::conjugate, rdoc::conjugate)
@@ -114,7 +111,6 @@ void addPerm6(pybind11::module_& m) {
         .def_readonly_static("imageBits", &Perm<6>::imageBits)
         .def_readonly_static("imageMask", &Perm<6>::imageMask)
         .def_readonly_static("nPerms", &Perm<6>::nPerms)
-        .def_readonly_static("nPerms_1", &Perm<5>::nPerms) // deprecated
         .def_readonly_static("S6", &Perm<6>::S6)
         .def_readonly_static("Sn", &Perm<6>::Sn)
         .def_readonly_static("orderedS6", &Perm<6>::orderedS6)

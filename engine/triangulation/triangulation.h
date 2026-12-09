@@ -1441,26 +1441,6 @@ class TriangulationBase :
         void setGroupPresentation(GroupPresentation pres);
 
         /**
-         * Deprecated alias for setGroupPresentation(), which allows the
-         * specific presentation of the fundamental group to be changed by
-         * some other (external) means.
-         *
-         * \deprecated This routine has been renamed to setGroupPresentation().
-         *
-         * \pre This triangulation has at most one component.
-         *
-         * \pre The given presentation \a pres is indeed a presentation of the
-         * fundamental group of this triangulation, as described by group().
-         *
-         * \exception FailedPrecondition This triangulation has more than one
-         * component.
-         *
-         * \param pres a new presentation of the fundamental group of this
-         * triangulation.
-         */
-        [[deprecated]] void simplifiedFundamentalGroup(GroupPresentation pres);
-
-        /**
          * Is a presentation of the fundamental group currently cached?
          * See group() for further details.
          *
@@ -2655,19 +2635,6 @@ class TriangulationBase :
         Triangulation<dim> doubleOverBoundary() const;
 
         /**
-         * Deprecated routine that converts this triangulation into its
-         * orientable double cover.  This triangulation wll be modified
-         * directly.
-         *
-         * \deprecated This routine has been replaced by doubleCover(), which
-         * returns the result as a new triangulation and leaves the original
-         * triangulation untouched.
-         *
-         * See doubleCover() for further details.
-         */
-        [[deprecated]] void makeDoubleCover();
-
-        /**
          * Does a barycentric subdivision of the triangulation.  This is done 
          * in-place, i.e., the triangulation will be modified directly.
          *
@@ -2730,23 +2697,6 @@ class TriangulationBase :
          * Triangulation<4>::knownSimpleLinks).
          */
         void subdivide()
-            requires (standardDim(dim));
-
-        /**
-         * Deprecated routine that performs a barycentric subdivision of the
-         * triangulation.
-         *
-         * \deprecated This routine has been renamed to subdivide(), both to
-         * shorten the name but also to make it clearer that this triangulation
-         * will be modified directly.  See subdivide() for further details.
-         *
-         * \exception LockViolation This triangulation contains at least one
-         * locked top-dimensional simplex and/or facet.  This exception will be
-         * thrown before any changes are made.  See Simplex<dim>::lock() and
-         * Simplex<dim>::lockFacet() for further details on how such locks work
-         * and what their implications are.
-         */
-        [[deprecated]] void barycentricSubdivision()
             requires (standardDim(dim));
 
         /**
@@ -3667,20 +3617,6 @@ class TriangulationBase :
          * \return the source code that was generated.
          */
         std::string source(Language language = Language::Current) const;
-
-        /**
-         * Deprecated routine that returns C++ code to reconstruct this
-         * triangulation.
-         *
-         * \deprecated This is equivalent to calling `source(Language::Cxx)`,
-         * for compatibility with older versions of Regina.  In particular,
-         * it is _not_ equivalent to calling `source()` (which defaults to the
-         * programming language currently being used).  See source() for
-         * further details.
-         *
-         * \return the C++ code that was generated.
-         */
-        [[deprecated]] std::string dumpConstruction() const;
 
         /**
          * Writes the dual graph of this triangulation in the Graphviz DOT
@@ -5190,140 +5126,6 @@ void swap(Triangulation<dim>& lhs, Triangulation<dim>& rhs) {
     lhs.swap(rhs);
 }
 
-/**
- * Deprecated function object used for sorting faces of triangulations by
- * increasing degree.  This can (for instance) be used with std::sort().
- *
- * The template argument \a dim refers to the dimension of the overall
- * triangulation(s) with which you are working.  The template argument
- * \a subdim refers to the dimension of the faces that you are sorting.
- * So, for instance, to sort edges of a 3-manifold triangulation by
- * increasing edge degree, you would use DegreeLessThan<3, 1>.
- *
- * A single instance of this class works with faces of a single
- * fixed triangulation (which is passed to the class constructor).
- *
- * An object of this class behaves like a reference: it is lightweight and can
- * be copy-constructed cheaply, but it does not support assignments or swaps.
- *
- * \deprecated This comparison is a one-liner.  Just use a lambda instead.
- *
- * \nopython
- *
- * \ingroup triangulation
- */
-template <int dim, int subdim>
-requires (standardDim(dim) && subdim >= 0 && subdim < dim)
-class [[deprecated]] DegreeLessThan {
-    private:
-        const Triangulation<dim>& tri_;
-            /**< The triangulation with which we are working. */
-
-    public:
-        /**
-         * Constructions a function object for working with faces of the
-         * given triangulation.
-         *
-         * \param tri the triangulation with which we are working.
-         */
-        DegreeLessThan(const Triangulation<dim>& tri) : tri_(tri) {}
-        /**
-         * Creates a new clone of the given function object.
-         */
-        DegreeLessThan(const DegreeLessThan&) = default;
-        /**
-         * Compares the degrees of the <i>subdim</i>-dimensional faces
-         * at the given indices within the working triangulation.
-         * The triangulation that is used will be the one that was
-         * passed to the class constructor.
-         *
-         * \pre Both \a a and \a b are non-negative, and are strictly
-         * less than the total number of <i>subdim</i>-dimensional faces in
-         * the triangulation.
-         *
-         * \param a the index of the first <i>subdim</i>-dimensional face
-         * within the triangulation.
-         * \param b the index of the second <i>subdim</i>-dimensional face
-         * within the triangulation.
-         * \return \c true if and only if face \a a has smaller degree than
-         * face \a b within the given triangulation.
-         */
-        bool operator() (unsigned a, unsigned b) const {
-            return (tri_.template face<subdim>(a)->degree() <
-                    tri_.template face<subdim>(b)->degree());
-        }
-
-        // Make this class non-assignable, since \a tri_ is a reference.
-        DegreeLessThan& operator = (const DegreeLessThan&) = delete;
-};
-
-/**
- * Deprecated function object used for sorting faces of triangulations by
- * decreasing degree.  This can (for instance) be used with std::sort().
- *
- * The template argument \a dim refers to the dimension of the overall
- * triangulation(s) with which you are working.  The template argument
- * \a subdim refers to the dimension of the faces that you are sorting.
- * So, for instance, to sort edges of a 3-manifold triangulation by
- * decreasing edge degree, you would use DegreeGreaterThan<3, 1>.
- *
- * A single instance of this class works with faces of a single
- * fixed triangulation (which is passed to the class constructor).
- *
- * An object of this class behaves like a reference: it is lightweight and can
- * be copy-constructed cheaply, but it does not support assignments or swaps.
- *
- * \deprecated This comparison is a one-liner.  Just use a lambda instead.
- *
- * \nopython
- *
- * \ingroup triangulation
- */
-template <int dim, int subdim>
-requires (standardDim(dim) && subdim >= 0 && subdim < dim)
-class [[deprecated]] DegreeGreaterThan {
-    private:
-        const Triangulation<dim>& tri_;
-            /**< The triangulation with which we are working. */
-
-    public:
-        /**
-         * Constructions a function object for working with faces of the
-         * given triangulation.
-         *
-         * \param tri the triangulation with which we are working.
-         */
-        DegreeGreaterThan(const Triangulation<dim>& tri) : tri_(tri) {}
-        /**
-         * Creates a new clone of the given function object.
-         */
-        DegreeGreaterThan(const DegreeGreaterThan&) = default;
-        /**
-         * Compares the degrees of the <i>subdim</i>-dimensional faces
-         * at the given indices within the working triangulation.
-         * The triangulation that is used will be the one that was
-         * passed to the class constructor.
-         *
-         * \pre Both \a a and \a b are non-negative, and are strictly
-         * less than the total number of <i>subdim</i>-dimensional faces in
-         * the triangulation.
-         *
-         * \param a the index of the first <i>subdim</i>-dimensional face
-         * within the triangulation.
-         * \param b the index of the second <i>subdim</i>-dimensional face
-         * within the triangulation.
-         * \return \c true if and only if face \a a has greater degree than
-         * face \a b within the given triangulation.
-         */
-        bool operator() (unsigned a, unsigned b) const {
-            return (tri_.template face<subdim>(a)->degree() >
-                    tri_.template face<subdim>(b)->degree());
-        }
-
-        // Make this class non-assignable, since \a tri_ is a reference.
-        DegreeGreaterThan& operator = (const DegreeGreaterThan&) = delete;
-};
-
 namespace detail {
 
 // Inline functions for TriangulationBase
@@ -6215,11 +6017,6 @@ void TriangulationBase<dim>::insertTriangulation(Triangulation<dim>&& source) {
 }
 
 template <int dim> requires (supportedDim(dim))
-std::string TriangulationBase<dim>::dumpConstruction() const {
-    return source(Language::Cxx);
-}
-
-template <int dim> requires (supportedDim(dim))
 void TriangulationBase<dim>::tightEncode(std::ostream& out) const {
     regina::detail::tightEncodeIndex(out, size());
 
@@ -6573,17 +6370,6 @@ std::optional<Triangulation<dim>> TriangulationBase<dim>::withShellBoundary(
 }
 
 template <int dim> requires (supportedDim(dim))
-void TriangulationBase<dim>::makeDoubleCover() {
-    *this = doubleCover();
-}
-
-template <int dim> requires (supportedDim(dim))
-inline void TriangulationBase<dim>::barycentricSubdivision()
-        requires (standardDim(dim)) {
-    subdivide();
-}
-
-template <int dim> requires (supportedDim(dim))
 inline bool TriangulationBase<dim>::finiteToIdeal() {
     return makeIdeal();
 }
@@ -6639,17 +6425,6 @@ inline const GroupPresentation& TriangulationBase<dim>::fundamentalGroup()
 template <int dim> requires (supportedDim(dim))
 inline void TriangulationBase<dim>::setGroupPresentation(
         GroupPresentation pres) {
-    if (countComponents() > 1)
-        throw FailedPrecondition("Working with fundamental group requires "
-            "the triangulation to have ≤ 1 component");
-    fundGroup_ = std::move(pres);
-}
-
-template <int dim> requires (supportedDim(dim))
-inline void TriangulationBase<dim>::simplifiedFundamentalGroup(
-        GroupPresentation pres) {
-    // Reimplement instead of calling setGroupPresentation(), to avoid two
-    // moves.
     if (countComponents() > 1)
         throw FailedPrecondition("Working with fundamental group requires "
             "the triangulation to have ≤ 1 component");

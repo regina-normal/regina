@@ -601,61 +601,6 @@ class Isomorphism :
         FacetPairing<dim> operator ()(const FacetPairing<dim>& p) const;
 
         /**
-         * Deprecated routine that applies this isomorphism to the given
-         * triangulation, and returns the result as a new triangulation.
-         *
-         * If the given triangulation has any locks on top-dimensional
-         * simplices and/or their facets, then the triangulation that is
-         * returned will have matching locks that have been carried through
-         * the isomorphism correctly (i.e., the locks will be copied over
-         * to the appropriate destination simplices and/or facets).
-         *
-         * \deprecated If this isomorphism is \a iso, then this routine
-         * is equivalent to calling `iso(tri)`.  See the bracket
-         * operator for further details.
-         *
-         * \pre The simplex images are precisely 0,1,...,size()-1 in some
-         * order (i.e., this isomorphism does not represent a mapping from a
-         * smaller triangulation into a larger triangulation).
-         *
-         * \exception InvalidArgument The number of top-dimensional simplices
-         * in the given triangulation is not equal to size() for this
-         * isomorphism.
-         *
-         * \param tri the triangulation to which this isomorphism
-         * should be applied.
-         * \return the new isomorphic triangulation.
-         */
-        [[deprecated]] Triangulation<dim> apply(const Triangulation<dim>& tri)
-            const;
-
-        /**
-         * Deprecated routine that applies this isomorphism to the given
-         * triangulation, modifying the given triangulation directly.
-         *
-         * If the given triangulation has any locks on top-dimensional
-         * simplices and/or their facets, then these locks will be carried
-         * through the isomorphism correctly (i.e., the locks will be moved
-         * to the appropriate destination simplices and/or facets).
-         *
-         * \deprecated If this isomorphism is \a iso, then this routine
-         * is equivalent to calling `tri = iso(tri)`.  See the bracket
-         * operator for further details.
-         *
-         * \pre The simplex images are precisely 0,1,...,size()-1 in some
-         * order (i.e., this isomorphism does not represent a mapping from a
-         * smaller triangulation into a larger triangulation).
-         *
-         * \exception InvalidArgument The number of top-dimensional simplices
-         * in the given triangulation is not equal to size() for this
-         * isomorphism.
-         *
-         * \param tri the triangulation to which this isomorphism
-         * should be applied.
-         */
-        [[deprecated]] void applyInPlace(Triangulation<dim>& tri) const;
-
-        /**
          * Returns the composition of this isomorphism with the given
          * isomorphism.
          *
@@ -1154,17 +1099,6 @@ FacetPairing<dim> Isomorphism<dim>::operator ()(
         ans.dest((*this)(f)) = (*this)(p[f]);
 
     return ans;
-}
-
-template <int dim> requires (supportedDim(dim))
-inline Triangulation<dim> Isomorphism<dim>::apply(
-        const Triangulation<dim>& original) const {
-    return (*this)(original);
-}
-
-template <int dim> requires (supportedDim(dim))
-inline void Isomorphism<dim>::applyInPlace(Triangulation<dim>& tri) const {
-    tri = (*this)(tri);
 }
 
 template <int dim> requires (supportedDim(dim))

@@ -79,13 +79,6 @@ void addIsomorphism2(pybind11::module_& m) {
             &Isomorphism<2>::operator(), pybind11::const_), rdoc::__call_2)
         .def("__call__", overload_cast<const regina::FacetPairing<2>&>(
             &Isomorphism<2>::operator(), pybind11::const_), rdoc::__call_3)
-        .def("apply", overload_cast<const regina::Triangulation<2>&>(
-            &Isomorphism<2>::operator(), pybind11::const_), // deprecated
-            rdoc::apply)
-        .def("applyInPlace", // deprecated
-                [](const Isomorphism<2>& iso, regina::Triangulation<2>& tri) {
-            tri = iso(tri);
-        }, rdoc::applyInPlace)
         .def(pybind11::self * pybind11::self, rdoc::__mul)
         .def("inverse", &Isomorphism<2>::inverse, rdoc::inverse)
         .def("inc", [](Isomorphism<2>& iso) {

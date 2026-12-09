@@ -369,43 +369,6 @@ returns the size of this subset.
 Returns:
     the number of graph nodes in this bag.)doc";
 
-// Docstring regina::python::doc::TreeBag::subtype
-static constexpr const char subtype[] =
-R"doc(Deprecated function that returns additional details on the role that
-an introduce or forget bag plays in a nice tree decomposition.
-
-.. deprecated::
-    This function has been renamed to niceIndex(). See niceIndex() for
-    further details.
-
-Returns:
-    details on the role that an introduce or forget bag plays in a
-    nice tree decomposition, or undefined if this information is
-    unknown and/or irrelevant (i.e., niceType() does not return either
-    NiceType::Introduce or NiceType::Forget).)doc";
-
-// Docstring regina::python::doc::TreeBag::type
-static constexpr const char type[] =
-R"doc(Deprecated function that returns the role that this bag plays in a
-nice tree decomposition, if this information is known.
-
-.. deprecated::
-    This function has been named to niceType(), which returns a
-    properly-typed NiceType instead of an ``int``. See niceType() for
-    further details.
-
-Python:
-    For Python users, this function returns a NiceType, not an
-    ``int``, so that comparisons with the NiceType constants works as
-    expected. This is because, now that NiceType is a scoped enum,
-    Python comparisons between _any_ integer and _any_ NiceType
-    constant will always return that the values are not equal.
-
-Returns:
-    the non-zero integer value of a NiceType constant indicating the
-    role that this bag plays in a nice tree decomposition, or zero if
-    this information is not available.)doc";
-
 }; // struct TreeBag
 
 struct TreeDecomposition {

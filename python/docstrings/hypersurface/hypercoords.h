@@ -13,6 +13,14 @@ namespace regina::python::doc {
 
 struct HyperCoords {
 
+// Docstring regina::python::doc::HyperCoords::Arc
+static constexpr const char Arc[] =
+R"doc(Represents triangle arc coordinates for normal hypersurfaces.
+
+This coordinate system is for display only: Regina can view
+hypersurfaces in this coordinate system, but it cannot use it to
+enumerate or create hypersurfaces.)doc";
+
 // Docstring regina::python::doc::HyperCoords::Edge
 static constexpr const char Edge[] =
 R"doc(Represents edge weight coordinates for normal hypersurfaces.

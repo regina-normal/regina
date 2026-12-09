@@ -89,31 +89,6 @@ enum class HyperCoords {
 };
 
 /**
- * A deprecated alias for standard tetrahedron-prism coordinates for normal
- * hypersurfaces.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * HyperCoords::Standard.
- */
-[[deprecated]] inline constexpr HyperCoords HS_STANDARD = HyperCoords::Standard;
-
-/**
- * A deprecated alias for prism coordinates for normal hypersurfaces.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * HyperCoords::Prism.
- */
-[[deprecated]] inline constexpr HyperCoords HS_PRISM = HyperCoords::Prism;
-
-/**
- * A deprecated alias for edge weight coordinates for normal hypersurfaces.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * HyperCoords::Edge.
- */
-[[deprecated]] inline constexpr HyperCoords HS_EDGE_WEIGHT = HyperCoords::Edge;
-
-/**
  * Indicates precisely how a normal hypersurface within a 4-manifold
  * triangulation is encoded by an integer vector.
  *
