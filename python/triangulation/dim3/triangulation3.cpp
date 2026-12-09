@@ -789,16 +789,12 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
     regina::python::add_packet_constructor<const Triangulation<3>&, bool,
         bool>(wrap,
         "src"_a,  "cloneProps"_a, "cloneLocks"_a = true, rdoc::__init);
-    wrap.def(pybind11::init([](const regina::Link& link, bool simplify) {
-        // deprecated constructor
-        return regina::make_packet(link.complement(simplify));
-    }), "link"_a, "simplify"_a = true, rdoc::__init_2);
     regina::python::add_packet_constructor<const std::string&>(wrap,
-        rdoc::__init_3);
+        rdoc::__init_2);
     wrap.def(pybind11::init([](const regina::python::SnapPyObject& obj) {
         return regina::make_packet<Triangulation<3>>(std::in_place,
             obj.string_);
-    }), rdoc::__init_4);
+    }), rdoc::__init_3);
 
     RDOC_SCOPE_END
 

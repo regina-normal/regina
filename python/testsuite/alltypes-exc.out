@@ -732,7 +732,6 @@ readOrb : function
 readSigList : function
 reducedMod : function
 resUsage : function
-simpler : function
 simplerThreeWay : function
 smithNormalForm : function
 standardDim : function
