@@ -6941,13 +6941,13 @@ class Link :
          *
          * For a braid on <i>n</i> strands (not to be confused with strands of
          * a link diagram), orient the strands from left to right, and label
-         * the strands in order from bottom to top by 0 to <i>n</i> - 1
-         * (inclusive). A braid word for such an <i>n</i>-strand braid is
-         * given by a (nonempty) sequence of nonzero integers between
-         * `-(n - 1)` and `(n - 1)` inclusive, where:
+         * the strands in order from bottom to top `1,...,n` (inclusive).
+         * A braid word for such an <i>n</i>-strand braid is given by a
+         * sequence of nonzero integers between `-(n - 1)` and `(n - 1)`
+         * inclusive, where:
          *
          * - A positive integer `s` in the braid word indicates an
-         *   exchange of strands `s - 1` and `s` via a positive crossing.
+         *   exchange of strands `s` and `s + 1` via a positive crossing.
              \verbatim
              ___   ___
                 \ /
@@ -6956,7 +6956,7 @@ class Link :
              \endverbatim
          *
          * - A negative integer `-s` in the braid word indicates an
-         *   exchange of strands `s - 1` and `s` via a negative crossing.
+         *   exchange of strands `s` and `s + 1` via a negative crossing.
              \verbatim
              ___   ___
                 \ /
@@ -6964,7 +6964,7 @@ class Link :
              ___/ \___
              \endverbatim
          *
-         * This routine automatically infers the number <i>n</i> of strands to
+         * This routine automatically infers the number \a n of strands to
          * be one more than the maximum absolute value appearing in the given
          * braid word; this is the smallest possible number of strands that
          * supports the given braid. In effect, this means that the given
@@ -6972,11 +6972,25 @@ class Link :
          * strand. (But there is no requirement that the lowermost strand is
          * involved in any crossings.)
          *
+         * The corresponding link is constructed by taking the closure of the
+         * braid; that is, by joining the <i>i</i>th free end on the right
+         * to the <i>i</i>th free end on the left, for each \a i.
+         * Depending on how the braid word permutes the strands as we go from
+         * left to right, this could produce a link with anywhere between
+         * 1 and \a n components.
+         *
+         * For the special case where the braid word is empty, this routine
+         * returns a zero-crossing unknot.
+         *
+         * These conventions are chosen to be consistent with those used in
+         * SnapPy 3.0 / Spherogram 2.0.
+         *
          * As an example, the braid word
            \verbatim
            1 -3 -3 2 1
            \endverbatim
-         * describes the following 4-strand braid:
+         * describes the following 4-strand braid, whose closure is a
+         * 3-component link:
          *
            \verbatim
            _________   ___   _______________
@@ -6991,20 +7005,6 @@ class Link :
            ___/ \_____________________/ \___
            \endverbatim
          *
-         * The corresponding link is constructed by taking the closure of the
-         * braid; that is, by taking strand <i>s</i> on the right and joining
-         * it with strand <i>s</i> on the left, for each <i>s</i> between 0 and
-         * `n - 1` (inclusive). Depending on how the braid word permutes
-         * the strands as we go from left to right, this produces a link with
-         * up to <i>n</i> components. For example, in the 4-strand example
-         * above, the closure will be a 3-component link.
-         *
-         * The conventions for braids described above are chosen to be
-         * consistent with those used in SnapPy 3.0 / Spherogram 2.0 and newer.
-         *
-         * For the special case where the braid word is empty, this routine
-         * returns a zero-crossing unknot.
-         *
          * There are two variants of this routine. This variant takes a single
          * string, where the integers have been combined together and separated
          * by whitespace. The other variant takes a sequence of integers,
@@ -7015,12 +7015,12 @@ class Link :
          * beginning or end of the string is allowed.
          *
          * \exception InvalidArgument The given string was not a valid braid
-         * word for a classical link.
+         * word.
          *
          * \author Alex He
          *
-         * \param word a braid word for a classical link, as described above.
-         * \return the braid closure, as described above.
+         * \param word a braid word, as described above.
+         * \return the corresponding braid closure.
          */
         static Link fromBraid(const std::string& word);
 
@@ -7039,7 +7039,7 @@ class Link :
          * begin/end iterators.
          *
          * \exception InvalidArgument The given sequence was not a valid braid
-         * word for a classical link.
+         * word.
          *
          * \python Instead of a pair of begin and past-the-end iterators,
          * this routine takes a Python list of integers.
@@ -7047,10 +7047,10 @@ class Link :
          * \author Alex He
          *
          * \param begin an iterator that points to the beginning of the
-         * sequence of integers for the braid word for a classical link.
+         * sequence of integers for the braid word.
          * \param end an iterator that points past the end of the
-         * sequence of integers for the braid word for a classical link.
-         * \return the braid closure.
+         * sequence of integers for the braid word.
+         * \return the corresponding braid closure.
          */
         template <std::random_access_iterator Iterator>
         requires SignedCppInteger<std::iter_value_t<Iterator>>
