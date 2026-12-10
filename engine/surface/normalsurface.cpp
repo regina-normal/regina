@@ -379,12 +379,12 @@ void NormalSurface::calculateSpunBoundaries() const {
         if (s)
             bdryIntersections = boundaryIntersectionsInternal(*s);
         else {
-            // Use a static_cast to ensure we are using the Triangulation<3>
-            // equality test.
             SnapPeaTriangulation tmp(triangulation());
             if (tmp.isNull())
                 throw SnapPeaIsNull( "SnapPea produced a null triangulation "
                     "when computing the boundary of a spun-normal surface" );
+            // Use a static_cast to ensure we are using the Triangulation<3>
+            // equality test.
             if (static_cast<const Triangulation<3>&>(tmp) != triangulation())
                 throw UnsolvedCase( "SnapPea retriangulated when attempting "
                     "to compute the boundary of a spun-normal surface" );
@@ -498,22 +498,22 @@ Matrix<Integer> NormalSurface::boundaryIntersectionsInternal(
         Integer longitude; // constructor sets this to 0
         // Note: we are converting from LargeInteger to Integer below.
         for(size_t j = 0; j < numTet; ++j) {
-            for (size_t i = 0; i < 3; ++i) {
+            for (size_t k = 0; k < 3; ++k) {
                 {
-                    LargeInteger q = quads(j, quadSeparating[0][i + 1]);
+                    LargeInteger q = quads(j, quadSeparating[0][k + 1]);
                     if (q.isInfinite())
                         throw FailedPrecondition("Attempting to compute the "
                             "boundary of a normal surface with infinitely "
                             "many quadrilaterals");
-                    meridian.addProduct(equations(2*i, 3*j + i), std::move(q));
+                    meridian.addProduct(equations(2*i, 3*j + k), std::move(q));
                 }
                 {
-                    LargeInteger q = quads(j, quadSeparating[0][i + 1]);
+                    LargeInteger q = quads(j, quadSeparating[0][k + 1]);
                     if (q.isInfinite())
                         throw FailedPrecondition("Attempting to compute the "
                             "boundary of a normal surface with infinitely "
                             "many quadrilaterals");
-                    longitude.addProduct(equations(2*i+1, 3*j + i),
+                    longitude.addProduct(equations(2*i+1, 3*j + k),
                         std::move(q));
                 }
             }
