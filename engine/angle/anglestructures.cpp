@@ -83,9 +83,9 @@ MatrixInt makeBoundaryNullAngleEquations(const SnapPeaTriangulation& tri) {
     size_t n = tri.size();
     size_t cols = 3 * n + 1;
 
-    // The gluing equations consist of one equation per edge, plus two
-    // equations per cusp. Our gluing equations include all of these, plus
-    // one further equation per tetrahedron.
+    // The gluing equations from SnapPea consist of one equation per edge,
+    // plus two equations per cusp. Our boundary-null equations include all of
+    // these, plus one further equation per tetrahedron.
     MatrixInt gluEqns = tri.gluingEquations();
     size_t rows = gluEqns.rows() + n;
     MatrixInt eqns(rows, cols);
