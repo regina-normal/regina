@@ -390,7 +390,7 @@ void NormalSurface::calculateSpunBoundaries() const {
                     "to compute the boundary of a spun-normal surface" );
 
             // The following call will not throw SnapPeaIsNull, since we just
-            // check for that ourselves.
+            // checked for that ourselves.
             bdryIntersections = boundaryIntersectionsInternal(tmp);
         }
     } catch (const FailedPrecondition&) {
