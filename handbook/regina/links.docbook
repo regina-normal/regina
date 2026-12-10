@@ -431,8 +431,8 @@
    <para>
     The link will then become the <firstterm>closure</firstterm> of this braid,
     where for each <replaceable>i</replaceable> we join the
-    <replaceable>i</replaceable>th free end on the left with the
-    <replaceable>i</replaceable>th free end on the right.
+    <replaceable>i</replaceable>th free end on the right to the
+    <replaceable>i</replaceable>th free end on the left.
     Depending on how the braid word permutes the strands as we move from
     left to right, this could produce a link with anywhere between
     1 and <replaceable>n</replaceable> link components.
