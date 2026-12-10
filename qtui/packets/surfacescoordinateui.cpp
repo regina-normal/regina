@@ -172,26 +172,27 @@ QVariant SurfaceModel::data(const QModelIndex& index, int role) const {
                 ((! surfaces_->isEmbeddedOnly()) && index.column() == 3)) {
             if (! s.isCompact()) {
                 try {
-                    regina::MatrixInt slopes = s.boundaryIntersections();
-                    QString ans = tr("Spun:");
-                    // Display each boundary slope as (nu(L), -nu(M)).
-                    for (unsigned i = 0; i < slopes.rows(); ++i)
-                        ans += QString(" (%1, %2)")
-                            .arg(slopes(i,1).stringValue().c_str())
-                            .arg((-slopes(i,0)).stringValue().c_str());
-                    return ans;
-                } catch (const regina::ReginaException&) {
-                    // This could be a FailedPrecondition or a SnapPeaisNull.
-                    //
-                    // Although we can't display the boundary slopes, we might
-                    // at least be able to display the total *number* of
-                    // boundary curves in the cusps.
-                    try {
-                        return tr("Spun: %1").arg(
-                                s.countBoundaries().stringValue().c_str() );
-                    } catch (const regina::ReginaException&) {
-                        return tr("Spun");
+                    if (s.triangulation().isSnapPea()) {
+                        // Since we have peripheral curves, it is meaningful
+                        // to display precise boundary slopes (if we can).
+                        regina::MatrixInt slopes = s.boundaryIntersections();
+                        QString ans = tr("Spun:");
+                        // Display each boundary slope as (nu(L), -nu(M)).
+                        for (unsigned i = 0; i < slopes.rows(); ++i)
+                            ans += QString(" (%1, %2)")
+                                .arg(slopes(i,1).stringValue().c_str())
+                                .arg((-slopes(i,0)).stringValue().c_str());
+                        return ans;
+                    } else {
+                        // We don't supply our own peripheral curves, so
+                        // boundary slopes don't make sense.  But we can still
+                        // try to count boundary components.
+                        return tr("Spun: %1 × ∂").arg(
+                            s.countBoundaries().stringValue().c_str());
                     }
+                } catch (const regina::ReginaException&) {
+                    // This could be a FailedPrecondition or an UnsolvedCase.
+                    return tr("Spun");
                 }
             } else if (s.hasRealBoundary()) {
                 if (surfaces_->isEmbeddedOnly()) {
