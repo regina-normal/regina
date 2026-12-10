@@ -68,19 +68,6 @@ void addNormalSurfaces(pybind11::module_& m) {
 
     RDOC_SCOPE_SWITCH_MAIN
 
-    // Deprecated type alias and constants:
-    m.attr("SurfaceExportFields") = m.attr("SurfaceExport");
-    m.attr("surfaceExportName") = regina::SurfaceExport::Name;
-    m.attr("surfaceExportEuler") = regina::SurfaceExport::Euler;
-    m.attr("surfaceExportOrient") = regina::SurfaceExport::Orient;
-    m.attr("surfaceExportSides") = regina::SurfaceExport::Sides;
-    m.attr("surfaceExportBdry") = regina::SurfaceExport::Bdry;
-    m.attr("surfaceExportLink") = regina::SurfaceExport::Link;
-    m.attr("surfaceExportType") = regina::SurfaceExport::Type;
-    m.attr("surfaceExportNone") = regina::SurfaceExport::None;
-    m.attr("surfaceExportAllButName") = regina::SurfaceExport::AllButName;
-    m.attr("surfaceExportAll") = regina::SurfaceExport::All;
-
     m.def("makeMatchingEquations", regina::makeMatchingEquations,
         rdoc::makeMatchingEquations3);
     m.def("makeEmbeddedConstraints", regina::makeEmbeddedConstraints,

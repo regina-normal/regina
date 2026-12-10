@@ -123,13 +123,10 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def(pybind11::init<const Triangulation<3>&>(), rdoc::__copy)
         .def(pybind11::init<const Triangulation<3>&, bool, bool>(),
             "src"_a, "cloneProps"_a, "cloneLocks"_a = true, rdoc::__init)
-        .def(pybind11::init([](const regina::Link& link, bool simplify) {
-            return link.complement(simplify); // deprecated constructor
-        }), "link"_a, "simplify"_a = true, rdoc::__init_2)
-        .def(pybind11::init<const std::string&>(), rdoc::__init_3)
+        .def(pybind11::init<const std::string&>(), rdoc::__init_2)
         .def(pybind11::init([](const regina::python::SnapPyObject& obj) {
             return new Triangulation<3>(obj.string_);
-        }), rdoc::__init_4)
+        }), rdoc::__init_3)
         .def("isReadOnlySnapshot", &Triangulation<3>::isReadOnlySnapshot,
             rbase2::isReadOnlySnapshot)
         .def("inAnyPacket", overload_cast<>(&Triangulation<3>::inAnyPacket),
@@ -349,9 +346,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def("setGroupPresentation",
              &Triangulation<3>::setGroupPresentation,
             rbase::setGroupPresentation)
-        .def("simplifiedFundamentalGroup", // deprecated
-            &Triangulation<3>::setGroupPresentation,
-            rbase::simplifiedFundamentalGroup)
         .def("cachedGroup", &Triangulation<3>::cachedGroup, rbase::cachedGroup)
         .def("homology",
             static_cast<AbelianGroup (Triangulation<3>::*)(int) const>(
@@ -461,8 +455,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             pybind11::return_value_policy::reference_internal,
             "canJoinBoundaries"_a = true, rdoc::maximalForestInSkeleton)
         .def("simplify", &Triangulation<3>::simplify, rdoc::simplify)
-        .def("intelligentSimplify", &Triangulation<3>::simplify, // deprecated
-            rdoc::intelligentSimplify)
         .def("simplifyToLocalMinimum",
             &Triangulation<3>::simplifyToLocalMinimum,
             "perform"_a = true, rdoc::simplifyToLocalMinimum)
@@ -490,12 +482,8 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         }, "height"_a, "threads"_a, "action"_a, rdoc::retriangulate)
         .def("minimiseBoundary", &Triangulation<3>::minimiseBoundary,
             rdoc::minimiseBoundary)
-        .def("minimizeBoundary", // deprecated
-            &Triangulation<3>::minimiseBoundary, rdoc::minimizeBoundary)
         .def("minimiseVertices", &Triangulation<3>::minimiseVertices,
             rdoc::minimiseVertices)
-        .def("minimizeVertices", // deprecated
-            &Triangulation<3>::minimiseVertices, rdoc::minimizeVertices)
         .def("pachner",
             static_cast<bool (Triangulation<3>::*)(Simplex<3>*)>(
                 &Triangulation<3>::pachner),
@@ -611,9 +599,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             rdoc::withCollapseEdge)
         .def("reorderBFS", &Triangulation<3>::reorderBFS,
             "reverse"_a = false, rbase::reorderBFS)
-        .def("reorderTetrahedraBFS",
-            &Triangulation<3>::reorderBFS, // deprecated
-            "reverse"_a = false, rdoc::reorderTetrahedraBFS)
         .def("randomiseLabelling", &Triangulation<3>::randomiseLabelling,
             "preserveOrientation"_a = true, rbase::randomiseLabelling)
         .def("orient", &Triangulation<3>::orient, rbase::orient)
@@ -663,9 +648,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::improveTreewidth)
         .def("doubleCover", &Triangulation<3>::doubleCover, rbase::doubleCover)
-        .def("makeDoubleCover", [](Triangulation<3>& tri) { // deprecated
-            tri = tri.doubleCover();
-        }, rbase::makeDoubleCover)
         .def("doubleOverBoundary", &Triangulation<3>::doubleOverBoundary,
             rbase::doubleOverBoundary)
         .def("truncateIdeal", &Triangulation<3>::truncateIdeal,
@@ -678,20 +660,10 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
         .def("truncate", &Triangulation<3>::truncate,
             "vertex"_a, "lockBoundary"_a = false, rdoc::truncate)
         .def("subdivide", &Triangulation<3>::subdivide, rbase::subdivide)
-        .def("barycentricSubdivision", // deprecated
-            &Triangulation<3>::subdivide, rbase::barycentricSubdivision)
         .def("pinchEdge", &Triangulation<3>::pinchEdge, rdoc::pinchEdge)
         .def("puncture", overload_cast<regina::Triangle<3>*>(
             &Triangulation<3>::puncture),
             "location"_a = nullptr, rdoc::puncture)
-        .def("puncture", [](Triangulation<3>& tri,
-                    regina::Tetrahedron<3>* tet) {
-                // This is deprecated; reimplement it here.
-                if (tet)
-                    tri.puncture(tet->triangle(0));
-                else
-                    tri.puncture();
-            }, rdoc::puncture_2)
         .def("layerOn", &Triangulation<3>::layerOn,
             pybind11::return_value_policy::reference, rdoc::layerOn)
         .def("fillTorus",
@@ -753,10 +725,6 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rbase::source)
-        .def("dumpConstruction", [](const Triangulation<3>& tri) {
-            // Deprecated, so reimplement this ourselves.
-            return tri.source(regina::Language::Cxx);
-        }, rbase::dumpConstruction)
         .def("dot", &Triangulation<3>::dot,
             "labels"_a = false, rbase::dot)
         .def("snapPea", overload_cast<>(
@@ -810,16 +778,12 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
     regina::python::add_packet_constructor<const Triangulation<3>&, bool,
         bool>(wrap,
         "src"_a,  "cloneProps"_a, "cloneLocks"_a = true, rdoc::__init);
-    wrap.def(pybind11::init([](const regina::Link& link, bool simplify) {
-        // deprecated constructor
-        return regina::make_packet(link.complement(simplify));
-    }), "link"_a, "simplify"_a = true, rdoc::__init_2);
     regina::python::add_packet_constructor<const std::string&>(wrap,
-        rdoc::__init_3);
+        rdoc::__init_2);
     wrap.def(pybind11::init([](const regina::python::SnapPyObject& obj) {
         return regina::make_packet<Triangulation<3>>(std::in_place,
             obj.string_);
-    }), rdoc::__init_4);
+    }), rdoc::__init_3);
 
     RDOC_SCOPE_END
 

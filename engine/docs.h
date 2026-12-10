@@ -224,9 +224,6 @@ namespace regina {
  *
  *  In all other cases, Regina will offer the British English spelling only
  *  (since one consistent convention is easier for the developers to maintain).
- *  Any legacy aliases that used to offer American alternatives (such as
- *  Triangulation<3>::minimizeVertices()) are now deprecated, and will
- *  eventually be removed.
  */
 
 /*! \page 3d 3-D geometry

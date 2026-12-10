@@ -53,7 +53,7 @@ a.swap(b)
 print(a.size(), b.size(), '|', a.homology(), '|', b.homology())
 print()
 
-a = ExampleSnapPea.figureEight(); b = ExampleSnapPea.whiteheadLink()
+a = ExampleSnapPea.figureEight(); b = ExampleSnapPea.whitehead()
 print(a.countCusps(), b.countCusps(), '|', '%.4f'%a.volume(), '|', '%.4f'%b.volume())
 swap(a, b)
 print(a.countCusps(), b.countCusps(), '|', '%.4f'%a.volume(), '|', '%.4f'%b.volume())
@@ -64,19 +64,19 @@ print()
 # The following examples should all nullify the SnapPea triangulation,
 # since they will fall back to the Triangulation<3> swap function.
 
-a = ExampleSnapPea.figureEight(); b = Example3.whiteheadLink()
+a = ExampleSnapPea.figureEight(); b = Example3.whitehead()
 print(a.size(), b.size(), a.isNull())
 swap(a, b)
 print(a.size(), b.size(), a.isNull())
 print()
 
-a = ExampleSnapPea.figureEight(); b = Example3.whiteheadLink()
+a = ExampleSnapPea.figureEight(); b = Example3.whitehead()
 print(a.size(), b.size(), a.isNull())
 swap(b, a)
 print(a.size(), b.size(), a.isNull())
 print()
 
-a = ExampleSnapPea.figureEight(); b = Example3.whiteheadLink()
+a = ExampleSnapPea.figureEight(); b = Example3.whitehead()
 print(a.size(), b.size(), a.isNull())
 # Note: a.swap(b) is not recognised by python, since it seems that
 # SnapPeaTriangulation's swap() member hides Triangulation<3>'s swap() member.

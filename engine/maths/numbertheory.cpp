@@ -49,15 +49,6 @@ long reducedMod(long k, long modBase) {
     return ans;
 }
 
-long gcd(long a, long b) {
-    while (a != b && b != 0) {
-        long tmp = a;
-        a = b;
-        b = tmp % b;
-    }
-    return (a >= 0 ? a : -a);
-}
-
 namespace {
     long gcdWithCoeffsInternal(long a, long b, long& u, long& v) {
         // PRE: a and b are non-negative.
@@ -146,15 +137,6 @@ std::tuple<long, long, long> gcdWithCoeffs(long a, long b) {
     std::get<1>(ans) *= signA;
     std::get<2>(ans) *= signB;
     return ans;
-}
-
-long lcm(long a, long b) {
-    if (a == 0 || b == 0)
-        return 0;
-
-    long tmp = std::gcd(a, b);
-    tmp = (a / tmp) * b;
-    return (tmp >= 0 ? tmp : -tmp);
 }
 
 long modularInverse(long n, long k) {

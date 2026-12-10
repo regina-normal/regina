@@ -191,14 +191,8 @@ void addPacket(pybind11::module_& m) {
             rdoc::countDescendants)
         .def("totalTreeSize", &Packet::totalTreeSize, rdoc::totalTreeSize)
         .def("prepend", &Packet::prepend, rdoc::prepend)
-        .def("insertChildFirst", &Packet::prepend, // deprecated
-            rdoc::insertChildFirst)
         .def("append", &Packet::append, rdoc::append)
-        .def("insertChildLast", &Packet::append, // deprecated
-            rdoc::insertChildLast)
         .def("insert", &Packet::insert, rdoc::insert)
-        .def("insertChildAfter", &Packet::insert, // deprecated
-            rdoc::insertChildAfter)
         .def("makeOrphan", &Packet::makeOrphan, rdoc::makeOrphan)
         .def("reparent", &Packet::reparent,
             "newParent"_a, "first"_a = false, rdoc::reparent)

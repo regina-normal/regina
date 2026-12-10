@@ -71,10 +71,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
 #endif
         ;
 
-    // Deprecated constants:
-    m.attr("FRAMING_SEIFERT") = Framing::Seifert;
-    m.attr("FRAMING_BLACKBOARD") = Framing::Blackboard;
-
     RDOC_SCOPE_SWITCH(StrandRef)
 
     auto s = pybind11::class_<StrandRef>(m, "StrandRef", rdoc::__class)
@@ -321,36 +317,18 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
         .def("alexander", &Link::alexander,
             pybind11::return_value_policy::reference_internal,
             rdoc::alexander)
-        .def("bracket",
-            overload_cast<regina::Algorithm, int, regina::ProgressTracker*>(
-                &Link::bracket, pybind11::const_),
+        .def("bracket", &Link::bracket,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "threads"_a = 1,
             "tracker"_a = nullptr,
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::bracket)
-        .def("bracket", // deprecated
-            [](const Link& link, regina::Algorithm alg, ProgressTracker* t) {
-                return link.bracket(alg, 1 /* single-threaded */, t);
-            },
-            pybind11::return_value_policy::reference_internal,
-            pybind11::call_guard<regina::python::GILScopedRelease>(),
-            rdoc::bracket_2)
-        .def("jones",
-            overload_cast<regina::Algorithm, int, regina::ProgressTracker*>(
-                &Link::jones, pybind11::const_),
+        .def("jones", &Link::jones,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "threads"_a = 1,
             "tracker"_a = nullptr,
             pybind11::call_guard<regina::python::GILScopedRelease>(),
             rdoc::jones)
-        .def("jones", // deprecated
-            [](const Link& link, regina::Algorithm alg, ProgressTracker* t) {
-                return link.jones(alg, 1 /* single-threaded */, t);
-            },
-            pybind11::return_value_policy::reference_internal,
-            pybind11::call_guard<regina::python::GILScopedRelease>(),
-            rdoc::jones_2)
         .def("homfly", &Link::homfly,
             pybind11::return_value_policy::reference_internal,
             "alg"_a = regina::Algorithm::Default, "tracker"_a = nullptr,
@@ -531,10 +509,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
             // Language::Current), and so we explicitly use that as our
             // default instead.
             "language"_a = regina::Language::Python, rdoc::source)
-        .def("dumpConstruction", [](const Link& link) {
-            // Deprecated, so reimplement this ourselves.
-            return link.source(regina::Language::Cxx);
-        }, rdoc::dumpConstruction)
         .def("r1", overload_cast<Crossing*>(&Link::r1), rdoc::r1)
         .def("r1", overload_cast<StrandRef, int, int>(&Link::r1), rdoc::r1_2)
         .def("r2", overload_cast<StrandRef>(&Link::r2), rdoc::r2)
@@ -612,8 +586,6 @@ void addLink(pybind11::module_& m, pybind11::module_& internal) {
         .def("hasReducingPass", &Link::hasReducingPass, rdoc::hasReducingPass)
         .def("selfFrame", &Link::selfFrame, rdoc::selfFrame)
         .def("simplify", &Link::simplify, rdoc::simplify)
-        .def("intelligentSimplify", &Link::simplify, // deprecated
-            rdoc::intelligentSimplify)
         .def("simplifyToLocalMinimum", &Link::simplifyToLocalMinimum,
             "perform"_a = true, rdoc::simplifyToLocalMinimum)
         .def("simplifyExhaustive", &Link::simplifyExhaustive,

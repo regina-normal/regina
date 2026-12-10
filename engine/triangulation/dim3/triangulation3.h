@@ -231,8 +231,16 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         };
 
         /**
-         * Used to set the policy for which moves/techniques to use in each
-         * simplification context.
+         * An internal class containing many compile-time constants that
+         * together set detailed policies for which moves/techniques to use
+         * in each simplification context.
+         *
+         * There is no generic implementation; instead this class is
+         * specialised for each value of SimplifyContext.  The names and
+         * meanings of the compile-time constants can be found in these
+         * specialisations, and are subject to change in future versions of
+         * Regina.  The specialisations are provided in the same C++ source
+         * file as the simplification code (not here in this header).
          */
         template<SimplifyContext>
         struct SimplifyPolicy;
@@ -324,23 +332,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * \param src the triangulation to move.
          */
         Triangulation(Triangulation&& src) noexcept = default;
-        /**
-         * Deprecated constructor that creates a new ideal triangulation
-         * representing the complement of the given link diagram.
-         *
-         * \deprecated The preferred way of building the complement of a link
-         * diagram is to call `Link::complement()`.  See that routine for
-         * further details on exactly what this routine does, including how
-         * the tetrahedra will be oriented, and how the construction deals
-         * with virtual and/or disconnected link diagrams.
-         *
-         * \param link the link diagram whose complement we should build.
-         * \param simplify \c true if and only if the resulting triangulation
-         * should be simplified to use as few tetrahedra as possible.
-         * This simplification process will preserve the orientations of
-         * the tetrahedra.
-         */
-        [[deprecated]] Triangulation(const Link& link, bool simplify = true);
         /**
          * "Magic" constructor that tries to find some way to interpret
          * the given string as a triangulation.
@@ -1831,9 +1822,10 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * minimiseVertices() in combination with random 4-4 moves,
          * book opening moves and book closing moves.
          *
-         * Although simplify() works very well most of the time,
-         * it can occasionally get stuck; in such cases you may wish to try
-         * the more powerful but (much) slower simplifyExhaustive() instead.
+         * Although simplify() works very well most of the time, it can
+         * occasionally get stuck; in such cases you may instead wish to try the
+         * well-climbing routine simplifyUpDown(), or the the more powerful
+         * but (much) slower simplifyExhaustive().
          *
          * If this triangulation is currently oriented, then this operation
          * will preserve the orientation.
@@ -1855,24 +1847,10 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * for a long time called intelligentSimplify().  It was renamed to
          * simplify() in Regina 7.4.
          *
-         * \todo \opt Include random 2-3 moves to get out of wells.
-         *
          * \return \c true if and only if the triangulation was successfully
          * simplified.  Otherwise this triangulation will not be changed.
          */
         bool simplify();
-        /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * triangulation as intelligently as possible using fast and greedy
-         * heuristics.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if the triangulation was successfully
-         * simplified.  Otherwise this triangulation will not be changed.
-         */
-        [[deprecated]] bool intelligentSimplify();
         /**
          * Uses all known simplification moves to reduce the triangulation
          * monotonically to some local minimum number of tetrahedra.
@@ -1880,8 +1858,9 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * End users will probably not want to call this routine.
          * You should call simplify() if you want a fast (and
          * usually effective) means of simplifying a triangulation, or
-         * you should call simplifyExhaustive() if you are still stuck
-         * and you want to try a slower but more powerful method instead.
+         * you should call simplifyUpDown() or simplifyExhaustive() if you are
+         * still stuck and you want to try a slower but more powerful method
+         * instead.
          *
          * The moves used by this routine include 3-2, 2-0 (edge and vertex),
          * 2-1 and boundary shelling moves.
@@ -1967,8 +1946,8 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \author Alex He
          */
-        bool simplifyUpDown( ssize_t max23 = -1, bool alwaysModify = false,
-                ProgressTrackerObjective* tracker = nullptr );
+        bool simplifyUpDown(ssize_t max23 = -1, bool alwaysModify = false,
+                ProgressTrackerObjective* tracker = nullptr);
 
         /**
          * Attempts to simplify this triangulation using a slow but
@@ -2248,35 +2227,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         bool minimiseBoundary();
 
         /**
-         * A deprecated synonym for minimiseBoundary().
-         * This ensures that the boundary contains the smallest possible
-         * number of triangles, potentially adding tetrahedra to do this.
-         *
-         * See minimiseBoundary() for further details.
-         *
-         * \deprecated Regina uses British English throughout its API.
-         * This synonym was a special case where Regina used to offer both
-         * British and American alternatives, but this will be removed in a
-         * future release.  See the page on
-         * \ref spelling "spelling throughout Regina" for further details.
-         *
-         * \pre This triangulation is valid.
-         *
-         * \pre This triangulation does not have any locked boundary triangles.
-         *
-         * \exception LockViolation This operation attempted a move that would
-         * violate a lock on a boundary triangle.  Note that some moves might
-         * have been performed already before this exception is thrown,
-         * though the topology of the manifold should remain safely unchanged.
-         * See Simplex<3>::lockFacet() for further details on how facet locks
-         * work and what their implications are.
-         *
-         * \return \c true if the triangulation was changed, or \c false if
-         * every boundary component was already minimal to begin with.
-         */
-        [[deprecated]] bool minimizeBoundary();
-
-        /**
          * Ensures that this triangulation contains the smallest possible
          * number of vertices for the 3-manifold that it represents,
          * potentially adding tetrahedra to do this.
@@ -2336,35 +2286,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * the number of vertices was already minimal to begin with.
          */
         bool minimiseVertices();
-
-        /**
-         * A deprecated synonym for minimiseVertices().
-         * This ensures that the triangulation contains the smallest possible
-         * number of vertices, potentially adding tetrahedra to do this.
-         *
-         * See minimiseVertices() for further details.
-         *
-         * \deprecated Regina uses British English throughout its API.
-         * This synonym was a special case where Regina used to offer both
-         * British and American alternatives, but this will be removed in a
-         * future release.  See the page on
-         * \ref spelling "spelling throughout Regina" for further details.
-         *
-         * \pre This triangulation is valid.
-         *
-         * \pre This triangulation does not have any locked boundary triangles.
-         *
-         * \exception LockViolation This operation attempted a move that would
-         * violate a lock on a boundary triangle.  Note that some moves might
-         * have been performed already before this exception is thrown,
-         * though the topology of the manifold should remain safely unchanged.
-         * See Simplex<3>::lockFacet() for further details on how facet locks
-         * work and what their implications are.
-         *
-         * \return \c true if the triangulation was changed, or \c false if
-         * the number of vertices was already minimal to begin with.
-         */
-        [[deprecated]] bool minimizeVertices();
 
         /**
          * If possible, performs a 4-4 move about the given edge of this
@@ -3160,19 +3081,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * move, or no value if the requested move cannot be performed.
          */
         std::optional<Triangulation<3>> withCollapseEdge(Edge<3>* edge) const;
-
-        /**
-         * Deprecated alias for reorderBFS(), which reorders the tetrahedra
-         * of this triangulation using a breadth-first search.
-         *
-         * \deprecated This routine has been renamed reorderBFS() (and is now
-         * available for triangulations in all dimension).  See reorderBFS()
-         * for further details.
-         *
-         * \param reverse \c true if the new tetrahedron numbers should
-         * be assigned in reverse order, as described above.
-         */
-        [[deprecated]] void reorderTetrahedraBFS(bool reverse = false);
 
         /**
          * Relabels tetrahedron vertices in this triangulation to give
@@ -4174,30 +4082,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         void puncture(Triangle<3>* location = nullptr);
 
-        /**
-         * Deprecated routine that punctures this manifold by removing a
-         * 3-ball from the interior of the given tetrahedron.
-         *
-         * \deprecated Since the operation in fact involves prying open a
-         * triangle, puncture() now takes a triangle instead of a tetrahedron
-         * to indicate the location for the operation.  If \a tet is null,
-         * then this function is equivalent to calling `puncture()`; otherwise
-         * it is equivalent to calling `puncture(tet->triangle(0))`.  See
-         * puncture(Triangle<3>*) for further details.
-         *
-         * \pre This triangulation is non-empty, and if \c tet is non-null
-         * then it is in fact a tetrahedron of this triangulation.
-         *
-         * \exception InvalidArgument The given tetrahedron is non-null but
-         * not a tetrahedron of this triangulation, or the given tetrahedron
-         * is null but this triangulation is empty.
-         *
-         * \param tet the tetrahedron indicating where the puncture will be
-         * taken.  This may be \c null, in which case tetrahedron 0 will be
-         * used.
-         */
-        [[deprecated]] void puncture(Tetrahedron<3>* tet);
-
         /*@}*/
         /**
          * \name Building Triangulations
@@ -5044,14 +4928,15 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * the simplification, which determines the moves that we are allowed
          * to use.
          *
-         * If \a perform is `true` (the default), then if this routine does
-         * actually change the triangulation, it is guaranteed that this change
-         * will have reduced the total number of tetrahedra.
+         * As with simplifyToLocalMinimum(), this routine will only change the
+         * triangulation if \a perform is `true`.  If it _is_ `true`, then
+         * any change that is made to the triangulation is guaranteed to
+         * strictly reduce the total number of tetrahedra.
          *
          * See simplifyToLocalMinimum() for further details.
          */
         template <SimplifyContext>
-        bool simplifyToLocalMinimumInternal(bool perform = true);
+        bool simplifyToLocalMinimumInternal(bool perform);
 
         /**
          * Implements simplify().
@@ -5059,10 +4944,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * The template argument \a SimplifyContext indicates the context of
          * the simplification, which determines the moves that we are allowed
          * to use.
-         *
-         * If this routine does actually change the triangulation, then it is
-         * guaranteed that this change will have reduced the total number of
-         * tetrahedra.
          *
          * See simplify() for further details.
          */
@@ -5430,10 +5311,6 @@ inline bool Triangulation<3>::isClosed() const {
     return boundaryComponents().empty();
 }
 
-inline void Triangulation<3>::reorderTetrahedraBFS(bool reverse) {
-    reorderBFS(reverse);
-}
-
 inline bool Triangulation<3>::knowsZeroEfficient(bool) const {
     return prop_.zeroEfficient_.has_value();
 }
@@ -5546,10 +5423,6 @@ inline bool Triangulation<3>::simplify() {
     return simplifyInternal<SimplifyContext::Best>();
 }
 
-inline bool Triangulation<3>::intelligentSimplify() {
-    return simplify();
-}
-
 template <typename Action, typename... Args>
 requires
     TerminatingCallback<Action, Triangulation<3>&&, Args...> ||
@@ -5579,14 +5452,6 @@ inline bool Triangulation<3>::retriangulate(int height, int threads,
                 return action(sig, std::move(obj), std::forward<Args>(args)...);
             });
     }
-}
-
-inline bool Triangulation<3>::minimizeBoundary() {
-    return minimiseBoundary();
-}
-
-inline bool Triangulation<3>::minimizeVertices() {
-    return minimiseVertices();
 }
 
 inline bool Triangulation<3>::move44(Edge<3>* edge, int axis) {
@@ -5759,13 +5624,6 @@ inline bool Triangulation<3>::idealToFinite() {
 
 inline void Triangulation<3>::truncate(Vertex<3>* vertex, bool lockBoundary) {
     truncateInternal(vertex, lockBoundary);
-}
-
-inline void Triangulation<3>::puncture(Tetrahedron<3>* tet) {
-    if (tet)
-        puncture(tet->triangle(0));
-    else
-        puncture(); // use the default location
 }
 
 inline bool Triangulation<3>::knowsIrreducible(bool) const {

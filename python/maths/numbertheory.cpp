@@ -39,10 +39,8 @@ void addNumberTheory(pybind11::module_& m) {
     RDOC_SCOPE_BEGIN_MAIN
 
     m.def("reducedMod", regina::reducedMod, rdoc::reducedMod);
-    m.def("gcd", std::gcd<long, long>, rdoc::gcd); // deprecated
     m.def("gcdWithCoeffs", pybind11::overload_cast<long, long>(
         &regina::gcdWithCoeffs), rdoc::gcdWithCoeffs);
-    m.def("lcm", std::lcm<long, long>, rdoc::lcm); // deprecated
     m.def("modularInverse", regina::modularInverse, rdoc::modularInverse);
 
     RDOC_SCOPE_END

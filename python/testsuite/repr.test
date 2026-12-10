@@ -197,7 +197,7 @@ dump(l.crossing(0))
 # snappea/
 # ----------------------------------------------------------------------
 
-s = ExampleSnapPea.whiteheadLink()
+s = ExampleSnapPea.whitehead()
 dump(s)
 s.fill(5,-2,0)
 dump(s)

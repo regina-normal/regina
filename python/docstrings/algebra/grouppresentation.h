@@ -1041,34 +1041,6 @@ Precondition:
 Returns:
     the incidence matrix between relators and generators.)doc";
 
-// Docstring regina::python::doc::GroupPresentation::intelligentNielsen
-static constexpr const char intelligentNielsen[] =
-R"doc(Deprecated alias for nielsen(), which looks for Nielsen moves that
-will simplify the presentation.
-
-.. deprecated::
-    This routine has been renamed to nielsen(). See nielsen() for
-    further details.
-
-Returns:
-    an isomorphism describing the map from the original presentation
-    to the new presentation, or ``None`` if this presentation was not
-    changed.)doc";
-
-// Docstring regina::python::doc::GroupPresentation::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which attempts to simplify this group
-presentation as intelligently as possible without further input.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    an isomorphism describing the reduction map from the original
-    presentation to the new presentation, or ``None`` if this
-    presentation was not changed.)doc";
-
 // Docstring regina::python::doc::GroupPresentation::isValid
 static constexpr const char isValid[] =
 R"doc(Tests whether all of the relations for the group are indeed words in

@@ -628,45 +628,6 @@ Returns:
     the bracket polynomial, or the zero polynomial if the calculation
     was cancelled via the given progress tracker.)doc";
 
-// Docstring regina::python::doc::Link::bracket_2
-static constexpr const char bracket_2[] =
-R"doc(Deprecated routine that returns the Kauffman bracket polynomial of
-this link diagram, using a single thread and an explicit progress
-tracker.
-
-This routine is provided for backward compatibility: its only purpose
-is to offer a syntax that was supported in old versions of Regina but
-is not consistent with the new form of bracket() that supports
-multithreading.
-
-See bracket(Algorithm, int, ProgressTracker*) for further details on
-what this routine does and relevant warnings that you should be aware
-of.
-
-.. deprecated::
-    If you need to use this form of bracket() (i.e., single-threaded
-    with an explicit progress tracker), you should call ``bracket(alg,
-    1, tracker)`` instead.
-
-Exception ``NotImplemented``:
-    This link is *so* large that the total number of strands cannot
-    fit into a signed ``int``.
-
-Python:
-    The global interpreter lock will be released while this function
-    runs, so you can use it with Python-based multithreading.
-
-Parameter ``alg``:
-    the algorithm with which to compute the polynomial.
-
-Parameter ``tracker``:
-    a progress tracker through which progress will be reported, or
-    ``None`` if no progress reporting is required.
-
-Returns:
-    the bracket polynomial, or the zero polynomial if the calculation
-    was cancelled via the given progress tracker.)doc";
-
 // Docstring regina::python::doc::Link::brief
 static constexpr const char brief[] =
 R"doc(Outputs this link in Regina's own brief write-only format. This format
@@ -1247,20 +1208,6 @@ Returns:
     the numerical Dowker-Thistlethwaite notation in machine-readable
     form.)doc";
 
-// Docstring regina::python::doc::Link::dumpConstruction
-static constexpr const char dumpConstruction[] =
-R"doc(Deprecated routine that returns C++ code to reconstruct this link.
-
-.. deprecated::
-    This is equivalent to calling ``source(Language::Cxx)``, for
-    compatibility with older versions of Regina. In particular, it is
-    _not_ equivalent to calling ``source()`` (which defaults to the
-    programming language currently being used). See source() for
-    further details.
-
-Returns:
-    the C++ code that was generated.)doc";
-
 // Docstring regina::python::doc::Link::extendedGroup
 static constexpr const char extendedGroup[] =
 R"doc(Returns the extended group of this link, as defined by Silver and
@@ -1350,13 +1297,11 @@ For a braid on *n* strands (not to be confused with strands of a link
 diagram), orient the strands from left to right, and label the strands
 in order from bottom to top by 0 to *n* - 1 (inclusive). A braid word
 for such an *n*-strand braid is given by a (nonempty) sequence of
-nonzero integers between 1 - *n* and *n* - 1 (inclusive), in which
-either 1 - *n* or *n* - 1 appears at least once; in other words, we
-assume that there is at least one crossing involving the uppermost
-strand (we make no such assumption for the lowermost strand).
+nonzero integers between ``-(n - 1)`` and ``(n - 1)`` inclusive,
+where:
 
-* A positive integer *s* in the braid word indicates an exchange of
-  strands *s* - 1 and *s* via a positive crossing.
+* A positive integer ``s`` in the braid word indicates an exchange of
+  strands ``s - 1`` and ``s`` via a positive crossing.
 
 ```
   ___   ___
@@ -1365,8 +1310,8 @@ strand (we make no such assumption for the lowermost strand).
   ___/ \___
 ```
 
-* A negative integer -*s* in the braid word indicates an exchange of
-  strands *s* - 1 and *s* via a negative crossing.
+* A negative integer ``-s`` in the braid word indicates an exchange of
+  strands ``s - 1`` and ``s`` via a negative crossing.
 
 ```
   ___   ___
@@ -1374,6 +1319,13 @@ strand (we make no such assumption for the lowermost strand).
       /
   ___/ \___
 ```
+
+This routine automatically infers the number *n* of strands to be one
+more than the maximum absolute value appearing in the given braid
+word; this is the smallest possible number of strands that supports
+the given braid. In effect, this means that the given braid must have
+at least one crossing involving the uppermost strand. (But there is no
+requirement that the lowermost strand is involved in any crossings.)
 
 As an example, the braid word
 
@@ -1398,14 +1350,14 @@ ___/ \_____________________/ \___
 
 The corresponding link is constructed by taking the closure of the
 braid; that is, by taking strand *s* on the right and joining it with
-strand *s* on the left, for each *s* between 0 and *n* - 1
+strand *s* on the left, for each *s* between 0 and ``n - 1``
 (inclusive). Depending on how the braid word permutes the strands as
 we go from left to right, this produces a link with up to *n*
 components. For example, in the 4-strand example above, the closure
 will be a 3-component link.
 
 The conventions for braids described above are chosen to be consistent
-with those used in SnapPy 3.0/Spherogram 2.0 and newer.
+with those used in SnapPy 3.0 / Spherogram 2.0 and newer.
 
 For the special case where the braid word is empty, this routine
 returns a zero-crossing unknot.
@@ -1425,11 +1377,11 @@ Exception ``InvalidArgument``:
 Author:
     Alex He
 
-Parameter ``str``:
+Parameter ``word``:
     a braid word for a classical link, as described above.
 
 Returns:
-    the reconstructed link.)doc";
+    the braid closure, as described above.)doc";
 
 // Docstring regina::python::doc::Link::fromBraid_2
 static constexpr const char fromBraid_2[] =
@@ -1438,18 +1390,13 @@ integer sequence.
 
 See fromBraid(const std::string&) for a full description of the
 notation for braid words, as well as a detailed discussion of how
-Regina constructs classical links from such notation.
+Regina constructs classical links from such notation using the braid
+closure.
 
 This routine is a variant of fromBraid(const std::string&) which,
 instead of taking a human-readable string, takes a machine-readable
 sequence of integers. This sequence is given by passing a pair of
 begin/end iterators.
-
-Precondition:
-    *Iterator* is a random access iterator type, and dereferencing
-    such an iterator produces a native C++ integer. (The specific
-    native C++ integer type being used will be deduced from the type
-    *Iterator*.)
 
 Exception ``InvalidArgument``:
     The given sequence was not a valid braid word for a classical
@@ -1457,7 +1404,7 @@ Exception ``InvalidArgument``:
 
 Python:
     Instead of a pair of begin and past-the-end iterators, this
-    routine takes a sequence (such as a Python list) of integers.
+    routine takes a Python list of integers.
 
 Author:
     Alex He
@@ -1471,7 +1418,7 @@ Parameter ``end``:
     for the braid word for a classical link.
 
 Returns:
-    the reconstructed link.)doc";
+    the braid closure.)doc";
 
 // Docstring regina::python::doc::Link::fromDT
 static constexpr const char fromDT[] =
@@ -3293,19 +3240,6 @@ Parameter ``positive``:
     ``True`` if the crossings in the new torus link should be
     positive, or ``False`` if they should be negative.)doc";
 
-// Docstring regina::python::doc::Link::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which attempts to simplify this link
-diagram as intelligently as possible using fast and greedy heuristics.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    ``True`` if and only if the link diagram was successfully
-    simplified.)doc";
-
 // Docstring regina::python::doc::Link::isAlternating
 static constexpr const char isAlternating[] =
 R"doc(Returns whether this link diagram is alternating.
@@ -3578,45 +3512,6 @@ Parameter ``threads``:
     algorithm supports multithreading; if you use the treewidth-based
     algorithm then it will run single-threaded regardless of the value
     of *threads*.
-
-Returns:
-    the Jones polynomial, or the zero polynomial if the calculation
-    was cancelled via the given progress tracker.)doc";
-
-// Docstring regina::python::doc::Link::jones_2
-static constexpr const char jones_2[] =
-R"doc(Deprecated routine that returns the Jones polynomial of this link with
-all exponents doubled, using a single thread and an explicit progress
-tracker.
-
-This routine is provided for backward compatibility: its only purpose
-is to offer a syntax that was supported in old versions of Regina but
-is not consistent with the new form of jones() that supports
-multithreading.
-
-See jones(Algorithm, int, ProgressTracker*) for further details on
-what this routine does and relevant warnings that you should be aware
-of.
-
-.. deprecated::
-    If you need to use this form of jones() (i.e., single-threaded
-    with an explicit progress tracker), you should call ``jones(alg,
-    1, tracker)`` instead.
-
-Exception ``NotImplemented``:
-    This link is *so* large that the total number of strands cannot
-    fit into a signed ``int``.
-
-Python:
-    The global interpreter lock will be released while this function
-    runs, so you can use it with Python-based multithreading.
-
-Parameter ``alg``:
-    the algorithm with which to compute the polynomial.
-
-Parameter ``tracker``:
-    a progress tracker through which progress will be reported, or
-    ``None`` if no progress reporting is required.
 
 Returns:
     the Jones polynomial, or the zero polynomial if the calculation
@@ -5897,7 +5792,7 @@ empty, has more than one component, or uses a virtual diagram, then
 this routine will throw an exception.
 
 To pretty-print this polynomial for human consumption, you can call
-``Laurent2::str(Link::thetaVarX, Link::thetaVarY)``.
+``Laurent::str(Link::thetaVarX, Link::thetaVarY)``.
 
 Bear in mind that each time a link changes, all of its polynomials
 will be deleted. Thus the reference that is returned from this routine

@@ -30,7 +30,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 def throwFailedPrecondition():
-    t = ExampleSnapPea.whiteheadLink()
+    t = ExampleSnapPea.whitehead()
     print(t.filledAll()) # should throw
 
 def throwInvalidArgument():
@@ -77,7 +77,7 @@ def throwDivisionByZero():
     print(i / 0) # should throw
 
 def throwSnapPeaIsNull():
-    t = ExampleSnapPea.whiteheadLink()
+    t = ExampleSnapPea.whitehead()
     dummy = t.fill(1,2,0)
     dummy = t.fill(3,4,1)
     print(t.filledAll().homology()) # should print

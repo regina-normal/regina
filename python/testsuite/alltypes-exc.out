@@ -2,7 +2,6 @@ AbelianGroup : class -> EqualityType.ByValue
 AdjugateAlgorithm : enum
 Algorithm : enum
 AngleAlg : enum
-AngleAlgFlags : alias -> enum AngleAlg
 AngleStructure : class -> EqualityType.ByValue
 AngleStructures : class -> EqualityType.ByValue
 ArbitraryPrecisionInteger : concept
@@ -22,7 +21,6 @@ Base64Decoder : class -> EqualityType.ByReference
 Base64Encoder : class -> EqualityType.ByReference
 Base64SigDecoder : alias -> Base64Decoder
 Base64SigEncoder : alias -> Base64Encoder
-Base64SigEncoding : class -> EqualityType.NeverInstantiated
 BitDecoder : class -> EqualityType.ByReference
 BitEncoder : class -> EqualityType.ByReference
 BitManipulator : class -> EqualityType.NeverInstantiated
@@ -50,7 +48,6 @@ CensusCollectionLink : class -> EqualityType.NeverInstantiated
 CensusDB : class -> EqualityType.ByValue
 CensusHit : class -> EqualityType.ByValue
 CensusPurge : enum
-CensusPurgeFlags : alias -> enum CensusPurge
 CensusSearchable : concept
 ChildIterator : class -> EqualityType.ByValue
 ClosedPrimeMinSearcher : class -> EqualityType.ByReference
@@ -234,12 +231,10 @@ HomGroupPresentation : class -> EqualityType.ByValue
 HomMarkedAbelianGroup : class -> EqualityType.Disabled
 HomologicalData : class -> EqualityType.Disabled
 HyperAlg : enum
-HyperAlgFlags : alias -> enum HyperAlg
 HyperCoords : enum
 HyperEncoding : class -> EqualityType.ByValue
 HyperInfo : class -> EqualityType.NeverInstantiated
 HyperList : enum
-HyperListFlags : alias -> enum HyperList
 HyperbolicMinSearcher : class -> EqualityType.ByReference
 ImpossibleScenario : exception
 Integer : class -> EqualityType.ByValue
@@ -359,14 +354,12 @@ NamedPermGroup : enum
 NiceType : enum
 NoSolution : exception
 NormalAlg : enum
-NormalAlgFlags : alias -> enum NormalAlg
 NormalCoords : enum
 NormalEncoding : class -> EqualityType.ByValue
 NormalHypersurface : class -> EqualityType.ByValue
 NormalHypersurfaces : class -> EqualityType.ByValue
 NormalInfo : class -> EqualityType.NeverInstantiated
 NormalList : enum
-NormalListFlags : alias -> enum NormalList
 NormalSurface : class -> EqualityType.ByValue
 NormalSurfaces : class -> EqualityType.ByValue
 NormalTransform : enum
@@ -494,16 +487,6 @@ PermSn8_Lex : class -> EqualityType.ByValue
 PermSn8_Sign : class -> EqualityType.ByValue
 PermSn9_Lex : class -> EqualityType.ByValue
 PermSn9_Sign : class -> EqualityType.ByValue
-PermSubSn2_1_Sign : class -> EqualityType.ByValue
-PermSubSn3_2_Sign : class -> EqualityType.ByValue
-PermSubSn4_2_Sign : class -> EqualityType.ByValue
-PermSubSn4_3_Lex : class -> EqualityType.ByValue
-PermSubSn4_3_Sign : class -> EqualityType.ByValue
-PermSubSn5_2_Sign : class -> EqualityType.ByValue
-PermSubSn5_3_Lex : class -> EqualityType.ByValue
-PermSubSn5_3_Sign : class -> EqualityType.ByValue
-PermSubSn5_4_Lex : class -> EqualityType.ByValue
-PermSubSn5_4_Sign : class -> EqualityType.ByValue
 PillowTwoSphere : class -> EqualityType.ByValue
 PlugTriSolidTorus : class -> EqualityType.ByValue
 PluggedTorusBundle : class -> EqualityType.ByValue
@@ -588,7 +571,6 @@ StrictWeakOrder : concept
 Stringifiable : concept
 SubtreeIterator : class -> EqualityType.ByValue
 SurfaceExport : enum
-SurfaceExportFields : alias -> enum SurfaceExport
 SurfaceFilter : class -> EqualityType.NeverInstantiated
 SurfaceFilterCombination : class -> EqualityType.ByValue
 SurfaceFilterProperties : class -> EqualityType.ByValue
@@ -709,13 +691,11 @@ digit : function
 discOrientationFollowsEdge : function
 faceOppositeEdge : function
 factorial : function
-gcd : function
 gcdWithCoeffs : function
 hasInt128 : function
 isBase64 : function
 isTriangulation : function
 isqrt : function
-lcm : function
 makeAngleEquations : function
 makeBoundaryNullAngleEquations : function
 makeEmbeddedConstraints : function
@@ -737,7 +717,6 @@ readOrb : function
 readSigList : function
 reducedMod : function
 resUsage : function
-simpler : function
 simplerThreeWay : function
 smithNormalForm : function
 standardDim : function

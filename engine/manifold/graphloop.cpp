@@ -201,7 +201,7 @@ void GraphLoop::reduceBasis(Matrix2& reln) {
         }
 
         // If abs(0,0) is half abs(0,1) then we might do better with yet
-        // another operation.  Check with simpler() in this case.
+        // another operation.  Check with simplerThreeWay() in this case.
         if (labs(reln[0][0]) * 2 == labs(reln[0][1])) {
             Matrix2 alt = reln;
 

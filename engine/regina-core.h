@@ -253,43 +253,6 @@ enum class Algorithm {
 };
 
 /**
- * A deprecated constant indicating one of the available classes of algorithm.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Algorithm::Default.
- *
- * \ingroup engine
- */
-[[deprecated]] inline constexpr Algorithm ALG_DEFAULT = Algorithm::Default;
-/**
- * A deprecated constant indicating one of the available classes of algorithm.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Algorithm::Backtrack.
- *
- * \ingroup engine
- */
-[[deprecated]] inline constexpr Algorithm ALG_BACKTRACK = Algorithm::Backtrack;
-/**
- * A deprecated constant indicating one of the available classes of algorithm.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Algorithm::Treewidth.
- *
- * \ingroup engine
- */
-[[deprecated]] inline constexpr Algorithm ALG_TREEWIDTH = Algorithm::Treewidth;
-/**
- * A deprecated constant indicating one of the available classes of algorithm.
- *
- * \deprecated This has been renamed to the scoped enumeration constant
- * Algorithm::Naive.
- *
- * \ingroup engine
- */
-[[deprecated]] inline constexpr Algorithm ALG_NAIVE = Algorithm::Naive;
-
-/**
  * Represents different programming languages that Regina supports.
  *
  * \ingroup engine

@@ -1487,21 +1487,6 @@ class GroupPresentation : public Output<GroupPresentation> {
         std::optional<HomGroupPresentation> simplify();
 
         /**
-         * Deprecated alias for simplify(), which attempts to simplify this
-         * group presentation as intelligently as possible without further
-         * input.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return an isomorphism describing the reduction map from the
-         * original presentation to the new presentation, or \nullopt if
-         * this presentation was not changed.
-         */
-        [[deprecated]] std::optional<HomGroupPresentation>
-            intelligentSimplify();
-
-        /**
          * Attempts to simplify the group presentation using small cancellation
          * theory. The simplification method is based on the Dehn algorithm
          * for hyperbolic groups, i.e. small cancellation theory.   This means
@@ -1810,19 +1795,6 @@ class GroupPresentation : public Output<GroupPresentation> {
          * this presentation was not changed.
          */
         std::optional<HomGroupPresentation> nielsen();
-
-        /**
-         * Deprecated alias for nielsen(), which looks for Nielsen moves that
-         * will simplify the presentation.
-         *
-         * \deprecated This routine has been renamed to nielsen().
-         * See nielsen() for further details.
-         *
-         * \return an isomorphism describing the map from the
-         * original presentation to the new presentation, or \nullopt if
-         * this presentation was not changed.
-         */
-        [[deprecated]] std::optional<HomGroupPresentation> intelligentNielsen();
 
         /**
          * Rewrites the presentation so that generators
@@ -2718,16 +2690,6 @@ inline void swap(GroupPresentation& lhs, GroupPresentation& rhs) noexcept {
 #include "algebra/homgrouppresentation.h"
 
 namespace regina {
-
-inline std::optional<HomGroupPresentation>
-        GroupPresentation::intelligentSimplify() {
-    return simplify();
-}
-
-inline std::optional<HomGroupPresentation>
-        GroupPresentation::intelligentNielsen() {
-    return nielsen();
-}
 
 template <int index, typename Action, typename... Args>
 requires (index >= 2 && index <= 11) &&

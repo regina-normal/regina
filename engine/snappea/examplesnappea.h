@@ -79,7 +79,17 @@ class ExampleSnapPea {
          *
          * \return the Whitehead link complement.
          */
-        static SnapPeaTriangulation whiteheadLink();
+        static SnapPeaTriangulation whitehead();
+
+        /**
+         * Deprecated alias for whitehead(), which returns a new triangulation
+         * of the Whitehead link complement.
+         *
+         * \deprecated This routine has been renamed to whitehead().
+         *
+         * \return the Whitehead link complement.
+         */
+        [[deprecated]] static SnapPeaTriangulation whiteheadLink();
 
         /**
          * Returns a new triangulation of the SnapPea census manifold \c x101.

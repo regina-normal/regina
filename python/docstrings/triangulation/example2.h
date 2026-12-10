@@ -64,20 +64,14 @@ Returns:
 
 // Docstring regina::python::doc::Example2::nonOrientable
 static constexpr const char nonOrientable[] =
-R"doc(Returns a triangulation of the given non-orientable surface.
-
-If the number of punctures is 0 or 1, then the resulting triangulation
-will be minimal (which, with the exception of the projective plane,
-means there is exactly one vertex).
+R"doc(Returns a minimal triangulation of the given non-orientable surface.
 
 Parameter ``genus``:
     the non-orientable genus of the surface, i.e., the number of
-    crosscaps that it contains; this must be greater than or equal to
-    one.
+    crosscaps that it contains; this must be at least one.
 
 Parameter ``punctures``:
-    the number of punctures in the surface; this must be greater than
-    or equal to zero.
+    the number of punctures in the surface.
 
 Returns:
     the requested non-orientable surface.
@@ -87,22 +81,43 @@ Author:
 
 // Docstring regina::python::doc::Example2::orientable
 static constexpr const char orientable[] =
-R"doc(Returns a triangulation of the given orientable surface.
+R"doc(Returns a minimal triangulation of the given orientable surface.
 
-If the number of punctures is 0, then the resulting triangulation will
-be minimal (which, for positive genus, means there is exactly one
-vertex).
+The resulting triangulation will be oriented.
 
 Parameter ``genus``:
-    the genus of the surface; this must be greater than or equal to
-    zero.
+    the genus of the surface.
 
 Parameter ``punctures``:
-    the number of punctures in the surface; this must be greater than
-    or equal to zero.
+    the number of punctures in the surface.
 
 Returns:
-    the requested orientable surface.)doc";
+    the requested orientable surface.
+
+Author:
+    Alex He, B.B.)doc";
+
+// Docstring regina::python::doc::Example2::polygon
+static constexpr const char polygon[] =
+R"doc(Returns an oriented triangulation of an `n`-sided polygon.
+
+For ``n ≤ 2``, this routine returns a triangulation built from ``n``
+triangles.
+
+For ``n ≥ 3``, this routine returns a triangulation built from ``n -
+2`` triangles by gluing edge ``(01)`` of triangle ``i`` to edge
+``(02)`` of triangle ``i - 1``, for each ``i = 1, ..., n - 3``.
+
+Parameter ``n``:
+    the number of boundary edges of the constructed polygon. It is
+    safe to pass ``n = 0``, in which case this routine will return an
+    empty triangulation.
+
+Returns:
+    the polygon.
+
+Author:
+    Alex He)doc";
 
 // Docstring regina::python::doc::Example2::rp2
 static constexpr const char rp2[] =

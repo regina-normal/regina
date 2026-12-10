@@ -32,10 +32,10 @@
 
 namespace regina {
 
-Link Link::fromBraid(const std::string& s) {
+Link Link::fromBraid(const std::string& word) {
     // Work with the largest integer type that we could possibly need.
     using Int = std::make_signed_t<size_t>;
-    std::istringstream in(s);
+    std::istringstream in(word);
     std::vector<Int> terms;
 
     Int i;

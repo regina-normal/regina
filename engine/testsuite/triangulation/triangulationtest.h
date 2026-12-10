@@ -1998,7 +1998,7 @@ class TriangulationTest : public testing::Test {
             verifyMove<dim>(tri, name, &Triangulation<dim>::shellBoundary, -1);
         }
 
-        static void verifyBarycentricSubdivision(const Triangulation<dim>& tri,
+        static void verifySubdivide(const Triangulation<dim>& tri,
                 const char* name) {
             SCOPED_TRACE_CSTRING(name);
 

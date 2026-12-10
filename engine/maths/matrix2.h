@@ -314,24 +314,6 @@ std::ostream& operator << (std::ostream& out, const Matrix2& mat);
 std::strong_ordering simplerThreeWay(const Matrix2& m1, const Matrix2& m2);
 
 /**
- * Deprecated routine that determines whether the first given matrix is
- * more aesthetically pleasing than the second.
- *
- * \deprecated This routine is implemented using simplerThreeWay(), and new
- * code should use that routine instead.  See simplerThreeWay() for further
- * discussion.
- *
- * \param m1 the first matrix to examine.
- * \param m2 the second matrix to examine.
- * \return \c true if \a m1 is deemed to be more pleasing than \a m2, or
- * \c false if either the matrices are equal or \a m2 is more pleasing than
- * \a m1.
- *
- * \ingroup maths
- */
-[[deprecated]] bool simpler(const Matrix2& m1, const Matrix2& m2);
-
-/**
  * Compares two ordered pairs of matrices to determine which pair is more
  * aesthetically pleasing.  The way in which this judgement is made is purely
  * aesthetic on the part of the author, and is subject to change in future
@@ -354,28 +336,6 @@ std::strong_ordering simplerThreeWay(const Matrix2& m1, const Matrix2& m2);
  * \ingroup maths
  */
 std::strong_ordering simplerThreeWay(
-        const Matrix2& pair1first, const Matrix2& pair1second,
-        const Matrix2& pair2first, const Matrix2& pair2second);
-
-/**
- * Deprecated routine that determines whether the first given pair of matrices
- * is more aesthetically pleasing than the second pair.
- *
- * \deprecated This routine is implemented using simplerThreeWay(), and new
- * code should use that routine instead.  See simplerThreeWay() for further
- * discussion.
- *
- * \param pair1first the first matrix of the first pair to examine.
- * \param pair1second the second matrix of the first pair to examine.
- * \param pair2first the first matrix of the second pair to examine.
- * \param pair2second the second matrix of the second pair to examine.
- * \return \c true if the first pair is deemed to be more pleasing than
- * the second pair, or \c false if either the ordered pairs are equal or
- * the second pair is more pleasing than the first.
- *
- * \ingroup maths
- */
-[[deprecated]] bool simpler(
         const Matrix2& pair1first, const Matrix2& pair1second,
         const Matrix2& pair2first, const Matrix2& pair2second);
 
@@ -491,16 +451,6 @@ inline std::ostream& operator << (std::ostream& out, const Matrix2& mat) {
 
 inline void swap(Matrix2& a, Matrix2& b) noexcept {
     a.swap(b);
-}
-
-inline bool simpler(const Matrix2& m1, const Matrix2& m2) {
-    return simplerThreeWay(m1, m2) == std::strong_ordering::less;
-}
-
-inline bool simpler(const Matrix2& pair1first, const Matrix2& pair1second,
-        const Matrix2& pair2first, const Matrix2& pair2second) {
-    return simplerThreeWay(pair1first, pair1second, pair2first, pair2second) ==
-        std::strong_ordering::less;
 }
 
 } // namespace regina

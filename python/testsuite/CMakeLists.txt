@@ -58,7 +58,7 @@ target_link_libraries(docstrings_all ${ENGINE_LIBRARY} ${Python_LIBRARIES})
 # suite (they will still be used in the main Python suite):
 SET(basic_blacklist
   # Cases that expect the python/testsuite directory as an argument:
-  file i18n memory1 orb pdf readsiglist repr snappea
+  entities file i18n memory1 orb pdf readsiglist repr snappea
   # The following cases implicitly import the threading module, which leads to a
   # harmless but noisy ignored exception upon shutdown under python 3.12 and
   # above.  See: https://github.com/pybind/pybind11/issues/2197

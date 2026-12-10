@@ -246,20 +246,6 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
 #endif
         ;
 
-    // Deprecated type alias and constants:
-    s.attr("ClassType") = s.attr("Class");
-    s.attr("o1") = SFSpace::Class::o1;
-    s.attr("o2") = SFSpace::Class::o2;
-    s.attr("n1") = SFSpace::Class::n1;
-    s.attr("n2") = SFSpace::Class::n2;
-    s.attr("n3") = SFSpace::Class::n3;
-    s.attr("n4") = SFSpace::Class::n4;
-    s.attr("bo1") = SFSpace::Class::bo1;
-    s.attr("bo2") = SFSpace::Class::bo2;
-    s.attr("bn1") = SFSpace::Class::bn1;
-    s.attr("bn2") = SFSpace::Class::bn2;
-    s.attr("bn3") = SFSpace::Class::bn3;
-
     regina::python::addStdView<decltype(SFSpace().fibres())>(internal,
         "SFSpace_fibres");
 

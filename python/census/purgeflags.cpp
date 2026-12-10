@@ -51,16 +51,5 @@ void addPurgeFlags(pybind11::module_& m) {
                 rdoc::P2Reducible }
         }, rdoc::__class, rdoc::__bor);
 
-    RDOC_SCOPE_SWITCH_MAIN
-
-    // Deprecated type alias and constants:
-    m.attr("CensusPurgeFlags") = m.attr("CensusPurge");
-    m.attr("PURGE_NONE") = regina::CensusPurge::None;
-    m.attr("PURGE_NON_MINIMAL") = regina::CensusPurge::NonMinimal;
-    m.attr("PURGE_NON_PRIME") = regina::CensusPurge::NonPrime;
-    m.attr("PURGE_NON_MINIMAL_PRIME") = regina::CensusPurge::NonMinimalPrime;
-    m.attr("PURGE_NON_MINIMAL_HYP") = regina::CensusPurge::NonMinimalHyp;
-    m.attr("PURGE_P2_REDUCIBLE") = regina::CensusPurge::P2Reducible;
-
     RDOC_SCOPE_END
 }

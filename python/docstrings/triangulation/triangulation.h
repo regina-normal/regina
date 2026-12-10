@@ -351,23 +351,6 @@ Parameter ``cloneLocks``:
     from the given triangulation, or ``False`` if the new
     triangulation should have no locks at all.)doc";
 
-// Docstring regina::python::doc::detail::TriangulationBase::barycentricSubdivision
-static constexpr const char barycentricSubdivision[] =
-R"doc(Deprecated routine that performs a barycentric subdivision of the
-triangulation.
-
-.. deprecated::
-    This routine has been renamed to subdivide(), both to shorten the
-    name but also to make it clearer that this triangulation will be
-    modified directly. See subdivide() for further details.
-
-Exception ``LockViolation``:
-    This triangulation contains at least one locked top-dimensional
-    simplex and/or facet. This exception will be thrown before any
-    changes are made. See Simplex<dim>::lock() and
-    Simplex<dim>::lockFacet() for further details on how such locks
-    work and what their implications are.)doc";
-
 // Docstring regina::python::doc::detail::TriangulationBase::boundaryComponent
 static constexpr const char boundaryComponent[] =
 R"doc(Returns the requested boundary component of this triangulation.
@@ -901,21 +884,6 @@ Parameter ``subdim``:
 
 Returns:
     the map from dual *subdim*-chains to primal *subdim*-chains.)doc";
-
-// Docstring regina::python::doc::detail::TriangulationBase::dumpConstruction
-static constexpr const char dumpConstruction[] =
-R"doc(Deprecated routine that returns C++ code to reconstruct this
-triangulation.
-
-.. deprecated::
-    This is equivalent to calling ``source(Language::Cxx)``, for
-    compatibility with older versions of Regina. In particular, it is
-    _not_ equivalent to calling ``source()`` (which defaults to the
-    programming language currently being used). See source() for
-    further details.
-
-Returns:
-    the C++ code that was generated.)doc";
 
 // Docstring regina::python::doc::detail::TriangulationBase::edge
 static constexpr const char edge[] =
@@ -2034,18 +2002,6 @@ Precondition:
 Returns:
     ``True`` if the triangulation was changed, or ``False`` if the
     triangulation was in canonical form to begin with.)doc";
-
-// Docstring regina::python::doc::detail::TriangulationBase::makeDoubleCover
-static constexpr const char makeDoubleCover[] =
-R"doc(Deprecated routine that converts this triangulation into its
-orientable double cover. This triangulation wll be modified directly.
-
-.. deprecated::
-    This routine has been replaced by doubleCover(), which returns the
-    result as a new triangulation and leaves the original
-    triangulation untouched.
-
-See doubleCover() for further details.)doc";
 
 // Docstring regina::python::doc::detail::TriangulationBase::makeIdeal
 static constexpr const char makeIdeal[] =
@@ -3225,28 +3181,6 @@ need it.
 
 Returns:
     access to the list of all top-dimensional simplices.)doc";
-
-// Docstring regina::python::doc::detail::TriangulationBase::simplifiedFundamentalGroup
-static constexpr const char simplifiedFundamentalGroup[] =
-R"doc(Deprecated alias for setGroupPresentation(), which allows the specific
-presentation of the fundamental group to be changed by some other
-(external) means.
-
-.. deprecated::
-    This routine has been renamed to setGroupPresentation().
-
-Precondition:
-    This triangulation has at most one component.
-
-Precondition:
-    The given presentation *pres* is indeed a presentation of the
-    fundamental group of this triangulation, as described by group().
-
-Exception ``FailedPrecondition``:
-    This triangulation has more than one component.
-
-Parameter ``pres``:
-    a new presentation of the fundamental group of this triangulation.)doc";
 
 // Docstring regina::python::doc::detail::TriangulationBase::size
 static constexpr const char size[] =

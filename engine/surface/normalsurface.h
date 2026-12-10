@@ -717,17 +717,6 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         void swap(NormalSurface& other) noexcept;
 
         /**
-         * Deprecated routine that returns the double of this surface.
-         *
-         * \deprecated Normal surfaces can now be multiplied by integer
-         * constants.  In particular, this routine has exactly the same
-         * effect as multiplying the surface by 2.
-         *
-         * \return the double of this normal surface.
-         */
-        [[deprecated]] NormalSurface doubleSurface() const;
-
-        /**
          * Returns the sum of this and the given surface.  This will combine
          * all triangles, quadrilaterals and/or octagons from both surfaces.
          *
@@ -2404,10 +2393,6 @@ inline bool NormalSurface::couldBeAlmostNormal() const {
 
 inline bool NormalSurface::couldBeNonCompact() const {
     return enc_.couldBeNonCompact();
-}
-
-inline NormalSurface NormalSurface::doubleSurface() const {
-    return (*this) * 2;
 }
 
 inline void swap(NormalSurface& a, NormalSurface& b) noexcept {

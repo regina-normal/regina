@@ -137,14 +137,6 @@ class Perm<7> {
         static constexpr Index nPerms = 5040;
 
         /**
-         * Deprecated constant holding the total number of permutations on
-         * six elements.
-         *
-         * \deprecated Just use Perm<6>::nPerms instead.
-         */
-        [[deprecated]] static constexpr Index nPerms_1 = 720;
-
-        /**
          * Indicates the number of bits used in an image pack to store the
          * image of a single integer.
          *
@@ -609,29 +601,6 @@ class Perm<7> {
          * \return the composition of both permutations.
          */
         Perm<7> cachedComp(const Perm<7>& q) const;
-
-        /**
-         * Deprecated function that performs two compositions using fast
-         * precomputed lookup tables.
-         *
-         * The permutation that is returned is the same as you would
-         * obtain by calling `(*this) * q * r`.
-         *
-         * \deprecated The three-way cachedComp() was originally written to
-         * support conjugation.  If you are indeed conjugating, then call
-         * cachedConjugate() instead; otherwise just call the two-way
-         * cachedComp() twice.
-         *
-         * \pre You _must_ have called the routine precompute() at least once
-         * in the lifetime of this program before using cachedComp().
-         * Otherwise this routine will almost certainly crash your program.
-         *
-         * \param q the first permutation to compose this with.
-         * \param r the second permutation to compose this with.
-         * \return the composition of both permutations.
-         */
-        [[deprecated]] Perm<7> cachedComp(const Perm<7>& q, const Perm<7>& r)
-            const;
 
         /**
          * Computes the conjugate of this permutation by \a q.
@@ -1975,10 +1944,6 @@ inline constexpr Perm<7> Perm<7>::operator *(const Perm<7>& q) const {
 
 inline Perm<7> Perm<7>::cachedComp(const Perm<7>& q) const {
     return Perm<7>(products_[code2_][q.code2_]);
-}
-
-inline Perm<7> Perm<7>::cachedComp(const Perm<7>& q, const Perm<7>& r) const {
-    return Perm<7>(products_[code2_][products_[q.code2_][r.code2_]]);
 }
 
 inline constexpr Perm<7> Perm<7>::conjugate(const Perm<7>& q) const {

@@ -38,10 +38,10 @@ Triangulation<2> Example<2>::orientable(size_t genus, size_t punctures) {
     // Small cases that don't fit into the general constructions below.
     if (genus == 0) {
         if (punctures == 0) {
-            //TODO If sphere() were oriented(), then we could promise
-            //  oriented for orientable(), since all the other constructions
-            //  below are already oriented.
-            return sphere();
+            // Don't use sphere(), because that is not oriented.
+            return Triangulation<2>::fromGluings(2, {
+                { 0, 0, 1, {0,2,1} }, { 0, 1, 1, {0,2,1} },
+                { 0, 2, 1, {0,2,1} }});
         } else if (punctures == 1) {
             return disc();
         }
@@ -60,13 +60,11 @@ Triangulation<2> Example<2>::orientable(size_t genus, size_t punctures) {
         // the punctures part of the construction (which was non-minimal).
         size_t n = 4 * genus - 2;
         ans = polygon(n + 2);
-        ans.triangle(0)->join(2, ans.triangle(n - 1), Perm<3>(0, 2));
-        ans.triangle(0)->join(0, ans.triangle(n - 1), Perm<3>(0, 1));
+        ans.triangle(0)->join(2, ans.triangle(n - 1), {0, 2});
+        ans.triangle(0)->join(0, ans.triangle(n - 1), {0, 1});
         for (size_t i = 1; i < genus; ++i) {
-            ans.triangle(4 * i - 3)->join(0, ans.triangle(4 * i - 1),
-                Perm<3>(1, 2));
-            ans.triangle(4 * i - 2)->join(0, ans.triangle(4 * i),
-                Perm<3>(1, 2));
+            ans.triangle(4 * i - 3)->join(0, ans.triangle(4 * i - 1), {1, 2});
+            ans.triangle(4 * i - 2)->join(0, ans.triangle(4 * i), {1, 2});
         }
     } else if (punctures == 1) {
         // Already handled the disc, so genus >= 1.
@@ -81,10 +79,10 @@ Triangulation<2> Example<2>::orientable(size_t genus, size_t punctures) {
                     // The very last gluing needs to be handled differently
                     // from the others.
                     ans.triangle(faceIndex)->join(
-                            0, ans.triangle(4*genus - 2), Perm<3>(0, 1) );
+                            0, ans.triangle(4*genus - 2), {0, 1});
                 } else {
                     ans.triangle(faceIndex)->join(
-                            0, ans.triangle(faceIndex + 2), Perm<3>(1, 2) );
+                            0, ans.triangle(faceIndex + 2), {1, 2});
                 }
             }
         }
@@ -100,10 +98,10 @@ Triangulation<2> Example<2>::orientable(size_t genus, size_t punctures) {
                 // The very last gluing needs to be handled differently
                 // from the others.
                 ans.triangle(3*i)->join(
-                        0, ans.triangle( 3*punctures - 5 ), Perm<3>(0, 1) );
+                        0, ans.triangle( 3*punctures - 5 ), {0, 1});
             } else {
                 ans.triangle(3*i)->join(
-                        0, ans.triangle( 3*i + 2 ), Perm<3>(1, 2) );
+                        0, ans.triangle( 3*i + 2 ), {1, 2});
             }
         }
     } else {
@@ -140,10 +138,9 @@ Triangulation<2> Example<2>::nonOrientable(size_t genus, size_t punctures) {
         // the punctures part of the construction (which was non-minimal).
         size_t n = 2 * genus - 2;
         ans = polygon(n + 2);
-        ans.triangle(0)->join(2, ans.triangle(n - 1), Perm<3>(2, 0, 1));
+        ans.triangle(0)->join(2, ans.triangle(n - 1), {2, 0, 1});
         for (size_t i = 1; i < genus; ++i)
-            ans.triangle(2 * i - 2)->join(
-                    0, ans.triangle(2 * i - 1), Perm<3>());
+            ans.triangle(2 * i - 2)->join(0, ans.triangle(2 * i - 1), {});
     } else if (punctures == 1) {
         // Trivially, we have genus >= 1.
         //
@@ -156,10 +153,10 @@ Triangulation<2> Example<2>::nonOrientable(size_t genus, size_t punctures) {
                 // The very last gluing needs to be handled differently from
                 // the others.
                 ans.triangle(2*crosscap)->join(
-                        0, ans.triangle(2*crosscap), Perm<3>(1, 2, 0) );
+                        0, ans.triangle(2*crosscap), {1, 2, 0});
             } else {
                 ans.triangle(2*crosscap)->join(
-                        0, ans.triangle(2*crosscap + 1), Perm<3>() );
+                        0, ans.triangle(2*crosscap + 1), {});
             }
         }
     } else {
@@ -182,44 +179,42 @@ Triangulation<2> Example<2>::polygon(size_t n) {
     Triangulation<2> ans;
     switch (n) {
         case 0:
-            return ans;
+            break;
         case 1:
             ans.newTriangle();
-            ans.triangle(0)->join(
-                    2, ans.triangle(0), Perm<3>(1, 2) );
-            return ans;
+            ans.triangle(0)->join(2, ans.triangle(0), {1, 2});
+            break;
         case 2:
             ans.newTriangles(2);
             for (size_t i : {0, 1}) {
-                ans.triangle(i)->join(
-                        2, ans.triangle(1 - i), Perm<3>(1, 2) );
+                ans.triangle(i)->join(2, ans.triangle(1 - i), {1, 2});
             }
-            return ans;
-    }
-
-    // NOTE: The following routines rely on the specific construction below.
-    //      --> Example<2>::orientable()
-    //      --> Example<2>::nonOrientable()
-    //      --> SFSpace::construct()
-    ans.newTriangles(n - 2);
-    for (size_t i = 1; i < n - 2; ++i) {
-        ans.triangle(i)->join(
-                2, ans.triangle(i - 1), Perm<3>(1, 2) );
+            break;
+        default:
+            // NOTE: The following routines rely on this specific construction:
+            //      --> Example<2>::orientable()
+            //      --> Example<2>::nonOrientable()
+            //      --> SFSpace::construct()
+            ans.newTriangles(n - 2);
+            for (size_t i = 1; i < n - 2; ++i) {
+                ans.triangle(i)->join(2, ans.triangle(i - 1), {1, 2});
+            }
+            break;
     }
     return ans;
 }
 
 void Example<2>::addPunctures(Triangulation<2>& surf, size_t punctures) {
-    // NOTE: The following routines rely on this specific construction
+    // NOTE: The following routines rely on this specific construction:
     //      --> Example<2>::orientable()
     //      --> Example<2>::nonOrientable()
     size_t initSize = surf.size();
     surf.insertTriangulation( polygon(3*punctures - 1) );
     for (size_t i = 0; i < punctures - 1; ++i) {
         surf.triangle( initSize + 3*i )->join(
-                0, surf.triangle( initSize + 3*i + 2 ), Perm<3>(1, 2) );
+                0, surf.triangle( initSize + 3*i + 2 ), {1, 2} );
     }
-    surf.triangle(0)->join( 2, surf.triangle(initSize), Perm<3>(0, 1) );
+    surf.triangle(0)->join( 2, surf.triangle(initSize), {0, 1} );
 }
 
 Triangulation<2> Example<2>::sphereOctahedron() {

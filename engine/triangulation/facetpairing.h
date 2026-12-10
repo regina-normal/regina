@@ -911,17 +911,6 @@ class FacetPairing :
         std::string textRep() const;
 
         /**
-         * Deprecated routine that returns a text-based representation
-         * that can be used to reconstruct this facet pairing.
-         *
-         * \deprecated This routine has been renamed to textRep().
-         * See the textRep() documentation for further details.
-         *
-         * \return a text-based representation of this facet pairing.
-         */
-        [[deprecated]] std::string toTextRep() const;
-
-        /**
          * Writes the tight encoding of this facet pairing to the given output
          * stream.  See the page on \ref tight "tight encodings" for details.
          *
@@ -1614,11 +1603,6 @@ inline bool FacetPairing<dim>::hasDoubleEdge() const {
 template <int dim> requires (supportedDim(dim))
 inline bool FacetPairing<dim>::hasTripleEdge() const {
     return hasMultiEdge<3>();
-}
-
-template <int dim> requires (supportedDim(dim))
-inline std::string FacetPairing<dim>::toTextRep() const {
-    return textRep();
 }
 
 template <int dim> requires (supportedDim(dim))

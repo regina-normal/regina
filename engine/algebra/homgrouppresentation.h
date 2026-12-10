@@ -279,19 +279,6 @@ class HomGroupPresentation : public Output<HomGroupPresentation> {
         bool simplify();
 
         /**
-         * Deprecated alias for simplify(), which simultaneously simplifies
-         * the presentation of the domain, the presentation of the codomain,
-         * and the description of the map.
-         *
-         * \deprecated This routine has been renamed to simplify().
-         * See simplify() for further details.
-         *
-         * \return \c true if and only if either presentation and/or the
-         * map was changed.
-         */
-        [[deprecated]] bool intelligentSimplify();
-
-        /**
          * Simplifies the domain and codomain using only Nielsen moves, keeping
          * track of the resulting map in the progress.
          *
@@ -299,19 +286,6 @@ class HomGroupPresentation : public Output<HomGroupPresentation> {
          * map was changed.
          */
         bool nielsen();
-
-        /**
-         * Deprecated alias for nielsen(), which simplifies the domain and
-         * codomain using only Nielsen moves, keeping track of the resulting
-         * map in the progress.
-         *
-         * \deprecated This routine has been renamed to nielsen().
-         * See nielsen() for further details.
-         *
-         * \return \c true if and only if either presentation and/or the
-         * map was changed.
-         */
-        [[deprecated]] bool intelligentNielsen();
 
         /**
          * Simplifies the domain and codomain using only small cancellation
@@ -535,14 +509,6 @@ inline GroupExpression HomGroupPresentation::invEvaluate(GroupExpression arg)
 inline GroupExpression HomGroupPresentation::invEvaluate(size_t i)
         const {
     return (*inv_)[i];
-}
-
-inline bool HomGroupPresentation::intelligentSimplify() {
-    return simplify();
-}
-
-inline bool HomGroupPresentation::intelligentNielsen() {
-    return nielsen();
 }
 
 inline void swap(HomGroupPresentation& a, HomGroupPresentation& b) noexcept {

@@ -236,7 +236,7 @@ for c in t.components():
 
 print()
 
-s = ExampleSnapPea.whiteheadLink()
+s = ExampleSnapPea.whitehead()
 
 for c in s.cusps():
 	print(c.str())

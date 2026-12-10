@@ -94,27 +94,6 @@ Parameter ``cloneLocks``:
 
 // Docstring regina::python::doc::Triangulation3::__init_2
 static constexpr const char __init_2[] =
-R"doc(Deprecated constructor that creates a new ideal triangulation
-representing the complement of the given link diagram.
-
-.. deprecated::
-    The preferred way of building the complement of a link diagram is
-    to call ``Link::complement()``. See that routine for further
-    details on exactly what this routine does, including how the
-    tetrahedra will be oriented, and how the construction deals with
-    virtual and/or disconnected link diagrams.
-
-Parameter ``link``:
-    the link diagram whose complement we should build.
-
-Parameter ``simplify``:
-    ``True`` if and only if the resulting triangulation should be
-    simplified to use as few tetrahedra as possible. This
-    simplification process will preserve the orientations of the
-    tetrahedra.)doc";
-
-// Docstring regina::python::doc::Triangulation3::__init_3
-static constexpr const char __init_3[] =
 R"doc("Magic" constructor that tries to find some way to interpret the given
 string as a triangulation.
 
@@ -143,8 +122,8 @@ Exception ``InvalidArgument``:
 Parameter ``description``:
     a string that describes a 3-manifold triangulation.)doc";
 
-// Docstring regina::python::doc::Triangulation3::__init_4
-static constexpr const char __init_4[] =
+// Docstring regina::python::doc::Triangulation3::__init_3
+static constexpr const char __init_3[] =
 R"doc(Python-only constructor that copies the given SnapPy manifold.
 
 Although the argument *m* would typically be a ``SnapPy.Manifold``, it
@@ -886,11 +865,11 @@ Precondition:
     this routine is called.
 
 .. warning::
-    This routine can be infeasibly slow for large triangulations
+    This routine could be infeasibly slow for large triangulations
     (particularly those that are non-orientable or have multiple
-    vertices), since it may need to perform a full enumeration of
-    vertex normal surfaces, and since it might perform "large"
-    operations on these surfaces such as cutting along them. See
+    vertices), since in the worst case it _might_ need to perform a
+    full enumeration of vertex normal surfaces and perform "large"
+    operations (such as cutting the triangulation open) upon them. See
     hasSimpleCompressingDisc() for a "heuristic shortcut" that is
     faster but might not give a definitive answer.
 
@@ -1408,15 +1387,26 @@ disc (1, 2 and 1) or (1, 1 and 0) times respectively.
 The new tetrahedra will be inserted at the end of the list of
 tetrahedra in the triangulation.
 
-Precondition:
-    0 ≤ *cuts0* ≤ *cuts1*;
+We allow arbitrary-precision integers for the arguments *cuts0* and
+*cuts1*, since the number of tetrahedra required _could_ in the best
+case be merely logarithmic in the intersection numbers (i.e., the
+construction could be genuinely feasible even for enormous
+intersection numbers that do not fit into any native C++ integer
+type). Of course, if you attempt to build a layered solid torus that
+requires too many tetrahedra, you will eventually exhaust the
+available memory on your machine.
 
 Precondition:
-    gcd(*cuts0*, *cuts1*) = 1.
+    The given arguments satisfy ``0 ≤ cuts0 ≤ cuts1`` and ``gcd(cuts0,
+    cuts1) = 1``.
+
+Python:
+    The supported argument types are ``long`` and regina::Integer.
 
 Exception ``InvalidArgument``:
-    The preconditions above do not hold; that is, either *cuts0* >
-    *cuts1*, and/or *cuts0* and *cuts1* are not coprime.
+    The preconditions above do not hold; that is, either ``cuts0 <
+    0``, ``cuts1 < cuts0``, and/or *cuts0* and *cuts1* are not
+    coprime.
 
 Parameter ``cuts0``:
     the smallest of the three desired intersection numbers.
@@ -1429,20 +1419,6 @@ Returns:
 
 See also:
     LayeredSolidTorus)doc";
-
-// Docstring regina::python::doc::Triangulation3::intelligentSimplify
-static constexpr const char intelligentSimplify[] =
-R"doc(Deprecated alias for simplify(), which attempts to simplify this
-triangulation as intelligently as possible using fast and greedy
-heuristics.
-
-.. deprecated::
-    This routine has been renamed to simplify(). See simplify() for
-    further details.
-
-Returns:
-    ``True`` if and only if the triangulation was successfully
-    simplified. Otherwise this triangulation will not be changed.)doc";
 
 // Docstring regina::python::doc::Triangulation3::isBall
 static constexpr const char isBall[] =
@@ -1488,7 +1464,10 @@ Precondition:
     This triangulation is valid, closed, orientable, and connected.
 
 .. warning::
-    This routine could be very slow for larger triangulations.
+    This routine could be infeasibly slow for large triangulations,
+    since it may need to perform a full enumeration of vertex normal
+    surfaces and perform "large" operations (such as cutting the
+    triangulation open) upon these surfaces.
 
 Exception ``FailedPrecondition``:
     This triangulation is not valid, closed, orientable, and
@@ -2583,70 +2562,6 @@ Returns:
     ``True`` if the triangulation was changed, or ``False`` if the
     number of vertices was already minimal to begin with.)doc";
 
-// Docstring regina::python::doc::Triangulation3::minimizeBoundary
-static constexpr const char minimizeBoundary[] =
-R"doc(A deprecated synonym for minimiseBoundary(). This ensures that the
-boundary contains the smallest possible number of triangles,
-potentially adding tetrahedra to do this.
-
-See minimiseBoundary() for further details.
-
-.. deprecated::
-    Regina uses British English throughout its API. This synonym was a
-    special case where Regina used to offer both British and American
-    alternatives, but this will be removed in a future release. See
-    the page on spelling throughout Regina for further details.
-
-Precondition:
-    This triangulation is valid.
-
-Precondition:
-    This triangulation does not have any locked boundary triangles.
-
-Exception ``LockViolation``:
-    This operation attempted a move that would violate a lock on a
-    boundary triangle. Note that some moves might have been performed
-    already before this exception is thrown, though the topology of
-    the manifold should remain safely unchanged. See
-    Simplex<3>::lockFacet() for further details on how facet locks
-    work and what their implications are.
-
-Returns:
-    ``True`` if the triangulation was changed, or ``False`` if every
-    boundary component was already minimal to begin with.)doc";
-
-// Docstring regina::python::doc::Triangulation3::minimizeVertices
-static constexpr const char minimizeVertices[] =
-R"doc(A deprecated synonym for minimiseVertices(). This ensures that the
-triangulation contains the smallest possible number of vertices,
-potentially adding tetrahedra to do this.
-
-See minimiseVertices() for further details.
-
-.. deprecated::
-    Regina uses British English throughout its API. This synonym was a
-    special case where Regina used to offer both British and American
-    alternatives, but this will be removed in a future release. See
-    the page on spelling throughout Regina for further details.
-
-Precondition:
-    This triangulation is valid.
-
-Precondition:
-    This triangulation does not have any locked boundary triangles.
-
-Exception ``LockViolation``:
-    This operation attempted a move that would violate a lock on a
-    boundary triangle. Note that some moves might have been performed
-    already before this exception is thrown, though the topology of
-    the manifold should remain safely unchanged. See
-    Simplex<3>::lockFacet() for further details on how facet locks
-    work and what their implications are.
-
-Returns:
-    ``True`` if the triangulation was changed, or ``False`` if the
-    number of vertices was already minimal to begin with.)doc";
-
 // Docstring regina::python::doc::Triangulation3::move02
 static constexpr const char move02[] =
 R"doc(If possible, performs a 0-2 move about the two specified triangles.
@@ -3273,32 +3188,6 @@ Parameter ``location``:
     may be ``None`` (the default), in which case facet 0 of
     tetrahedron 0 will be used.)doc";
 
-// Docstring regina::python::doc::Triangulation3::puncture_2
-static constexpr const char puncture_2[] =
-R"doc(Deprecated routine that punctures this manifold by removing a 3-ball
-from the interior of the given tetrahedron.
-
-.. deprecated::
-    Since the operation in fact involves prying open a triangle,
-    puncture() now takes a triangle instead of a tetrahedron to
-    indicate the location for the operation. If *tet* is null, then
-    this function is equivalent to calling ``puncture()``; otherwise
-    it is equivalent to calling ``puncture(tet->triangle(0))``. See
-    puncture(Triangle<3>*) for further details.
-
-Precondition:
-    This triangulation is non-empty, and if ``tet`` is non-null then
-    it is in fact a tetrahedron of this triangulation.
-
-Exception ``InvalidArgument``:
-    The given tetrahedron is non-null but not a tetrahedron of this
-    triangulation, or the given tetrahedron is null but this
-    triangulation is empty.
-
-Parameter ``tet``:
-    the tetrahedron indicating where the puncture will be taken. This
-    may be ``None``, in which case tetrahedron 0 will be used.)doc";
-
 // Docstring regina::python::doc::Triangulation3::recogniseHandlebody
 static constexpr const char recogniseHandlebody[] =
 R"doc(Determines whether this is a triangulation of an orientable
@@ -3421,20 +3310,6 @@ Exception ``LockViolation``:
 Parameter ``index``:
     specifies which tetrahedron to remove; this must be between 0 and
     size()-1 inclusive.)doc";
-
-// Docstring regina::python::doc::Triangulation3::reorderTetrahedraBFS
-static constexpr const char reorderTetrahedraBFS[] =
-R"doc(Deprecated alias for reorderBFS(), which reorders the tetrahedra of
-this triangulation using a breadth-first search.
-
-.. deprecated::
-    This routine has been renamed reorderBFS() (and is now available
-    for triangulations in all dimension). See reorderBFS() for further
-    details.
-
-Parameter ``reverse``:
-    ``True`` if the new tetrahedron numbers should be assigned in
-    reverse order, as described above.)doc";
 
 // Docstring regina::python::doc::Triangulation3::retriangulate
 static constexpr const char retriangulate[] =
@@ -3682,8 +3557,9 @@ minimiseVertices() in combination with random 4-4 moves, book opening
 moves and book closing moves.
 
 Although simplify() works very well most of the time, it can
-occasionally get stuck; in such cases you may wish to try the more
-powerful but (much) slower simplifyExhaustive() instead.
+occasionally get stuck; in such cases you may instead wish to try the
+well-climbing routine simplifyUpDown(), or the the more powerful but
+(much) slower simplifyExhaustive().
 
 If this triangulation is currently oriented, then this operation will
 preserve the orientation.
@@ -3817,9 +3693,9 @@ monotonically to some local minimum number of tetrahedra.
 
 End users will probably not want to call this routine. You should call
 simplify() if you want a fast (and usually effective) means of
-simplifying a triangulation, or you should call simplifyExhaustive()
-if you are still stuck and you want to try a slower but more powerful
-method instead.
+simplifying a triangulation, or you should call simplifyUpDown() or
+simplifyExhaustive() if you are still stuck and you want to try a
+slower but more powerful method instead.
 
 The moves used by this routine include 3-2, 2-0 (edge and vertex), 2-1
 and boundary shelling moves.
