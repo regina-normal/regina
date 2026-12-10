@@ -249,6 +249,10 @@
  </indexentry>
 
  <indexentry>
+  <primaryie><link linkend="link-new-braid">braid closures</link></primaryie>
+ </indexentry>
+
+ <indexentry>
   <primaryie>branched normal (hyper)surfaces</primaryie>
   <seeie>See: immersed and singular normal (hyper)surfaces</seeie>
  </indexentry>
@@ -1253,6 +1257,8 @@
    polynomial</link></secondaryie>
   <secondaryie><link linkend="link-new-cables">blackboard
    framing</link></secondaryie>
+  <secondaryie><link linkend="link-new-braid">braid closure,
+   creating link as</link></secondaryie>
   <secondaryie><link linkend="link-new-cables">cabling</link></secondaryie>
   <secondaryie><link linkend="links">classical versus
    virtual</link></secondaryie>

@@ -200,8 +200,8 @@ LinkCreator::LinkCreator(ReginaMain* mainWindow) {
     area->setLayout(subLayout);
     lineLayout = new QHBoxLayout();
     expln = QObject::tr("<qt>A sequence of non-zero integers describing "
-        "a braid.  For example, <tt>1 -2 1 -2</tt> represents the "
-        "figure eight knot.<p>"
+        "a braid.  For example, <tt>1 -2 1 -2</tt> represents a three-strand "
+        "braid whose closure is the figure eight knot.<p>"
         "See the Regina Handbook for more information on braid words.</qt>");
     label = new QLabel(QObject::tr("Braid word:"));
     label->setWhatsThis(expln);
@@ -214,9 +214,10 @@ LinkCreator::LinkCreator(ReginaMain* mainWindow) {
         "non-zero integers.<p>"
         "Strands of the braid are horizontal, are numbered 1,2,… "
         "from bottom to top, and point from left to right.<p>"
-        "An integer ±<i>k</i> means strands <i>k</i> and <i>k</i>+1 cross. "
-        "The sign of the integer indicates the sign of the crossing.<p>"
-        "An example for the figure eight knot: <tt>1 -2 1 -2</tt></qt>");
+        "An integer ±<i>k</i> indicates an exchange between strands "
+        "<i>k</i> and <i>k</i>+1, and the sign of the integer "
+        "indicates the sign of the crossing.<p>"
+        "An example for the figure eight knot is <tt>1 -2 1 -2</tt>.</qt>");
     label->setWordWrap(true);
     label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     subLayout->addLayout(lineLayout);
@@ -411,9 +412,8 @@ std::shared_ptr<regina::Packet> LinkCreator::createPacket(
         std::string use = regina::stripWhitespace(
             braid->text().toUtf8().constData());
         if (use.empty()) {
-            ReginaSupport::sorry(parentWidget,
-                QObject::tr("Please type a braid word into the box provided."));
-            return nullptr;
+            return regina::make_packet(Link::fromBraid(use),
+                "Braid closure: empty");
         }
         try {
             std::ostringstream label;
@@ -425,7 +425,8 @@ std::shared_ptr<regina::Packet> LinkCreator::createPacket(
                 QObject::tr("I could not interpret the given braid word."),
                 QObject::tr("<qt>A braid word should be a sequence of "
                     "non-zero integers.  For example, <tt>1 -2 1 -2</tt> "
-                    "represents the figure eight knot.<p>"
+                    "represents a three-strand braid whose closure is "
+                    "the figure eight knot.<p>"
                     "For more information on braid words, "
                     "see the Regina Handbook.</qt>"));
             return nullptr;
