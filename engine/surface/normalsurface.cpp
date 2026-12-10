@@ -391,8 +391,8 @@ void NormalSurface::calculateSpunBoundaries() const {
     // Sum up the number of boundary curves contributed by each cusp.
     Integer total = 0;
     for (size_t r = 0; r < bdryIntersections.rows(); ++r) {
-        total += bdryIntersections.entry(r, 0).gcd(
-                bdryIntersections.entry(r, 1) );
+        total += bdryIntersections(r, 0).gcd(
+                bdryIntersections(r, 1) );
     }
     boundaries_ = total;
 }

@@ -96,26 +96,26 @@ MatrixInt makeBoundaryNullAngleEquations(const SnapPeaTriangulation& tri) {
     for ( row = 0; row < gluEqns.rows(); ++row ) {
         // Left-hand side.
         for ( size_t col = 0; col < cols - 1; ++col ) {
-            eqns.entry(row, col) = gluEqns.entry(row, col);
+            eqns(row, col) = gluEqns(row, col);
         }
 
         // Right-hand side.
         if ( row < tri.countEdges() ) {
             // Edge equation: angles sum to 2*pi
-            eqns.entry(row, cols - 1) = -2;
+            eqns(row, cols - 1) = -2;
         } else {
             // Cusp equation: this is where we enforce vanishing peripheral
             // rotational holonomy.
-            eqns.entry(row, cols - 1) = 0;
+            eqns(row, cols - 1) = 0;
         }
     }
 
     // Tetrahedron equations: angles sum to pi.
     for ( size_t index = 0; index < n; ++index ) {
-        eqns.entry(row, 3 * index) = 1;
-        eqns.entry(row, 3 * index + 1) = 1;
-        eqns.entry(row, 3 * index + 2) = 1;
-        eqns.entry(row, cols - 1) = -1;
+        eqns(row, 3 * index) = 1;
+        eqns(row, 3 * index + 1) = 1;
+        eqns(row, 3 * index + 2) = 1;
+        eqns(row, cols - 1) = -1;
         ++row;  // This carries over from the previous loop.
     }
 
