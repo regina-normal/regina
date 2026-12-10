@@ -6983,7 +6983,7 @@ class Link :
          * returns a zero-crossing unknot.
          *
          * These conventions are chosen to be consistent with those used in
-         * SnapPy 3.0 / Spherogram 2.0.
+         * SnapPy 3.0 / Spherogram 2.0 (or newer).
          *
          * As an example, the braid word
            \verbatim
