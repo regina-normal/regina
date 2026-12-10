@@ -6941,7 +6941,7 @@ class Link :
          *
          * For a braid on <i>n</i> strands (not to be confused with strands of
          * a link diagram), orient the strands from left to right, and label
-         * the strands in order from bottom to top by 0 to <i>n</i> - 1
+         * the strands in order from bottom to top by 0 to `n - 1`
          * (inclusive). A braid word for such an <i>n</i>-strand braid is
          * given by a (nonempty) sequence of nonzero integers between
          * `-(n - 1)` and `(n - 1)` inclusive, where:
@@ -7015,12 +7015,12 @@ class Link :
          * beginning or end of the string is allowed.
          *
          * \exception InvalidArgument The given string was not a valid braid
-         * word for a classical link.
+         * word.
          *
          * \author Alex He
          *
-         * \param word a braid word for a classical link, as described above.
-         * \return the braid closure, as described above.
+         * \param word a braid word, as described above.
+         * \return the corresponding braid closure.
          */
         static Link fromBraid(const std::string& word);
 
@@ -7039,7 +7039,7 @@ class Link :
          * begin/end iterators.
          *
          * \exception InvalidArgument The given sequence was not a valid braid
-         * word for a classical link.
+         * word.
          *
          * \python Instead of a pair of begin and past-the-end iterators,
          * this routine takes a Python list of integers.
@@ -7047,10 +7047,10 @@ class Link :
          * \author Alex He
          *
          * \param begin an iterator that points to the beginning of the
-         * sequence of integers for the braid word for a classical link.
+         * sequence of integers for the braid word.
          * \param end an iterator that points past the end of the
-         * sequence of integers for the braid word for a classical link.
-         * \return the braid closure.
+         * sequence of integers for the braid word.
+         * \return the corresponding braid closure.
          */
         template <std::random_access_iterator Iterator>
         requires SignedCppInteger<std::iter_value_t<Iterator>>
