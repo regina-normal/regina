@@ -319,7 +319,7 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
     // At present, hasBoundaryNullAngleStructure() requires that tri is
     // oriented.
     if (! tri.isOriented()) {
-        EXPECT_THROW( tri.hasBoundaryNullAngleStructure(),
+        EXPECT_THROW( tri.boundaryNullAngleStructure(),
                 regina::FailedPrecondition );
 
         // If tri is orientable, then we can construct an oriented copy of it
@@ -335,7 +335,7 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
     for ( const auto v : orientedTri.vertices() ) {
         if ( (! v->isIdeal()) || (! v->isLinkOrientable()) ||
                 (v->linkEulerChar() != 0) ) {
-            EXPECT_THROW( orientedTri.hasBoundaryNullAngleStructure(),
+            EXPECT_THROW( orientedTri.boundaryNullAngleStructure(),
                     regina::FailedPrecondition );
             return;
         }
@@ -345,7 +345,7 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
     // as SnapPea is able to work directly with orientedTri.
     const regina::SnapPeaTriangulation snapPea(orientedTri);
     if (snapPea.isNull()) {
-        EXPECT_THROW( orientedTri.hasBoundaryNullAngleStructure(),
+        EXPECT_THROW( orientedTri.boundaryNullAngleStructure(),
                 regina::UnsolvedCase );
         return;
     }
@@ -354,7 +354,7 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
     // orientedTri.
     // Check that the computed angle structure does indeed satisfy the
     // boundary-null condition.
-    ASSERT_TRUE( orientedTri.hasBoundaryNullAngleStructure() );
+    ASSERT_NO_THROW( { orientedTri.boundaryNullAngleStructure(); } );
     regina::MatrixInt m =
         regina::makeBoundaryNullAngleEquations(snapPea);
     const regina::VectorInt& vec =

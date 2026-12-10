@@ -119,10 +119,8 @@ bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
     // As promised in the documentation, the empty triangulation gets the
     // empty angle structure.
     if (simplices_.empty()) {
-        if constexpr (bdryNull) {
-            bdryNullAngleStructure_ = AngleStructure(*this, { 1 });
-        }
-        generalAngleStructure_ = AngleStructure(*this, { 1 });
+        bdryNullAngleStructure_ = generalAngleStructure_ =
+            AngleStructure(*this, { 1 });
         return true;
     }
 

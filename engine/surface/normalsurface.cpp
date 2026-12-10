@@ -358,10 +358,11 @@ void NormalSurface::calculateSpunEulerChar() const {
     for (size_t tetIndex = 0; tetIndex < triangulation().size(); ++tetIndex) {
         for ( int quadType = 0; quadType < 3; ++quadType ) {
             LargeInteger quadCount = quads( tetIndex, quadType );
-            if ( quadCount != LargeInteger::zero ) {
-                Rational quadArea = angles.angle( tetIndex, quadType );
-                ans -= quadArea * Rational(quadCount);
-            }
+            if (quadCount.isInfinite())
+                throw FailedPrecondition("Cannot compute Euler characteristic "
+                    "with infinitely many quadrilaterals");
+            else if (! quadCount.isZero())
+                ans -= angles.angle( tetIndex, quadType ) * Rational(quadCount);
         }
     }
 
@@ -374,18 +375,29 @@ void NormalSurface::calculateSpunEulerChar() const {
 void NormalSurface::calculateSpunBoundaries() const {
     Matrix<Integer> bdryIntersections;
     try {
-        bdryIntersections = boundaryIntersectionsInternal();
+        auto s = triangulation().isSnapPea();
+        if (s)
+            bdryIntersections = boundaryIntersectionsInternal(*s);
+        else {
+            // Use a static_cast to ensure we are using the Triangulation<3>
+            // equality test.
+            SnapPeaTriangulation tmp(triangulation());
+            if (tmp.isNull())
+                throw SnapPeaIsNull( "SnapPea produced a null triangulation "
+                    "when computing the boundary of a spun-normal surface" );
+            if (static_cast<const Triangulation<3>&>(tmp) != triangulation())
+                throw UnsolvedCase( "SnapPea retriangulated when attempting "
+                    "to compute the boundary of a spun-normal surface" );
+
+            // The following call will not throw SnapPeaIsNull, since we just
+            // check for that ourselves.
+            bdryIntersections = boundaryIntersectionsInternal(tmp);
+        }
     } catch (const FailedPrecondition&) {
         // Assuming the surface is indeed non-compact, the preconditions for
         // boundaryIntersectionsInternal() are equivalent to the preconditions
         // for countBoundaries(), so we can just rethrow.
         throw;
-    } catch (const ReginaException&) {
-        // At present, regardless of whether this is SnapPeaIsNull or
-        // UnsolvedCase, countBoundaries() promises to throw its own
-        // UnsolvedCase.
-        throw UnsolvedCase("SnapPea failed to construct data needed to "
-                "count boundaries for spun-normal surface");
     }
 
     // Sum up the number of boundary curves contributed by each cusp.
@@ -448,66 +460,63 @@ Matrix<Integer> NormalSurface::boundaryIntersections() const {
     // Make sure this is really a SnapPea triangulation.
     // This enforces the extra precondition which is not required by the
     // internal implementation.
-    if (! triangulation().isSnapPea())
+    auto s = triangulation().isSnapPea();
+    if (! s)
         throw FailedPrecondition("NormalSurface::boundaryIntersections() "
             "requires the triangulation to be a SnapPeaTriangulation");
-    return boundaryIntersectionsInternal();
+    return boundaryIntersectionsInternal(*s);
 }
 
-Matrix<Integer> NormalSurface::boundaryIntersectionsInternal() const {
-    // Check the preconditions.
+Matrix<Integer> NormalSurface::boundaryIntersectionsInternal(
+        const SnapPeaTriangulation& use) const {
+    // Check the preconditions (except for finitely many quadrilaterals, which
+    // we check later).
+    if (use.isNull())
+        throw SnapPeaIsNull( "SnapPea produced a null triangulation when "
+            "computing the boundary of a spun-normal surface" );
     if (! triangulation().isOriented())
-        throw FailedPrecondition("Triangulation must be oriented to "
-                "compute boundary of spun-normal surface");
+        throw FailedPrecondition("The triangulation must be oriented to "
+            "compute the boundary of a spun-normal surface");
     if (enc_.storesOctagons())
         throw FailedPrecondition("Cannot work with almost normal surface "
-                "encodings when computing boundary of spun-normal surface");
+            "encodings when computing the boundary of a spun-normal surface");
     for (Vertex<3>* v : triangulation().vertices())
         if (! (v->isIdeal() && v->isLinkOrientable() &&
                 v->linkEulerChar() == 0))
             throw FailedPrecondition("All vertex links must be tori to "
-                    "compute boundary of spun-normal surface");
-
-    // Get the SnapPeaTriangulation that we will use.
-    const SnapPeaTriangulation& snapPea = triangulation().isSnapPea() ?
-        *triangulation().isSnapPea() :
-        SnapPeaTriangulation(triangulation());
-    if (snapPea.isNull()) {
-        throw regina::SnapPeaIsNull( "Failed to construct data needed to "
-                "compute boundary of spun-normal surface" );
-    }
-
-    // Use a static_cast to ensure we are using the Triangulation<3>
-    // equality test.
-    if (static_cast<const Triangulation<3>&>(snapPea) != triangulation()) {
-        throw regina::UnsolvedCase( "SnapPea retriangulated when attempting "
-                "to compute boundary of spun-normal surface" );
-    }
+                "compute the boundary of a spun-normal surface");
 
     // Note: slopeEquations() throws SnapPeaIsNull if we have a
     // null SnapPea triangulation.
-    Matrix<Integer> equations = snapPea.slopeEquations();
+    Matrix<Integer> equations = use.slopeEquations();
 
     size_t cusps = equations.rows() / 2;
-    size_t numTet = snapPea.size();
+    size_t numTet = use.size();
     Matrix<Integer> slopes(cusps, 2);
     for(size_t i = 0; i < cusps; ++i) {
         Integer meridian; // constructor sets this to 0
         Integer longitude; // constructor sets this to 0
         // Note: we are converting from LargeInteger to Integer below.
         for(size_t j = 0; j < numTet; ++j) {
-            meridian.addProduct(equations(2*i, 3*j),
-                quads(j, quadSeparating[0][1]));
-            meridian.addProduct(equations(2*i, 3*j+1),
-                quads(j, quadSeparating[0][2]));
-            meridian.addProduct(equations(2*i, 3*j+2),
-                quads(j, quadSeparating[0][3]));
-            longitude.addProduct(equations(2*i+1, 3*j),
-                quads(j, quadSeparating[0][1]));
-            longitude.addProduct(equations(2*i+1, 3*j+1),
-                quads(j, quadSeparating[0][2]));
-            longitude.addProduct(equations(2*i+1, 3*j+2),
-                quads(j, quadSeparating[0][3]));
+            for (size_t i = 0; i < 3; ++i) {
+                {
+                    LargeInteger q = quads(j, quadSeparating[0][i + 1]);
+                    if (q.isInfinite())
+                        throw FailedPrecondition("Attempting to compute the "
+                            "boundary of a normal surface with infinitely "
+                            "many quadrilaterals");
+                    meridian.addProduct(equations(2*i, 3*j + i), std::move(q));
+                }
+                {
+                    LargeInteger q = quads(j, quadSeparating[0][i + 1]);
+                    if (q.isInfinite())
+                        throw FailedPrecondition("Attempting to compute the "
+                            "boundary of a normal surface with infinitely "
+                            "many quadrilaterals");
+                    longitude.addProduct(equations(2*i+1, 3*j + i),
+                        std::move(q));
+                }
+            }
         }
         slopes(i, 0) = meridian;
         slopes(i, 1) = longitude;

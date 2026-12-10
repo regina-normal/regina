@@ -1664,9 +1664,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         bool hasGeneralAngleStructure() const;
 
-        //TODO  knows...() routines for generalised angle structures and/or
-        //      boundary-null angle structures?
-
         /**
          * Returns a boundary-null angle structure on this triangulation.
          *
@@ -1720,59 +1717,6 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * \author Alex He
          */
         const AngleStructure& boundaryNullAngleStructure() const;
-        /**
-         * Determines whether this triangulation supports a boundary-null
-         * angle structure.
-         *
-         * A _boundary-null_ angle structure is a generalised angle structure
-         * (as defined in the generalAngleStructure() documentation) that
-         * satisfies the additional condition of having vanishing peripheral
-         * rotational holonomy. In an orientable triangulation in which every
-         * vertex link is a torus, such an angle structure always exists; see
-         * Proposition 3.3 of "The Thurston norm via spun-normal immersions",
-         * Daryl Cooper and Stephan Tillmann and William Worden, Trans. Amer.
-         * Math. Soc. Ser. B 12 (2025), pp. 191-236.
-         *
-         * At present, this routine only works with oriented triangulations in
-         * which every vertex link is a torus. Moreover, this routine relies
-         * on the SnapPea kernel, so SnapPea must be able to work directly
-         * with this triangulation. See below for details on the exceptions
-         * that this routine can throw if these requirements are not met.
-         *
-         * This routine returns \c false if and only if
-         * boundaryNullAngleStructure() throws NoSolution. Since the current
-         * preconditions are sufficient to ensure that a boundary-null angle
-         * angle structure always exists, this means that at present, this
-         * routine always either returns \c true, or throws an exception other
-         * than NoSolution. However, the preconditions might be eased in
-         * future versions of Regina, so a return value of \c false might
-         * become possible in future.
-         *
-         * The underlying algorithm simply solves a system of linear equations,
-         * and so should be fast even for large triangulations.
-         *
-         * For the empty triangulation, this routine returns \c true, and
-         * caches the empty angle structure as its solution.
-         *
-         * \pre This triangulation is oriented, and every vertex link is a
-         * torus.
-         *
-         * \exception FailedPrecondition This triangulation is not oriented,
-         * or has one or more non-torus vertex links.
-         *
-         * \exception UnsolvedCase SnapPea produces a null triangulation, or
-         * retriangulates the underlying triangulation.
-         *
-         * \note At present, the preconditions are strong enough to ensure
-         * that a boundary-null angle structure always exists. However, these
-         * preconditions might be eased in future versions of Regina.
-         *
-         * \return \c true if and only if a boundary-null angle structure
-         * exists on this triangulation.
-         *
-         * \author Alex He
-         */
-        bool hasBoundaryNullAngleStructure() const;
 
         /*@}*/
         /**
@@ -5000,15 +4944,28 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         static Triangulation<3> fromSnapPea(std::istream& in);
 
         /**
-         * Implements hasGeneralAngleStructure() and
-         * hasBoundaryNullAngleStructure().
+         * Internal implementation details for general and boundary-null angle
+         * structures.
+         *
+         * If \a bdryNull is `false`, this routine simply implements
+         * hasGeneralAngleStructure().
+         *
+         * If \a bdryNull is `true`, this routine checks the preconditions for
+         * a boundary-null angle structure, and if they are satisfied,
+         * locates and caches such a structure.  In particular, if this
+         * routine does not throw an exception, then it is guaranteed that a
+         * boundary-null angle structure has been found and is cached.
          *
          * \exception FailedPrecondition `bdryNull` is true, and this
          * triangulation fails to satisfy the preconditions for
-         * hasBoundaryNullAngleStructure().
+         * boundaryNullAngleStructure().
          *
-         * \exception UnsolvedCase `bdryNull` is true, and SnapPea
-         * retriangulates the underlying triangulation.
+         * \exception UnsolvedCase `bdryNull` is true, but SnapPea either
+         * produces a null SnapPea triangulation or retriangulates.
+         *
+         * \return if `bdryNull` is `false`, returns `true` if and only if a
+         * general angle structure exists; if `bdryNull` is `true`, returns
+         * `true` always (assuming it did not throw an exception).
          *
          * \author B.B., Alex He
          */
@@ -5371,27 +5328,20 @@ inline const AngleStructure& Triangulation<3>::generalAngleStructure() const {
 
 inline bool Triangulation<3>::hasGeneralAngleStructure() const {
     // Don't enforce boundary-null condition.
-    return hasGeneralAngleStructureInternal<false>();
+    return hasGeneralAngleStructureInternal<false /* general */>();
 }
 
-inline const AngleStructure& Triangulation<3>::boundaryNullAngleStructure() const {
-    // Optimise for the common case where a solution is known to exist,
-    // so we can inline it.
+inline const AngleStructure& Triangulation<3>::boundaryNullAngleStructure()
+        const {
     if (std::holds_alternative<AngleStructure>(bdryNullAngleStructure_))
         return std::get<AngleStructure>(bdryNullAngleStructure_);
 
     // Either there is no solution or we don't know yet.
-    if (hasBoundaryNullAngleStructure())
-        return std::get<AngleStructure>(bdryNullAngleStructure_);
-    else
-        throw NoSolution();
-}
-
-inline bool Triangulation<3>::hasBoundaryNullAngleStructure() const {
-    // Enforce boundary-null condition.
-    // The internal implementation automatically throws the required
-    // exceptions.
-    return hasGeneralAngleStructureInternal<true>();
+    // This call to hasGeneralAngleStructureInternal() could throw a
+    // FailedPrecondition (if the user fails to meet the preconditions),
+    // or an UnsolvedCase (if SnapPea fell over).
+    hasGeneralAngleStructureInternal<true /* boundary-null */>();
+    return std::get<AngleStructure>(bdryNullAngleStructure_);
 }
 
 inline bool Triangulation<3>::knowsHomologyRel(bool) const {

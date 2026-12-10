@@ -639,6 +639,8 @@ MatrixInt makeAngleEquations(const Triangulation<3>& tri);
  * each column will represent a coordinate in the underlying coordinate
  * system (which is described in the notes for AngleStructure::vector()).
  *
+ * \pre \a tri is not a null SnapPea triangulation.
+ *
  * \param tri the triangulation upon which these boundary-null angle
  * structure equations will be based.
  * \return the resulting set of boundary-null angle structure equations.
