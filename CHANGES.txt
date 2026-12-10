@@ -616,6 +616,10 @@ Version 8.0  [ 21 December, 2026 ]
               large normal coordinates.  Because of this, countBoundaries()
               now returns an Integer instead of a size_t.
             - New routine countComponents(), which also uses Agol-Hass-Thurston.
+            - Routine boundaryIntersections() no longer requires an underlying
+              SnapPeaTriangulation.  There is also a change in behaviour
+              regarding exceptions: if it encounters a null SnapPeaTriangluation
+              it now throws UnsolvedCase (not SnapPeaIsNull).
             - Connectedness, two-sidedness and real boundary are no longer
               stored in Regina data files (since these properties are now
               faster to compute).

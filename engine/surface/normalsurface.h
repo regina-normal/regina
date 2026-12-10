@@ -1169,16 +1169,21 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * routine can throw if these requirements are not met.
          *
          * \pre This normal surface is embedded (not singular or immersed).
+         * This precondition will _not_ be checked.
          *
          * \pre If this normal surface is non-compact (has infinitely many
          * discs), then (i) the underlying coordinate system is for normal
          * surfaces only (not almost normal surfaces); (ii) the surface has
          * finitely many quadrilaterals; and (iii) it resides in an oriented
-         * triangulation in which every vertex link is a torus.
+         * triangulation in which every vertex link is a torus.  These
+         * preconditions _will_ be checked.
          *
          * \exception FailedPrecondition This normal surface is non-compact,
          * and one or more of the associated preconditions listed above was
-         * not met.
+         * not met; that is, the underlying coordinate system is almost normal,
+         * the surface has infinitely many quadrilaterals, the surrounding
+         * triangulation is not oriented, and/or the surrounding triangulation
+         * has a non-torus vertex link.
          *
          * \exception UnsolvedCase This surface is non-compact and all of the
          * preconditions above are satisfied, but SnapPea either produces
@@ -1843,21 +1848,33 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * at each cusp of the triangulation.  This is for use with spun-normal
          * surfaces (since for closed surfaces all boundary slopes are zero).
          *
-         * This routine is only available for use with SnapPea triangulations,
+         * This routine is intended for use with SnapPea triangulations,
          * since it needs to know the specific meridian and longitude on each
          * cusp.  These meridians and longitudes are _only_ available through
          * the SnapPea kernel, since Regina does not use or store peripheral
          * curves for its own Triangulation<3> class.  Therefore:
          *
          * - If the underlying triangulation (as returned by triangulation())
-         *   is not of the subclass SnapPeaTriangulation, this routine will
-         *   throw an exception (see below).
+         *   is of the subclass SnapPeaTriangulation, this routine will use the
+         *   peripheral curves that it supplies.  This is the (much) preferred
+         *   scenario.
          *
-         * - In particular, this _will_ happen if you have edited or deleted
-         *   the original triangulation that was used to construct this normal
-         *   surface.  This is because such a modification will trigger an
-         *   internal deep copy of the original, and this will only copy
-         *   Regina's native Triangulation<3> data.
+         * - If the underlying triangulation is not of of the subclass
+         *   SnapPeaTriangulation, this routine will work with a temporary
+         *   SnapPeaTriangulation, created just for this purpose.  This is
+         *   not deterministic: there is no guarantee that multiple calls
+         *   to this routine will return the _same_ SnapPeaTriangulation
+         *   (and therefore no guarantee that multiple calls will use the same
+         *   peripheral curves).  This is also expensive, since the creation
+         *   and destruction of a SnapPeaTriangulation carries significant
+         *   overhead.
+         *
+         * - In particular, if you have edited or deleted the original
+         *   triangulation that was used to construct this normal surface, the
+         *   underlying triangulation will _not_ be a SnapPeaTriangulation
+         *   (regardless of the original source).  This is because such a
+         *   modification will trigger an internal deep copy of the original,
+         *   and this will only copy Regina's native `Triangulation<3>` data.
          *
          * All cusps are treated as complete.  That is, any Dehn fillings
          * stored in the SnapPea triangulation will be ignored.
@@ -1885,25 +1902,28 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * SnapPea).  You can call SnapPeaTriangulation::cuspVertex() to
          * map these to Regina's vertex indices if needed.
          *
-         * \pre As noted above, the underlying triangulation must be a
-         * SnapPeaTriangulation; this will be checked, and this routine
-         * will throw an exception if this requirement is not met.
-         *
          * \pre At present, Regina can only compute boundary slopes if:
          * this surface has finitely many quadrilaterals; its underlying
          * coordinate system is for normal surfaces only (not almost normal
          * surfaces); the surrounding triangulation is oriented; and every
          * vertex link of the surrounding triangulation is a torus.
-         * These conditions will likewise be checked, and this routine
+         * These conditions will be checked, and this routine
          * will throw an exception if they are not met.
          *
-         * \exception SnapPeaIsNull The underlying triangulation is a null
-         * SnapPea triangulation.
-         *
          * \exception FailedPrecondition One or more of the preconditions
-         * listed above was not met.
+         * listed above was not met; that is, the underlying coordinate system
+         * is almost normal, the surface has infinitely many quadrilaterals,
+         * the surrounding triangulation is not oriented, and/or the
+         * surrounding triangulation has a non-torus vertex link.
          *
-         * \author William Pettersson and Stephan Tillmann
+         * \exception UnsolvedCase Either the underlying triangulation is a
+         * null SnapPea triangulation, or the temporary SnapPeaTriangulation
+         * that was created (if necessary) was null or a retriangulation of the
+         * original.  Note that this a change in behaviour as of Regina 8.0:
+         * older versions of Regina required an underlying SnapPeaTriangulation
+         * as a precondition and threw SnapPeaIsNull if it was null.
+         *
+         * \author William Pettersson, Stephan Tillmann, Alex He
          *
          * \return a matrix with \a number_of_vertices rows and two columns
          * as described above.
@@ -2091,52 +2111,29 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * Computes the number of boundary curves of this spun-normal surface
          * and stores the result as a property.
          *
-         * \pre This normal surface is non-compact, has finitely many
-         * quadrilaterals, its underlying coordinate system is for normal
-         * surfaces only (not almost normal surfaces), and it resides in an
-         * oriented triangulation in which every vertex link is a torus.
+         * \pre This normal surface is non-compact.  This precondition will
+         * _not_ be checked.
          *
-         * \exception FailedPrecondition This normal surface is non-compact,
-         * but one or more of the other preconditions listed above was not met.
+         * \pre This normal surface has finitely many quadrilaterals, its
+         * underlying coordinate system is for normal surfaces only (not
+         * almost normal surfaces), and it resides in an oriented triangulation
+         * in which every vertex link is a torus.  These preconditions _will_
+         * be checked.
          *
-         * \exception UnsolvedCase All other preconditions are satisfied, but
-         * SnapPea either produces a null triangulation or retriangulates the
-         * triangulation in which this surface resides.
+         * \exception FailedPrecondition One or more of the preconditions
+         * listed above (other than non-compactness) was not met; that is,
+         * the underlying coordinate system is almost normal, the surface has
+         * infinitely many quadrilaterals, the surrounding triangulation is
+         * not oriented, and/or the surrounding triangulation has a non-torus
+         * vertex link.
          *
-         * \note Regarding preconditions, the current implementation does
-         * _not_ check for non-compactness.  This must be ensured by the
-         * calling context.
+         * \exception UnsolvedCase All of the preconditions are satisfied, but
+         * SnapPea either produces a null triangulation or attempts to
+         * retriangulate the surrounding triangulation.
          *
          * \author Alex He
          */
         void calculateSpunBoundaries() const;
-        /**
-         * Implements boundaryIntersections(), but with the SnapPea
-         * triangulation explicitly passed.  This means that, unlike
-         * boundaryIntersections(), we can call this function even if the
-         * underlying triangulation for this surface is _not_ a
-         * SnapPeaTriangulation.
-         *
-         * \pre This surface has finitely many quadrilaterals; its underlying
-         * coordinate system is for normal surfaces only (not almost normal
-         * surfaces); the triangulation is oriented; and every vertex link
-         * is a torus.
-         *
-         * \exception SnapPeaIsNull The given triangulation is a null
-         * SnapPea triangulation.
-         *
-         * \exception FailedPrecondition One or more of the preconditions
-         * listed above was not met.
-         *
-         * \param use either the underlying triangulation for this surface,
-         * or a SnapPeaTriangulation constructed from the underlying
-         * triangulation.
-         *
-         * \author William Pettersson, Stephan Tillmann, Alex He
-         */
-        Matrix<Integer> boundaryIntersectionsInternal(
-            const SnapPeaTriangulation& use) const;
-
         /**
          * Determines whether or not a positive rational multiple of this
          * surface _could_ be the normalised link of a face of positive

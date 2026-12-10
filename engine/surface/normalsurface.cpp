@@ -373,38 +373,17 @@ void NormalSurface::calculateSpunEulerChar() const {
 }
 
 void NormalSurface::calculateSpunBoundaries() const {
-    Matrix<Integer> bdryIntersections;
-    try {
-        auto s = triangulation().isSnapPea();
-        if (s)
-            bdryIntersections = boundaryIntersectionsInternal(*s);
-        else {
-            SnapPeaTriangulation tmp(triangulation());
-            if (tmp.isNull())
-                throw SnapPeaIsNull( "SnapPea produced a null triangulation "
-                    "when computing the boundary of a spun-normal surface" );
-            // Use a static_cast to ensure we are using the Triangulation<3>
-            // equality test.
-            if (static_cast<const Triangulation<3>&>(tmp) != triangulation())
-                throw UnsolvedCase( "SnapPea retriangulated when attempting "
-                    "to compute the boundary of a spun-normal surface" );
+    // We are assuming out of the gate that this surface is non-compact.
 
-            // The following call will not throw SnapPeaIsNull, since we just
-            // checked for that ourselves.
-            bdryIntersections = boundaryIntersectionsInternal(tmp);
-        }
-    } catch (const FailedPrecondition&) {
-        // Assuming the surface is indeed non-compact, the preconditions for
-        // boundaryIntersectionsInternal() are equivalent to the preconditions
-        // for countBoundaries(), so we can just rethrow.
-        throw;
-    }
+    // The call to boundaryIntersections() could throw a FailedPrecondition or
+    // an UnsolvedCase; either way this is something we just pass back to the
+    // caller.
+    Matrix<Integer> bdryIntersections = boundaryIntersections();
 
     // Sum up the number of boundary curves contributed by each cusp.
-    Integer total = 0;
+    Integer total; // initialised to zero
     for (size_t r = 0; r < bdryIntersections.rows(); ++r) {
-        total += bdryIntersections(r, 0).gcd(
-                bdryIntersections(r, 1) );
+        total += bdryIntersections(r, 0).gcd( bdryIntersections(r, 1) );
     }
     boundaries_ = total;
 }
@@ -457,41 +436,38 @@ void NormalSurface::calculateRealBoundary() const {
 }
 
 Matrix<Integer> NormalSurface::boundaryIntersections() const {
-    // Make sure this is really a SnapPea triangulation.
-    // This enforces the extra precondition which is not required by the
-    // internal implementation.
-    auto s = triangulation().isSnapPea();
-    if (! s)
-        throw FailedPrecondition("NormalSurface::boundaryIntersections() "
-            "requires the triangulation to be a SnapPeaTriangulation");
-    return boundaryIntersectionsInternal(*s);
-}
-
-Matrix<Integer> NormalSurface::boundaryIntersectionsInternal(
-        const SnapPeaTriangulation& use) const {
-    // Check the preconditions (except for finitely many quadrilaterals, which
-    // we check later).
-    if (use.isNull())
-        throw SnapPeaIsNull( "SnapPea produced a null triangulation when "
-            "computing the boundary of a spun-normal surface" );
+    // Check the preconditions that are not related to SnapPea (except for
+    // finitely many quadrilaterals, which we check later).
     if (! triangulation().isOriented())
-        throw FailedPrecondition("The triangulation must be oriented to "
-            "compute the boundary of a spun-normal surface");
+        throw FailedPrecondition("The triangulation is not oriented");
     if (enc_.storesOctagons())
-        throw FailedPrecondition("Cannot work with almost normal surface "
-            "encodings when computing the boundary of a spun-normal surface");
+        throw FailedPrecondition("The surface uses an almost normal encoding");
     for (Vertex<3>* v : triangulation().vertices())
         if (! (v->isIdeal() && v->isLinkOrientable() &&
                 v->linkEulerChar() == 0))
-            throw FailedPrecondition("All vertex links must be tori to "
-                "compute the boundary of a spun-normal surface");
+            throw FailedPrecondition("Some vertex link is not a torus");
 
-    // Note: slopeEquations() throws SnapPeaIsNull if we have a
-    // null SnapPea triangulation.
-    Matrix<Integer> equations = use.slopeEquations();
+    // Compute the slope equations, using a temporary SnapPea triangulation
+    // if we need one.
+    Matrix<Integer> equations;
+    if (const SnapPeaTriangulation* use = triangulation().isSnapPea()) {
+        if (use->isNull())
+            throw UnsolvedCase("The underlying triangulation is a null "
+                "SnapPea triangulation");
+        equations = use->slopeEquations();
+    } else {
+        SnapPeaTriangulation tmp(triangulation());
+        if (tmp.isNull())
+            throw UnsolvedCase("SnapPea produced a null triangulation ");
+        // Use a static_cast to ensure we are using the Triangulation<3>
+        // equality test.
+        if (static_cast<const Triangulation<3>&>(tmp) != triangulation())
+            throw UnsolvedCase("SnapPea retriangulated");
+        equations = tmp.slopeEquations();
+    }
 
     size_t cusps = equations.rows() / 2;
-    size_t numTet = use.size();
+    size_t numTet = triangulation().size();
     Matrix<Integer> slopes(cusps, 2);
     for(size_t i = 0; i < cusps; ++i) {
         Integer meridian; // constructor sets this to 0
