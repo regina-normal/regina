@@ -351,8 +351,9 @@
    <title>&SFSLong;s (3-manifolds only)</title>
 
    <para>
-    This will create an orientable &sfslong; over the 2-sphere with any
-    number of exceptional fibres.  &regina; will choose the simplest
+    This will create an <emphasis>orientable</emphasis> &sfslong; over
+    any base surface, with any number of exceptional fibres.
+    &regina; will choose the simplest
     construction that it can based upon the given parameters.
    </para>
    <para>
@@ -363,11 +364,22 @@
     </inlinemediaobject>
    </para>
    <para>
-    The parameters for the &sfslong; must be given as a sequence of pairs of
+    The base surface may be orientable or non-orientable; if it is
+    non-orientable then the fibres will twist along orientation-reversing
+    curves so that the overall 3-manifold remains orientable.
+   </para>
+   <para>
+    The genus of the base surface should be the (non-negative) number of
+    handles for an orientable surface, or the (positive) number of crosscaps
+    for a non-orientable surface.  The (non-negative) number of punctures
+    will become the number of boundary components of the resulting 3-manifold.
+   </para>
+   <para>
+    The fibres for the &sfslong; must be given as a sequence of pairs of
     integers (&a1;,&b1;) (&a2;,&b2;) ... (&an;,&bn;), where each pair
     (&ai;,&bi;) describes a single exceptional fibre.
-    An example is (2,-1)&nbsp;(3,4)&nbsp;(5,-4), which represents the
-    &poincare; homology sphere.
+    An example is (2,-1)&nbsp;(3,4)&nbsp;(5,-4), which (combined with a
+    2-sphere base surface) represents the &poincare; homology sphere.
     The two integers in each pair must be
     relatively prime, and none of &a1;, &a2;, ..., &an; may be zero.
    </para>
@@ -381,6 +393,11 @@
     (&ai;,&bi;) with (&ai;,&ai;+&bi;).
     Pairs of the form (1,<replaceable>k</replaceable>) and even
     (1,0) are acceptable.
+   </para>
+   <para>
+    If you do not want any exceptional fibres or twisting at all (i.e., you
+    just want the product or twisted product of the base surface with the
+    circle), you can leave the fibres box empty.
    </para>
    <tip><para>
     You do not need to separate the &sfslong; parameters with brackets
@@ -421,10 +438,11 @@
   </sect2>
 
   <sect2 id="tri-new-handlebody">
-   <title>Orientable Handlebodies (3-manifolds only)</title>
+   <title>Handlebodies (3-manifolds only)</title>
 
    <para>
-    This will create an orientable handlebody of the given genus.
+    This will create an <emphasis>orientable</emphasis> handlebody
+    of the given genus.
     This is built by layering tetrahedra onto an appropriate one-vertex
     once-punctured non-orientable surface (thus generalisating the
     layered solid torus construction, which essentially layers tetrahedra
