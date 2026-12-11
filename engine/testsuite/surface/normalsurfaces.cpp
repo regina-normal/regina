@@ -464,7 +464,7 @@ TEST(NormalSurfacesTest, profilesCompact) {
 
 // Use std::tuple for the free comparison operators.
 using NonCompactSurfaceProfile = std::tuple<
-    regina::Integer /* euler char, or always 0 for non-compact surfaces */,
+    regina::LargeInteger /* euler char, or infinity for some non-compact surfaces */,
     bool    /* orientable?, or always false for non-compact surfaces */,
     bool    /* two-sided?, or always false for non-compact surfaces */,
     bool    /* compact? */,
@@ -473,6 +473,28 @@ using NonCompactSurfaceProfile = std::tuple<
     int     /* edge link (number of edges) */,
     size_t  /* central (number of discs) */,
     bool    /* splitting? */ >;
+
+static bool canComputeSpunNormalEulerChar(const NormalSurface& surf) {
+    // Assume surf is non-compact.
+    //
+    // At present, we can compute the Euler characteristic provided surf has
+    // no octagons and resides in an oriented triangulation in which every
+    // vertex link is a torus.
+    if (static_cast<bool>(surf.octPosition())) {
+        return false;
+    }
+    const Triangulation<3>& tri = surf.triangulation();
+    if (! tri.isOriented()) {
+        return false;
+    }
+    for ( const auto v : tri.vertices() ) {
+        if ( (! v->isIdeal()) || (! v->isLinkOrientable()) ||
+                (v->linkEulerChar() != 0) ) {
+            return false;
+        }
+    }
+    return true;
+}
 
 static std::vector<NonCompactSurfaceProfile> sortedNonCompactProfiles(
         const NormalSurfaces& list) {
@@ -489,12 +511,22 @@ static std::vector<NonCompactSurfaceProfile> sortedNonCompactProfiles(
                 s.isVertexLinking(), (edgeLinks.first == nullptr ? 0 :
                     edgeLinks.second == nullptr ? 1 : 2),
                 s.isCentral(), s.isSplitting() });
+        } else if ( canComputeSpunNormalEulerChar(s) ) {
+            // We can compute Euler characteristic, but not (yet)
+            // orientability and two-sidedness.
+            found.push_back({ s.eulerChar(), false, false,
+                    false, s.hasRealBoundary(), s.isVertexLinking(),
+                    ( edgeLinks.first == nullptr ? 0 :
+                      edgeLinks.second == nullptr ? 1 : 2 ),
+                    s.isCentral(), s.isSplitting() });
         } else {
-            // Several tests we cannot perform for non-compact surfaces.
-            found.push_back({ 0, false, false, false, s.hasRealBoundary(),
-                s.isVertexLinking(), (edgeLinks.first == nullptr ? 0 :
-                    edgeLinks.second == nullptr ? 1 : 2),
-                s.isCentral(), s.isSplitting() });
+            // We cannot (yet) compute Euler characteristic, orientability
+            // and two-sidedness.
+            found.push_back({ regina::LargeInteger::infinity, false, false,
+                    false, s.hasRealBoundary(), s.isVertexLinking(),
+                    ( edgeLinks.first == nullptr ? 0 :
+                      edgeLinks.second == nullptr ? 1 : 2 ),
+                    s.isCentral(), s.isSplitting() });
         }
     }
     std::sort(found.begin(), found.end());
@@ -505,7 +537,12 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         std::initializer_list<NonCompactSurfaceProfile> expectQuad,
         std::initializer_list<NonCompactSurfaceProfile> expectStd,
         std::initializer_list<NonCompactSurfaceProfile> extraANStd) {
-    // We assume all surfaces should be compact and connected.
+    // Work with an oriented copy of tri, whenever possible, so that we can
+    // test Euler characteristic for spun-normal surfaces.
+    Triangulation<3> orientedTri(tri);
+    orientedTri.orient();
+
+    // We assume all surfaces should be connected (but possibly non-compact).
     // All hard-coded "expected solution" lists passed to this function
     // should already be in sorted order.
     {
@@ -516,7 +553,7 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         std::copy(expectQuad.begin(), expectQuad.end(), dest);
 
         SCOPED_TRACE("Quad coordinates");
-        NormalSurfaces list(tri, NormalCoords::Quad);
+        NormalSurfaces list(orientedTri, NormalCoords::Quad);
         EXPECT_EQ(sortedNonCompactProfiles(list), expect);
     }
 
@@ -528,7 +565,7 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         std::copy(expectStd.begin(), expectStd.end(), dest);
         {
             SCOPED_TRACE("Standard coordinates");
-            NormalSurfaces list(tri, NormalCoords::Standard);
+            NormalSurfaces list(orientedTri, NormalCoords::Standard);
             EXPECT_EQ(sortedNonCompactProfiles(list), expect);
         }
 
@@ -537,7 +574,7 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         std::inplace_merge(expect.begin(), split, expect.end());
         {
             SCOPED_TRACE("Standard almost normal coordinates");
-            NormalSurfaces list(tri, NormalCoords::AlmostNormal);
+            NormalSurfaces list(orientedTri, NormalCoords::AlmostNormal);
             EXPECT_EQ(sortedNonCompactProfiles(list), expect);
         }
     }
@@ -557,10 +594,10 @@ TEST(NormalSurfacesTest, profilesNonCompact) {
     {
         SCOPED_TRACE("Figure eight");
         compareNonCompactProfiles(Example<3>::figureEight(), {
-            { 0, false, false, false, false, false, 0, 0, false },
-            { 0, false, false, false, false, false, 0, 0, false },
-            { 0, false, false, false, false, false, 0, 0, false },
-            { 0, false, false, false, false, false, 0, 0, false }
+            { -1, false, false, false, false, false, 0, 0, false },
+            { -1, false, false, false, false, false, 0, 0, false },
+            { -1, false, false, false, false, false, 0, 0, false },
+            { -1, false, false, false, false, false, 0, 0, false }
         }, {
             { 0, true, true, true, false, true, 0, 0, false }
         }, {
@@ -1029,8 +1066,8 @@ TEST(NormalSurfacesTest, disjoint) {
     }
 }
 
-static void compareBoundaryCounts(
-        NormalSurfaces surfs, std::initializer_list<Integer> expect ) {
+static void verifyBoundaryCounts(
+        NormalSurfaces surfs, std::vector<size_t> expect ) {
     surfs.sort([](const NormalSurface& a, const NormalSurface& b){
         return a < b;
     });
@@ -1042,6 +1079,15 @@ static void compareBoundaryCounts(
     EXPECT_EQ(j, expect.end());
 }
 
+static void verifySpunBoundariesFailedPrecondition(NormalSurfaces surfs) {
+    for (size_t i = 0; i < surfs.size(); ++i) {
+        auto s = surfs.surface(i);
+        if (! s.isCompact()) {
+            EXPECT_THROW( s.countBoundaries(), regina::FailedPrecondition );
+        }
+    }
+}
+
 TEST(NormalSurfacesTest, boundaries) {
     {
         SCOPED_TRACE("One-tetrahedron layered solid torus");
@@ -1049,7 +1095,7 @@ TEST(NormalSurfacesTest, boundaries) {
         // The expected boundary-counts for this example have been checked by
         // hand.
         auto solidTorus = Triangulation<3>::fromSig("b3Na");
-        compareBoundaryCounts({ solidTorus, NormalCoords::Quad },
+        verifyBoundaryCounts({ solidTorus, NormalCoords::Quad },
             { 1, 2, 1 } );
     }
 
@@ -1066,7 +1112,7 @@ TEST(NormalSurfacesTest, boundaries) {
         // boundary. The expected boundary-counts have been manually checked
         // to coincide with these GCDs.
         auto extraVertex = Triangulation<3>::fromSig("eNAA8hteh");
-        compareBoundaryCounts({ extraVertex, NormalCoords::Standard },
+        verifyBoundaryCounts({ extraVertex, NormalCoords::Standard },
             { 1, 2, 0, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 } );
     }
 
@@ -1079,8 +1125,69 @@ TEST(NormalSurfacesTest, boundaries) {
         // test at least ensures that countBoundaries() returns consistent
         // (presumably correct) answers even if the implementation is modified.
         auto handle2 = Triangulation<3>::fromSig("epKKJ81Le");
-        compareBoundaryCounts({ handle2, NormalCoords::Quad },
+        verifyBoundaryCounts({ handle2, NormalCoords::Quad },
             { 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1 } );
+    }
+
+    {
+        SCOPED_TRACE("Circle bundle over annulus");
+
+        // Example with two boundary components.
+        //
+        // Again, since the boundary components are tori, the expected
+        // boundary counts have been independently confirmed using GCDs.
+        auto annulusBundle = Triangulation<3>::fromSig("g3AU01-tuLAi");
+        verifyBoundaryCounts({ annulusBundle, NormalCoords::Quad },
+                { 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 } );
+    }
+
+    {
+        SCOPED_TRACE("Figure-eight knot complement");
+
+        // Use oriented triangulation so we can test countBoundaries() for
+        // spun-normal surfaces.
+        auto figure8 = Triangulation<3>::fromSig("cV6cqb");
+        verifyBoundaryCounts({ figure8, NormalCoords::Quad },
+                { 1, 1, 1, 1 } );
+    }
+
+    {
+        SCOPED_TRACE("Two cusps");
+
+        // This is 'm125 : #1' from the cusped hyperbolic census.
+        auto m125 = Triangulation<3>::fromSig("epzB3y5aj");
+        verifyBoundaryCounts({ m125, NormalCoords::Quad },
+                { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+                2, 2, 2, 2, 2, 2, 2, 2, 2, 2, } );
+    }
+
+    //TODO More thorough testing.
+
+    {
+        SCOPED_TRACE("Preconditions for non-compact surfaces");
+
+        // For now, we just check that countBoundaries() throws FailedPrecondition
+        // whenever it promises to do so for non-compact surfaces.
+
+        // Underlying coordinate system allows octagons.
+        // This has 14 non-compact quad-oct vertex surfaces.
+        auto orientedFigure8 = Triangulation<3>::fromSig("cV6cqb");
+        verifySpunBoundariesFailedPrecondition(
+                { orientedFigure8, NormalCoords::QuadOct });
+
+        // Triangulation is not oriented.
+        // We use the first-generation signature for the figure-eight knot
+        // complement, which happens not to be oriented.
+        // This has 4 non-compact quad vertex surfaces.
+        auto unorientedFigure8 = Triangulation<3>::fromSig("cPcbbbiht");
+        verifySpunBoundariesFailedPrecondition(
+                { unorientedFigure8, NormalCoords::Quad });
+
+        // Non-torus vertex link.
+        // This has 6 non-compact quad vertex surfaces.
+        auto idealHandlebody2 = Triangulation<3>::fromSig("dN0TiRe");
+        verifySpunBoundariesFailedPrecondition(
+                { idealHandlebody2, NormalCoords::Quad });
     }
 }
 

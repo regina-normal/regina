@@ -616,6 +616,12 @@ Version 8.0  [ 21 December, 2026 ]
               large normal coordinates.  Because of this, countBoundaries()
               now returns an Integer instead of a size_t.
             - New routine countComponents(), which also uses Agol-Hass-Thurston.
+            - Routines eulerChar() and countBoundaries() can now work with
+              non-compact surfaces in some settings; thanks to Alex He.
+            - Routine boundaryIntersections() no longer requires an underlying
+              SnapPeaTriangulation.  There is also a change in behaviour
+              regarding exceptions: if it encounters a null SnapPeaTriangluation
+              it now throws UnsolvedCase (not SnapPeaIsNull).
             - Connectedness, two-sidedness and real boundary are no longer
               stored in Regina data files (since these properties are now
               faster to compute).
@@ -778,7 +784,8 @@ Version 8.0  [ 21 December, 2026 ]
               Boost since December 2021, and so this code is essentially
               untested nowadays.
         Class Triangulation<3>:
-            - New routine simplifyUpDown(), thanks to Alex He.
+            - New routines simplifyUpDown() and boundaryNullAngleStructure(),
+              thanks to Alex He.
             - New routines knowsHomologyRel() and knowsHomologyH2Z2().
             - Routine layerOn() now preserves orientation (thanks to Alex He).
             - Routine insertLayeredSolidTorus() now takes arguments of any
@@ -839,6 +846,9 @@ Version 8.0  [ 21 December, 2026 ]
         Function isTriangulation():
             - New function that converts a packet type constant into a
               triangulation dimension.
+        Function makeBoundaryNullAngleEquations():
+            - New routine to compute angle structure equations that enforce
+              vanishing peripheral rotational holonomy, thanks to Alex He.
         Function maxPermDegree():
             - New constexpr function that returns the largest supported degree
               of permutation.
