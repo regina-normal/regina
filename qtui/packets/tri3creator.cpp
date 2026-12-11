@@ -273,8 +273,8 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     gridLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(gridLayout);
     // Choose orientable or non-orientable base surface.
-    expln = QObject::tr("<qt>Specifies whether the base surface is "
-            "orientable or non-orientable.</qt>");
+    expln = QObject::tr("Specifies whether the base surface is "
+            "orientable or non-orientable.");
     label = new QLabel( QObject::tr("Orientability of base surface:") );
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 0, 0, Qt::AlignRight);
@@ -285,10 +285,10 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     sfsBaseWhich->setWhatsThis(expln);
     gridLayout->addWidget(sfsBaseWhich, 0, 1);
     // Choose genus of base surface.
-    expln = QObject::tr("<qt>The genus of the base surface.<p>"
+    expln = QObject::tr("The genus of the base surface.<p>"
             "This is the number of handles if the base surface is "
             "orientable, or the number of crosscaps if the base surface "
-            "is non-orientable.</qt>");
+            "is non-orientable.");
     label = new QLabel(QObject::tr("Genus of base surface:"));
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 1, 0, Qt::AlignRight);
@@ -329,7 +329,8 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         "Including pairs of the form (1,<i>k</i>) and even (1,0) is "
         "acceptable.<p>"
         "An example set of parameters is <i>(2,-1) (3,4) (5,-4)</i>, "
-        "representing the Poincar&eacute; homology sphere.</qt>");
+        "which (if the base surface is the sphere) represents the "
+        "Poincar&eacute; homology sphere.</qt>");
     label = new QLabel(QObject::tr("<qt>Parameters "
         "(<i>a</i><sub>1</sub>,<i>b</i><sub>1</sub>) "
         "... (<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>):</qt>"));
