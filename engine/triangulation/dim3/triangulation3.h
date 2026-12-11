@@ -5416,7 +5416,10 @@ inline const AngleStructure& Triangulation<3>::boundaryNullAngleStructure()
     if (std::holds_alternative<bool>(generalAngleStructure_)) {
         // Either there is no solution or we don't know yet.
         if (std::get<bool>(generalAngleStructure_))
-            throw NoSolution(); // no generalised angle structure exists
+            // At present, if the preconditions are satisfied, then a
+            // boundary-null angle structure must exist.
+            throw FailedPrecondition("This is not an oriented "
+                "triangulation with all torus vertex links");
         else {
             // This call will either throw a FailedPrecondition, throw an
             // UnsolvedCase, or actually find a boundary-null angle structure.
