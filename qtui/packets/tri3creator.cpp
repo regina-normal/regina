@@ -153,6 +153,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("Example triangulation"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr(
@@ -173,6 +174,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("From isomorphism signature"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The isomorphism signature "
@@ -201,6 +203,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("From dehydration string"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The dehydration string "
@@ -223,6 +226,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("From splitting surface signature"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The signature of the "
@@ -247,6 +251,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("Layered lens space"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The (p,q) parameters of the new "
@@ -340,6 +345,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("Layered solid torus"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The three parameters of the new "
@@ -360,6 +366,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->addItem(QObject::tr("Orientable handlebody"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
     expln = QObject::tr("<qt>The genus of the new orientable handlebody.  "
