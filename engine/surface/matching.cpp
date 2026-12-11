@@ -165,20 +165,8 @@ MatrixInt makeMatchingEquations(const Triangulation<3>& triangulation,
                     "require an oriented ideal triangulation with "
                     "precisely one torus cusp and no other vertices");
 
-            // We will use SnapPea to build the additional constraint that
-            // enforces closed surfaces.
-            SnapPeaTriangulation snapPea(triangulation, false);
-            if (snapPea.isNull())
-                throw UnsolvedCase("SnapPea produced a null triangulation "
-                    "when attempting to build the matching equations");
-
-            MatrixInt coeffs = snapPea.slopeEquations();
-
-            // Use a static_cast to ensure we are using the Triangulation<3>
-            // equality test. Otherwise C++20 complains about ambiguity.
-            if (static_cast<const Triangulation<3>&>(snapPea) != triangulation)
-                throw UnsolvedCase("SnapPea retriangulated "
-                    "when attempting to build the matching equations");
+            // The call to asSnapPea() could throw an UnsolvedCase exception.
+            MatrixInt coeffs = triangulation.asSnapPea().slopeEquations();
 
             const size_t block = (coords == NormalCoords::QuadClosed ? 3 : 6);
             const size_t nCoords = block * triangulation.size();

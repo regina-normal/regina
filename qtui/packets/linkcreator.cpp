@@ -65,8 +65,9 @@ namespace {
     enum {
         LINK_EXAMPLE = 0,
         LINK_CODE = 1,
+        LINK_BRAID = 2,
         // --- separator ---
-        LINK_TORUS = 3,
+        LINK_TORUS = 4,
         LINK_WHITEHEAD_DOUBLE,
         LINK_PARALLEL_CABLES,
         LINK_PARITY_PROJECTION
@@ -99,6 +100,7 @@ namespace {
     const QRegularExpression reTorusParams(
         R"(^[^0-9\-]*(\d+)[^0-9\-]+(\d+)[^0-9\-]*$)");
     const QRegularExpression reDigits(R"(^\s*(\d+)\s*$)");
+    const QRegularExpression reBraid(R"(^[0-9 \t-]*$)");
 }
 
 LinkCreator::LinkCreator(ReginaMain* mainWindow) {
@@ -188,6 +190,37 @@ LinkCreator::LinkCreator(ReginaMain* mainWindow) {
     label->setWordWrap(true);
     label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     subLayout->addLayout(subSubLayout);
+    subLayout->addWidget(label, 1);
+    details->addWidget(area);
+
+    type->addItem(QObject::tr("Braid closure"));
+    area = new QWidget();
+    subLayout = new QVBoxLayout();
+    subLayout->setContentsMargins(0, 0, 0, 0);
+    area->setLayout(subLayout);
+    lineLayout = new QHBoxLayout();
+    expln = QObject::tr("<qt>A sequence of non-zero integers describing "
+        "a braid.  For example, <tt>1 -2 1 -2</tt> represents a three-strand "
+        "braid whose closure is the figure eight knot.<p>"
+        "See the Regina Handbook for more information on braid words.</qt>");
+    label = new QLabel(QObject::tr("Braid word:"));
+    label->setWhatsThis(expln);
+    lineLayout->addWidget(label);
+    braid = new QLineEdit(area);
+    braid->setValidator(new QRegularExpressionValidator(reBraid, area));
+    braid->setWhatsThis(expln);
+    lineLayout->addWidget(braid, 1);
+    label = new QLabel("<qt>Here you should enter a sequence of "
+        "non-zero integers.<p>"
+        "Strands of the braid are horizontal, are numbered 1,2,… "
+        "from bottom to top, and point from left to right.<p>"
+        "An integer ±<i>k</i> indicates an exchange between strands "
+        "<i>k</i> and <i>k</i>+1, and the sign of the integer "
+        "indicates the sign of the crossing.<p>"
+        "An example for the figure eight knot is <tt>1 -2 1 -2</tt>.</qt>");
+    label->setWordWrap(true);
+    label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    subLayout->addLayout(lineLayout);
     subLayout->addWidget(label, 1);
     details->addWidget(area);
 
@@ -372,6 +405,29 @@ std::shared_ptr<regina::Packet> LinkCreator::createPacket(
                     "<li><tt>bca</tt></li>"
                     "<li><tt>[[1,4,2,5], [3,6,4,1], [5,2,6,3]]</tt></li></ul><p>"
                     "For more information on what each type of code means, "
+                    "see the Regina Handbook.</qt>"));
+            return nullptr;
+        }
+    } else if (typeId == LINK_BRAID) {
+        std::string use = regina::stripWhitespace(
+            braid->text().toUtf8().constData());
+        if (use.empty()) {
+            return regina::make_packet(Link::fromBraid(use),
+                "Braid closure: empty");
+        }
+        try {
+            std::ostringstream label;
+            label << "Braid closure: " << use;
+            return regina::make_packet(Link::fromBraid(use),
+                label.str().c_str());
+        } catch (const regina::InvalidArgument&) {
+            ReginaSupport::sorry(parentWidget,
+                QObject::tr("I could not interpret the given braid word."),
+                QObject::tr("<qt>A braid word should be a sequence of "
+                    "non-zero integers.  For example, <tt>1 -2 1 -2</tt> "
+                    "represents a three-strand braid whose closure is "
+                    "the figure eight knot.<p>"
+                    "For more information on braid words, "
                     "see the Regina Handbook.</qt>"));
             return nullptr;
         }

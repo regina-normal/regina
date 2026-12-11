@@ -62,6 +62,7 @@ class LinkCreator : public PacketCreator {
          */
         QComboBox* exampleWhich;
         QLineEdit* code;
+        QLineEdit* braid;
         QLineEdit* torusParams;
         PacketChooser* whiteheadDoubleFrom;
         PacketChooser* parallelCablesFrom;

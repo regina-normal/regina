@@ -28,6 +28,7 @@
  *                                                                        *
  **************************************************************************/
 
+#include <memory>
 #include <numbers>
 #include "angle/anglestructures.h"
 #include "link/link.h"
@@ -47,6 +48,7 @@
 using regina::AbelianGroup;
 using regina::Example;
 using regina::Signature;
+using regina::SnapPeaTriangulation;
 using regina::Triangulation;
 
 class Dim3Test : public TriangulationTest<3> {
@@ -3632,6 +3634,111 @@ TEST_F(Dim3Test, propertyUpdates) {
 
     EXPECT_FALSE(t.isValid());
     EXPECT_FALSE(t.isOrientable());
+}
+
+static void verifyAsSnapPea(const TriangulationTest<3>::TestCase& test) {
+    SCOPED_TRACE_CSTRING(test.name);
+
+    // In some places here we allocate new temporary SnapPeaTriangulations.
+    // This is to avoid situations where (for example) a cached triangulation
+    // is cleared and a new one is created in exactly the same memory location,
+    // and so (if we are just using pointer comparisons) it looks to us like
+    // the cache was never cleared at all.
+
+    const SnapPeaTriangulation* s1;
+    ASSERT_NO_THROW({ s1 = std::addressof(test.tri.asSnapPea()); });
+    EXPECT_EQ(static_cast<const Triangulation<3>&>(*s1), test.tri);
+
+    Triangulation<3> copy(test.tri);
+    std::unique_ptr<SnapPeaTriangulation> tmp2(new SnapPeaTriangulation());
+    const SnapPeaTriangulation* s2;
+    ASSERT_NO_THROW({ s2 = std::addressof(copy.asSnapPea()); });
+    EXPECT_EQ(static_cast<const Triangulation<3>&>(*s2), test.tri);
+    EXPECT_NE(s1, s2);
+
+    Triangulation<3> move(std::move(copy));
+    std::unique_ptr<SnapPeaTriangulation> tmp3(new SnapPeaTriangulation());
+    const SnapPeaTriangulation* s3;
+    ASSERT_NO_THROW({ s3 = std::addressof(move.asSnapPea()); });
+    EXPECT_EQ(static_cast<const Triangulation<3>&>(*s3), test.tri);
+    EXPECT_EQ(s3, s2);
+
+    // Check that the SnapPea triangulation is actually cached.
+    std::unique_ptr<SnapPeaTriangulation> tmp4(new SnapPeaTriangulation());
+    const SnapPeaTriangulation* s4;
+    ASSERT_NO_THROW({ s4 = std::addressof(move.asSnapPea()); });
+    EXPECT_EQ(s4, s3);
+
+    // Check that the cache is cleared upon modification.
+    move.reflect();
+    std::unique_ptr<SnapPeaTriangulation> tmp5(new SnapPeaTriangulation());
+    const SnapPeaTriangulation* s5;
+    ASSERT_NO_THROW({ s5 = std::addressof(move.asSnapPea()); });
+    EXPECT_EQ(static_cast<const Triangulation<3>&>(*s5), move);
+    EXPECT_NE(s5, s4);
+}
+
+TEST_F(Dim3Test, asSnapPea) {
+    // Closed triangulations:
+    EXPECT_THROW({ Triangulation<3>().asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ s3.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ rp3_1.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ rp3_2.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ lens3_1.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ lens8_3.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ lens7_1_loop.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ t3.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ rp3rp3.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ q32xz3.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ q28.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ weberSeifert.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ lens100_1.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ s3_large.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ rp3_large.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ lens8_3_large.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ q20_large.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ rp2xs1.tri.asSnapPea(); }, regina::UnsolvedCase);
+
+    // Triangulations with real boundary:
+    EXPECT_THROW({ lst3_4_7.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ ball_bary.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ ball_large.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ ball_large_pillows.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ ball_large_snapped.tri.asSnapPea(); }, regina::UnsolvedCase);
+
+    // Ideal triangulations:
+    verifyAsSnapPea(figure8);
+    verifyAsSnapPea(trefoil);
+    verifyAsSnapPea(gieseking);
+    {
+        // This example is not oriented, which means SnapPea should attempt
+        // to retriangulate.
+        EXPECT_THROW({ knot18.tri.asSnapPea(); }, regina::UnsolvedCase);
+        Triangulation<3> k(knot18.tri);
+        k.orient();
+        verifyAsSnapPea(TestCase(k, "Oriented 18-crossing knot complement"));
+    }
+    {
+        // This example has an internal vertex, which again means SnapPea
+        // should attempt to retriangulate.
+        EXPECT_TRUE(figure8_bary.tri.isOriented());
+        EXPECT_THROW({ figure8_bary.tri.asSnapPea(); }, regina::UnsolvedCase);
+        Triangulation<3> k(figure8_bary.tri);
+        k.simplify();
+        verifyAsSnapPea(TestCase(k, "Simplified figure 8 knot complement"));
+    }
+    // These examples are ideal but with vertex links that SnapPea dislikes.
+    // These should produce a null SnapPea triangulation.
+    EXPECT_THROW({ idealGenusTwoHandlebody.tri.asSnapPea(); },
+        regina::UnsolvedCase);
+    EXPECT_THROW({ idealRP2xI.tri.asSnapPea(); }, regina::UnsolvedCase);
+
+    // Invalid triangulations:
+    EXPECT_THROW({ pinchedSolidTorus.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ pinchedSolidKB.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ invalidRP2xI.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ disjoint2.tri.asSnapPea(); }, regina::UnsolvedCase);
+    EXPECT_THROW({ disjoint3.tri.asSnapPea(); }, regina::UnsolvedCase);
 }
 
 TEST_F(Dim3Test, events) {

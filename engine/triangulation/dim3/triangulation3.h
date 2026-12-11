@@ -185,19 +185,68 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         // via a SnapshotRef, and the triangulation's inherited Snapshottable
         // move construction/assignment preserves the underlying Snapshot.
 
+        /**
+         * A strict angle structure on this triangulation, or a `bool` if we
+         * do not have one.  The bool will be `false` if the computation has
+         * not yet been attempted, or `true` it is confirmed that no such
+         * angle structure exists.
+         */
         mutable std::variant<bool, AngleStructure>
             strictAngleStructure_ { false };
-                /**< A strict angle structure on this triangulation, or a
-                     bool if we do not have one.  The bool will be \c false
-                     if the computation has not yet been attempted, or \c true
-                     if it is confirmed that no such angle structure exists. */
 
-        mutable std::variant<bool, AngleStructure>
+        /**
+         * Describes the meaning of the generalised angle structure that is
+         * currently cached.
+         */
+        enum class GeneralAngleStructureStatus {
+            /**
+             * Indicates that this is a boundary null angle structure.
+             */
+            BdryNull,
+            /**
+             * Indicates that this triangulation does satisfy the preconditions
+             * for requesting a boundary null angle structure but that the
+             * SnapPea kernel encountered a failure when trying to find one,
+             * and so we have fallen back to a general angle structure instead.
+             */
+            FailedBdryNull,
+            /**
+             * Indicates that this triangulation does not satisfy the
+             * preconditions for requesting a boundary null angle structure.
+             */
+            GeneralOnly
+        };
+
+        /**
+         * The data that we hold in the case where a generalised angle
+         * structure is known to exist.
+         */
+        using GeneralAngleStructureResult =
+            std::pair<AngleStructure, GeneralAngleStructureStatus>;
+
+        /**
+         * A generalised (and, if possibly, boundary null) angle structure on
+         * this triangulation, or a `bool` if we do not have one.  The bool
+         * will be `false` if the computation has not yet been attempted, or
+         * `true` it is confirmed that no generalised angle structure exists.
+         */
+        mutable std::variant<bool, GeneralAngleStructureResult>
             generalAngleStructure_ { false };
-                /**< A generalised angle structure on this triangulation, or a
-                     bool if we do not have one.  The bool will be \c false
-                     if the computation has not yet been attempted, or \c true
-                     if it is confirmed that no such angle structure exists. */
+
+        /**
+         * A SnapPea triangulation that is combinatorially identical to this,
+         * if we could build one.  No value means the computation was not
+         * attempted; an explicit value of `null` means the computation was
+         * attempted but the SnapPea kernel either failed or attempted to
+         * retriangulate.
+         *
+         * We manage allocation/deallocation manually so that we can avoid
+         * dragging snappeatriangulation.h into this header.
+         *
+         * This property is only relevant for native Regina triangulations
+         * (not the subclass SnapPeaTriangulation).
+         */
+        mutable std::optional<SnapPeaTriangulation*> snapPea_;
 
         /**
          * Represents different contexts in which a member function might try
@@ -317,7 +366,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \param src the triangulation to move.
          */
-        Triangulation(Triangulation&& src) noexcept = default;
+        Triangulation(Triangulation&& src) noexcept;
         /**
          * "Magic" constructor that tries to find some way to interpret
          * the given string as a triangulation.
@@ -424,35 +473,94 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         std::shared_ptr<const Packet> inAnyPacket() const;
 
         /**
-         * Returns the SnapPea triangulation that holds this data, if
-         * there is one.
+         * Returns this object as the derived class SnapPeaTriangulation if it
+         * is actually of that type, or returns `null` if this object is a
+         * native Regina triangulation.
          *
-         * This routine essentially replaces a dynamic_cast, since the
-         * class Triangulation<3> is not polymorphic.
+         * This routine essentially behaves like a `dynamic_cast`, but it is
+         * implemented differently because the class `Triangulation<3>` is not
+         * polymorphic.  Specifically:
          *
-         * If this object in fact belongs to a SnapPeaTriangulation \a t
-         * (through its inherited Triangulation<3> interface), then this
-         * routine will return \a t.  Otherwise it will return \c null.
+         * - If this object is in fact of the derived type SnapPeaTriangulation,
+         *   then this routine will return a pointer to this object, cast as a
+         *   `SnapPeaTriangulation*`.
          *
-         * \return the SnapPea triangulation that holds this data, or
-         * \c null if this data is not part of a SnapPea triangulation.
+         * - If this object is a native Regina triangulation (i.e., it is of
+         *   the type `Triangulation<3>` and not a subclass), then this routine
+         *   will return \c null.
+         *
+         * If you need a SnapPea triangulation _regardless_ of whether this
+         * object is a SnapPea triangulation or a native Regina triangulation,
+         * you should call asSnapPea() instead.
+         *
+         * \return this object cast as a SnapPea triangulation, or `null` if
+         * this object is not of that type.
          */
         SnapPeaTriangulation* isSnapPea();
         /**
-         * Returns the SnapPea triangulation that holds this data, if
-         * there is one.
+         * Returns this object as the derived class SnapPeaTriangulation if it
+         * is actually of that type, or returns `null` if this object is a
+         * native Regina triangulation.
          *
-         * This routine essentially replaces a dynamic_cast, since the
-         * class Triangulation<3> is not polymorphic.
+         * This routine essentially behaves like a `dynamic_cast`, but it is
+         * implemented differently because the class `Triangulation<3>` is not
+         * polymorphic.  Specifically:
          *
-         * If this object in fact belongs to a SnapPeaTriangulation \a t
-         * (through its inherited Triangulation<3> interface), then this
-         * routine will return \a t.  Otherwise it will return \c null.
+         * - If this object is in fact of the derived type SnapPeaTriangulation,
+         *   then this routine will return a pointer to this object, cast as a
+         *   `SnapPeaTriangulation*`.
          *
-         * \return the SnapPea triangulation that holds this data, or
-         * \c null if this data is not part of a SnapPea triangulation.
+         * - If this object is a native Regina triangulation (i.e., it is of
+         *   the type `Triangulation<3>` and not a subclass), then this routine
+         *   will return \c null.
+         *
+         * If you need a SnapPea triangulation _regardless_ of whether this
+         * object is a SnapPea triangulation or a native Regina triangulation,
+         * you should call asSnapPea() instead.
+         *
+         * \return this object cast as a SnapPea triangulation, or `null` if
+         * this object is not of that type.
          */
         const SnapPeaTriangulation* isSnapPea() const;
+        /**
+         * Gives access to a (possibly short-lived) SnapPea triangulation that
+         * is combinatorially identical to this triangulation.  Specifically:
+         *
+         * - If this object is of the derived type SnapPeaTriangulation, then
+         *   this routine will return a reference to this object, or will
+         *   throw an exception if this is a null SnapPea triangulation.
+         *
+         * - If this object is a native Regina triangulation, then this routine
+         *   will return a reference to a _temporary_ SnapPea triangulation with
+         *   the same contents, or will throw an exception if this is not
+         *   possible.
+         *
+         * If this routine does need to create a temporary SnapPea
+         * triangulation, then it will _cache_ that triangulation (until this
+         * triangulation changes, at which point the cache will be cleared).
+         * This means that subsequent calls to asSnapPea() should be fast, and
+         * (if successful) should return SnapPea triangulations with the same
+         * peripheral curves each time.
+         *
+         * You should treat the reference that is returned as short-lived.
+         * In particular, if this triangulation ever changes, the reference
+         * may become invalid.  If you need long-term access to this SnapPea
+         * triangulation, you should take your own deep copy.
+         *
+         * The main reason for using `tri.asSnapPea()` (as opposed to simply
+         * creating a new `SnapPeaTriangulation(tri)` when needed) is the
+         * ability for this routine to cache its results (which offers
+         * consistency and better performance).
+         *
+         * \exception UnsolvedCase Either (i) this object is a null SnapPea
+         * triangulation; or (ii) the attempt to create a temporary SnapPea
+         * triangulation failed, either by producing a null triangulation
+         * or because the SnapPea kernel attempted to retriangulate.
+         *
+         * \return a reference to a (possibly short-lived) SnapPea
+         * triangulation that is combinatorially identical to this.
+         */
+        const SnapPeaTriangulation& asSnapPea() const;
 
         /*@}*/
         /**
@@ -1584,7 +1692,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * The result of this routine is cached internally: as long as
          * the triangulation does not change, multiple calls to
          * generalAngleStructure() will return identical angle structures,
-         * and every call after the first be essentially instantaneous.
+         * and every call after the first will be essentially instantaneous.
          *
          * If the triangulation does change, however, then the cached angle
          * structure will be deleted, and any reference that was returned
@@ -1598,7 +1706,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * is a torus or Klein bottle.  The "only if" direction is a simple
          * Euler characteristic calculation; for the "if" direction see
          * "Angle structures and normal surfaces", Feng Luo and Stephan
-         * Tillmann, Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866).
+         * Tillmann, Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866.
          *
          * \exception NoSolution No generalised angle structure exists on
          * this triangulation.
@@ -1638,7 +1746,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * is a torus or Klein bottle.  The "only if" direction is a simple
          * Euler characteristic calculation; for the "if" direction see
          * "Angle structures and normal surfaces", Feng Luo and Stephan
-         * Tillmann, Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866).
+         * Tillmann, Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866.
          *
          * \note Even if the condition above is true and it is clear that a
          * generalised angle structure should exist, this routine will still do
@@ -1649,6 +1757,60 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          * on this triangulation.
          */
         bool hasGeneralAngleStructure() const;
+
+        /**
+         * Returns a boundary-null angle structure on this triangulation.
+         *
+         * A _boundary-null_ angle structure is a generalised angle structure
+         * (as defined in the generalAngleStructure() documentation) that
+         * satisfies the additional condition of having vanishing peripheral
+         * rotational holonomy. In an orientable triangulation in which every
+         * vertex link is a torus, such an angle structure always exists; see
+         * Proposition 3.3 of "The Thurston norm via spun-normal immersions",
+         * Daryl Cooper and Stephan Tillmann and William Worden, Trans. Amer.
+         * Math. Soc. Ser. B 12 (2025), pp. 191-236.
+         *
+         * At present, this routine only works with oriented triangulations in
+         * which every vertex link is a torus (though future versions of
+         * Regina might ease these preconditions). Moreover, this routine
+         * relies on the SnapPea kernel, so SnapPea must be able to work
+         * directly with this triangulation. See below for details on the
+         * exceptions that this routine can throw if these requirements are
+         * not met.
+         *
+         * The underlying algorithm simply solves a system of linear equations,
+         * and so should be fast even for large triangulations.
+         *
+         * The result of this routine is cached internally: as long as
+         * the triangulation does not change, multiple calls to
+         * boundaryNullAngleStructure() will return identical angle structures,
+         * and every call after the first will be essentially instantaneous.
+         *
+         * If the triangulation does change, however, then the cached angle
+         * structure will be deleted, and any reference that was returned
+         * before will become invalid.
+         *
+         * For the empty triangulation, this routine returns the empty angle
+         * structure.
+         *
+         * \pre This triangulation is oriented, and every vertex link is a
+         * torus.
+         *
+         * \exception FailedPrecondition This triangulation is not oriented,
+         * or has one or more non-torus vertex links.
+         *
+         * \exception UnsolvedCase SnapPea produces a null triangulation, or
+         * retriangulates the underlying triangulation.
+         *
+         * \note At present, the preconditions are strong enough to ensure
+         * that a boundary-null angle structure always exists. However, these
+         * preconditions might be eased in future versions of Regina.
+         *
+         * \return a boundary-null angle structure on this triangulation.
+         *
+         * \author Alex He
+         */
+        const AngleStructure& boundaryNullAngleStructure() const;
 
         /*@}*/
         /**
@@ -4875,6 +5037,48 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         static Triangulation<3> fromSnapPea(std::istream& in);
 
+        /**
+         * Attempts to find a generalised (and, if the relevant preconditions
+         * are satisfied, boundary null) angle structure, or to certify that
+         * none exists.
+         *
+         * This routine will update the property \a generalAngleStructure_
+         * with the result.
+         *
+         * The argument \a needBdryNull indicates whether the caller is
+         * interested in finding a boundary null angle structure, or just a
+         * generalised angle structure.  Regardless of this argument, however,
+         * this function _will_ in all cases check the preconditions for a
+         * boundary null angle structure and attempt to find one if they hold.
+         *
+         * What the argument \a needBdryNull does do is change the behaviour of
+         * this function in the event of failure.
+         *
+         * - If the preconditions for a boundary null angle structure do not
+         *   hold, then if \a needBdryNull is `true` this routine will throw a
+         *   FailedPrecondition exception; otherwise this routine will just
+         *   fall back to finding any generalised angle structure.
+         *
+         * - If the SnapPea kernel fails (either we obtain a null SnapPea
+         *   triangulation or SnapPea attempts to retriangulate), then if
+         *   \a needBdryNull is `true` this routine will throw an UnsolvedCase
+         *   exception; otherwise this routine will again fall back to finding
+         *   any generalised angle structure.
+         *
+         * In particular, if \a needBdryNull is `true` and this function manages
+         * to finish without throwing an exception, then it is mathematically
+         * guaranteed that a boundary null angle structure was indeed found.
+         *
+         * \pre This computation has not yet been attempted; that is,
+         * `generalAngleStructure_ == false`.
+         *
+         * \return `true` if and only if a generalised angle structure was
+         * found (regardless of whether or not it is boundary null).
+         *
+         * \author B.B., Alex He
+         */
+        bool findGeneralAngleStructure(bool needBdryNull) const;
+
     friend class Simplex<3>;
     friend class detail::TriangulationBase<3>;
     friend class PacketData<Triangulation<3>>;
@@ -5000,10 +5204,14 @@ inline Triangulation<3>::~Triangulation() {
     // properties of this type are polynomial-time to compute, and so we clear
     // them now and let the deep copy recompute them again later if needed.
 
-    if (std::holds_alternative<AngleStructure>(strictAngleStructure_))
+    if (! std::holds_alternative<bool>(strictAngleStructure_)) {
+        // We are holding a genuine angle structure.
         strictAngleStructure_ = false;
-    if (std::holds_alternative<AngleStructure>(generalAngleStructure_))
+    }
+    if (! std::holds_alternative<bool>(generalAngleStructure_)) {
+        // We are holding a genuine angle structure (plus other information).
         generalAngleStructure_ = false;
+    }
 
     Snapshottable<Triangulation<3>>::takeSnapshot();
     clearAllProperties();
@@ -5072,39 +5280,6 @@ inline void Triangulation<3>::removeAllTetrahedra() {
     removeAllSimplices();
 }
 
-inline Triangulation<3>& Triangulation<3>::operator = (
-        const Triangulation& src) {
-    // We need to implement copy assignment ourselves because it all
-    // needs to be wrapped in a PacketChangeSpan.  This is so that the
-    // final packetWasChanged event is fired *after* we modify the
-    // properties specific to dimension 3.
-    //
-    // We use a basic PacketChangeSpan here, not a richer ChangeAndClearSpan,
-    // since we do not want to touch computed properties.  Our intention here
-    // is to clone them, not clear them.
-    PacketChangeSpan span(*this);
-
-    TriangulationBase<3>::operator = (src);
-
-    ideal_ = src.ideal_;
-    standard_ = src.standard_;
-    prop_ = src.prop_;
-
-    // Any cached angle structures must be remade to live in this triangulation.
-    if (std::holds_alternative<AngleStructure>(src.strictAngleStructure_))
-        strictAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.strictAngleStructure_), *this);
-    else
-        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.generalAngleStructure_))
-        generalAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.generalAngleStructure_), *this);
-    else
-        generalAngleStructure_ = std::get<bool>(src.generalAngleStructure_);
-
-    return *this;
-}
-
 inline Triangulation<3>& Triangulation<3>::operator = (Triangulation&& src) {
     // Like copy assignment, we implement this ourselves because it all
     // needs to be wrapped in a PacketChangeSpan.
@@ -5122,6 +5297,10 @@ inline Triangulation<3>& Triangulation<3>::operator = (Triangulation&& src) {
 
     strictAngleStructure_ = std::move(src.strictAngleStructure_);
     generalAngleStructure_ = std::move(src.generalAngleStructure_);
+
+    // Ensure that any pre-existing contents of snapPea_ are disposed of by
+    // src's destructor.
+    snapPea_.swap(src.snapPea_);
 
     TriangulationBase<3>::operator = (std::move(src));
 
@@ -5209,16 +5388,60 @@ inline const AngleStructure& Triangulation<3>::strictAngleStructure() const {
 }
 
 inline const AngleStructure& Triangulation<3>::generalAngleStructure() const {
-    // Optimise for the common case where a solution is known to exist,
-    // so we can inline it.
-    if (std::holds_alternative<AngleStructure>(generalAngleStructure_))
-        return std::get<AngleStructure>(generalAngleStructure_);
+    if (std::holds_alternative<bool>(generalAngleStructure_)) {
+        // Either there is no solution or we don't know yet.
+        if (std::get<bool>(generalAngleStructure_))
+            throw NoSolution(); // already known that no structure exists
+        else if (! findGeneralAngleStructure(false))
+            throw NoSolution(); // confirmed just now that no structure exists
+    }
 
-    // Either there is no solution or we don't know yet.
-    if (hasGeneralAngleStructure())
-        return std::get<AngleStructure>(generalAngleStructure_);
-    else
-        throw NoSolution();
+    // A solution is known to exist, and we now have it.
+    return std::get<GeneralAngleStructureResult>(generalAngleStructure_).first;
+}
+
+inline bool Triangulation<3>::hasGeneralAngleStructure() const {
+    if (std::holds_alternative<bool>(generalAngleStructure_)) {
+        // Either there is no solution or we don't know yet.
+        if (std::get<bool>(generalAngleStructure_))
+            return false; // already known that no structure exists
+        else
+            return findGeneralAngleStructure(false); // work it out now
+    } else
+        return true; // a solution is known to exist
+}
+
+inline const AngleStructure& Triangulation<3>::boundaryNullAngleStructure()
+        const {
+    if (std::holds_alternative<bool>(generalAngleStructure_)) {
+        // Either there is no solution or we don't know yet.
+        if (std::get<bool>(generalAngleStructure_))
+            throw NoSolution(); // no generalised angle structure exists
+        else {
+            // This call will either throw a FailedPrecondition, throw an
+            // UnsolvedCase, or actually find a boundary-null angle structure.
+            findGeneralAngleStructure(true);
+            return std::get<GeneralAngleStructureResult>(
+                generalAngleStructure_).first;
+        }
+    } else {
+        // We've already tried searching for a boundary null angle structure.
+        // Look at what actually happened.
+        const auto& result = std::get<GeneralAngleStructureResult>(
+            generalAngleStructure_);
+        switch (result.second) {
+            case GeneralAngleStructureStatus::BdryNull:
+                return result.first;
+            case GeneralAngleStructureStatus::FailedBdryNull:
+                throw UnsolvedCase("SnapPea was not able to work with "
+                    "this triangulation");
+            case GeneralAngleStructureStatus::GeneralOnly:
+                throw FailedPrecondition("This is not an oriented "
+                    "triangulation with all torus vertex links");
+            default:
+                throw ImpossibleScenario("Invalid solution status");
+        }
+    }
 }
 
 inline bool Triangulation<3>::knowsHomologyRel(bool) const {

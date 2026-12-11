@@ -145,18 +145,8 @@ void LPConstraintNonSpun::addRows(
             "with precisely one torus cusp and no other vertices");
 
     // Compute the two slope equations for the torus cusp, if we can.
-    SnapPeaTriangulation snapPea(tri, false);
-    if (snapPea.isNull())
-        throw UnsolvedCase("SnapPea produced a null triangulation "
-            "when attempting to use LPConstraintNonSpun");
-
-    MatrixInt coeffs = snapPea.slopeEquations();
-
-    // Use a static_cast to ensure we are using the Triangulation<3>
-    // equality test. Otherwise C++20 complains about ambiguity.
-    if (static_cast<const Triangulation<3>&>(snapPea) != tri)
-        throw UnsolvedCase("SnapPea retriangulated "
-            "when attempting to use LPConstraintNonSpun");
+    // Note: the call to asSnapPea() could throw an UnsolvedCase exception.
+    MatrixInt coeffs = tri.asSnapPea().slopeEquations();
 
     // All good!  Add the two slope equations as extra rows to
     // our constraint matrix.
