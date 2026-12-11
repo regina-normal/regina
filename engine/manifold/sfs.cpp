@@ -743,66 +743,66 @@ namespace {
      */
     class TriSolidTorus {
         private:
+            /**
+             * The three core tetrahedra that form the triangular prism.
+             */
             std::array<Tetrahedron<3>*, 3> coreTet_;
-                /**
-                 * The three core tetrahedra that form the triangular prism.
-                 */
+            /**
+             * The tetrahedra layered onto the boundary squares to flip
+             * their slopes.
+             *
+             * Initially these are all null, to indicate that there are no
+             * such layered tetrahedra.
+             */
             std::array<Tetrahedron<3>*, 3> layerTet_ = {};
-                /**
-                 * The tetrahedra layered onto the boundary squares to flip
-                 * their slopes.
-                 *
-                 * Initially these are all null, to indicate that there are no
-                 * such layered tetrahedra.
-                 */
+            /**
+             * Tracks whether each boundary square is glued to some other
+             * triangular solid torus.
+             *
+             * This is only used for sanity checking, and isn't strictly
+             * necessary for the implementation.
+             */
             bool isSquareGlued_[3] = { false, false, false };
-                /**
-                 * Tracks whether each boundary square is glued to some other
-                 * triangular solid torus.
-                 *
-                 * This is only used for sanity checking, and isn't strictly
-                 * necessary for the implementation.
-                 */
+            /**
+             * Permutations specifying the roles played by the vertices of
+             * the layered tetrahedra (if any).
+             *
+             * Comments in the implementation of flipSlope() explain how
+             * layered tetrahedra are labelled, and hence explain these
+             * roles permutations.
+             *
+             * The value of layerRoles_[s][t] is only meaningful when
+             * layerTet_[s][t] is not nullptr.
+             */
             static constexpr Perm<4> layerRoles_[3][2] = {
                 { Perm<4>(0, 2, 3, 1), Perm<4>(1, 3, 2, 0) },
                 { Perm<4>(0, 3, 2, 1), Perm<4>(1, 2, 3, 0) },
                 { Perm<4>(0, 2, 3, 1), Perm<4>(1, 3, 2, 0) }
             };
-                /**
-                 * Permutations specifying the roles played by the vertices of
-                 * the layered tetrahedra (if any).
-                 *
-                 * Comments in the implementation of flipSlope() explain how
-                 * layered tetrahedra are labelled, and hence explain these
-                 * roles permutations.
-                 *
-                 * The value of layerRoles_[s][t] is only meaningful when
-                 * layerTet_[s][t] is not nullptr.
-                 */
+            /**
+             * The original slopes of the squares, when no layering has
+             * been done.
+             */
             static constexpr int squareOrigSlope_[3] = {1, -1, 1};
-                /**
-                 * The original slopes of the squares, when no layering has
-                 * been done.
-                 */
+            /**
+             * Indices of the core tetrahedra which originally (prior to
+             * any layerings) provide the triangles of the boundary
+             * squares.
+             */
             static constexpr size_t squareOrigTetIndex_[3][2] = {
                 {2, 1},
                 {0, 2},
                 {1, 0}
             };
-                /**
-                 * Indices of the core tetrahedra which originally (prior to
-                 * any layerings) provide the triangles of the boundary
-                 * squares.
-                 */
+            /**
+             * Permutations specifying the roles played by the core
+             * tetrahedra when they are not covered by a layering.
+             */
             static constexpr Perm<4> squareOrigRoles_[3][2] = {
                 { Perm<4>(2, 3, 1, 0), Perm<4>(3, 1, 2, 0) },
                 { Perm<4>(1, 0, 3, 2), Perm<4>(2, 3, 0, 1) },
                 { Perm<4>(1, 3, 0, 2), Perm<4>(1, 0, 2, 3) }
             };
-                /**
-                 * Permutations specifying the roles played by the core
-                 * tetrahedra when they are not covered by a layering.
-                 */
 
         public:
             /**
