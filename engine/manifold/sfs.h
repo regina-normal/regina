@@ -150,14 +150,13 @@ struct SFSFibre {
  */
 struct SFSPartialReflector {
     bool twisted = false;
-        /**< Is this boundary component with reflector arc twisted?
-             It is untwisted by default. */
+        /**< Is this boundary component with reflector arc twisted? */
     size_t reflectorArcs = 1;
-        /**< The number of reflector arcs.
-             There is 1 reflector arc by default. */
+        /**< The number of reflector arcs. */
 
     /**
-     * Creates a new default initialised partial reflector boundary.
+     * Creates a new untwisted partial reflector boundary with exactly one
+     * reflector arc.
      */
     constexpr SFSPartialReflector() = default;
 
@@ -253,21 +252,24 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * components with reflector arcs) in the base orbifold are all supported.
  *
  * Any Seifert fibred space can be placed into one of the eight bundle types
- * \c o, \c o1, \c o2, \c n, \c n1, \c n2, \c n3 and \c n4, as detailed in
+ * `o`, `o1`, `o2`, `n`, `n1`, `n2`, `n3` and `n4`, as detailed in
  * "On the complexity of non-orientable Seifert fibre spaces", A. Cattabriga,
  * S. Matveev, M. Mulazzani, and T. Nasybullov, Indiana University
  * Mathematics Journal, 69(2):pp. 421-451, 2020. These bundle types describe
  * a canonical circle bundle associated to the Seifert fibred space, obtained
  * by deleting small regular neighbourhoods of the following:
- * - Each exceptional fibre (these correspond to cone points in the base
- *   orbifold).
- * - Each exceptional torus or Klein bottle (these correspond, respectively,
- *   to untwisted or twisted reflector circles in the base orbifold).
- * - Each exceptional annulus (these correspond to reflector arcs in the base
- *   orbifold).
- * - If the obstruction \a b is nonzero, a single (1,b) fibre.
+ *
+ * - each exceptional fibre (these correspond to cone points in the base
+ *   orbifold);
+ * - each exceptional torus or Klein bottle (these correspond, respectively,
+ *   to untwisted or twisted reflector circles in the base orbifold);
+ * - each exceptional annulus (these correspond to reflector arcs in the base
+ *   orbifold);
+ * - if the obstruction \a b is nonzero, a single `(1,b)` fibre.
+ *
  * For brevity, the documentation for this class often uses the following
  * non-standard terminology when discussing these bundle types:
+ *
  * - We refer to the base surface of the canonical circle bundle as the _core
  *   surface_.
  * - If the core surface is orientable with `g` handles and `n` boundary
@@ -276,6 +278,7 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * - If the core surface is non-orientable with `g` crosscaps and `n` boundary
  *   components, then we fix `g + n` standard generators for the first
  *   homology, with `g` _crosscap generators_ and `n` _boundary generators_.
+ *
  * The bundle type specifies whether the core surface is orientable, and how
  * many of its generators give fibre-reversing paths in the 3-manifold.
  *
@@ -294,12 +297,12 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * `beta + b.alpha`), or if there are no exceptional fibres then it is
  * presented as a single (1,b) fibre.
  *
- * The optional Manifold<3> routine isHyperbolic() is implemented always for
- * this class.  The optional routines homology() and construct() are only
- * implemented in some cases: homology() is implemented if and only if the
- * base orbifold has no punctures and no reflector arcs (but reflector circles
- * are allowed), and construct() is implemented if and only if the Seifert
- * fibred space is orientable.
+ * The optional `Manifold<3>` routine isHyperbolic() is implemented always for
+ * this class.  The optional routines `Manifold<3>::homology()` and
+ * `Manifold<3>::construct()` are only implemented in some cases: homology()
+ * is implemented if and only if the base orbifold has no punctures and no
+ * reflector arcs (but reflector circles are allowed), and construct() is
+ * implemented if and only if the Seifert fibred space is orientable.
  *
  * This class implements C++ move semantics and adheres to the C++ Swappable
  * requirement.  It is designed to avoid deep copies wherever possible,
@@ -335,6 +338,8 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * calculation for more Seifert fibred spaces.
  *
  * \ingroup manifold
+ *
+ * \author B.B., Alex He
  */
 class SFSpace : public Manifold<3> {
     public:
@@ -433,11 +438,14 @@ class SFSpace : public Manifold<3> {
          * five classes \c bo1, \c b02, \c bn1, \c bn2, \c bn3 for base
          * orbifolds with boundaries.
          *
+         * \deprecated As of Regina 8.0, the SFSpace class now works with the
+         * eight bundle types described by the BundleType enumeration.
+         * These old class types are kept only for backward compatibility, and
+         * are not used internally at all.
+         *
          * \warning In Regina 7.4.1 and earlier, although the implementation
          * correctly followed the conventions of Orlik [1972], some of the
-         * documentation incorrectly described conventions which were
-         * inconsistent both with Orlik and with what was actually
-         * implemented. In detail:
+         * documentation described these conventions incorrectly.  In detail:
          * - It was previously stated that for a base orbifold of class
          *   \c n3, "precisely one of its generators gives a fibre-reversing
          *   path". This should instead have said "all but one of its
@@ -446,7 +454,8 @@ class SFSpace : public Manifold<3> {
          *   \c n4, "precisely two of its generators gives a fibre-reversing
          *   path". This should instead have said "all but two of its
          *   generators give fibre-reversing paths".
-         * These inconsistencies in the documentation have now been fixed.
+         * These inconsistencies in the documentation have been fixed as of
+         * Regina 8.0.
          */
         enum class [[deprecated]] Class {
             /**
