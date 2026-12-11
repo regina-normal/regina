@@ -98,55 +98,54 @@ bool Triangulation<3>::hasStrictAngleStructure() const {
     return true;
 }
 
-template <bool bdryNull>
-bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
-    if constexpr (bdryNull) {
-        if (std::holds_alternative<AngleStructure>(bdryNullAngleStructure_)) {
-            return true; // known to have a solution
-        } else {
-            // At present, the preconditions are strong enough to ensure that
-            // a boundary-null angle structure always exists.
-            assert( not std::get<bool>(bdryNullAngleStructure_) );
-        }
-    } else {
-        if (std::holds_alternative<AngleStructure>(generalAngleStructure_)) {
-            return true; // known to have a solution
-        } else if (std::get<bool>(generalAngleStructure_)) {
-            return false; // known to have no solution.
-        }
-    }
-
+bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
     // As promised in the documentation, the empty triangulation gets the
     // empty angle structure.
     if (simplices_.empty()) {
-        bdryNullAngleStructure_ = generalAngleStructure_ =
-            AngleStructure(*this, { 1 });
+        generalAngleStructure_ = GeneralAngleStructureResult(
+            { *this, { 1 }}, GeneralAngleStructureStatus::BdryNull);
         return true;
     }
 
-    // Handle the preconditions and/or other easy cases.
-    if constexpr (bdryNull) {
-        if (! isOriented()) {
+    // Do we satisfy the preconditions for locating a boundary null
+    // angle structure?
+    auto status = GeneralAngleStructureStatus::BdryNull;
+    if (! isOriented()) {
+        if (needBdryNull)
             throw regina::FailedPrecondition(
-                    "boundaryNullAngleStructure() "
-                    "requires an oriented triangulation");
-        }
-        for ( const Vertex<3>* v : vertices() ) {
-            if ( (! v->isIdeal()) || (! v->isLinkOrientable()) ||
-                    (v->linkEulerChar() != 0) ) {
+                "This triangulation is not oriented");
+        else
+            status = GeneralAngleStructureStatus::GeneralOnly;
+    }
+    for (const Vertex<3>* v : vertices()) {
+        if ((! v->isIdeal()) || (! v->isLinkOrientable()) ||
+                (v->linkEulerChar() != 0)) {
+            if (needBdryNull)
                 throw regina::FailedPrecondition(
-                        "boundaryNullAngleStructure() "
-                        "requires every vertex link to be a torus");
-            }
+                    "This triangulation does not have all torus vertex links");
+            else
+                status = GeneralAngleStructureStatus::GeneralOnly;
         }
-    } else if (! hasBoundaryTriangles()) {
+    }
+
+    // From here on, if needBdryNull is true, then we are known to satisfy the
+    // preconditions for a boundary null angle structure.
+
+    // Look for shortcuts where we can.
+    if (! hasBoundaryTriangles()) {
         // It is easy to prove that, if an angle structure exists,
         // then we must have #edges = #tetrahedra.
         if (countEdges() != simplices_.size()) {
             generalAngleStructure_ = true; // confirmed: no solution
+            // If we make it here, we do not satisfy the preconditions for a
+            // boundary null angle structure, which means needBdryNull is false.
+            // We can just quietly return false in this case.
             return false;
         }
 
+        // When searching for a generalised (not necessarily boundary null)
+        // structure:
+        //
         // If the triangulation is valid, we also need every vertex link
         // to be a torus or Klein bottle.  The only way this can *not*
         // happen at this point in the code, given that we know that
@@ -168,9 +167,19 @@ bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
     // where the final coordinate is non-zero, then the final column will not
     // appear as a leading coefficient in row Hermite normal form.
     MatrixInt eqns;
-    if constexpr (bdryNull) {
+    if (status == GeneralAngleStructureStatus::BdryNull) {
+        // We satisfy the preconditions for a boundary null angle structure,
+        // so try to find one if we can.
         // Note: asSnapPea() could throw an UnsolvedCase exception.
-        eqns = regina::makeBoundaryNullAngleEquations(asSnapPea());
+        try {
+            eqns = regina::makeBoundaryNullAngleEquations(asSnapPea());
+        } catch (const UnsolvedCase&) {
+            if (needBdryNull)
+                throw;
+            // Fall back to a generalised angle structure.
+            status = GeneralAngleStructureStatus::FailedBdryNull;
+            eqns = regina::makeAngleEquations(*this);
+        }
     } else {
         eqns = regina::makeAngleEquations(*this);
     }
@@ -193,19 +202,15 @@ bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
         ++col;
     }
 
-    //TODO  When we compute an answer for bdryNullAngleStructure_, the same
-    //      answer should also be suitable for generalAngleStructure_.
-    //      But at least for now, we will keep the two computations completely
-    //      independent (which keeps the behaviour of generalAngleStructure()
-    //      consistent with Regina ≤ 7.x).
-
     if (leading[rank - 1] + 1 == eqns.columns()) {
         // The final column appears as a leading coefficient.
-        if constexpr (bdryNull) {
-            bdryNullAngleStructure_ = true; // confirmed: no solution
-        } else {
-            generalAngleStructure_ = true; // confirmed: no solution
+        // There is no solution.
+        if (needBdryNull) {
+            // This should never happen.
+            throw ImpossibleScenario("The preconditions for a boundary null "
+                "angle structure were satisfied but none was found");
         }
+        generalAngleStructure_ = true; // confirmed: no solution
         return false;
     }
 
@@ -251,17 +256,10 @@ bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
         }
     }
 
-    if constexpr (bdryNull) {
-        bdryNullAngleStructure_ = AngleStructure(*this, std::move(v));
-    } else {
-        generalAngleStructure_ = AngleStructure(*this, std::move(v));
-    }
+    generalAngleStructure_ = GeneralAngleStructureResult(
+        { *this, std::move(v) }, status);
     return true;
 }
-
-// Instantiate both variants of hasGeneralAngleStructureInternal().
-template bool Triangulation<3>::hasGeneralAngleStructureInternal<true>() const;
-template bool Triangulation<3>::hasGeneralAngleStructureInternal<false>() const;
 
 } // namespace regina
 

@@ -74,7 +74,6 @@ Triangulation<3>::Triangulation(Triangulation&& src) noexcept :
         prop_(std::move(src.prop_)),
         strictAngleStructure_(std::move(src.strictAngleStructure_)),
         generalAngleStructure_(std::move(src.generalAngleStructure_)),
-        bdryNullAngleStructure_(std::move(src.bdryNullAngleStructure_)),
         snapPea_(src.snapPea_) {
     // The snapPea_ member holds a raw pointer.  Ensure that it only gets
     // deleted once.
@@ -107,7 +106,6 @@ void Triangulation<3>::clearAllProperties() {
 
     strictAngleStructure_ = false; // computation not attempted
     generalAngleStructure_ = false; // computation not attempted
-    bdryNullAngleStructure_ = false; // computation not attempted
 
     if (snapPea_.has_value()) {
         delete *snapPea_;
@@ -154,7 +152,6 @@ void Triangulation<3>::swap(Triangulation<3>& other) {
 
     strictAngleStructure_.swap(other.strictAngleStructure_);
     generalAngleStructure_.swap(other.generalAngleStructure_);
-    bdryNullAngleStructure_.swap(other.bdryNullAngleStructure_);
     snapPea_.swap(other.snapPea_);
     prop_.niceTreeDecomposition_.swap(other.prop_.niceTreeDecomposition_);
 
@@ -209,21 +206,21 @@ Triangulation<3>& Triangulation<3>::operator = (const Triangulation& src) {
     prop_ = src.prop_;
 
     // Any cached angle structures must be remade to live in this triangulation.
-    if (std::holds_alternative<AngleStructure>(src.strictAngleStructure_))
+    if (std::holds_alternative<bool>(src.strictAngleStructure_)) {
+        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
+    } else {
         strictAngleStructure_ = AngleStructure(
             std::get<AngleStructure>(src.strictAngleStructure_), *this);
-    else
-        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.generalAngleStructure_))
-        generalAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.generalAngleStructure_), *this);
-    else
+    }
+
+    if (std::holds_alternative<bool>(src.generalAngleStructure_)) {
         generalAngleStructure_ = std::get<bool>(src.generalAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.bdryNullAngleStructure_))
-        bdryNullAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.bdryNullAngleStructure_), *this);
-    else
-        bdryNullAngleStructure_ = std::get<bool>(src.bdryNullAngleStructure_);
+    } else {
+        const auto& g = std::get<GeneralAngleStructureResult>(
+            src.generalAngleStructure_);
+        generalAngleStructure_ = GeneralAngleStructureResult(
+            { g.first, *this }, g.second);
+    }
 
     if (snapPea_.has_value())
         delete *snapPea_;
@@ -271,21 +268,21 @@ Triangulation<3>::Triangulation(const Triangulation<3>& src, bool cloneProps,
     prop_ = src.prop_;
 
     // Any cached angle structures must be remade to live in this triangulation.
-    if (std::holds_alternative<AngleStructure>(src.strictAngleStructure_))
+    if (std::holds_alternative<bool>(src.strictAngleStructure_)) {
+        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
+    } else {
         strictAngleStructure_ = AngleStructure(
             std::get<AngleStructure>(src.strictAngleStructure_), *this);
-    else
-        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.generalAngleStructure_))
-        generalAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.generalAngleStructure_), *this);
-    else
+    }
+
+    if (std::holds_alternative<bool>(src.generalAngleStructure_)) {
         generalAngleStructure_ = std::get<bool>(src.generalAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.bdryNullAngleStructure_))
-        bdryNullAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.bdryNullAngleStructure_), *this);
-    else
-        bdryNullAngleStructure_ = std::get<bool>(src.bdryNullAngleStructure_);
+    } else {
+        const auto& g = std::get<GeneralAngleStructureResult>(
+            src.generalAngleStructure_);
+        generalAngleStructure_ = GeneralAngleStructureResult(
+            { g.first, *this }, g.second);
+    }
 
     if (src.snapPea_.has_value()) {
         if (*src.snapPea_)
