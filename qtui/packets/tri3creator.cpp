@@ -72,10 +72,10 @@ namespace {
         TRI_DEHYDRATION = 3,
         TRI_SPLITTING_SURFACE = 4,
         // --- separator ---
-        TRI_LAYERED_LENS_SPACE = 6,
+        TRI_HANDLEBODY = 6,
         TRI_SFS_ORIENTABLE,
-        TRI_LAYERED_SOLID_TORUS,
-        TRI_HANDLEBODY
+        TRI_LAYERED_LENS_SPACE,
+        TRI_LAYERED_SOLID_TORUS
     };
 
     /**
@@ -248,23 +248,23 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->insertSeparator(type->count());
     details->addWidget(new QWidget()); // keep indices for type/details in sync
 
-    type->addItem(QObject::tr("Layered lens space"));
+    type->addItem(QObject::tr("Handlebody (orientable)"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
     hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
-    expln = QObject::tr("<qt>The (p,q) parameters of the new "
-        "lens space.  These integers must be relatively prime.  Example "
-        "parameters are <i>8,3</i>.</qt>");
-    label = new QLabel(QObject::tr("<qt>Parameters (<i>p</i>,<i>q</i>):</qt>"));
+    expln = QObject::tr("<qt>The genus of the new orientable handlebody.  "
+        "This must be a non-negative integer.</qt>");
+    label = new QLabel(QObject::tr("Genus:"));
     label->setWhatsThis(expln);
     hLayout->addWidget(label);
-    lensParams = new QLineEdit();
-    lensParams->setValidator(new QRegularExpressionValidator(
-        reLensParams, hArea));
-    lensParams->setWhatsThis(expln);
-    hLayout->addWidget(lensParams, 1);
+    handlebodyGenus = new QLineEdit();
+    auto* val = new QIntValidator(hArea);
+    val->setBottom(0);
+    handlebodyGenus->setValidator(val);
+    handlebodyGenus->setWhatsThis(expln);
+    hLayout->addWidget(handlebodyGenus, 1);
     details->addWidget(hArea);
 
     type->addItem(QObject::tr("Seifert fibred space (orientable)"));
@@ -293,7 +293,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 1, 0, Qt::AlignRight);
     sfsBaseGenus = new QLineEdit();
-    auto* val = new QIntValidator(hArea);
+    val = new QIntValidator(hArea);
     val->setBottom(0);
     sfsBaseGenus->setValidator(val);
     sfsBaseGenus->setWhatsThis(expln);
@@ -343,6 +343,25 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     gridLayout->addWidget(sfsParams, 3, 1);
     details->addWidget(hArea);
 
+    type->addItem(QObject::tr("Layered lens space"));
+    hArea = new QWidget();
+    hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
+    hLayout->setContentsMargins(0, 0, 0, 0);
+    hArea->setLayout(hLayout);
+    expln = QObject::tr("<qt>The (p,q) parameters of the new "
+        "lens space.  These integers must be relatively prime.  Example "
+        "parameters are <i>8,3</i>.</qt>");
+    label = new QLabel(QObject::tr("<qt>Parameters (<i>p</i>,<i>q</i>):</qt>"));
+    label->setWhatsThis(expln);
+    hLayout->addWidget(label);
+    lensParams = new QLineEdit();
+    lensParams->setValidator(new QRegularExpressionValidator(
+        reLensParams, hArea));
+    lensParams->setWhatsThis(expln);
+    hLayout->addWidget(lensParams, 1);
+    details->addWidget(hArea);
+
     type->addItem(QObject::tr("Layered solid torus"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
@@ -362,25 +381,6 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         reLSTParams, hArea));
     lstParams->setWhatsThis(expln);
     hLayout->addWidget(lstParams, 1);
-    details->addWidget(hArea);
-
-    type->addItem(QObject::tr("Handlebody (orientable)"));
-    hArea = new QWidget();
-    hLayout = new QHBoxLayout();
-    hLayout->setAlignment(Qt::AlignTop);
-    hLayout->setContentsMargins(0, 0, 0, 0);
-    hArea->setLayout(hLayout);
-    expln = QObject::tr("<qt>The genus of the new orientable handlebody.  "
-        "This must be a non-negative integer.</qt>");
-    label = new QLabel(QObject::tr("Genus:"));
-    label->setWhatsThis(expln);
-    hLayout->addWidget(label);
-    handlebodyGenus = new QLineEdit();
-    val = new QIntValidator(hArea);
-    val->setBottom(0);
-    handlebodyGenus->setValidator(val);
-    handlebodyGenus->setWhatsThis(expln);
-    hLayout->addWidget(handlebodyGenus, 1);
     details->addWidget(hArea);
 
     // Tidy up.
