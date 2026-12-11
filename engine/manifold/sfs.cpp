@@ -109,6 +109,10 @@ void SFSpace::checkPreconditionsAfterInitialisation() {
                         "BundleType::n4");
             }
             break;
+        // Bundle types o and o1 have no restrictions on genus at all.
+        case BundleType::o:
+        case BundleType::o1:
+            break;
     }
 
     // Enforce preconditions on twisted punctures, twisted reflector circles,
@@ -1853,6 +1857,10 @@ std::ostream& SFSpace::writeCommonBase(std::ostream& out, bool tex) const {
             out << (tex ? "/n_3" : "/n3"); break;
         case BundleType::n4:
             out << (tex ? "/n_4" : "/n4"); break;
+        case BundleType::o1:
+        case BundleType::n1:
+            // These cases have no twisting, so write nothing.
+            break;
     }
 
     return out;
