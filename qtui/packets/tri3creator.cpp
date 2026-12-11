@@ -267,7 +267,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     hLayout->addWidget(lensParams, 1);
     details->addWidget(hArea);
 
-    type->addItem(QObject::tr("Orientable Seifert fibred space"));
+    type->addItem(QObject::tr("Seifert fibred space (orientable)"));
     hArea = new QWidget();
     auto gridLayout = new QGridLayout();
     gridLayout->setContentsMargins(0, 0, 0, 0);
@@ -364,7 +364,7 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     hLayout->addWidget(lstParams, 1);
     details->addWidget(hArea);
 
-    type->addItem(QObject::tr("Orientable handlebody"));
+    type->addItem(QObject::tr("Handlebody (orientable)"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
     hLayout->setAlignment(Qt::AlignTop);
