@@ -219,6 +219,8 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
                  was not attempted; an explicit value of `null` means the
                  computation was attempted but the SnapPea kernel either
                  failed or attempted to retriangulate.
+                 We manage allocation/deallocation manually so that we can
+                 avoid dragging snappeatriangulation.h into this header.
                  This is only relevant for native Regina triangulations
                  (not the subclass SnapPeaTriangulation). */
 
