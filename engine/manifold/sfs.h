@@ -326,13 +326,6 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  *   generally they did not provide enough information to uniquely identify
  *   the 3-manifold.
  *
- * \warning In Regina 4.2.1 and earlier, this class was named NSFS.
- * As of Regina 4.3, this class was renamed due to significant changes of
- * behaviour (it became more general, and also now keeps the obstruction
- * parameter \a b separate).  Code that was written to work with the old
- * NSFS class should be looked at closely before being adapted to the new
- * SFSpace class (i.e., it may require more than just substituting class names).
- *
  * \todo \featurelong Implement recognition of more common names.
  * \todo \featurelong Implement triangulation construction and homology
  * calculation for more Seifert fibred spaces.
