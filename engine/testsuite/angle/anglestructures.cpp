@@ -277,8 +277,25 @@ TEST(AngleStructuresTest, tautStrictTreeVsDD) {
     runCensusAllBounded(verifyTreeVsDD); // May have partial solns.
 }
 
+static void verifyBoundaryNullFailedPrecondition(
+        const Triangulation<3>& tri) {
+    EXPECT_THROW( tri.boundaryNullAngleStructure(),
+            regina::FailedPrecondition );
+    if ( tri.isOrientable() && (! tri.isOriented()) ) {
+        // Just in case, orient it and test again.
+        Triangulation<3> orientedTri(tri);
+        orientedTri.orient();
+        EXPECT_THROW( orientedTri.boundaryNullAngleStructure(),
+                regina::FailedPrecondition );
+    }
+}
+
 static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
         const char* name) {
+    // This is primarily a test for hasGeneralAngleStructure() and
+    // generalAngleStructure(), but it's also a convenient place to check
+    // that the result is cached correctly if we subsequently call
+    // boundaryNullAngleStructure().
     SCOPED_TRACE_CSTRING(name);
 
     bool exists = tri.hasGeneralAngleStructure();
@@ -288,9 +305,10 @@ static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
         // link is a torus or Klein bottle.
         for (const auto v : tri.vertices())
             if (v->linkEulerChar() != 0) {
-                // There should be no generalised angle structure.
-                // There is nothing more to test beyond this.
+                // There should be no generalised angle structure. Hence,
+                // there also cannot be a boundary-null angle structure.
                 EXPECT_FALSE(exists);
+                verifyBoundaryNullFailedPrecondition(tri);
                 return;
             }
 
@@ -303,6 +321,8 @@ static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
         const regina::VectorInt& vec = tri.generalAngleStructure().vector();
         ASSERT_EQ(vec.size(), m.columns());
         EXPECT_TRUE((m * vec).isZero());
+    } else {
+        verifyBoundaryNullFailedPrecondition(tri);
     }
 }
 
@@ -314,7 +334,11 @@ TEST(AngleStructuresTest, generalAngleStructure) {
 
 static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
         const char* name) {
+    // This is primarily a test for boundaryNullAngleStructure(), but it's
+    // also a convenient place to check that the result is cached correctly
+    // if we subsequently call generalAngleStructure().
     SCOPED_TRACE_CSTRING(name);
+    //TODO
 
     // At present, hasBoundaryNullAngleStructure() requires that tri is
     // oriented.
