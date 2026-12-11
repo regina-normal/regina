@@ -787,6 +787,8 @@ Version 8.0  [ 21 December, 2026 ]
             - New routines simplifyUpDown() and boundaryNullAngleStructure(),
               thanks to Alex He.
             - New routines knowsHomologyRel() and knowsHomologyH2Z2().
+            - New routine asSnapPea() to support operations that require a
+              SnapPea triangulation.
             - Routine layerOn() now preserves orientation (thanks to Alex He).
             - Routine insertLayeredSolidTorus() now takes arguments of any
               integer type, including the arbitrary-precision Integer or

@@ -133,6 +133,9 @@ void addTriangulation3(pybind11::module_& m, pybind11::module_& internal) {
             rdoc::inAnyPacket)
         .def("isSnapPea", overload_cast<>(&Triangulation<3>::isSnapPea),
             rdoc::isSnapPea)
+        .def("asSnapPea", &Triangulation<3>::asSnapPea,
+            pybind11::return_value_policy::reference_internal,
+            rdoc::asSnapPea)
         .def("size", &Triangulation<3>::size, rbase::size)
         .def("countTetrahedra", &Triangulation<3>::countTetrahedra,
             rbase::countTetrahedra)

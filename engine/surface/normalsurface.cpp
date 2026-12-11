@@ -447,24 +447,9 @@ Matrix<Integer> NormalSurface::boundaryIntersections() const {
                 v->linkEulerChar() == 0))
             throw FailedPrecondition("Some vertex link is not a torus");
 
-    // Compute the slope equations, using a temporary SnapPea triangulation
-    // if we need one.
-    Matrix<Integer> equations;
-    if (const SnapPeaTriangulation* use = triangulation().isSnapPea()) {
-        if (use->isNull())
-            throw UnsolvedCase("The underlying triangulation is a null "
-                "SnapPea triangulation");
-        equations = use->slopeEquations();
-    } else {
-        SnapPeaTriangulation tmp(triangulation());
-        if (tmp.isNull())
-            throw UnsolvedCase("SnapPea produced a null triangulation ");
-        // Use a static_cast to ensure we are using the Triangulation<3>
-        // equality test.
-        if (static_cast<const Triangulation<3>&>(tmp) != triangulation())
-            throw UnsolvedCase("SnapPea retriangulated");
-        equations = tmp.slopeEquations();
-    }
+    // Compute the slope equations via a SnapPea triangulation.
+    // Note that asSnapPea() could throw an UnsolvedCase exception.
+    Matrix<Integer> equations = triangulation().asSnapPea().slopeEquations();
 
     size_t cusps = equations.rows() / 2;
     size_t numTet = triangulation().size();

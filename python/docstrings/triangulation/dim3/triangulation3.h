@@ -178,9 +178,103 @@ Returns:
 See also:
     turaevViro)doc";
 
-//TODO  This will be automatically overwritten by gendocs.sh
+// Docstring regina::python::doc::Triangulation3::asSnapPea
+static constexpr const char asSnapPea[] =
+R"doc(Gives access to a (possibly short-lived) SnapPea triangulation that is
+combinatorially identical to this triangulation. Specifically:
+
+* If this object is of the derived type SnapPeaTriangulation, then
+  this routine will return a reference to this object, or will throw
+  an exception if this is a null SnapPea triangulation.
+
+* If this object is a native Regina triangulation, then this routine
+  will return a reference to a _temporary_ SnapPea triangulation with
+  the same contents, or will throw an exception if this is not
+  possible.
+
+If this routine does need to create a temporary SnapPea triangulation,
+then it will _cache_ that triangulation (until this triangulation
+changes, at which point the cache will be cleared). This means that
+subsequent calls to asSnapPea() should be fast, and (if successful)
+should return SnapPea triangulations with the same peripheral curves
+each time.
+
+You should treat the reference that is returned as short-lived. In
+particular, if this triangulation ever changes, the reference may
+become invalid. If you need long-term access to this SnapPea
+triangulation, you should take your own deep copy.
+
+The main reason for using ``tri.asSnapPea()`` (as opposed to simply
+creating a new ``SnapPeaTriangulation(tri)`` when needed) is the
+ability for this routine to cache its results (which offers
+consistency and better performance).
+
+Exception ``UnsolvedCase``:
+    Either (i) this object is a null SnapPea triangulation; or (ii)
+    the attempt to create a temporary SnapPea triangulation failed,
+    either by producing a null triangulation or because the SnapPea
+    kernel attempted to retriangulate.
+
+Returns:
+    a reference to a (possibly short-lived) SnapPea triangulation that
+    is combinatorially identical to this.)doc";
+
+// Docstring regina::python::doc::Triangulation3::boundaryNullAngleStructure
 static constexpr const char boundaryNullAngleStructure[] =
-R"doc()doc";
+R"doc(Returns a boundary-null angle structure on this triangulation.
+
+A _boundary-null_ angle structure is a generalised angle structure (as
+defined in the generalAngleStructure() documentation) that satisfies
+the additional condition of having vanishing peripheral rotational
+holonomy. In an orientable triangulation in which every vertex link is
+a torus, such an angle structure always exists; see Proposition 3.3 of
+"The Thurston norm via spun-normal immersions", Daryl Cooper and
+Stephan Tillmann and William Worden, Trans. Amer. Math. Soc. Ser. B 12
+(2025), pp. 191-236.
+
+At present, this routine only works with oriented triangulations in
+which every vertex link is a torus (though future versions of Regina
+might ease these preconditions). Moreover, this routine relies on the
+SnapPea kernel, so SnapPea must be able to work directly with this
+triangulation. See below for details on the exceptions that this
+routine can throw if these requirements are not met.
+
+The underlying algorithm simply solves a system of linear equations,
+and so should be fast even for large triangulations.
+
+The result of this routine is cached internally: as long as the
+triangulation does not change, multiple calls to
+boundaryNullAngleStructure() will return identical angle structures,
+and every call after the first will be essentially instantaneous.
+
+If the triangulation does change, however, then the cached angle
+structure will be deleted, and any reference that was returned before
+will become invalid.
+
+For the empty triangulation, this routine returns the empty angle
+structure.
+
+Precondition:
+    This triangulation is oriented, and every vertex link is a torus.
+
+Exception ``FailedPrecondition``:
+    This triangulation is not oriented, or has one or more non-torus
+    vertex links.
+
+Exception ``UnsolvedCase``:
+    SnapPea produces a null triangulation, or retriangulates the
+    underlying triangulation.
+
+.. note::
+    At present, the preconditions are strong enough to ensure that a
+    boundary-null angle structure always exists. However, these
+    preconditions might be eased in future versions of Regina.
+
+Returns:
+    a boundary-null angle structure on this triangulation.
+
+Author:
+    Alex He)doc";
 
 // Docstring regina::python::doc::Triangulation3::closeBook
 static constexpr const char closeBook[] =
@@ -608,7 +702,7 @@ and so should be fast even for large triangulations.
 The result of this routine is cached internally: as long as the
 triangulation does not change, multiple calls to
 generalAngleStructure() will return identical angle structures, and
-every call after the first be essentially instantaneous.
+every call after the first will be essentially instantaneous.
 
 If the triangulation does change, however, then the cached angle
 structure will be deleted, and any reference that was returned before
@@ -623,7 +717,7 @@ triangulation: it now returns the empty angle structure.
     or Klein bottle. The "only if" direction is a simple Euler
     characteristic calculation; for the "if" direction see "Angle
     structures and normal surfaces", Feng Luo and Stephan Tillmann,
-    Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866).
+    Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866.
 
 Exception ``NoSolution``:
     No generalised angle structure exists on this triangulation.
@@ -888,10 +982,6 @@ Returns:
     ``True`` if the underlying 3-manifold contains a compressing disc,
     or ``False`` if it does not.)doc";
 
-//TODO  This will be automatically overwritten by gendocs.sh
-static constexpr const char hasBoundaryNullAngleStructure[] =
-R"doc()doc";
-
 // Docstring regina::python::doc::Triangulation3::hasGeneralAngleStructure
 static constexpr const char hasGeneralAngleStructure[] =
 R"doc(Determines whether this triangulation supports a generalised angle
@@ -925,7 +1015,7 @@ structure as its solution.
     or Klein bottle. The "only if" direction is a simple Euler
     characteristic calculation; for the "if" direction see "Angle
     structures and normal surfaces", Feng Luo and Stephan Tillmann,
-    Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866).
+    Trans. Amer. Math. Soc. 360:6 (2008), pp. 2849-2866.
 
 .. note::
     Even if the condition above is true and it is clear that a
@@ -1567,35 +1657,55 @@ Author:
 
 // Docstring regina::python::doc::Triangulation3::isSnapPea
 static constexpr const char isSnapPea[] =
-R"doc(Returns the SnapPea triangulation that holds this data, if there is
-one.
+R"doc(Returns this object as the derived class SnapPeaTriangulation if it is
+actually of that type, or returns ``None`` if this object is a native
+Regina triangulation.
 
-This routine essentially replaces a dynamic_cast, since the class
-Triangulation<3> is not polymorphic.
+This routine essentially behaves like a ``dynamic_cast``, but it is
+implemented differently because the class ``Triangulation<3>`` is not
+polymorphic. Specifically:
 
-If this object in fact belongs to a SnapPeaTriangulation *t* (through
-its inherited Triangulation<3> interface), then this routine will
-return *t*. Otherwise it will return ``None``.
+* If this object is in fact of the derived type SnapPeaTriangulation,
+  then this routine will return a pointer to this object, cast as a
+  ``SnapPeaTriangulation*``.
+
+* If this object is a native Regina triangulation (i.e., it is of the
+  type ``Triangulation<3>`` and not a subclass), then this routine
+  will return ``None``.
+
+If you need a SnapPea triangulation _regardless_ of whether this
+object is a SnapPea triangulation or a native Regina triangulation,
+you should call asSnapPea() instead.
 
 Returns:
-    the SnapPea triangulation that holds this data, or ``None`` if
-    this data is not part of a SnapPea triangulation.)doc";
+    this object cast as a SnapPea triangulation, or ``None`` if this
+    object is not of that type.)doc";
 
 // Docstring regina::python::doc::Triangulation3::isSnapPea_2
 static constexpr const char isSnapPea_2[] =
-R"doc(Returns the SnapPea triangulation that holds this data, if there is
-one.
+R"doc(Returns this object as the derived class SnapPeaTriangulation if it is
+actually of that type, or returns ``None`` if this object is a native
+Regina triangulation.
 
-This routine essentially replaces a dynamic_cast, since the class
-Triangulation<3> is not polymorphic.
+This routine essentially behaves like a ``dynamic_cast``, but it is
+implemented differently because the class ``Triangulation<3>`` is not
+polymorphic. Specifically:
 
-If this object in fact belongs to a SnapPeaTriangulation *t* (through
-its inherited Triangulation<3> interface), then this routine will
-return *t*. Otherwise it will return ``None``.
+* If this object is in fact of the derived type SnapPeaTriangulation,
+  then this routine will return a pointer to this object, cast as a
+  ``SnapPeaTriangulation*``.
+
+* If this object is a native Regina triangulation (i.e., it is of the
+  type ``Triangulation<3>`` and not a subclass), then this routine
+  will return ``None``.
+
+If you need a SnapPea triangulation _regardless_ of whether this
+object is a SnapPea triangulation or a native Regina triangulation,
+you should call asSnapPea() instead.
 
 Returns:
-    the SnapPea triangulation that holds this data, or ``None`` if
-    this data is not part of a SnapPea triangulation.)doc";
+    this object cast as a SnapPea triangulation, or ``None`` if this
+    object is not of that type.)doc";
 
 // Docstring regina::python::doc::Triangulation3::isSolidTorus
 static constexpr const char isSolidTorus[] =

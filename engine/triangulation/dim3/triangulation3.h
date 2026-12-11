@@ -213,6 +213,15 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
                      a solution always exists. However, this might change in
                      future versions of Regina. */
 
+        mutable std::optional<SnapPeaTriangulation*> snapPea_;
+            /**< A SnapPea triangulation that is combinatorially identical to
+                 this, if we could build one.  No value means the computation
+                 was not attempted; an explicit value of `null` means the
+                 computation was attempted but the SnapPea kernel either
+                 failed or attempted to retriangulate.
+                 This is only relevant for native Regina triangulations
+                 (not the subclass SnapPeaTriangulation). */
+
         /**
          * Represents different contexts in which a member function might try
          * to simplify a triangulation.
@@ -331,7 +340,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * \param src the triangulation to move.
          */
-        Triangulation(Triangulation&& src) noexcept = default;
+        Triangulation(Triangulation&& src) noexcept;
         /**
          * "Magic" constructor that tries to find some way to interpret
          * the given string as a triangulation.
@@ -438,35 +447,94 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
         std::shared_ptr<const Packet> inAnyPacket() const;
 
         /**
-         * Returns the SnapPea triangulation that holds this data, if
-         * there is one.
+         * Returns this object as the derived class SnapPeaTriangulation if it
+         * is actually of that type, or returns `null` if this object is a
+         * native Regina triangulation.
          *
-         * This routine essentially replaces a dynamic_cast, since the
-         * class Triangulation<3> is not polymorphic.
+         * This routine essentially behaves like a `dynamic_cast`, but it is
+         * implemented differently because the class `Triangulation<3>` is not
+         * polymorphic.  Specifically:
          *
-         * If this object in fact belongs to a SnapPeaTriangulation \a t
-         * (through its inherited Triangulation<3> interface), then this
-         * routine will return \a t.  Otherwise it will return \c null.
+         * - If this object is in fact of the derived type SnapPeaTriangulation,
+         *   then this routine will return a pointer to this object, cast as a
+         *   `SnapPeaTriangulation*`.
          *
-         * \return the SnapPea triangulation that holds this data, or
-         * \c null if this data is not part of a SnapPea triangulation.
+         * - If this object is a native Regina triangulation (i.e., it is of
+         *   the type `Triangulation<3>` and not a subclass), then this routine
+         *   will return \c null.
+         *
+         * If you need a SnapPea triangulation _regardless_ of whether this
+         * object is a SnapPea triangulation or a native Regina triangulation,
+         * you should call asSnapPea() instead.
+         *
+         * \return this object cast as a SnapPea triangulation, or `null` if
+         * this object is not of that type.
          */
         SnapPeaTriangulation* isSnapPea();
         /**
-         * Returns the SnapPea triangulation that holds this data, if
-         * there is one.
+         * Returns this object as the derived class SnapPeaTriangulation if it
+         * is actually of that type, or returns `null` if this object is a
+         * native Regina triangulation.
          *
-         * This routine essentially replaces a dynamic_cast, since the
-         * class Triangulation<3> is not polymorphic.
+         * This routine essentially behaves like a `dynamic_cast`, but it is
+         * implemented differently because the class `Triangulation<3>` is not
+         * polymorphic.  Specifically:
          *
-         * If this object in fact belongs to a SnapPeaTriangulation \a t
-         * (through its inherited Triangulation<3> interface), then this
-         * routine will return \a t.  Otherwise it will return \c null.
+         * - If this object is in fact of the derived type SnapPeaTriangulation,
+         *   then this routine will return a pointer to this object, cast as a
+         *   `SnapPeaTriangulation*`.
          *
-         * \return the SnapPea triangulation that holds this data, or
-         * \c null if this data is not part of a SnapPea triangulation.
+         * - If this object is a native Regina triangulation (i.e., it is of
+         *   the type `Triangulation<3>` and not a subclass), then this routine
+         *   will return \c null.
+         *
+         * If you need a SnapPea triangulation _regardless_ of whether this
+         * object is a SnapPea triangulation or a native Regina triangulation,
+         * you should call asSnapPea() instead.
+         *
+         * \return this object cast as a SnapPea triangulation, or `null` if
+         * this object is not of that type.
          */
         const SnapPeaTriangulation* isSnapPea() const;
+        /**
+         * Gives access to a (possibly short-lived) SnapPea triangulation that
+         * is combinatorially identical to this triangulation.  Specifically:
+         *
+         * - If this object is of the derived type SnapPeaTriangulation, then
+         *   this routine will return a reference to this object, or will
+         *   throw an exception if this is a null SnapPea triangulation.
+         *
+         * - If this object is a native Regina triangulation, then this routine
+         *   will return a reference to a _temporary_ SnapPea triangulation with
+         *   the same contents, or will throw an exception if this is not
+         *   possible.
+         *
+         * If this routine does need to create a temporary SnapPea
+         * triangulation, then it will _cache_ that triangulation (until this
+         * triangulation changes, at which point the cache will be cleared).
+         * This means that subsequent calls to asSnapPea() should be fast, and
+         * (if successful) should return SnapPea triangulations with the same
+         * peripheral curves each time.
+         *
+         * You should treat the reference that is returned as short-lived.
+         * In particular, if this triangulation ever changes, the reference
+         * may become invalid.  If you need long-term access to this SnapPea
+         * triangulation, you should take your own deep copy.
+         *
+         * The main reason for using `tri.asSnapPea()` (as opposed to simply
+         * creating a new `SnapPeaTriangulation(tri)` when needed) is the
+         * ability for this routine to cache its results (which offers
+         * consistency and better performance).
+         *
+         * \exception UnsolvedCase Either (i) this object is a null SnapPea
+         * triangulation; or (ii) the attempt to create a temporary SnapPea
+         * triangulation failed, either by producing a null triangulation
+         * or because the SnapPea kernel attempted to retriangulate.
+         *
+         * \return a reference to a (possibly short-lived) SnapPea
+         * triangulation that is combinatorially identical to this.
+         */
+        const SnapPeaTriangulation& asSnapPea() const;
 
         /*@}*/
         /**
@@ -5171,44 +5239,6 @@ inline void Triangulation<3>::removeAllTetrahedra() {
     removeAllSimplices();
 }
 
-inline Triangulation<3>& Triangulation<3>::operator = (
-        const Triangulation& src) {
-    // We need to implement copy assignment ourselves because it all
-    // needs to be wrapped in a PacketChangeSpan.  This is so that the
-    // final packetWasChanged event is fired *after* we modify the
-    // properties specific to dimension 3.
-    //
-    // We use a basic PacketChangeSpan here, not a richer ChangeAndClearSpan,
-    // since we do not want to touch computed properties.  Our intention here
-    // is to clone them, not clear them.
-    PacketChangeSpan span(*this);
-
-    TriangulationBase<3>::operator = (src);
-
-    ideal_ = src.ideal_;
-    standard_ = src.standard_;
-    prop_ = src.prop_;
-
-    // Any cached angle structures must be remade to live in this triangulation.
-    if (std::holds_alternative<AngleStructure>(src.strictAngleStructure_))
-        strictAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.strictAngleStructure_), *this);
-    else
-        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.generalAngleStructure_))
-        generalAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.generalAngleStructure_), *this);
-    else
-        generalAngleStructure_ = std::get<bool>(src.generalAngleStructure_);
-    if (std::holds_alternative<AngleStructure>(src.bdryNullAngleStructure_))
-        bdryNullAngleStructure_ = AngleStructure(
-            std::get<AngleStructure>(src.bdryNullAngleStructure_), *this);
-    else
-        bdryNullAngleStructure_ = std::get<bool>(src.bdryNullAngleStructure_);
-
-    return *this;
-}
-
 inline Triangulation<3>& Triangulation<3>::operator = (Triangulation&& src) {
     // Like copy assignment, we implement this ourselves because it all
     // needs to be wrapped in a PacketChangeSpan.
@@ -5227,6 +5257,10 @@ inline Triangulation<3>& Triangulation<3>::operator = (Triangulation&& src) {
     strictAngleStructure_ = std::move(src.strictAngleStructure_);
     generalAngleStructure_ = std::move(src.generalAngleStructure_);
     bdryNullAngleStructure_ = std::move(src.bdryNullAngleStructure_);
+
+    // Ensure that any pre-existing contents of snapPea_ are disposed of by
+    // src's destructor.
+    snapPea_.swap(src.snapPea_);
 
     TriangulationBase<3>::operator = (std::move(src));
 

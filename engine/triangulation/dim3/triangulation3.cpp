@@ -67,6 +67,20 @@ Triangulation<3>::Triangulation(const std::string& description) {
         "as representing a 3-dimensional triangulation");
 }
 
+Triangulation<3>::Triangulation(Triangulation&& src) noexcept :
+        detail::TriangulationBase<3>(std::move(src)),
+        ideal_(src.ideal_),
+        standard_(src.standard_),
+        prop_(std::move(src.prop_)),
+        strictAngleStructure_(std::move(src.strictAngleStructure_)),
+        generalAngleStructure_(std::move(src.generalAngleStructure_)),
+        bdryNullAngleStructure_(std::move(src.bdryNullAngleStructure_)),
+        snapPea_(src.snapPea_) {
+    // The snapPea_ member holds a raw pointer.  Ensure that it only gets
+    // deleted once.
+    src.snapPea_.reset();
+}
+
 void Triangulation<3>::clearAllProperties() {
     clearBaseProperties();
 
@@ -94,6 +108,11 @@ void Triangulation<3>::clearAllProperties() {
     strictAngleStructure_ = false; // computation not attempted
     generalAngleStructure_ = false; // computation not attempted
     bdryNullAngleStructure_ = false; // computation not attempted
+
+    if (snapPea_.has_value()) {
+        delete *snapPea_;
+        snapPea_.reset();
+    }
 }
 
 void Triangulation<3>::swap(Triangulation<3>& other) {
@@ -136,6 +155,7 @@ void Triangulation<3>::swap(Triangulation<3>& other) {
     strictAngleStructure_.swap(other.strictAngleStructure_);
     generalAngleStructure_.swap(other.generalAngleStructure_);
     bdryNullAngleStructure_.swap(other.bdryNullAngleStructure_);
+    snapPea_.swap(other.snapPea_);
     prop_.niceTreeDecomposition_.swap(other.prop_.niceTreeDecomposition_);
 
     // Properties stored using std::... containers:
@@ -166,6 +186,55 @@ long Triangulation<3>::eulerCharManifold() const {
     }
 
     return ans;
+}
+
+Triangulation<3>& Triangulation<3>::operator = (const Triangulation& src) {
+    // We need to implement copy assignment ourselves because it all
+    // needs to be wrapped in a PacketChangeSpan.  This is so that the
+    // final packetWasChanged event is fired *after* we modify the
+    // properties specific to dimension 3.
+    //
+    // Another reason to implement copy assignment manually is because we are
+    // managing allocation/deallocation of the snapPea_ property ourselves.
+
+    // We use a basic PacketChangeSpan here, not a richer ChangeAndClearSpan,
+    // since we do not want to touch computed properties.  Our intention here
+    // is to clone them, not clear them.
+    PacketChangeSpan span(*this);
+
+    TriangulationBase<3>::operator = (src);
+
+    ideal_ = src.ideal_;
+    standard_ = src.standard_;
+    prop_ = src.prop_;
+
+    // Any cached angle structures must be remade to live in this triangulation.
+    if (std::holds_alternative<AngleStructure>(src.strictAngleStructure_))
+        strictAngleStructure_ = AngleStructure(
+            std::get<AngleStructure>(src.strictAngleStructure_), *this);
+    else
+        strictAngleStructure_ = std::get<bool>(src.strictAngleStructure_);
+    if (std::holds_alternative<AngleStructure>(src.generalAngleStructure_))
+        generalAngleStructure_ = AngleStructure(
+            std::get<AngleStructure>(src.generalAngleStructure_), *this);
+    else
+        generalAngleStructure_ = std::get<bool>(src.generalAngleStructure_);
+    if (std::holds_alternative<AngleStructure>(src.bdryNullAngleStructure_))
+        bdryNullAngleStructure_ = AngleStructure(
+            std::get<AngleStructure>(src.bdryNullAngleStructure_), *this);
+    else
+        bdryNullAngleStructure_ = std::get<bool>(src.bdryNullAngleStructure_);
+
+    if (snapPea_.has_value())
+        delete *snapPea_;
+    if (! src.snapPea_.has_value())
+        snapPea_.reset();
+    else if (! *src.snapPea_)
+        snapPea_ = nullptr;
+    else
+        snapPea_ = new SnapPeaTriangulation(**src.snapPea_);
+
+    return *this;
 }
 
 bool Triangulation<3>::hasMinimalBoundary() const {
@@ -217,6 +286,13 @@ Triangulation<3>::Triangulation(const Triangulation<3>& src, bool cloneProps,
             std::get<AngleStructure>(src.bdryNullAngleStructure_), *this);
     else
         bdryNullAngleStructure_ = std::get<bool>(src.bdryNullAngleStructure_);
+
+    if (src.snapPea_.has_value()) {
+        if (*src.snapPea_)
+            snapPea_ = new SnapPeaTriangulation(**src.snapPea_);
+        else
+            snapPea_ = nullptr;
+    }
 
     // We do not need to copy skeletal properties (e.g., ideal_ or standard_),
     // since this is computed on demand with the rest of the skeleton.
@@ -379,6 +455,33 @@ SnapPeaTriangulation* Triangulation<3>::isSnapPea() {
 const SnapPeaTriangulation* Triangulation<3>::isSnapPea() const {
     return (heldBy_ == PacketHeldBy::SnapPea ?
         static_cast<const SnapPeaTriangulation*>(this) : nullptr);
+}
+
+const SnapPeaTriangulation& Triangulation<3>::asSnapPea() const {
+    if (heldBy_ == PacketHeldBy::SnapPea) {
+        auto s = static_cast<const SnapPeaTriangulation*>(this);
+        if (s->isNull())
+            throw UnsolvedCase("This is a null SnapPea triangulation");
+        return *s;
+    } else if (snapPea_.has_value()) {
+        if (! *snapPea_)
+            throw UnsolvedCase("Unable to create a SnapPea triangulation");
+        return **snapPea_;
+    } else {
+        auto* s = new SnapPeaTriangulation(*this, false);
+        if (s->isNull()) {
+            delete s;
+            throw UnsolvedCase("SnapPea produced a null triangulation");
+        }
+        // Use a static_cast to ensure we are using the Triangulation<3>
+        // equality test.
+        if (static_cast<const Triangulation<3>&>(*s) != *this) {
+            delete s;
+            throw UnsolvedCase("SnapPea attempted to retriangulate");
+        }
+        snapPea_ = s;
+        return *s;
+    }
 }
 
 std::shared_ptr<Packet> Triangulation<3>::inAnyPacket() {
