@@ -73,7 +73,6 @@ namespace {
         TRI_SPLITTING_SURFACE = 4,
         // --- separator ---
         TRI_LAYERED_LENS_SPACE = 6,
-        TRI_SFS_SPHERE,
         TRI_SFS_ORIENTABLE,
         TRI_LAYERED_SOLID_TORUS,
         TRI_HANDLEBODY
@@ -261,41 +260,6 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         reLensParams, hArea));
     lensParams->setWhatsThis(expln);
     hLayout->addWidget(lensParams, 1);
-    details->addWidget(hArea);
-
-    type->addItem(QObject::tr("Seifert fibred space over 2-sphere"));
-    hArea = new QWidget();
-    hLayout = new QHBoxLayout();
-    hLayout->setContentsMargins(0, 0, 0, 0);
-    hArea->setLayout(hLayout);
-    expln = QObject::tr("<qt>The parameters "
-        "(<i>a<sub>1</sub></i>,<i>b<sub>1</sub></i>) "
-        "(<i>a<sub>2</sub></i>,<i>b<sub>2</sub></i>) ... "
-        "(<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>) "
-        "describe the exceptional fibres of the new Seifert fibred space.  "
-        "The two integers in each pair must be relatively prime, and none of "
-        "<i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, ..., "
-        "<i>a<sub>n</sub></i> may be zero.<p>"
-        "Each pair of parameters (<i>a</i>,<i>b</i>) does not need to be "
-        "normalised, i.e., the parameters may be positive or negative and "
-        "<i>b</i> may lie outside the range [0,<i>a</i>).  There is no "
-        "separate twisting parameter; each additional twist can be "
-        "incorporated into the existing parameters by replacing some pair "
-        "(<i>a</i>,<i>b</i>) with the pair (<i>a</i>,<i>a</i>+<i>b</i>).  "
-        "Including pairs of the form (1,<i>k</i>) and even (1,0) is "
-        "acceptable.<p>"
-        "An example set of parameters is <i>(2,-1) (3,4) (5,-4)</i>, "
-        "representing the Poincar&eacute; homology sphere.</qt>");
-    label = new QLabel(QObject::tr("<qt>Parameters "
-        "(<i>a</i><sub>1</sub>,<i>b</i><sub>1</sub>) "
-        "... (<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>):</qt>"));
-    label->setWhatsThis(expln);
-    hLayout->addWidget(label);
-    sfsOverSphereParams = new QLineEdit();
-    sfsOverSphereParams->setValidator(new QRegularExpressionValidator(
-        reSFSAllParams, hArea));
-    sfsOverSphereParams->setWhatsThis(expln);
-    hLayout->addWidget(sfsOverSphereParams, 1);
     details->addWidget(hArea);
 
     type->addItem(QObject::tr("Orientable Seifert fibred space"));
@@ -538,8 +502,7 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
         s << "Handlebody of genus " << genus;
 
         return regina::make_packet(Example<3>::handlebody(genus), s.str());
-    } else if ( (typeId == TRI_SFS_SPHERE) ||
-            (typeId == TRI_SFS_ORIENTABLE) ) {
+    } else if (typeId == TRI_SFS_ORIENTABLE) {
         // Base surface.
         auto baseClass = regina::SFSpace::Class::o1;
         unsigned long genus = 0;
@@ -567,8 +530,7 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
         }
 
         // Exceptional fibres and obstruction constant.
-        bool hasMatch = (typeId == TRI_SFS_SPHERE) ?
-            reSFSAllParams.match(sfsOverSphereParams->text()).hasMatch() :
+        bool hasMatch =
             reSFSAllParams.match(sfsOrientableParams->text()).hasMatch();
         if (! hasMatch) {
             ReginaSupport::sorry(parentWidget,
@@ -605,9 +567,7 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
         long a, b;
         long whichPair = 1;
 
-        auto matchIt = (typeId == TRI_SFS_SPHERE) ?
-            reSFSParamPair.globalMatch(sfsOverSphereParams->text()) :
-            reSFSParamPair.globalMatch(sfsOrientableParams->text());
+        auto matchIt = reSFSParamPair.globalMatch(sfsOrientableParams->text());
         while (matchIt.hasNext()) {
             auto match = matchIt.next();
             a = match.captured(1).toLong();
