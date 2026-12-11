@@ -72,10 +72,10 @@ namespace {
         TRI_DEHYDRATION = 3,
         TRI_SPLITTING_SURFACE = 4,
         // --- separator ---
-        TRI_LAYERED_LENS_SPACE = 6,
+        TRI_HANDLEBODY = 6,
         TRI_SFS_ORIENTABLE,
-        TRI_LAYERED_SOLID_TORUS,
-        TRI_HANDLEBODY
+        TRI_LAYERED_LENS_SPACE,
+        TRI_LAYERED_SOLID_TORUS
     };
 
     /**
@@ -248,33 +248,33 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     type->insertSeparator(type->count());
     details->addWidget(new QWidget()); // keep indices for type/details in sync
 
-    type->addItem(QObject::tr("Layered lens space"));
+    type->addItem(QObject::tr("Handlebody (orientable)"));
     hArea = new QWidget();
     hLayout = new QHBoxLayout();
     hLayout->setAlignment(Qt::AlignTop);
     hLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(hLayout);
-    expln = QObject::tr("<qt>The (p,q) parameters of the new "
-        "lens space.  These integers must be relatively prime.  Example "
-        "parameters are <i>8,3</i>.</qt>");
-    label = new QLabel(QObject::tr("<qt>Parameters (<i>p</i>,<i>q</i>):</qt>"));
+    expln = QObject::tr("<qt>The genus of the new orientable handlebody.  "
+        "This must be a non-negative integer.</qt>");
+    label = new QLabel(QObject::tr("Genus:"));
     label->setWhatsThis(expln);
     hLayout->addWidget(label);
-    lensParams = new QLineEdit();
-    lensParams->setValidator(new QRegularExpressionValidator(
-        reLensParams, hArea));
-    lensParams->setWhatsThis(expln);
-    hLayout->addWidget(lensParams, 1);
+    handlebodyGenus = new QLineEdit();
+    auto* val = new QIntValidator(hArea);
+    val->setBottom(0);
+    handlebodyGenus->setValidator(val);
+    handlebodyGenus->setWhatsThis(expln);
+    hLayout->addWidget(handlebodyGenus, 1);
     details->addWidget(hArea);
 
-    type->addItem(QObject::tr("Orientable Seifert fibred space"));
+    type->addItem(QObject::tr("Seifert fibred space (orientable)"));
     hArea = new QWidget();
     auto gridLayout = new QGridLayout();
     gridLayout->setContentsMargins(0, 0, 0, 0);
     hArea->setLayout(gridLayout);
     // Choose orientable or non-orientable base surface.
-    expln = QObject::tr("<qt>Specifies whether the base surface is "
-            "orientable or non-orientable.</qt>");
+    expln = QObject::tr("Specifies whether the base surface is "
+            "orientable or non-orientable.");
     label = new QLabel( QObject::tr("Orientability of base surface:") );
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 0, 0, Qt::AlignRight);
@@ -285,15 +285,15 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
     sfsBaseWhich->setWhatsThis(expln);
     gridLayout->addWidget(sfsBaseWhich, 0, 1);
     // Choose genus of base surface.
-    expln = QObject::tr("<qt>The genus of the base surface.<p>"
+    expln = QObject::tr("The genus of the base surface.<p>"
             "This is the number of handles if the base surface is "
             "orientable, or the number of crosscaps if the base surface "
-            "is non-orientable.</qt>");
+            "is non-orientable.");
     label = new QLabel(QObject::tr("Genus of base surface:"));
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 1, 0, Qt::AlignRight);
     sfsBaseGenus = new QLineEdit();
-    auto* val = new QIntValidator(hArea);
+    val = new QIntValidator(hArea);
     val->setBottom(0);
     sfsBaseGenus->setValidator(val);
     sfsBaseGenus->setWhatsThis(expln);
@@ -329,17 +329,37 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         "Including pairs of the form (1,<i>k</i>) and even (1,0) is "
         "acceptable.<p>"
         "An example set of parameters is <i>(2,-1) (3,4) (5,-4)</i>, "
-        "representing the Poincar&eacute; homology sphere.</qt>");
-    label = new QLabel(QObject::tr("<qt>Parameters "
+        "which (combined with a 2-sphere base surface) represents the "
+        "Poincar&eacute; homology sphere.</qt>");
+    label = new QLabel(QObject::tr("<qt>Fibres "
         "(<i>a</i><sub>1</sub>,<i>b</i><sub>1</sub>) "
         "... (<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>):</qt>"));
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 3, 0, Qt::AlignRight);
-    sfsOrientableParams = new QLineEdit();
-    sfsOrientableParams->setValidator(new QRegularExpressionValidator(
+    sfsParams = new QLineEdit();
+    sfsParams->setValidator(new QRegularExpressionValidator(
         reSFSAllParams, hArea));
-    sfsOrientableParams->setWhatsThis(expln);
-    gridLayout->addWidget(sfsOrientableParams, 3, 1);
+    sfsParams->setWhatsThis(expln);
+    gridLayout->addWidget(sfsParams, 3, 1);
+    details->addWidget(hArea);
+
+    type->addItem(QObject::tr("Layered lens space"));
+    hArea = new QWidget();
+    hLayout = new QHBoxLayout();
+    hLayout->setAlignment(Qt::AlignTop);
+    hLayout->setContentsMargins(0, 0, 0, 0);
+    hArea->setLayout(hLayout);
+    expln = QObject::tr("<qt>The (p,q) parameters of the new "
+        "lens space.  These integers must be relatively prime.  Example "
+        "parameters are <i>8,3</i>.</qt>");
+    label = new QLabel(QObject::tr("<qt>Parameters (<i>p</i>,<i>q</i>):</qt>"));
+    label->setWhatsThis(expln);
+    hLayout->addWidget(label);
+    lensParams = new QLineEdit();
+    lensParams->setValidator(new QRegularExpressionValidator(
+        reLensParams, hArea));
+    lensParams->setWhatsThis(expln);
+    hLayout->addWidget(lensParams, 1);
     details->addWidget(hArea);
 
     type->addItem(QObject::tr("Layered solid torus"));
@@ -361,25 +381,6 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         reLSTParams, hArea));
     lstParams->setWhatsThis(expln);
     hLayout->addWidget(lstParams, 1);
-    details->addWidget(hArea);
-
-    type->addItem(QObject::tr("Orientable handlebody"));
-    hArea = new QWidget();
-    hLayout = new QHBoxLayout();
-    hLayout->setAlignment(Qt::AlignTop);
-    hLayout->setContentsMargins(0, 0, 0, 0);
-    hArea->setLayout(hLayout);
-    expln = QObject::tr("<qt>The genus of the new orientable handlebody.  "
-        "This must be a non-negative integer.</qt>");
-    label = new QLabel(QObject::tr("Genus:"));
-    label->setWhatsThis(expln);
-    hLayout->addWidget(label);
-    handlebodyGenus = new QLineEdit();
-    val = new QIntValidator(hArea);
-    val->setBottom(0);
-    handlebodyGenus->setValidator(val);
-    handlebodyGenus->setWhatsThis(expln);
-    hLayout->addWidget(handlebodyGenus, 1);
     details->addWidget(hArea);
 
     // Tidy up.
@@ -512,94 +513,96 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
     } else if (typeId == TRI_SFS_ORIENTABLE) {
         // Base surface.
         auto bundleType = regina::SFSpace::BundleType::o1;
-        unsigned long genus = 0;
-        unsigned long punctures = 0;
-        if (typeId == TRI_SFS_ORIENTABLE) {
-            genus = sfsBaseGenus->text().toULong();
-            punctures = sfsBasePunctures->text().toULong();
-            if (sfsBaseWhich->currentIndex() == 1) {
-                // Non-orientable base.
-                if (genus == 0) {
-                    ReginaSupport::sorry(parentWidget,
-                        QObject::tr("For non-orientable base surface, the genus "
+        unsigned long genus = sfsBaseGenus->text().toULong();
+        unsigned long punctures = sfsBasePunctures->text().toULong();
+        if (sfsBaseWhich->currentIndex() == 1) {
+            // Non-orientable base.
+            if (genus == 0) {
+                ReginaSupport::sorry(parentWidget,
+                    QObject::tr("For a non-orientable base surface, the genus "
                         "must be a positive integer."));
-                    return nullptr;
-                }
-                bundleType = regina::SFSpace::BundleType::n2;
+                return nullptr;
             }
+            bundleType = regina::SFSpace::BundleType::n2;
         }
 
         // Exceptional fibres and obstruction constant.
-        bool hasMatch =
-            reSFSAllParams.match(sfsOrientableParams->text()).hasMatch();
-        if (! hasMatch) {
-            ReginaSupport::sorry(parentWidget,
-                QObject::tr("The Seifert fibred space parameters "
-                    "are not valid."),
-                QObject::tr("<qt>All 2<i>n</i> parameters "
-                    "(<i>a<sub>1</sub></i>,<i>b<sub>1</sub></i>) "
-                    "(<i>a<sub>2</sub></i>,<i>b<sub>2</sub></i>) ... "
-                    "(<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>) "
-                    "must be supplied.<p>"
-                    "These <i>n</i> pairs of integers describe the <i>n</i> "
-                    "exceptional fibres of the new Seifert fibred space.  "
-                    "The two integers in each pair must be relatively prime, "
-                    "and none of <i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, "
-                    "..., <i>a<sub>n</sub></i> may be zero.<p>"
-                    "Each pair of parameters (<i>a</i>,<i>b</i>) does not need "
-                    "to be normalised, i.e., the parameters may be positive or "
-                    "negative and <i>b</i> may lie outside the range "
-                    "[0,<i>a</i>).  There is no "
-                    "separate twisting parameter; each additional twist can be "
-                    "incorporated into the existing parameters by replacing "
-                    "some pair (<i>a</i>,<i>b</i>) with the pair "
-                    "(<i>a</i>,<i>a</i>+<i>b</i>).  "
-                    "Including pairs of the form (1,<i>k</i>) and even (1,0) "
-                    "is acceptable.<p>"
-                    "An example set of parameters is "
-                    "<i>(2,-1) (3,4) (5,-4)</i>, "
-                    "representing the Poincar&eacute; homology sphere.</qt>"));
-            return nullptr;
+        QString params = sfsParams->text().trimmed();
+        bool hasFibres = ! params.isEmpty(); // we explicitly allow no fibres
+        if (hasFibres) {
+            bool hasMatch = reSFSAllParams.match(sfsParams->text()).hasMatch();
+            if (! hasMatch) {
+                ReginaSupport::sorry(parentWidget,
+                    QObject::tr("The Seifert fibred space parameters "
+                        "are not valid."),
+                    QObject::tr("<qt>All 2<i>n</i> parameters "
+                        "(<i>a<sub>1</sub></i>,<i>b<sub>1</sub></i>) "
+                        "(<i>a<sub>2</sub></i>,<i>b<sub>2</sub></i>) ... "
+                        "(<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>) "
+                        "must be supplied.<p>"
+                        "These <i>n</i> pairs of integers describe the "
+                        "<i>n</i> exceptional fibres of the new Seifert fibred "
+                        "space. The two integers in each pair must be "
+                        "relatively prime, and none of <i>a<sub>1</sub></i>, "
+                        "<i>a<sub>2</sub></i>, ..., <i>a<sub>n</sub></i> may "
+                        "be zero.<p>"
+                        "Each pair of parameters (<i>a</i>,<i>b</i>) does not "
+                        "need to be normalised, i.e., the parameters may be "
+                        "positive or negative and <i>b</i> may lie outside the "
+                        "range [0,<i>a</i>).  There is no separate twisting "
+                        "parameter; each additional twist can be incorporated "
+                        "into the existing parameters by replacing "
+                        "some pair (<i>a</i>,<i>b</i>) with the pair "
+                        "(<i>a</i>,<i>a</i>+<i>b</i>). "
+                        "Including pairs of the form (1,<i>k</i>) and even "
+                        "(1,0) is acceptable.<p>"
+                        "An example set of parameters is "
+                        "<i>(2,-1) (3,4) (5,-4)</i>, which (combined with a "
+                        "2-sphere base surface) represents the "
+                        "Poincar&eacute; homology sphere.</qt>"));
+                return nullptr;
+            }
         }
 
         // Build the Seifert fibred space.
         regina::SFSpace sfs(bundleType, genus, punctures);
-        long a, b;
-        long whichPair = 1;
 
-        auto matchIt = reSFSParamPair.globalMatch(sfsOrientableParams->text());
-        while (matchIt.hasNext()) {
-            auto match = matchIt.next();
-            a = match.captured(1).toLong();
-            b = match.captured(2).toLong();
+        if (hasFibres) {
+            long whichPair = 1;
+            auto matchIt = reSFSParamPair.globalMatch(sfsParams->text());
+            while (matchIt.hasNext()) {
+                auto match = matchIt.next();
+                long a = match.captured(1).toLong();
+                long b = match.captured(2).toLong();
 
-            if (a == 0) {
-                ReginaSupport::sorry(parentWidget,
-                    QObject::tr("<qt>None of the parameters "
-                        "<i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, ..., "
-                        "<i>a<sub>n</sub></i> may be zero.</qt>"));
-                return nullptr;
+                if (a == 0) {
+                    ReginaSupport::sorry(parentWidget,
+                        QObject::tr("<qt>None of the parameters "
+                            "<i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, ..., "
+                            "<i>a<sub>n</sub></i> may be zero.</qt>"));
+                    return nullptr;
+                }
+
+                // For gcd calculations, use gcdWithCoeffs() which can cope with
+                // negatives.
+                auto [d, u, v] = regina::gcdWithCoeffs(a, b);
+                if (d != 1 && d != -1) {
+                    ReginaSupport::sorry(parentWidget,
+                        QObject::tr("<qt>The two parameters "
+                            "<i>a<sub>%1</sub> = %2</i> and "
+                            "<i>b<sub>%3</sub> = %4</i> must be "
+                            "relatively prime.</qt>").
+                        arg(whichPair).arg(a).arg(whichPair).arg(b));
+                    return nullptr;
+                }
+
+                if (a < 0)
+                    sfs.insertFibre(-a, -b);
+                else
+                    sfs.insertFibre(a, b);
+
+                whichPair++;
             }
-
-            // For gcd calculations, use gcdWithCoeffs() which can cope with
-            // negatives.
-            auto [d, u, v] = regina::gcdWithCoeffs(a, b);
-            if (d != 1 && d != -1) {
-                ReginaSupport::sorry(parentWidget,
-                    QObject::tr("<qt>The two parameters "
-                        "<i>a<sub>%1</sub> = %2</i> and "
-                        "<i>b<sub>%3</sub> = %4</i> must be "
-                        "relatively prime.</qt>").
-                    arg(whichPair).arg(a).arg(whichPair).arg(b));
-                return nullptr;
-            }
-
-            if (a < 0)
-                sfs.insertFibre(-a, -b);
-            else
-                sfs.insertFibre(a, b);
-
-            whichPair++;
         }
 
         // Note: Our SFS is orientable, and SFSpace::construct() is
