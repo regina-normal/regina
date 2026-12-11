@@ -169,22 +169,8 @@ bool Triangulation<3>::hasGeneralAngleStructureInternal() const {
     // appear as a leading coefficient in row Hermite normal form.
     MatrixInt eqns;
     if constexpr (bdryNull) {
-        const SnapPeaTriangulation& snapPea = this->isSnapPea() ?
-            *this->isSnapPea() : SnapPeaTriangulation(*this);
-        if (snapPea.isNull()) {
-            throw regina::UnsolvedCase( "SnapPea produced a null "
-                    "triangulation when attempting to make the "
-                    "boundary-null angle structure equations" );
-        }
-
-        // Use a static_cast to ensure we are using the Triangulation<3>
-        // equality test.
-        if (static_cast<const Triangulation<3>&>(snapPea) != *this) {
-            throw regina::UnsolvedCase( "SnapPea retriangulated "
-                    "when attempting to make the boundary-null angle "
-                    "structure equations" );
-        }
-        eqns = regina::makeBoundaryNullAngleEquations(snapPea);
+        // Note: asSnapPea() could throw an UnsolvedCase exception.
+        eqns = regina::makeBoundaryNullAngleEquations(asSnapPea());
     } else {
         eqns = regina::makeAngleEquations(*this);
     }
