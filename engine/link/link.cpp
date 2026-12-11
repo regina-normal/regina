@@ -316,7 +316,9 @@ Link::Link(const std::string& description) {
     } catch (const InvalidArgument&) {
     }
 
-    //TODO Maybe parse braid words too.
+    // We won't try to interpret description as a braid word - almost any
+    // integer sequence can be a braid word, so this would introduce too much
+    // ambiguity as to how a given sequence of integers should be interpreted.
 
     throw InvalidArgument("The given string could not be interpreted "
         "as representing a link");

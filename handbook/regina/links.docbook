@@ -395,8 +395,65 @@
     Be sure that you are entering upper-case and lower-case correctly
     (or better, copy and paste the text using the clipboard if you can).
    </para></caution>
-
   </sect2>
+
+  <sect2 id="link-new-braid">
+   <title>Braid Closures</title>
+
+   <para>
+    This option allows you to create a link as a braid closure.
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="newlink-braid"/>
+     </imageobject>
+    </inlinemediaobject>
+   </para>
+   <para>
+    You input the braid as a <firstterm>braid word</firstterm>,
+    a sequence of non-zero integers describing how the braid is constructed:
+   </para>
+   <para>
+    Assume the braid is formed from <replaceable>n</replaceable> horizontal
+    strands, all pointing from left to right, numbered
+    1,2,&hellip;,<replaceable>n</replaceable> in order from bottom to top.
+   </para>
+   <para>
+    The integers in the sequence indicate exchanges between adjacent strands.
+    Specifically, an integer ±<replaceable>k</replaceable> indicates an
+    exchange between strands <replaceable>k</replaceable> and
+    <replaceable>k</replaceable>+1, where the sign of the integer (positive or
+    negative) indicates the sign of the resulting crossing.
+    The exchanges are listed in order from left to right (following the
+    orientation of the strands).
+   </para>
+   <para>
+    The link will then become the <firstterm>closure</firstterm> of this braid,
+    where for each <replaceable>i</replaceable> we join the
+    <replaceable>i</replaceable>th free end on the right to the
+    <replaceable>i</replaceable>th free end on the left.
+    Depending on how the braid word permutes the strands as we move from
+    left to right, this could produce a link with anywhere between
+    1 and <replaceable>n</replaceable> link components.
+   </para>
+   <para>
+    The number of strands is deduced automatically from the integers in the
+    sequence (it will be one more than the greatest absolute value).
+    As a special case, if the braid word is empty then there will be one
+    strand with no exchanges, and the resulting link will be a zero-crossing
+    unknot.
+   </para>
+   <para>
+    As an example, the braid word <literal>1 -2 1 -2</literal> describes a
+    three-strand whose closure is the figure eight knot.
+   </para>
+   <para>
+    &regina;'s conventions for braid words are consistent with
+    &snappy;&nbsp;3.0 and &spherogram;&nbsp;2.0 (or newer).
+   </para>
+  </sect2>
+
   <sect2 id="link-new-torus">
    <title>Torus Links</title>
 

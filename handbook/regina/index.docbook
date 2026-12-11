@@ -167,6 +167,7 @@
    "<ulink url='http://www.math.uic.edu/t3m/SnapPy/'>&snappy;</ulink>">
   <!ENTITY snappywebsite
    "<ulink url='http://www.math.uic.edu/t3m/SnapPy/'>&snappy; website</ulink>">
+  <!ENTITY spherogram "<application>Spherogram</application>">
   <!ENTITY suse "<application>SUSE</application>">
   <!ENTITY sysreq
    "<ulink url='http://regina-normal.github.io/source.html'>system

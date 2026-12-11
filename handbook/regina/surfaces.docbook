@@ -686,6 +686,10 @@
          it will report a larger number than it should
          (essentially each branch point will be counted as multiple vertices).
         </para>
+        <para>
+         For spun-normal surfaces, &regina; cannot always compute the Euler
+         characteristic, but it will attempt to and will display it if it can.
+        </para>
        </glossdef>
       </glossentry>
       <glossentry id="hypersurfaces-prophomology">
@@ -771,8 +775,8 @@
            <para>
             &regina; can compute boundary slopes for spun-normal surfaces,
             but only for quadrilateral coordinates (not
-            quadrilateral-octagon coordinates), only for orientable
-            3-manifolds, and only for
+            quadrilateral-octagon coordinates), only for oriented
+            ideal triangulations with no internal vertices, and only for
             <link linkend="packet-snappea">&snappea; triangulation
             packets</link> (because &regina;'s native
             <link linkend="packet-triangulation3">triangulation packets</link>
@@ -807,6 +811,20 @@
             <inlinemediaobject>
              <imageobject>
               <imagedata multires="surfaces-slopes"/>
+             </imageobject>
+            </inlinemediaobject>
+           </para>
+           <para>
+            If you do not have a &snappea; triangulation, &regina; can still
+            try to <emphasis>count</emphasis> the number of boundary curves
+            for a spun-normal surface.  If it is able to do this, it will
+            display &vark;&nbsp;&times;&nbsp;&#x2202;, where &vark; is the
+            number of boundary curves.
+           </para>
+           <para>
+            <inlinemediaobject>
+             <imageobject>
+              <imagedata multires="surfaces-spunbdry"/>
              </imageobject>
             </inlinemediaobject>
            </para>

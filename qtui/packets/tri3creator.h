@@ -59,7 +59,6 @@ class Tri3Creator : public PacketCreator {
          */
         QLineEdit* lstParams;
         QLineEdit* lensParams;
-        QLineEdit* sfsOverSphereParams;
         QComboBox* sfsBaseWhich;
         QLineEdit* sfsBaseGenus;
         QLineEdit* sfsBasePunctures;

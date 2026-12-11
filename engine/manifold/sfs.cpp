@@ -912,17 +912,17 @@ namespace {
     /**
      * An oriented solid torus built from a triangular prism within a
      * triangulation.
-     *                                                                           
+     *
      * The vertical boundary of such a triangular prism consists of three
      * squares. For s in {0,1,2}, square number s is the one that is opposite
      * tetrahedron s of the triangulation.
-     *                                                                           
+     *
      * Each boundary square is triangulated by a pair of triangles. The choice
      * of direction for the diagonal edge separating the two triangles is
      * specified by a slope: either +1 or -1. Within each square, the triangles
      * are numbered either 0 (left triangle in the diagrams below) or 1 (right
      * triangle in the diagrams below).
-     *                                                                           
+     *
      *                     Slope +1        Slope -1
      *                      •----•          •----•
      *                      |0 2/|          |\2 0|
@@ -930,7 +930,7 @@ namespace {
      *                      |1/  |          |  \1|
      *                      |/2 0|          |0 2\|
      *                      •----•          •----•
-     *                                                                           
+     *
      * Details about boundary square number s can be accessed via the following
      * three pieces of data:
      * --> squareSlope(s) gives the slope of the diagonal of square s.
@@ -945,7 +945,7 @@ namespace {
      *         triangle.
      * For each s in {0,1,2} and t in {0,1}, it is guaranteed that
      *     squareSlope(s) * squareRoles( s, t ).sign() == -1.
-     *                                                                           
+     *
      * As shown in the above diagram, for triangle t of square s, the role of
      * each edge is determined by its endpoints:
      * --> If the endpoints play roles 0 and 1, then the edge is vertical.
@@ -954,7 +954,7 @@ namespace {
      * We number the vertical edges by 0, 1 or 2 depending on which tetrahedron
      * they are incident to. Thus, for each i in {0,1,2}, vertical edge i is
      * opposite boundary square i.
-     *                                                                           
+     *
      * This class provides the flipSlope(s) method, which flips the slope of
      * boundary square s by either adding a tetrahedron (via layering) or
      * removing a tetrahedron (if the slope was already previously flipped via
@@ -963,66 +963,66 @@ namespace {
      */
     class TriSolidTorus {
         private:
+            /**
+             * The three core tetrahedra that form the triangular prism.
+             */
             std::array<Tetrahedron<3>*, 3> coreTet_;
-                /**
-                 * The three core tetrahedra that form the triangular prism.
-                 */
+            /**
+             * The tetrahedra layered onto the boundary squares to flip
+             * their slopes.
+             *
+             * Initially these are all null, to indicate that there are no
+             * such layered tetrahedra.
+             */
             std::array<Tetrahedron<3>*, 3> layerTet_ = {};
-                /**
-                 * The tetrahedra layered onto the boundary squares to flip
-                 * their slopes.
-                 *
-                 * Initially these are all null, to indicate that there are no
-                 * such layered tetrahedra.
-                 */
+            /**
+             * Tracks whether each boundary square is glued to some other
+             * triangular solid torus.
+             *
+             * This is only used for sanity checking, and isn't strictly
+             * necessary for the implementation.
+             */
             bool isSquareGlued_[3] = { false, false, false };
-                /**
-                 * Tracks whether each boundary square is glued to some other
-                 * triangular solid torus.
-                 *
-                 * This is only used for sanity checking, and isn't strictly
-                 * necessary for the implementation.
-                 */
+            /**
+             * Permutations specifying the roles played by the vertices of
+             * the layered tetrahedra (if any).
+             *
+             * Comments in the implementation of flipSlope() explain how
+             * layered tetrahedra are labelled, and hence explain these
+             * roles permutations.
+             *
+             * The value of layerRoles_[s][t] is only meaningful when
+             * layerTet_[s][t] is not nullptr.
+             */
             static constexpr Perm<4> layerRoles_[3][2] = {
                 { Perm<4>(0, 2, 3, 1), Perm<4>(1, 3, 2, 0) },
                 { Perm<4>(0, 3, 2, 1), Perm<4>(1, 2, 3, 0) },
                 { Perm<4>(0, 2, 3, 1), Perm<4>(1, 3, 2, 0) }
             };
-                /**
-                 * Permutations specifying the roles played by the vertices of
-                 * the layered tetrahedra (if any).
-                 *
-                 * Comments in the implementation of flipSlope() explain how
-                 * layered tetrahedra are labelled, and hence explain these
-                 * roles permutations.
-                 *
-                 * The value of layerRoles_[s][t] is only meaningful when
-                 * layerTet_[s][t] is not nullptr.
-                 */
+            /**
+             * The original slopes of the squares, when no layering has
+             * been done.
+             */
             static constexpr int squareOrigSlope_[3] = {1, -1, 1};
-                /**
-                 * The original slopes of the squares, when no layering has
-                 * been done.
-                 */
+            /**
+             * Indices of the core tetrahedra which originally (prior to
+             * any layerings) provide the triangles of the boundary
+             * squares.
+             */
             static constexpr size_t squareOrigTetIndex_[3][2] = {
                 {2, 1},
                 {0, 2},
                 {1, 0}
             };
-                /**
-                 * Indices of the core tetrahedra which originally (prior to
-                 * any layerings) provide the triangles of the boundary
-                 * squares.
-                 */
+            /**
+             * Permutations specifying the roles played by the core
+             * tetrahedra when they are not covered by a layering.
+             */
             static constexpr Perm<4> squareOrigRoles_[3][2] = {
                 { Perm<4>(2, 3, 1, 0), Perm<4>(3, 1, 2, 0) },
                 { Perm<4>(1, 0, 3, 2), Perm<4>(2, 3, 0, 1) },
                 { Perm<4>(1, 3, 0, 2), Perm<4>(1, 0, 2, 3) }
             };
-                /**
-                 * Permutations specifying the roles played by the core
-                 * tetrahedra when they are not covered by a layering.
-                 */
 
         public:
             /**
@@ -1054,7 +1054,7 @@ namespace {
 
             /**
              * Flips the sign of the slope of the given square's diagonal edge.
-             *                                                                    
+             *
              * This routine returns the new slope that results from performing
              * the flip.
              *

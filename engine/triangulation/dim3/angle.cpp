@@ -31,6 +31,7 @@
 #include "angle/anglestructures.h"
 #include "enumerate/treeconstraint.h"
 #include "enumerate/treelp.h"
+#include "snappea/snappeatriangulation.h"
 #include "triangulation/dim3.h"
 #include "utilities/fixedarray.h"
 
@@ -97,30 +98,54 @@ bool Triangulation<3>::hasStrictAngleStructure() const {
     return true;
 }
 
-bool Triangulation<3>::hasGeneralAngleStructure() const {
-    if (std::holds_alternative<AngleStructure>(generalAngleStructure_)) {
-        return true; // known to have a solution
-    } else if (std::get<bool>(generalAngleStructure_)) {
-        return false; // known to have no solution
-    }
-
-    // Run the full computation and cache the resulting structure, if any.
-
-    // There are some simple cases for which we can deduce the answer
-    // automatically.
+bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
+    // As promised in the documentation, the empty triangulation gets the
+    // empty angle structure.
     if (simplices_.empty()) {
-        generalAngleStructure_ = AngleStructure(*this, { 1 });
+        generalAngleStructure_ = GeneralAngleStructureResult(
+            { *this, { 1 }}, GeneralAngleStructureStatus::BdryNull);
         return true;
     }
 
+    // Do we satisfy the preconditions for locating a boundary null
+    // angle structure?
+    auto status = GeneralAngleStructureStatus::BdryNull;
+    if (! isOriented()) {
+        if (needBdryNull)
+            throw regina::FailedPrecondition(
+                "This triangulation is not oriented");
+        else
+            status = GeneralAngleStructureStatus::GeneralOnly;
+    }
+    for (const Vertex<3>* v : vertices()) {
+        if ((! v->isIdeal()) || (! v->isLinkOrientable()) ||
+                (v->linkEulerChar() != 0)) {
+            if (needBdryNull)
+                throw regina::FailedPrecondition(
+                    "This triangulation does not have all torus vertex links");
+            else
+                status = GeneralAngleStructureStatus::GeneralOnly;
+        }
+    }
+
+    // From here on, if needBdryNull is true, then we are known to satisfy the
+    // preconditions for a boundary null angle structure.
+
+    // Look for shortcuts where we can.
     if (! hasBoundaryTriangles()) {
         // It is easy to prove that, if an angle structure exists,
         // then we must have #edges = #tetrahedra.
         if (countEdges() != simplices_.size()) {
             generalAngleStructure_ = true; // confirmed: no solution
+            // If we make it here, we do not satisfy the preconditions for a
+            // boundary null angle structure, which means needBdryNull is false.
+            // We can just quietly return false in this case.
             return false;
         }
 
+        // When searching for a generalised (not necessarily boundary null)
+        // structure:
+        //
         // If the triangulation is valid, we also need every vertex link
         // to be a torus or Klein bottle.  The only way this can *not*
         // happen at this point in the code, given that we know that
@@ -131,13 +156,34 @@ bool Triangulation<3>::hasGeneralAngleStructure() const {
         // thing if there is no solution).
     }
 
-    // We want *any* solution to the homogeneous angle structure equations
-    // where the final coordinate (representing the scaling factor) is non-zero.
+    // Run the full computation and cache the resulting structure, if any.
+    //
+    // We want a solution to the homogeneous angle structure equations where
+    // the final coordinate (representing the scaling factor) is non-zero. In
+    // the case where bdryNull is true, we also want the solution to have
+    // vanishing peripheral rotational holonomy.
+    //
     // We can use row Hermite normal form for this: if there is any solution
     // where the final coordinate is non-zero, then the final column will not
     // appear as a leading coefficient in row Hermite normal form.
-
-    auto [eqns, rank] = regina::makeAngleEquations(*this).rowHermite();
+    MatrixInt eqns;
+    if (status == GeneralAngleStructureStatus::BdryNull) {
+        // We satisfy the preconditions for a boundary null angle structure,
+        // so try to find one if we can.
+        // Note: asSnapPea() could throw an UnsolvedCase exception.
+        try {
+            eqns = regina::makeBoundaryNullAngleEquations(asSnapPea());
+        } catch (const UnsolvedCase&) {
+            if (needBdryNull)
+                throw;
+            // Fall back to a generalised angle structure.
+            status = GeneralAngleStructureStatus::FailedBdryNull;
+            eqns = regina::makeAngleEquations(*this);
+        }
+    } else {
+        eqns = regina::makeAngleEquations(*this);
+    }
+    size_t rank = eqns.makeRowHermite();
 
     // Note: the rank is always positive, since the triangulation is
     // non-empty and so we always have tetrahedron equations present.
@@ -158,6 +204,12 @@ bool Triangulation<3>::hasGeneralAngleStructure() const {
 
     if (leading[rank - 1] + 1 == eqns.columns()) {
         // The final column appears as a leading coefficient.
+        // There is no solution.
+        if (needBdryNull) {
+            // This should never happen.
+            throw ImpossibleScenario("The preconditions for a boundary null "
+                "angle structure were satisfied but none was found");
+        }
         generalAngleStructure_ = true; // confirmed: no solution
         return false;
     }
@@ -204,7 +256,8 @@ bool Triangulation<3>::hasGeneralAngleStructure() const {
         }
     }
 
-    generalAngleStructure_ = AngleStructure(*this, std::move(v));
+    generalAngleStructure_ = GeneralAngleStructureResult(
+        { *this, std::move(v) }, status);
     return true;
 }
 

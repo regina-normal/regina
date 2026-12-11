@@ -654,38 +654,29 @@ TEST(SFSTest, structureString) {
     }
 }
 
-void verifyLens( const SFSpace& sfs, bool expectedHasValue ) {
-    EXPECT_EQ( sfs.isLensSpace().has_value(), expectedHasValue );
-}
-
 TEST(SFSTest, lens) {
     // Lens spaces usually have bundle type o1 over the 2-sphere (genus 0,
     // and no punctures or reflectors), with at most two exceptional fibres.
     SFSpace sfsOverS2{};
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(5, 2);
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(3, 1);
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(5, 1);
-    verifyLens( sfsOverS2, false );
+    EXPECT_FALSE( sfsOverS2.isLensSpace() );
 
     // Verify some cases which are obviously not lens spaces.
-    verifyLens(
-            SFSpace(SFSpace::BundleType::o1, 1),
-            false );
-    verifyLens(
-            SFSpace(SFSpace::BundleType::o1, 0, 1),
-            false );
-    verifyLens(
-            SFSpace(SFSpace::BundleType::o1, 0, 0, 0, 1),
-            false );
-    verifyLens(
-            SFSpace(SFSpace::BundleType::o2, 1),
-            false );
-    verifyLens(
-            SFSpace(SFSpace::BundleType::n2, 2),
-            false );
+    EXPECT_FALSE(
+            SFSpace(SFSpace::BundleType::o1, 1).isLensSpace() );
+    EXPECT_FALSE(
+            SFSpace(SFSpace::BundleType::o1, 0, 1).isLensSpace() );
+    EXPECT_FALSE(
+            SFSpace(SFSpace::BundleType::o1, 0, 0, 0, 1).isLensSpace() );
+    EXPECT_FALSE(
+            SFSpace(SFSpace::BundleType::o2, 1).isLensSpace() );
+    EXPECT_FALSE(
+            SFSpace(SFSpace::BundleType::n2, 2).isLensSpace() );
 }
 
 void verifyConstructOrientable(const SFSpace& sfs) {

@@ -697,6 +697,7 @@ isBase64 : function
 isTriangulation : function
 isqrt : function
 makeAngleEquations : function
+makeBoundaryNullAngleEquations : function
 makeEmbeddedConstraints : function
 makeMatchingEquations : function
 makePacket : function

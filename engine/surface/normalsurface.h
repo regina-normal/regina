@@ -1000,13 +1000,44 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * surfaces it will report a _larger_ number than it should since it
          * essentially counts each branch point as multiple vertices.
          *
+         * As of Regina 8.0, eulerChar() is able to compute the Euler
+         * characteristic for a spun-normal surface (i.e., a non-compact
+         * surface with no octagons) provided it resides in a triangulation
+         * for which we can compute a boundary-null angle structure. Computing
+         * such an angle structure requires, in turn, that the following
+         * conditions are satisfied:
+         *
+         * - The triangulation is oriented.
+         *
+         * - Every vertex link is a torus.
+         *
+         * - SnapPea is able to work directly with the triangulation.
+         *
+         * See below for details on the exceptions that this routine can throw
+         * if these requirements are not met. For more on boundary-null angle
+         * structures, see Triangulation<3>::boundaryNullAngleStructure().
+         *
          * This routine caches its results, which means that once it has
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
-         * \pre This normal surface is compact (has finitely many discs).
+         * \pre If this normal surface is non-compact (has infinitely many
+         * discs), then (i) it has no octagons; (ii) it has finitely many
+         * quadrilaterals; and (iii) it resides in an oriented triangulation
+         * in which every vertex link is a torus.
+         *
+         * \exception FailedPrecondition This normal surface is non-compact,
+         * and one or more of the associated preconditions listed above was
+         * not met.
+         *
+         * \exception UnsolvedCase This surface is non-compact and all of the
+         * preconditions above are satisfied, but SnapPea either produces
+         * a null triangulation or attempts to retriangulate the surrounding
+         * triangulation.
          *
          * \return the Euler characteristic.
+         *
+         * \author B.B., Alex He
          */
         LargeInteger eulerChar() const;
         /**
@@ -1121,14 +1152,43 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * been called for a particular surface, subsequent calls return
          * the answer immediately.
          *
-         * As of Regina 8.0, the underlying algorithm now uses the
-         * Agol-Hass-Thurston orbit counting machinery, which makes it fast
-         * even in the presence of extremely large normal coordinates.
+         * For compact surfaces, this routine counts the number of real
+         * boundary curves.  As of Regina 8.0, the underlying algorithm now
+         * uses the Agol-Hass-Thurston orbit counting machinery, which makes it
+         * fast even in the presence of extremely large normal coordinates.
          * Specifically, the running time is logarithmic in the number of
          * normal arcs on the boundary of the triangulation.
          *
+         * For non-compact surfaces, as of Regina 8.0, this routine is now
+         * able to count the number of boundary curves for a spun-normal
+         * surface, provided that the triangulation is oriented, every vertex
+         * link is a torus, and the underlying coordinate system is for normal
+         * surfaces only (not almost normal surfaces). This relies on the
+         * SnapPea kernel, so SnapPea must be able to work directly with the
+         * triangulation. See below for details on the exceptions that this
+         * routine can throw if these requirements are not met.
+         *
          * \pre This normal surface is embedded (not singular or immersed).
-         * \pre This normal surface is compact (has finitely many discs).
+         * This precondition will _not_ be checked.
+         *
+         * \pre If this normal surface is non-compact (has infinitely many
+         * discs), then (i) the underlying coordinate system is for normal
+         * surfaces only (not almost normal surfaces); (ii) the surface has
+         * finitely many quadrilaterals; and (iii) it resides in an oriented
+         * triangulation in which every vertex link is a torus.  These
+         * preconditions _will_ be checked.
+         *
+         * \exception FailedPrecondition This normal surface is non-compact,
+         * and one or more of the associated preconditions listed above was
+         * not met; that is, the underlying coordinate system is almost normal,
+         * the surface has infinitely many quadrilaterals, the surrounding
+         * triangulation is not oriented, and/or the surrounding triangulation
+         * has a non-torus vertex link.
+         *
+         * \exception UnsolvedCase This surface is non-compact and all of the
+         * preconditions above are satisfied, but SnapPea either produces
+         * a null triangulation or attempts to retriangulate the surrounding
+         * triangulation.
          *
          * \return the number of disjoint boundary curves.
          *
@@ -1788,21 +1848,33 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * at each cusp of the triangulation.  This is for use with spun-normal
          * surfaces (since for closed surfaces all boundary slopes are zero).
          *
-         * This routine is only available for use with SnapPea triangulations,
+         * This routine is intended for use with SnapPea triangulations,
          * since it needs to know the specific meridian and longitude on each
          * cusp.  These meridians and longitudes are _only_ available through
          * the SnapPea kernel, since Regina does not use or store peripheral
          * curves for its own Triangulation<3> class.  Therefore:
          *
          * - If the underlying triangulation (as returned by triangulation())
-         *   is not of the subclass SnapPeaTriangulation, this routine will
-         *   throw an exception (see below).
+         *   is of the subclass SnapPeaTriangulation, this routine will use the
+         *   peripheral curves that it supplies.  This is the (much) preferred
+         *   scenario.
          *
-         * - In particular, this _will_ happen if you have edited or deleted
-         *   the original triangulation that was used to construct this normal
-         *   surface.  This is because such a modification will trigger an
-         *   internal deep copy of the original, and this will only copy
-         *   Regina's native Triangulation<3> data.
+         * - If the underlying triangulation is not of of the subclass
+         *   SnapPeaTriangulation, this routine will work with a temporary
+         *   SnapPeaTriangulation, created just for this purpose.  This is
+         *   not deterministic: there is no guarantee that multiple calls
+         *   to this routine will return the _same_ SnapPeaTriangulation
+         *   (and therefore no guarantee that multiple calls will use the same
+         *   peripheral curves).  This is also expensive, since the creation
+         *   and destruction of a SnapPeaTriangulation carries significant
+         *   overhead.
+         *
+         * - In particular, if you have edited or deleted the original
+         *   triangulation that was used to construct this normal surface, the
+         *   underlying triangulation will _not_ be a SnapPeaTriangulation
+         *   (regardless of the original source).  This is because such a
+         *   modification will trigger an internal deep copy of the original,
+         *   and this will only copy Regina's native `Triangulation<3>` data.
          *
          * All cusps are treated as complete.  That is, any Dehn fillings
          * stored in the SnapPea triangulation will be ignored.
@@ -1820,7 +1892,7 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          *
          * The orientations of the boundary curves of a
          * spun-normal surface are chosen so that _if_ meridian and
-         * longitude are a positive basis as vieved from the cusp, then
+         * longitude are a positive basis as viewed from the cusp, then
          * as one travels along an oriented boundary curve, the
          * spun-normal surface spirals into the cusp to one's right and
          * down into the manifold to one's left.
@@ -1830,23 +1902,28 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          * SnapPea).  You can call SnapPeaTriangulation::cuspVertex() to
          * map these to Regina's vertex indices if needed.
          *
-         * \pre As noted above, the underlying triangulation must be a
-         * SnapPeaTriangulation; this will be checked, and this routine
-         * will throw an exception if this requirement is not met.
-         *
-         * \pre At present, Regina can only compute boundary slopes if the
-         * triangulation is oriented, if every vertex link in the
-         * triangulation is a torus, and if the underlying coordinate system
-         * is for normal surfaces only (not almost normal surfaces).
-         * These conditions will likewise be checked, and this routine
+         * \pre At present, Regina can only compute boundary slopes if:
+         * this surface has finitely many quadrilaterals; its underlying
+         * coordinate system is for normal surfaces only (not almost normal
+         * surfaces); the surrounding triangulation is oriented; and every
+         * vertex link of the surrounding triangulation is a torus.
+         * These conditions will be checked, and this routine
          * will throw an exception if they are not met.
          *
-         * \exception SnapPeaIsNull This is a null SnapPea triangulation.
-         *
          * \exception FailedPrecondition One or more of the preconditions
-         * listed above was not met.
+         * listed above was not met; that is, the underlying coordinate system
+         * is almost normal, the surface has infinitely many quadrilaterals,
+         * the surrounding triangulation is not oriented, and/or the
+         * surrounding triangulation has a non-torus vertex link.
          *
-         * \author William Pettersson and Stephan Tillmann
+         * \exception UnsolvedCase Either the underlying triangulation is a
+         * null SnapPea triangulation, or the temporary SnapPeaTriangulation
+         * that was created (if necessary) was null or a retriangulation of the
+         * original.  Note that this a change in behaviour as of Regina 8.0:
+         * older versions of Regina required an underlying SnapPeaTriangulation
+         * as a precondition and threw SnapPeaIsNull if it was null.
+         *
+         * \author William Pettersson, Stephan Tillmann, Alex He
          *
          * \return a matrix with \a number_of_vertices rows and two columns
          * as described above.
@@ -1958,12 +2035,36 @@ class NormalSurface : public ShortOutput<NormalSurface> {
         void calculateOctPosition() const;
 
         /**
-         * Calculates the Euler characteristic of this surface and
+         * Calculates the Euler characteristic of this compact surface and
          * stores it as a property.
          *
          * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateEulerChar() const;
+        /**
+         * Calculates the Euler characteristic of this spun-normal surface
+         * and stores it as a property.
+         *
+         * \pre This normal surface is non-compact, has no octagons, and
+         * resides in an oriented triangulation in which every vertex link is
+         * a torus.
+         *
+         * \note Regarding preconditions, the current implementation does
+         * _not_ check for non-compactness.  This must be ensured by the
+         * calling context.  The current implementation only explicitly checks
+         * that there are no octagons, and the remaining preconditions are
+         * delegated to Triangulation<3>::boundaryNullAngleStructure().
+         *
+         * \exception FailedPrecondition This normal surface is non-compact,
+         * but one or more of the other preconditions listed above was not met.
+         *
+         * \exception UnsolvedCase All preconditions are met, but SnapPea
+         * either produces a null triangulation or attempts to retriangulate
+         * the surrounding triangulation.
+         *
+         * \author Alex He
+         */
+        void calculateSpunEulerChar() const;
         /**
          * Calculates whether this surface is orientable and stores the result
          * as a property.
@@ -1999,14 +2100,40 @@ class NormalSurface : public ShortOutput<NormalSurface> {
          */
         void calculateTwoSided() const;
         /**
-         * Computes the number of disjoint boundary curves and stores the
-         * result as a property.
+         * Computes the number of disjoint boundary curves of this compact
+         * normal surface and stores the result as a property.
          *
          * \pre This normal surface is embedded (not singular or immersed).
          * \pre This normal surface is compact (has finitely many discs).
          */
         void calculateBoundaries() const;
-
+        /**
+         * Computes the number of boundary curves of this spun-normal surface
+         * and stores the result as a property.
+         *
+         * \pre This normal surface is non-compact.  This precondition will
+         * _not_ be checked.
+         *
+         * \pre This normal surface has finitely many quadrilaterals, its
+         * underlying coordinate system is for normal surfaces only (not
+         * almost normal surfaces), and it resides in an oriented triangulation
+         * in which every vertex link is a torus.  These preconditions _will_
+         * be checked.
+         *
+         * \exception FailedPrecondition One or more of the preconditions
+         * listed above (other than non-compactness) was not met; that is,
+         * the underlying coordinate system is almost normal, the surface has
+         * infinitely many quadrilaterals, the surrounding triangulation is
+         * not oriented, and/or the surrounding triangulation has a non-torus
+         * vertex link.
+         *
+         * \exception UnsolvedCase All of the preconditions are satisfied, but
+         * SnapPea either produces a null triangulation or attempts to
+         * retriangulate the surrounding triangulation.
+         *
+         * \author Alex He
+         */
+        void calculateSpunBoundaries() const;
         /**
          * Determines whether or not a positive rational multiple of this
          * surface _could_ be the normalised link of a face of positive
@@ -2182,8 +2309,23 @@ inline void NormalSurface::setName(const std::string& name) {
 }
 
 inline LargeInteger NormalSurface::eulerChar() const {
-    if (! eulerChar_.has_value())
-        calculateEulerChar();
+    if (! eulerChar_.has_value()) {
+        if ( isCompact() ) {
+            calculateEulerChar();
+        } else {
+            // We have a spun-normal surface.
+            //
+            // Assuming the surface satisfies our preconditions, we can
+            // compute a boundary-null angle structure, then use it together
+            // with the combinatorial Gauss-Bonnet formula to compute the
+            // Euler characteristic of the surface.
+            //
+            // If preconditions are not satisfied, then the internal
+            // implementation will detect this and throw FailedPrecondition,
+            // as promised in the documentation.
+            calculateSpunEulerChar();
+        }
+    }
     return *eulerChar_;
 }
 
@@ -2223,8 +2365,13 @@ inline Integer NormalSurface::countComponents() const {
 }
 
 inline Integer NormalSurface::countBoundaries() const {
-    if ((! boundaries_.has_value()) || *boundaries_ < 0)
-        calculateBoundaries();
+    if ((! boundaries_.has_value()) || *boundaries_ < 0) {
+        if ( isCompact() ) {
+            calculateBoundaries();
+        } else {
+            calculateSpunBoundaries();
+        }
+    }
     return *boundaries_;
 }
 
