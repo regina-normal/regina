@@ -335,11 +335,11 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         "... (<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>):</qt>"));
     label->setWhatsThis(expln);
     gridLayout->addWidget(label, 3, 0, Qt::AlignRight);
-    sfsOrientableParams = new QLineEdit();
-    sfsOrientableParams->setValidator(new QRegularExpressionValidator(
+    sfsParams = new QLineEdit();
+    sfsParams->setValidator(new QRegularExpressionValidator(
         reSFSAllParams, hArea));
-    sfsOrientableParams->setWhatsThis(expln);
-    gridLayout->addWidget(sfsOrientableParams, 3, 1);
+    sfsParams->setWhatsThis(expln);
+    gridLayout->addWidget(sfsParams, 3, 1);
     details->addWidget(hArea);
 
     type->addItem(QObject::tr("Layered solid torus"));
@@ -538,7 +538,7 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
 
         // Exceptional fibres and obstruction constant.
         bool hasMatch =
-            reSFSAllParams.match(sfsOrientableParams->text()).hasMatch();
+            reSFSAllParams.match(sfsParams->text()).hasMatch();
         if (! hasMatch) {
             ReginaSupport::sorry(parentWidget,
                 QObject::tr("The Seifert fibred space parameters "
@@ -574,7 +574,7 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
         long a, b;
         long whichPair = 1;
 
-        auto matchIt = reSFSParamPair.globalMatch(sfsOrientableParams->text());
+        auto matchIt = reSFSParamPair.globalMatch(sfsParams->text());
         while (matchIt.hasNext()) {
             auto match = matchIt.next();
             a = match.captured(1).toLong();

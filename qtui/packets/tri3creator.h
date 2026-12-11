@@ -62,7 +62,7 @@ class Tri3Creator : public PacketCreator {
         QComboBox* sfsBaseWhich;
         QLineEdit* sfsBaseGenus;
         QLineEdit* sfsBasePunctures;
-        QLineEdit* sfsOrientableParams;
+        QLineEdit* sfsParams;
         QLineEdit* handlebodyGenus;
         QLineEdit* isoSig;
         QLineEdit* dehydrationString;
