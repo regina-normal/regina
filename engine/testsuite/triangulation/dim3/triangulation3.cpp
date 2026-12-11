@@ -3639,43 +3639,37 @@ TEST_F(Dim3Test, propertyUpdates) {
 static void verifyAsSnapPea(const TriangulationTest<3>::TestCase& test) {
     SCOPED_TRACE_CSTRING(test.name);
 
-    // In some places here we allocate new temporary SnapPeaTriangulations.
-    // This is to avoid situations where (for example) a cached triangulation
-    // is cleared and a new one is created in exactly the same memory location,
-    // and so (if we are just using pointer comparisons) it looks to us like
-    // the cache was never cleared at all.
-
     const SnapPeaTriangulation* s1;
     ASSERT_NO_THROW({ s1 = std::addressof(test.tri.asSnapPea()); });
     EXPECT_EQ(static_cast<const Triangulation<3>&>(*s1), test.tri);
 
     Triangulation<3> copy(test.tri);
-    std::unique_ptr<SnapPeaTriangulation> tmp2(new SnapPeaTriangulation());
     const SnapPeaTriangulation* s2;
     ASSERT_NO_THROW({ s2 = std::addressof(copy.asSnapPea()); });
     EXPECT_EQ(static_cast<const Triangulation<3>&>(*s2), test.tri);
     EXPECT_NE(s1, s2);
 
     Triangulation<3> move(std::move(copy));
-    std::unique_ptr<SnapPeaTriangulation> tmp3(new SnapPeaTriangulation());
     const SnapPeaTriangulation* s3;
     ASSERT_NO_THROW({ s3 = std::addressof(move.asSnapPea()); });
     EXPECT_EQ(static_cast<const Triangulation<3>&>(*s3), test.tri);
     EXPECT_EQ(s3, s2);
 
     // Check that the SnapPea triangulation is actually cached.
-    std::unique_ptr<SnapPeaTriangulation> tmp4(new SnapPeaTriangulation());
     const SnapPeaTriangulation* s4;
     ASSERT_NO_THROW({ s4 = std::addressof(move.asSnapPea()); });
+    EXPECT_EQ(static_cast<const Triangulation<3>&>(*s4), test.tri);
     EXPECT_EQ(s4, s3);
 
     // Check that the cache is cleared upon modification.
     move.reflect();
-    std::unique_ptr<SnapPeaTriangulation> tmp5(new SnapPeaTriangulation());
     const SnapPeaTriangulation* s5;
     ASSERT_NO_THROW({ s5 = std::addressof(move.asSnapPea()); });
     EXPECT_EQ(static_cast<const Triangulation<3>&>(*s5), move);
-    EXPECT_NE(s5, s4);
+    EXPECT_NE(static_cast<const Triangulation<3>&>(*s4), test.tri);
+    // Note: we could have s5 == s4 or s5 != s4, depending on whether the new
+    // SnapPeaTriangulation happens to be created in exactly the same place as
+    // the old one that was just destroyed.
 }
 
 TEST_F(Dim3Test, asSnapPea) {
