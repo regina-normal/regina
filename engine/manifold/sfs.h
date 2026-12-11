@@ -314,14 +314,14 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * described above, Seifert fibred spaces were placed into one of eleven
  * classes as follows:
  * - If the base orbifold had no punctures or reflector circles, then the
- *   Seifert fibred space was placed into one of the six classes \c o1, \c o2,
- *   \c n1, \c n2, \c n3 and \c n4, as detailed on page 88 of "Seifert
+ *   Seifert fibred space was placed into one of the six classes `o1`, `o2`,
+ *   `n1`, `n2`, `n3` and `n4`, as detailed on page 88 of "Seifert
  *   Manifolds", Peter Orlik, Springer-Verlag, 1972 (but see the related
  *   warning in the Class enumeration notes). These old classes are
  *   essentially equivalent to the corresponding new bundle types.
  * - If the base orbifold had punctures and/or reflector circles, then the
  *   Seifert fibred space was placed into one of five simplified classes
- *   \c bo1, \c bo2, \c bn1, \c bn2 and \c bn3. These classes were not
+ *   `bo1`, `bo2`, `bn1`, `bn2` and `bn3`. These classes were not
  *   standard terminology (i.e., they were created explicitly for Regina), and
  *   generally they did not provide enough information to uniquely identify
  *   the 3-manifold.
@@ -337,8 +337,7 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
 class SFSpace : public Manifold<3> {
     public:
         /**
-         * A list of the eight bundle types \c o, \c o1, \c o2, \c n, \c n1,
-         * \c n2, \c n3, \c n4 for a Seifert fibred space.
+         * The eight possible bundle types for a Seifert fibred space.
          */
         enum class BundleType {
             /**
@@ -426,9 +425,9 @@ class SFSpace : public Manifold<3> {
         };
 
         /**
-         * A deprecated enumeration of the six classes \c o1, \c o2, \c n1,
-         * \c n2, \c n3, \c n4 for base orbifolds without boundaries, plus
-         * five classes \c bo1, \c b02, \c bn1, \c bn2, \c bn3 for base
+         * A deprecated enumeration of the six classes `o1`, `o2`, `n1`,
+         * `n2`, `n3`, `n4` for base orbifolds without boundaries, plus
+         * five classes `bo1, `b02`, `bn1`, `bn2`, `bn3` for base
          * orbifolds with boundaries.
          *
          * \deprecated As of Regina 8.0, the SFSpace class now works with the
@@ -440,11 +439,11 @@ class SFSpace : public Manifold<3> {
          * correctly followed the conventions of Orlik [1972], some of the
          * documentation described these conventions incorrectly.  In detail:
          * - It was previously stated that for a base orbifold of class
-         *   \c n3, "precisely one of its generators gives a fibre-reversing
+         *   `n3`, "precisely one of its generators gives a fibre-reversing
          *   path". This should instead have said "all but one of its
          *   generators give fibre-reversing paths".
          * - It was previously stated that for a base orbifold of class
-         *   \c n4, "precisely two of its generators gives a fibre-reversing
+         *   `n4`, "precisely two of its generators gives a fibre-reversing
          *   path". This should instead have said "all but two of its
          *   generators give fibre-reversing paths".
          * These inconsistencies in the documentation have been fixed as of
@@ -589,14 +588,14 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          *
-         * \pre If \a bundleType is \c o2, \c n, \c n1, or \c n2, then
+         * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
-         * \pre If \a bundleType is \c n3, then `genus >= 2`.
-         * \pre If \a bundleType is \c n4, then `genus >= 3`.
+         * \pre If \a bundleType is `n3`, then `genus >= 2`.
+         * \pre If \a bundleType is `n4`, then `genus >= 3`.
          * \pre `puncturesTwisted + reflectorsTwisted` is even.
          * \pre If `puncturesTwisted + reflectorsTwisted > 0`, then
-         * \a bundleType is either \c o or \c n. Otherwise, \a bundleType
-         * is either \c o1, \c o2, \c n1, \c n2, \c n3, or \c n4.
+         * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
+         * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
          * \param bundleType indicates whether the base orbifold is
          * orientable, and gives information about fibre-reversing paths in
@@ -637,15 +636,15 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          *
-         * \pre If \a bundleType is \c o2, \c n, \c n1, or \c n2, then
+         * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
-         * \pre If \a bundleType is \c n3, then `genus >= 2`.
-         * \pre If \a bundleType is \c n4, then `genus >= 3`.
+         * \pre If \a bundleType is `n3`, then `genus >= 2`.
+         * \pre If \a bundleType is `n4`, then `genus >= 3`.
          * \pre The total number of twisted boundaries in the base orbifold
          * is even.
          * \pre If the base orbifold has any twisted boundaries at all, then
-         * \a bundleType is either \c o or \c n. Otherwise, \a bundleType
-         * is either \c o1, \c o2, \c n1, \c n2, \c n3, or \c n4.
+         * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
+         * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
          * \nopython Instead use the constructor that takes the partial
          * reflectors as a Python list (which need not be constant).
@@ -692,15 +691,15 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          *
-         * \pre If \a bundleType is \c o2, \c n, \c n1, or \c n2, then
+         * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
-         * \pre If \a bundleType is \c n3, then `genus >= 2`.
-         * \pre If \a bundleType is \c n4, then `genus >= 3`.
+         * \pre If \a bundleType is `n3`, then `genus >= 2`.
+         * \pre If \a bundleType is `n4`, then `genus >= 3`.
          * \pre The total number of twisted boundaries in the base orbifold
          * is even.
          * \pre If the base orbifold has any twisted boundaries at all, then
-         * \a bundleType is either \c o or \c n. Otherwise, \a bundleType
-         * is either \c o1, \c o2, \c n1, \c n2, \c n3, or \c n4.
+         * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
+         * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
          * \python Instead of using a pair of iterators, you should pass the
          * partial reflectors using a Python list.
@@ -754,15 +753,15 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          *
-         * \pre If \a bundleType is \c o2, \c n, \c n1, or \c n2, then
+         * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
-         * \pre If \a bundleType is \c n3, then `genus >= 2`.
-         * \pre If \a bundleType is \c n4, then `genus >= 3`.
+         * \pre If \a bundleType is `n3`, then `genus >= 2`.
+         * \pre If \a bundleType is `n4`, then `genus >= 3`.
          * \pre The total number of twisted boundaries in the base orbifold
          * is even.
          * \pre If the base orbifold has any twisted boundaries at all, then
-         * \a bundleType is either \c o or \c n. Otherwise, \a bundleType
-         * is either \c o1, \c o2, \c n1, \c n2, \c n3, or \c n4.
+         * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
+         * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
          * \nopython Instead use the constructor that takes the partial
          * reflectors and fibres as Python lists (which need not be constant).
@@ -815,15 +814,15 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          *
-         * \pre If \a bundleType is \c o2, \c n, \c n1, or \c n2, then
+         * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
-         * \pre If \a bundleType is \c n3, then `genus >= 2`.
-         * \pre If \a bundleType is \c n4, then `genus >= 3`.
+         * \pre If \a bundleType is `n3`, then `genus >= 2`.
+         * \pre If \a bundleType is `n4`, then `genus >= 3`.
          * \pre The total number of twisted boundaries in the base orbifold
          * is even.
          * \pre If the base orbifold has any twisted boundaries at all, then
-         * \a bundleType is either \c o or \c n. Otherwise, \a bundleType
-         * is either \c o1, \c o2, \c n1, \c n2, \c n3, or \c n4.
+         * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
+         * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
          * \python Instead of using pairs of iterators, you should pass the
          * partial reflectors and the fibres using Python lists.
@@ -885,20 +884,20 @@ class SFSpace : public Manifold<3> {
          * \exception FailedPrecondition One of the listed preconditions is
          * not satisfied.
          * \exception UnsolvedCase There are no twisted punctures and no
-         * twisted reflector circles, and \a baseClass is \c bn3.
+         * twisted reflector circles, and \a baseClass is `bn3`.
          *
          * \pre If there are no punctures or reflector circles, then
-         * \a baseClass is one of the six classes \c o1, \c o2, \c n1, \c n2,
-         * \c n3 or \c n4.  Likewise, if there are punctures and/or reflector
-         * circles, then \a baseClass is one of the five classes \c bo1,
-         * \c bo2, \c bn1, \c bn2 or \c bn3.
+         * \a baseClass is one of the six classes `o1`, `o2`, `n1`, `n2`,
+         * `n3` or `n4`.  Likewise, if there are punctures and/or reflector
+         * circles, then \a baseClass is one of the five classes `bo1`,
+         * `bo2`, `bn1`, `bn2` or `bn3`.
          * \pre If there are any twisted punctures or reflector circles, then
-         * \a baseClass is either \c bo2 or \c bn3.
+         * \a baseClass is either `bo2` or `bn3`.
          * \pre `puncturesTwisted + reflectorsTwisted` is even.
-         * \pre If \a baseClass is \c o2, \c n1, \c n2, \c bo2, \c bn1,
-         * \c bn2 or \c bn3, then `genus >= 1`.
-         * \pre If \a baseClass is \c n3, then `genus >= 2`.
-         * \pre If \a baseClass is \c n4, then `genus >= 3`.
+         * \pre If \a baseClass is `o2`, `n1`, `n2`, `bo2`, `bn1`,
+         * `bn2` or `bn3`, then `genus >= 1`.
+         * \pre If \a baseClass is `n3`, then `genus >= 2`.
+         * \pre If \a baseClass is `n4`, then `genus >= 3`.
          *
          * \param baseClass indicates whether the base orbifold is closed
          * and/or orientable, and gives information about fibre-reversing
@@ -1902,20 +1901,20 @@ class SFSpace : public Manifold<3> {
          * the old base Class still exists.
          *
          * \pre If \a hasTwistedBdry is \c true, then \a baseClass is either
-         * \c bo2 or \c bn3.
+         * `bo2` or `bn3`.
          * \pre If \a hasTwistedBdry is \c false and \a hasUntwistedBdry is
-         * \c true, then \a baseClass is either \c bo1, \c bo2, \c bn1,
-         * \c bn2 or \c bn3.
+         * \c true, then \a baseClass is either `bo1`, `bo2`, `bn1`,
+         * `bn2` or `bn3`.
          * \pre If both \a hasTwistedBdry and \a hasUntwistedBdry are
-         * \c false, then \a baseClass is either \c o1, \c o2, \c n1, \c n2,
-         * \c n3 or \c n4.
+         * \c false, then \a baseClass is either `o1`, `o2`, `n1`, `n2`,
+         * `n3` or `n4`.
          *
          * \exception FailedPrecondition \a hasTwistedBdry is \c true, but
-         * \a baseClass is not either \c bo2 or \c bn3.
+         * \a baseClass is not either `bo2` or `bn3`.
          * \exception UnsolvedCase The given \a baseClass cannot be mapped to
          * a unique BundleType. This occurs precisely when \a baseClass is
-         * \c bn3 and \a hasTwistedBdry is \c false, since in this case we
-         * cannot distinguish between the two bundle types \c n3 and \c n4.
+         * `bn3` and \a hasTwistedBdry is \c false, since in this case we
+         * cannot distinguish between the two bundle types `n3` and `n4`.
          *
          * \param baseClass the old base class which should be converted to
          * the new BundleType.
@@ -1934,10 +1933,10 @@ class SFSpace : public Manifold<3> {
          * been initialised to a valid state.
          *
          * In detail, this routine enforces the following conditions:
-         * - For bundle types \c o2, \c n, \c n1 and \c n2, `genus >= 1`.
-         * - For bundle type \c n3, `genus >= 2`.
-         * - For bundle type \c n4, `genus >= 3`.
-         * - The bundle type is \c o or \c n if and only if the base orbifold
+         * - For bundle types `o2`, `n`, `n1` and `n2`, `genus >= 1`.
+         * - For bundle type `n3`, `genus >= 2`.
+         * - For bundle type `n4`, `genus >= 3`.
+         * - The bundle type is `o` or `n` if and only if the base orbifold
          *   has at least one twisted boundary (whether a puncture, reflector
          *   circle, or partial reflector).
          * - The total number of twisted boundaries in the base orbifold is
