@@ -617,7 +617,7 @@ Version 8.0  [ 21 December, 2026 ]
               now returns an Integer instead of a size_t.
             - New routine countComponents(), which also uses Agol-Hass-Thurston.
             - Routines eulerChar() and countBoundaries() can now work with
-              non-compact surfaces in some settings; thanks to Alex He.
+              non-compact surfaces in some settings, thanks to Alex He.
             - Routine boundaryIntersections() no longer requires an underlying
               SnapPeaTriangulation.  There is also a change in behaviour
               regarding exceptions: if it encounters a null SnapPeaTriangluation
@@ -685,6 +685,8 @@ Version 8.0  [ 21 December, 2026 ]
               duplicates.
         Class SFSpace:
             - New routine fibres().
+            - Routine construct() can now construct any orientable Seifert
+              fibred space, thanks to Alex He.
         Class Simplex<dim>:
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
@@ -789,7 +791,7 @@ Version 8.0  [ 21 December, 2026 ]
             - New routines knowsHomologyRel() and knowsHomologyH2Z2().
             - New routine asSnapPea() to support operations that require a
               SnapPea triangulation.
-            - Routine layerOn() now preserves orientation (thanks to Alex He).
+            - Routine layerOn() now preserves orientation, thanks to Alex He.
             - Routine insertLayeredSolidTorus() now takes arguments of any
               integer type, including the arbitrary-precision Integer or
               LargeInteger.
