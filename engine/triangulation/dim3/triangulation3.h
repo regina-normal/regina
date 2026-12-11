@@ -225,7 +225,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
             std::pair<AngleStructure, GeneralAngleStructureStatus>;
 
         /**
-         * A generalised (and, if possibly, boundary null) angle structure on
+         * A generalised (and, if possible, boundary null) angle structure on
          * this triangulation, or a `bool` if we do not have one.  The bool
          * will be `false` if the computation has not yet been attempted, or
          * `true` it is confirmed that no generalised angle structure exists.
