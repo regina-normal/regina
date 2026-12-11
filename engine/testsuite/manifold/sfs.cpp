@@ -51,48 +51,33 @@ SFSpace buildSFS( SFSpace::Class c, size_t genus,
     return sfs;
 }
 
-void verifyLens( const SFSpace& sfs, bool expectedHasValue ) {
-    EXPECT_EQ( sfs.isLensSpace().has_value(), expectedHasValue );
-}
-
 TEST(SFSTest, lens) {
     // Lens spaces usually have class o1 over the 2-sphere (genus 0), with at
     // most two exceptional fibres.
     SFSpace sfsOverS2 = buildSFS( SFSpace::Class::o1, 0, 0, 0, 0, 0, {} );
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(5, 2);
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(3, 1);
-    verifyLens( sfsOverS2, true );
+    EXPECT_TRUE( sfsOverS2.isLensSpace() );
     sfsOverS2.insertFibre(5, 1);
-    verifyLens( sfsOverS2, false );
+    EXPECT_FALSE( sfsOverS2.isLensSpace() );
 
     // Verify some cases which are obviously not lens spaces.
-    verifyLens(
-            buildSFS( SFSpace::Class::o1, 1, 0, 0, 0, 0, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::bo1, 0, 1, 0, 0, 0, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::bo1, 0, 0, 1, 0, 0, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::bo1, 0, 0, 0, 1, 0, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::bo1, 0, 0, 0, 0, 1, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::o2, 1, 0, 0, 0, 0, {} ),
-            false );
-    verifyLens(
-            buildSFS( SFSpace::Class::n2, 2, 0, 0, 0, 0, {} ),
-            false );
-}
-
-void verifyName(const SFSpace& sfs, const char* expected) {
-    EXPECT_EQ(sfs.name(), expected);
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::o1, 1, 0, 0, 0, 0, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::bo1, 0, 1, 0, 0, 0, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::bo1, 0, 0, 1, 0, 0, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::bo1, 0, 0, 0, 1, 0, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::bo1, 0, 0, 0, 0, 1, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::o2, 1, 0, 0, 0, 0, {} ).isLensSpace() );
+    EXPECT_FALSE(
+        buildSFS( SFSpace::Class::n2, 2, 0, 0, 0, 0, {} ).isLensSpace() );
 }
 
 bool hasSameFibres( const SFSpace& reference, const SFSpace& compare,
@@ -177,14 +162,14 @@ void verifyStructureOrientable(const SFSpace& sfs) {
 }
 
 TEST(SFSTest, construct) {
-    verifyName(
-            buildSFS( SFSpace::Class::o1, 0, 0, 0, 0, 0, {} ),
+    EXPECT_EQ(
+            buildSFS( SFSpace::Class::o1, 0, 0, 0, 0, 0, {} ).name(),
             "S2 x S1" );
-    verifyName(
-            buildSFS( SFSpace::Class::o1, 1, 0, 0, 0, 0, {} ),
+    EXPECT_EQ(
+            buildSFS( SFSpace::Class::o1, 1, 0, 0, 0, 0, {} ).name(),
             "T x S1" );
-    verifyName(
-            buildSFS( SFSpace::Class::bo1, 0, 1, 0, 0, 0, {} ),
+    EXPECT_EQ(
+            buildSFS( SFSpace::Class::bo1, 0, 1, 0, 0, 0, {} ).name(),
             "D x S1" );
 
     {
