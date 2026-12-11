@@ -1327,6 +1327,7 @@
 		05ACC9FA2AFC674C000CF07F /* spatiallink.h in Headers */ = {isa = PBXBuildFile; fileRef = 05ACC9F32AFC674C000CF07F /* spatiallink.h */; };
 		05ACC9FF2AFC676D000CF07F /* spatiallink.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05ACC9FB2AFC676A000CF07F /* spatiallink.cpp */; };
 		05ACCA012AFC775B000CF07F /* SpatialLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ACCA002AFC775B000CF07F /* SpatialLinkView.swift */; };
+		05AF827130CCA8E300298DAF /* sfs-impl.h in Headers */ = {isa = PBXBuildFile; fileRef = 05AF827030CCA8E300298DAF /* sfs-impl.h */; };
 		05AF8FD327F66B4E00D3A383 /* hilbertprimal.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05AF8FD227F66B4E00D3A383 /* hilbertprimal.cpp */; };
 		05B0E18C259AAFCB000B62A3 /* Python3.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 05B0E139259AAC87000B62A3 /* Python3.framework */; };
 		05B0E18D259AAFCB000B62A3 /* Python3.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 05B0E139259AAC87000B62A3 /* Python3.framework */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -3880,6 +3881,7 @@
 		05ACCA002AFC775B000CF07F /* SpatialLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialLinkView.swift; sourceTree = "<group>"; };
 		05AF826E30CA166F00298DAF /* bytesequence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bytesequence.h; sourceTree = "<group>"; };
 		05AF826F30CA166F00298DAF /* unionfind.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = unionfind.h; sourceTree = "<group>"; };
+		05AF827030CCA8E300298DAF /* sfs-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "sfs-impl.h"; sourceTree = "<group>"; };
 		05AF8FD227F66B4E00D3A383 /* hilbertprimal.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = hilbertprimal.cpp; sourceTree = "<group>"; };
 		05B0E139259AAC87000B62A3 /* Python3.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Python3.framework; path = Library/Frameworks/Python3.framework; sourceTree = DEVELOPER_DIR; };
 		05B14EA319B423A0002138C0 /* mkcensusdb */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mkcensusdb; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -6023,6 +6025,7 @@
 				052F9CD9180600FA00FAE4DF /* order.cpp */,
 				054208A71DF0D2740018AB24 /* sfs.cpp */,
 				054208A81DF0D2740018AB24 /* sfs.h */,
+				05AF827030CCA8E300298DAF /* sfs-impl.h */,
 				0512E08F26DF34D100DDB222 /* sfsalt.cpp */,
 				0512E08E26DF34D100DDB222 /* sfsalt.h */,
 				052F9CDA180600FA00FAE4DF /* sfsnotation.eps */,
@@ -8514,6 +8517,7 @@
 				05BDA5662CB64CCD006F4738 /* collect_lat.h in Headers */,
 				05BDA5672CB64CCD006F4738 /* lattice_ideal.h in Headers */,
 				059802F626683C6D002D5D57 /* xmlpacketreader.h in Headers */,
+				05AF827130CCA8E300298DAF /* sfs-impl.h in Headers */,
 				055BC3E92653380600E5E34C /* sigutils.h in Headers */,
 				0591E7E11C4F750200793A9C /* normalhypersurface.h in Headers */,
 				05A067331DFA68190047872E /* snappeacensustri.h in Headers */,
