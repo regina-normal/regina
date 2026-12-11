@@ -329,9 +329,9 @@ Tri3Creator::Tri3Creator(ReginaMain*) {
         "Including pairs of the form (1,<i>k</i>) and even (1,0) is "
         "acceptable.<p>"
         "An example set of parameters is <i>(2,-1) (3,4) (5,-4)</i>, "
-        "which (if the base surface is the sphere) represents the "
+        "which (combined with a 2-sphere base surface) represents the "
         "Poincar&eacute; homology sphere.</qt>");
-    label = new QLabel(QObject::tr("<qt>Parameters "
+    label = new QLabel(QObject::tr("<qt>Fibres "
         "(<i>a</i><sub>1</sub>,<i>b</i><sub>1</sub>) "
         "... (<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>):</qt>"));
     label->setWhatsThis(expln);
@@ -566,8 +566,8 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
                         "Including pairs of the form (1,<i>k</i>) and even "
                         "(1,0) is acceptable.<p>"
                         "An example set of parameters is "
-                        "<i>(2,-1) (3,4) (5,-4)</i>, which (if the base "
-                        "surface is the sphere) represents the "
+                        "<i>(2,-1) (3,4) (5,-4)</i>, which (combined with a "
+                        "2-sphere base surface) represents the "
                         "Poincar&eacute; homology sphere.</qt>"));
                 return nullptr;
             }
