@@ -200,19 +200,19 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          */
         enum class GeneralAngleStructureStatus {
             /**
-             * Indicates that this is a boundary null angle structure.
+             * Indicates that this is a boundary-null angle structure.
              */
             BdryNull,
             /**
              * Indicates that this triangulation does satisfy the preconditions
-             * for requesting a boundary null angle structure but that the
+             * for requesting a boundary-null angle structure but that the
              * SnapPea kernel encountered a failure when trying to find one,
              * and so we have fallen back to a general angle structure instead.
              */
             FailedBdryNull,
             /**
              * Indicates that this triangulation does not satisfy the
-             * preconditions for requesting a boundary null angle structure.
+             * preconditions for requesting a boundary-null angle structure.
              */
             GeneralOnly
         };
@@ -225,7 +225,7 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
             std::pair<AngleStructure, GeneralAngleStructureStatus>;
 
         /**
-         * A generalised (and, if possible, boundary null) angle structure on
+         * A generalised (and, if possible, boundary-null) angle structure on
          * this triangulation, or a `bool` if we do not have one.  The bool
          * will be `false` if the computation has not yet been attempted, or
          * `true` it is confirmed that no generalised angle structure exists.
@@ -5039,22 +5039,22 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
 
         /**
          * Attempts to find a generalised (and, if the relevant preconditions
-         * are satisfied, boundary null) angle structure, or to certify that
+         * are satisfied, boundary-null) angle structure, or to certify that
          * none exists.
          *
          * This routine will update the property \a generalAngleStructure_
          * with the result.
          *
          * The argument \a needBdryNull indicates whether the caller is
-         * interested in finding a boundary null angle structure, or just a
+         * interested in finding a boundary-null angle structure, or just a
          * generalised angle structure.  Regardless of this argument, however,
          * this function _will_ in all cases check the preconditions for a
-         * boundary null angle structure and attempt to find one if they hold.
+         * boundary-null angle structure and attempt to find one if they hold.
          *
          * What the argument \a needBdryNull does do is change the behaviour of
          * this function in the event of failure.
          *
-         * - If the preconditions for a boundary null angle structure do not
+         * - If the preconditions for a boundary-null angle structure do not
          *   hold, then if \a needBdryNull is `true` this routine will throw a
          *   FailedPrecondition exception; otherwise this routine will just
          *   fall back to finding any generalised angle structure.
@@ -5067,13 +5067,13 @@ class Triangulation<3> : public detail::TriangulationBase<3> {
          *
          * In particular, if \a needBdryNull is `true` and this function manages
          * to finish without throwing an exception, then it is mathematically
-         * guaranteed that a boundary null angle structure was indeed found.
+         * guaranteed that a boundary-null angle structure was indeed found.
          *
          * \pre This computation has not yet been attempted; that is,
          * `generalAngleStructure_ == false`.
          *
          * \return `true` if and only if a generalised angle structure was
-         * found (regardless of whether or not it is boundary null).
+         * found (regardless of whether or not it is boundary-null).
          *
          * \author B.B., Alex He
          */
@@ -5425,7 +5425,7 @@ inline const AngleStructure& Triangulation<3>::boundaryNullAngleStructure()
                 generalAngleStructure_).first;
         }
     } else {
-        // We've already tried searching for a boundary null angle structure.
+        // We've already tried searching for a boundary-null angle structure.
         // Look at what actually happened.
         const auto& result = std::get<GeneralAngleStructureResult>(
             generalAngleStructure_);
