@@ -528,10 +528,11 @@ class SatRegion : public Output<SatRegion> {
          * bundle types \c n3 and \c n4 were lumped together into a single
          * class called \c bn3. The inability to distinguish \c n3 and \c n4
          * therefore only mattered for closed Seifert fibred spaces, and
-         * hence an exception could only ever be thrown in the closed case.
+         * hence Regina would only ever throw an exception in the closed case.
          * With the expansion of the more precise bundle types \c n3 and
-         * \c n4 to include non-closed Seifert fibred spaces, it is now
-         * possible for an exception to be thrown in the non-closed case.
+         * \c n4 in Regina 8.0 to include non-closed Seifert fibred spaces,
+         * it is now possible for Regina to throw an exception in the
+         * non-closed case also.
          *
          * \exception NotImplemented This is one of the non-orientable cases
          * where Regina cannot distinguish between bundle types \c n3 and
