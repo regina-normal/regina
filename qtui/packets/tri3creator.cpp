@@ -536,76 +536,82 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
         }
 
         // Exceptional fibres and obstruction constant.
-        bool hasMatch =
-            reSFSAllParams.match(sfsParams->text()).hasMatch();
-        if (! hasMatch) {
-            ReginaSupport::sorry(parentWidget,
-                QObject::tr("The Seifert fibred space parameters "
-                    "are not valid."),
-                QObject::tr("<qt>All 2<i>n</i> parameters "
-                    "(<i>a<sub>1</sub></i>,<i>b<sub>1</sub></i>) "
-                    "(<i>a<sub>2</sub></i>,<i>b<sub>2</sub></i>) ... "
-                    "(<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>) "
-                    "must be supplied.<p>"
-                    "These <i>n</i> pairs of integers describe the <i>n</i> "
-                    "exceptional fibres of the new Seifert fibred space.  "
-                    "The two integers in each pair must be relatively prime, "
-                    "and none of <i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, "
-                    "..., <i>a<sub>n</sub></i> may be zero.<p>"
-                    "Each pair of parameters (<i>a</i>,<i>b</i>) does not need "
-                    "to be normalised, i.e., the parameters may be positive or "
-                    "negative and <i>b</i> may lie outside the range "
-                    "[0,<i>a</i>).  There is no "
-                    "separate twisting parameter; each additional twist can be "
-                    "incorporated into the existing parameters by replacing "
-                    "some pair (<i>a</i>,<i>b</i>) with the pair "
-                    "(<i>a</i>,<i>a</i>+<i>b</i>).  "
-                    "Including pairs of the form (1,<i>k</i>) and even (1,0) "
-                    "is acceptable.<p>"
-                    "An example set of parameters is "
-                    "<i>(2,-1) (3,4) (5,-4)</i>, "
-                    "representing the Poincar&eacute; homology sphere.</qt>"));
-            return nullptr;
+        QString params = sfsParams->text().trimmed();
+        bool hasFibres = ! params.isEmpty(); // we explicitly allow no fibres
+        if (hasFibres) {
+            bool hasMatch = reSFSAllParams.match(sfsParams->text()).hasMatch();
+            if (! hasMatch) {
+                ReginaSupport::sorry(parentWidget,
+                    QObject::tr("The Seifert fibred space parameters "
+                        "are not valid."),
+                    QObject::tr("<qt>All 2<i>n</i> parameters "
+                        "(<i>a<sub>1</sub></i>,<i>b<sub>1</sub></i>) "
+                        "(<i>a<sub>2</sub></i>,<i>b<sub>2</sub></i>) ... "
+                        "(<i>a<sub>n</sub></i>,<i>b<sub>n</sub></i>) "
+                        "must be supplied.<p>"
+                        "These <i>n</i> pairs of integers describe the "
+                        "<i>n</i> exceptional fibres of the new Seifert fibred "
+                        "space. The two integers in each pair must be "
+                        "relatively prime, and none of <i>a<sub>1</sub></i>, "
+                        "<i>a<sub>2</sub></i>, ..., <i>a<sub>n</sub></i> may "
+                        "be zero.<p>"
+                        "Each pair of parameters (<i>a</i>,<i>b</i>) does not "
+                        "need to be normalised, i.e., the parameters may be "
+                        "positive or negative and <i>b</i> may lie outside the "
+                        "range [0,<i>a</i>).  There is no separate twisting "
+                        "parameter; each additional twist can be incorporated "
+                        "into the existing parameters by replacing "
+                        "some pair (<i>a</i>,<i>b</i>) with the pair "
+                        "(<i>a</i>,<i>a</i>+<i>b</i>). "
+                        "Including pairs of the form (1,<i>k</i>) and even "
+                        "(1,0) is acceptable.<p>"
+                        "An example set of parameters is "
+                        "<i>(2,-1) (3,4) (5,-4)</i>, which (if the base "
+                        "surface is the sphere) represents the "
+                        "Poincar&eacute; homology sphere.</qt>"));
+                return nullptr;
+            }
         }
 
         // Build the Seifert fibred space.
         regina::SFSpace sfs(baseClass, genus, punctures);
-        long a, b;
-        long whichPair = 1;
 
-        auto matchIt = reSFSParamPair.globalMatch(sfsParams->text());
-        while (matchIt.hasNext()) {
-            auto match = matchIt.next();
-            a = match.captured(1).toLong();
-            b = match.captured(2).toLong();
+        if (hasFibres) {
+            long whichPair = 1;
+            auto matchIt = reSFSParamPair.globalMatch(sfsParams->text());
+            while (matchIt.hasNext()) {
+                auto match = matchIt.next();
+                long a = match.captured(1).toLong();
+                long b = match.captured(2).toLong();
 
-            if (a == 0) {
-                ReginaSupport::sorry(parentWidget,
-                    QObject::tr("<qt>None of the parameters "
-                        "<i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, ..., "
-                        "<i>a<sub>n</sub></i> may be zero.</qt>"));
-                return nullptr;
+                if (a == 0) {
+                    ReginaSupport::sorry(parentWidget,
+                        QObject::tr("<qt>None of the parameters "
+                            "<i>a<sub>1</sub></i>, <i>a<sub>2</sub></i>, ..., "
+                            "<i>a<sub>n</sub></i> may be zero.</qt>"));
+                    return nullptr;
+                }
+
+                // For gcd calculations, use gcdWithCoeffs() which can cope with
+                // negatives.
+                auto [d, u, v] = regina::gcdWithCoeffs(a, b);
+                if (d != 1 && d != -1) {
+                    ReginaSupport::sorry(parentWidget,
+                        QObject::tr("<qt>The two parameters "
+                            "<i>a<sub>%1</sub> = %2</i> and "
+                            "<i>b<sub>%3</sub> = %4</i> must be "
+                            "relatively prime.</qt>").
+                        arg(whichPair).arg(a).arg(whichPair).arg(b));
+                    return nullptr;
+                }
+
+                if (a < 0)
+                    sfs.insertFibre(-a, -b);
+                else
+                    sfs.insertFibre(a, b);
+
+                whichPair++;
             }
-
-            // For gcd calculations, use gcdWithCoeffs() which can cope with
-            // negatives.
-            auto [d, u, v] = regina::gcdWithCoeffs(a, b);
-            if (d != 1 && d != -1) {
-                ReginaSupport::sorry(parentWidget,
-                    QObject::tr("<qt>The two parameters "
-                        "<i>a<sub>%1</sub> = %2</i> and "
-                        "<i>b<sub>%3</sub> = %4</i> must be "
-                        "relatively prime.</qt>").
-                    arg(whichPair).arg(a).arg(whichPair).arg(b));
-                return nullptr;
-            }
-
-            if (a < 0)
-                sfs.insertFibre(-a, -b);
-            else
-                sfs.insertFibre(a, b);
-
-            whichPair++;
         }
 
         // Note: Our SFS is orientable, and SFSpace::construct() is
