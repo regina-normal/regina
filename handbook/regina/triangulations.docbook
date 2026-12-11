@@ -314,37 +314,27 @@
    </para>
   </sect2>
 
-  <sect2 id="tri-new-lens">
-   <title>Layered Lens Spaces (3-manifolds only)</title>
+  <sect2 id="tri-new-handlebody">
+   <title>Handlebodies (3-manifolds only)</title>
 
    <para>
-    This will create a layered lens space with the given parameters.
-    This involves building two <link linkend="tri-new-layered">layered
-    solid tori</link> and gluing them together along their torus boundaries.
-    Layered lens spaces were introduced by Jaco and Rubinstein
-    <xref linkend="bib-0-efficiency"/>,
-    <xref linkend="bib-layeredlensspaces"/> and others.
+    This will create an <emphasis>orientable</emphasis> handlebody
+    of the given genus.
+    This is built by layering tetrahedra onto an appropriate one-vertex
+    once-punctured non-orientable surface (thus generalisating the
+    layered solid torus construction, which essentially layers tetrahedra
+    onto a one-vertex &mobius; band).
    </para>
    <para>
     <inlinemediaobject>
      <imageobject>
-      <imagedata multires="newtri-lens"/>
+      <imagedata multires="newtri-handlebody"/>
      </imageobject>
     </inlinemediaobject>
    </para>
    <para>
-    The parameters
-    (<replaceable>p</replaceable>, <replaceable>q</replaceable>)
-    must be non-negative and coprime, and must satisfy
-    <replaceable>p</replaceable>&gt;<replaceable>q</replaceable>
-    (although the exceptional case (0, 1) is also allowed).
-    The resulting 3-manifold will be the lens space
-    L(<replaceable>p</replaceable>,<replaceable>q</replaceable>).
+    The genus may be any non-negative integer.
    </para>
-   <tip><para>
-    You do not need to separate the lens space parameters with commas:
-    any punctuation, or even just spaces, will suffice.
-   </para></tip>
   </sect2>
 
   <sect2 id="tri-sfs">
@@ -405,6 +395,39 @@
    </para></tip>
   </sect2>
 
+  <sect2 id="tri-new-lens">
+   <title>Layered Lens Spaces (3-manifolds only)</title>
+
+   <para>
+    This will create a layered lens space with the given parameters.
+    This involves building two <link linkend="tri-new-layered">layered
+    solid tori</link> and gluing them together along their torus boundaries.
+    Layered lens spaces were introduced by Jaco and Rubinstein
+    <xref linkend="bib-0-efficiency"/>,
+    <xref linkend="bib-layeredlensspaces"/> and others.
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="newtri-lens"/>
+     </imageobject>
+    </inlinemediaobject>
+   </para>
+   <para>
+    The parameters
+    (<replaceable>p</replaceable>, <replaceable>q</replaceable>)
+    must be non-negative and coprime, and must satisfy
+    <replaceable>p</replaceable>&gt;<replaceable>q</replaceable>
+    (although the exceptional case (0, 1) is also allowed).
+    The resulting 3-manifold will be the lens space
+    L(<replaceable>p</replaceable>,<replaceable>q</replaceable>).
+   </para>
+   <tip><para>
+    You do not need to separate the lens space parameters with commas:
+    any punctuation, or even just spaces, will suffice.
+   </para></tip>
+  </sect2>
+
   <sect2 id="tri-new-layered">
    <title>Layered Solid Tori (3-manifolds only)</title>
 
@@ -435,29 +458,6 @@
     You do not need to separate the layered solid torus parameters with commas:
     any punctuation, or even just spaces, will suffice.
    </para></tip>
-  </sect2>
-
-  <sect2 id="tri-new-handlebody">
-   <title>Handlebodies (3-manifolds only)</title>
-
-   <para>
-    This will create an <emphasis>orientable</emphasis> handlebody
-    of the given genus.
-    This is built by layering tetrahedra onto an appropriate one-vertex
-    once-punctured non-orientable surface (thus generalisating the
-    layered solid torus construction, which essentially layers tetrahedra
-    onto a one-vertex &mobius; band).
-   </para>
-   <para>
-    <inlinemediaobject>
-     <imageobject>
-      <imagedata multires="newtri-handlebody"/>
-     </imageobject>
-    </inlinemediaobject>
-   </para>
-   <para>
-    The genus may be any non-negative integer.
-   </para>
   </sect2>
 
   <sect2 id="tri-new-bundle">
