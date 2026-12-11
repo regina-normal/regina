@@ -29,10 +29,10 @@
  **************************************************************************/
 
 #include "angle/anglestructures.h"
+#include "snappea/snappeatriangulation.h"
 #include "surface/normalsurface.h"
 #include "triangulation/dim3.h"
 #include "triangulation/example3.h"
-#include "snappea/snappeatriangulation.h"
 
 #include "testhelper.h"
 #include "triangulation/exhaustive-tri.h"
@@ -361,6 +361,12 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
         orientedTri.boundaryNullAngleStructure().vector();
     ASSERT_EQ( vec.size(), m.columns() );
     EXPECT_TRUE( (m * vec).isZero() );
+    // Repeat the test with snapPea instead of orientedTri, since the
+    // implementatiion follows a slightly different branch in this case.
+    const regina::VectorInt& snapPeaVec =
+        snapPea.boundaryNullAngleStructure().vector();
+    ASSERT_EQ( snapPeaVec.size(), m.columns() );
+    EXPECT_TRUE( (m * snapPeaVec).isZero() );
 }
 
 TEST(AngleStructuresTest, boundaryNullAngleStructure) {

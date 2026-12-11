@@ -30,11 +30,12 @@
 
 #include "enumerate/treetraversal.h"
 #include "manifold/snappeacensusmfd.h"
+#include "snappea/snappeatriangulation.h"
 #include "split/signature.h"
 #include "surface/disc.h"
 #include "surface/normalsurfaces.h"
-#include "triangulation/example3.h"
 #include "triangulation/dim3.h"
+#include "triangulation/example3.h"
 
 #include "testhelper.h"
 #include "triangulation/exhaustive-tri.h"
@@ -475,7 +476,7 @@ using NonCompactSurfaceProfile = std::tuple<
     bool    /* splitting? */ >;
 
 static bool canComputeSpunNormalEulerChar(const NormalSurface& surf) {
-    // Assume surf is non-compact.
+    // Assume surf is non-compact, but has finitely many quads.
     //
     // At present, we can compute the Euler characteristic provided surf has
     // no octagons and resides in an oriented triangulation in which every
@@ -542,6 +543,10 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
     Triangulation<3> orientedTri(tri);
     orientedTri.orient();
 
+    // We also repeat each test directly with a SnapPeaTriangulation, since
+    // some calculations follow slightly different branches in this case.
+    const regina::SnapPeaTriangulation snapPea(orientedTri);
+
     // We assume all surfaces should be connected (but possibly non-compact).
     // All hard-coded "expected solution" lists passed to this function
     // should already be in sorted order.
@@ -555,6 +560,9 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
         SCOPED_TRACE("Quad coordinates");
         NormalSurfaces list(orientedTri, NormalCoords::Quad);
         EXPECT_EQ(sortedNonCompactProfiles(list), expect);
+
+        NormalSurfaces snapPeaList(snapPea, NormalCoords::Quad);
+        EXPECT_EQ(sortedNonCompactProfiles(snapPeaList), expect);
     }
 
     {
@@ -567,6 +575,9 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
             SCOPED_TRACE("Standard coordinates");
             NormalSurfaces list(orientedTri, NormalCoords::Standard);
             EXPECT_EQ(sortedNonCompactProfiles(list), expect);
+
+            NormalSurfaces snapPeaList(snapPea, NormalCoords::Standard);
+            EXPECT_EQ(sortedNonCompactProfiles(snapPeaList), expect);
         }
 
         auto split = expect.end();
@@ -576,6 +587,9 @@ static void compareNonCompactProfiles(const Triangulation<3>& tri,
             SCOPED_TRACE("Standard almost normal coordinates");
             NormalSurfaces list(orientedTri, NormalCoords::AlmostNormal);
             EXPECT_EQ(sortedNonCompactProfiles(list), expect);
+
+            NormalSurfaces snapPeaList(snapPea, NormalCoords::AlmostNormal);
+            EXPECT_EQ(sortedNonCompactProfiles(snapPeaList), expect);
         }
     }
 }
@@ -1141,24 +1155,35 @@ TEST(NormalSurfacesTest, boundaries) {
                 { 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 } );
     }
 
+    // For spun-normal surfaces, we also repeat the tests below directly on a
+    // SnapPeaTriangulation, since the implementation follows a slightly
+    // different branch in this case.
+
     {
         SCOPED_TRACE("Figure-eight knot complement");
 
         // Use oriented triangulation so we can test countBoundaries() for
         // spun-normal surfaces.
+        std::vector<size_t> expect{1, 1, 1, 1};
         auto figure8 = Triangulation<3>::fromSig("cV6cqb");
-        verifyBoundaryCounts({ figure8, NormalCoords::Quad },
-                { 1, 1, 1, 1 } );
+        verifyBoundaryCounts({figure8, NormalCoords::Quad}, expect);
+        verifyBoundaryCounts(
+                {regina::SnapPeaTriangulation(figure8), NormalCoords::Quad},
+                expect);
     }
 
     {
         SCOPED_TRACE("Two cusps");
 
         // This is 'm125 : #1' from the cusped hyperbolic census.
+        std::vector<size_t> expect{
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+            2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };
         auto m125 = Triangulation<3>::fromSig("epzB3y5aj");
-        verifyBoundaryCounts({ m125, NormalCoords::Quad },
-                { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-                2, 2, 2, 2, 2, 2, 2, 2, 2, 2, } );
+        verifyBoundaryCounts({m125, NormalCoords::Quad}, expect);
+        verifyBoundaryCounts(
+                {regina::SnapPeaTriangulation(m125), NormalCoords::Quad},
+                expect);
     }
 
     //TODO More thorough testing.
