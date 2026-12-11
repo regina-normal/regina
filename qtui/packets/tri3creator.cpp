@@ -513,27 +513,25 @@ std::shared_ptr<regina::Packet> Tri3Creator::createPacket(
     } else if (typeId == TRI_SFS_ORIENTABLE) {
         // Base surface.
         auto baseClass = regina::SFSpace::Class::o1;
-        unsigned long genus = 0;
-        unsigned long punctures = 0;
-        if (typeId == TRI_SFS_ORIENTABLE) {
-            genus = sfsBaseGenus->text().toULong();
-            punctures = sfsBasePunctures->text().toULong();
-            if (sfsBaseWhich->currentIndex() == 0) {
-                if (punctures > 0) {
-                    baseClass = regina::SFSpace::Class::bo1;
-                }
-            } else {
-                if (genus == 0) {
-                    ReginaSupport::sorry(parentWidget,
-                        QObject::tr("For non-orientable base surface, the genus "
+        unsigned long genus = sfsBaseGenus->text().toULong();
+        unsigned long punctures = sfsBasePunctures->text().toULong();
+        if (sfsBaseWhich->currentIndex() == 0) {
+            // Orientable base surface
+            if (punctures > 0) {
+                baseClass = regina::SFSpace::Class::bo1;
+            }
+        } else {
+            // Non-orientable base surface
+            if (genus == 0) {
+                ReginaSupport::sorry(parentWidget,
+                    QObject::tr("For a non-orientable base surface, the genus "
                         "must be a positive integer."));
-                    return nullptr;
-                }
-                if (punctures == 0) {
-                    baseClass = regina::SFSpace::Class::n2;
-                } else {
-                    baseClass = regina::SFSpace::Class::bn2;
-                }
+                return nullptr;
+            }
+            if (punctures == 0) {
+                baseClass = regina::SFSpace::Class::n2;
+            } else {
+                baseClass = regina::SFSpace::Class::bn2;
             }
         }
 
