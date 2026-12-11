@@ -567,45 +567,38 @@ TEST(SFSTest, addBoundary) {
     EXPECT_EQ( sfs.obstruction(), 0 );
 }
 
-void verifyName(const SFSpace& sfs, const char* expected) {
-    EXPECT_EQ( sfs.name(), expected );
-}
-
-void verifyStructureString(const SFSpace& sfs, const char* expected) {
-    EXPECT_EQ( sfs.structure(), expected );
-}
-
 TEST(SFSTest, structureString) {
     {
         SCOPED_TRACE("Circle bundles");
 
-        verifyName( SFSpace(), "S2 x S1" );
-        verifyName( SFSpace( SFSpace::BundleType::o1, 1 ), "T x S1" );
-        verifyName( SFSpace( SFSpace::BundleType::o1, 0, 1 ), "D x S1" );
+        EXPECT_EQ( SFSpace().name(), "S2 x S1" );
+        EXPECT_EQ( SFSpace( SFSpace::BundleType::o1, 1 ).name(), "T x S1" );
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::o1, 0, 1 ).name(), "D x S1" );
 
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::o1, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::o1, 3 ).structure(),
                 "Or, g=3 x S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::o2, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::o2, 3 ).structure(),
                 "Or, g=3/o2 x~ S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::n1, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::n1, 3 ).structure(),
                 "Non-or, g=3 x S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::n2, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::n2, 3 ).structure(),
                 "Non-or, g=3/n2 x~ S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::n3, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::n3, 3 ).structure(),
                 "Non-or, g=3/n3 x~ S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::n4, 3 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::n4, 3 ).structure(),
                 "Non-or, g=3/n4 x~ S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::o, 3, 0, 2 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::o, 3, 0, 2 ).structure(),
                 "Or, g=3 + 2 twisted punctures/o x~ S1" );
-        verifyStructureString(
-                SFSpace( SFSpace::BundleType::n, 3, 0, 1, 0, 1 ),
+        EXPECT_EQ(
+                SFSpace( SFSpace::BundleType::n, 3, 0, 1, 0, 1 ).structure(),
                 "Non-or, g=3 + 1 twisted puncture + "
                 "1 twisted reflector/n x~ S1" );
     }
@@ -613,42 +606,42 @@ TEST(SFSTest, structureString) {
     {
         SCOPED_TRACE("Without reflector arcs");
 
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o1, 3, 0, 0, 0, 0, {},
-                    { SFSFibre(1, 4) } ),
+                    { SFSFibre(1, 4) } ).structure(),
                 "SFS [Or, g=3: (1,4)]" );
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o1, 3, 0, 0, 0, 0, {},
-                    { SFSFibre(3, 1), SFSFibre(2, 3) } ),
+                    { SFSFibre(3, 1), SFSFibre(2, 3) } ).structure(),
                 "SFS [Or, g=3: (2,1) (3,4)]" );
     }
 
     {
         SCOPED_TRACE("With reflector arcs");
 
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o1, 3, 0, 0, 0, 0,
-                    { SFSPartialReflector(false, 1) } ),
+                    { SFSPartialReflector(false, 1) } ).structure(),
                 "Or, g=3 + partial reflector (+,1) x S1" );
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o1, 3, 0, 0, 0, 0,
                     { SFSPartialReflector(false, 2),
-                    SFSPartialReflector(false, 1) } ),
+                    SFSPartialReflector(false, 1) } ).structure(),
                 "Or, g=3 + partial reflectors (+,1) (+,2) x S1" );
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o, 3, 0, 1, 0, 0,
-                    { SFSPartialReflector(true, 1) } ),
+                    { SFSPartialReflector(true, 1) } ).structure(),
                 "Or, g=3 + 1 twisted puncture + "
                 "partial reflector (-,1)/o x~ S1" );
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o, 3, 0, 0, 0, 0,
                     { SFSPartialReflector(true, 2),
-                    SFSPartialReflector(true, 1) } ),
+                    SFSPartialReflector(true, 1) } ).structure(),
                 "Or, g=3 + partial reflectors (-,1) (-,2)/o x~ S1" );
-        verifyStructureString(
+        EXPECT_EQ(
                 SFSpace( SFSpace::BundleType::o, 3, 0, 1, 0, 0,
                     { SFSPartialReflector(true, 1),
-                    SFSPartialReflector(false, 2) } ),
+                    SFSPartialReflector(false, 2) } ).structure(),
                 "Or, g=3 + 1 twisted puncture + "
                 "partial reflectors (+,2) (-,1)/o x~ S1" );
     }
