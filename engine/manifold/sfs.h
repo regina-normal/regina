@@ -881,11 +881,6 @@ class SFSpace : public Manifold<3> {
          * existed previously but were not strictly enforced, while others
          * are entirely new.
          *
-         * \exception FailedPrecondition One of the listed preconditions is
-         * not satisfied.
-         * \exception UnsolvedCase There are no twisted punctures and no
-         * twisted reflector circles, and \a baseClass is `bn3`.
-         *
          * \pre If there are no punctures or reflector circles, then
          * \a baseClass is one of the six classes `o1`, `o2`, `n1`, `n2`,
          * `n3` or `n4`.  Likewise, if there are punctures and/or reflector
@@ -898,6 +893,13 @@ class SFSpace : public Manifold<3> {
          * `bn2` or `bn3`, then `genus >= 1`.
          * \pre If \a baseClass is `n3`, then `genus >= 2`.
          * \pre If \a baseClass is `n4`, then `genus >= 3`.
+         *
+         * \exception FailedPrecondition One of the preconditions above is
+         * not satisfied.
+         * \exception UnsolvedCase There are no twisted punctures and no
+         * twisted reflector circles, and \a baseClass is `bn3`.  This is
+         * because this is the one scenario where the old base class `bn3`
+         * is too ambiguous to map to the new (and more precise) bundle types.
          *
          * \param baseClass indicates whether the base orbifold is closed
          * and/or orientable, and gives information about fibre-reversing

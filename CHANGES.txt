@@ -684,9 +684,24 @@ Version 8.0  [ 21 December, 2026 ]
             - Helper class for aggregating values that uses sets to eliminate
               duplicates.
         Class SFSpace:
-            - New routine fibres().
-            - Routine construct() can now construct any orientable Seifert
-              fibred space, thanks to Alex He.
+            - This class has had a major overhaul, almost all thanks to Alex He:
+              + The eleven old classes (SFSpace::Class) has been replaced with
+                eight new bundle types (SFSpace::BundleType), following
+                Matveev et al. (2020), which (amongst other things) are better
+                at handling spaces with boundary.  The old enumeration
+                SFSpace::Class, and all functions that take or return it, are
+                now deprecated.
+              + The (now deprecated) constructor that takes an SFSpace::Class
+                plus a base orbifold description now has several new
+                preconditions on the base orbifold (restricting parameters to
+                those that make sense mathematically).  It now tests the
+                preconditions and throws an exception if they fail; moreover,
+                it also throws an exception in the specific case where the old
+                class bn3 is too ambiguous to map to one of the new (and
+                more precise) bundle types.
+              + Routine construct() can now construct any orientable Seifert
+                fibred space.
+              + New routine fibres().
         Class Simplex<dim>:
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
