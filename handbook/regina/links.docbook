@@ -446,7 +446,15 @@
    </para>
    <para>
     As an example, the braid word <literal>1 -2 1 -2</literal> describes a
-    three-strand whose closure is the figure eight knot.
+    three-strand braid (illustrated below)
+    whose closure is the figure eight knot.
+   </para>
+   <para>
+    <inlinemediaobject>
+     <imageobject>
+      <imagedata multires="braid-fig8"/>
+     </imageobject>
+    </inlinemediaobject>
    </para>
    <para>
     &regina;'s conventions for braid words are consistent with
