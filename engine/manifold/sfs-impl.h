@@ -47,10 +47,11 @@ namespace regina {
 template <ForwardIteratorFor<SFSPartialReflector> ParRefIterator>
 void SFSpace::addOrbifoldBoundary(
         bool twisted, size_t nPunctures, size_t nReflectors,
-        ParRefIterator beginParRefs, ParRefIterator endParRefs ) {
+        ParRefIterator beginPartialReflectors,
+        ParRefIterator endPartialReflectors ) {
     // Enforce the condition which isn't checked by the internal routines.
     size_t twistedCount = (twisted ? (nPunctures + nReflectors) : 0);
-    for (auto it = beginParRefs; it != endParRefs; ++it) {
+    for (auto it = beginPartialReflectors; it != endPartialReflectors; ++it) {
         if (it->twisted) {
             ++twistedCount;
         }
@@ -61,7 +62,7 @@ void SFSpace::addOrbifoldBoundary(
                 "boundaries in the base orbifold always remains even");
     }
     addOrbifoldBoundaryInternal(twisted, nPunctures, nReflectors);
-    insertPartialReflectors(beginParRefs, endParRefs);
+    insertPartialReflectors(beginPartialReflectors, endPartialReflectors);
 }
 
 template <typename Iterator>

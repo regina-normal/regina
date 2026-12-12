@@ -83,12 +83,12 @@ struct SFSFibre {
     /**
      * Creates a new exceptional fibre with the given parameters.
      *
-     * \param newAlpha the first parameter (the index) of this
+     * \param alpha the first parameter (the index) of this
      * exceptional fibre; this must be strictly positive.
-     * \param newBeta the second parameter of this exceptional fibre;
-     * this must have no common factors with the first parameter \a newAlpha.
+     * \param beta the second parameter of this exceptional fibre;
+     * this must have no common factors with the first parameter \a alpha.
      */
-    constexpr SFSFibre(long newAlpha, long newBeta);
+    constexpr SFSFibre(long alpha, long beta);
     /**
      * Creates a new exceptional fibre that is a clone of the given
      * fibre.
@@ -583,9 +583,6 @@ class SFSpace : public Manifold<3> {
          * the given base orbifold, no exceptional fibres, and obstruction
          * constant 0.
          *
-         * \exception FailedPrecondition One of the listed preconditions is
-         * not satisfied.
-         *
          * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
          * \pre If \a bundleType is `n3`, then `genus >= 2`.
@@ -594,6 +591,9 @@ class SFSpace : public Manifold<3> {
          * \pre If `puncturesTwisted + reflectorsTwisted > 0`, then
          * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
          * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
+         *
+         * \exception FailedPrecondition One of the preconditions above is
+         * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
          * orientable, and gives information about fibre-reversing paths in
@@ -624,15 +624,12 @@ class SFSpace : public Manifold<3> {
 
         /**
          * Creates a new Seifert fibred space of the given bundle type with
-         * the given base orbifold, no exceptional fibres, and obstruction
-         * constant 0.
+         * the given base orbifold (including partial reflectors),
+         * no exceptional fibres, and obstruction constant 0.
          *
          * Partial reflectors with zero reflector arcs are allowed, but this
          * constructor will automatically reassign these as punctures of the
          * base orbifold.
-         *
-         * \exception FailedPrecondition One of the listed preconditions is
-         * not satisfied.
          *
          * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
@@ -646,6 +643,9 @@ class SFSpace : public Manifold<3> {
          *
          * \nopython Instead use the constructor that takes the partial
          * reflectors as a Python list (which need not be constant).
+         *
+         * \exception FailedPrecondition One of the preconditions above is
+         * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
          * orientable, and gives information about fibre-reversing paths in
@@ -679,15 +679,12 @@ class SFSpace : public Manifold<3> {
 
         /**
          * Creates a new Seifert fibred space of the given bundle type with
-         * the given base orbifold, no exceptional fibres, and obstruction
-         * constant 0.
+         * the given base orbifold (including partial reflectors),
+         * no exceptional fibres, and obstruction constant 0.
          *
          * Partial reflectors with zero reflector arcs are allowed, but this
          * constructor will automatically reassign these as punctures of the
          * base orbifold.
-         *
-         * \exception FailedPrecondition One of the listed preconditions is
-         * not satisfied.
          *
          * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
@@ -701,6 +698,9 @@ class SFSpace : public Manifold<3> {
          *
          * \python Instead of using a pair of iterators, you should pass the
          * partial reflectors using a Python list.
+         *
+         * \exception FailedPrecondition One of the preconditions above is
+         * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
          * orientable, and gives information about fibre-reversing paths in
@@ -724,16 +724,17 @@ class SFSpace : public Manifold<3> {
          * \param reflectorsTwisted the number of twisted reflector circles
          * of the base orbifold.  These are in addition to the ordinary
          * boundary components described by \a puncturesTwisted.
-         * \param beginParRefs an iterator pointing to the
+         * \param beginPartialReflectors an iterator pointing to the
          * beginning of the list of partial reflectors in the base orbifold.
-         * \param endParRefs an iterator pointing past the end of
+         * \param endPartialReflectors an iterator pointing past the end of
          * the list of partial reflectors in the base orbifold.
          */
         template <InputIteratorFor<SFSPartialReflector> ParRefIterator>
         SFSpace(BundleType bundleType, size_t genus,
             size_t punctures, size_t puncturesTwisted,
             size_t reflectors, size_t reflectorsTwisted,
-            ParRefIterator beginParRefs, ParRefIterator endParRefs);
+            ParRefIterator beginPartialReflectors,
+            ParRefIterator endPartialReflectors);
 
         /**
          * Creates a new Seifert fibred space of the given bundle type with
@@ -743,13 +744,10 @@ class SFSpace : public Manifold<3> {
          * constructor will automatically reassign these as punctures of the
          * base orbifold.
          *
-         * Each fibre may either be an exceptional fibre (\a alpha > 1) or a
-         * regular fibre (\a alpha = 1). If it is a regular fibre, the
+         * Each fibre may either be an exceptional fibre (`alpha > 1`) or a
+         * regular fibre (`alpha = 1`). If it is a regular fibre, the
          * obstruction constant \a b will be adjusted according to the value
          * of \a beta.
-         *
-         * \exception FailedPrecondition One of the listed preconditions is
-         * not satisfied.
          *
          * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
          * `genus >= 1`.
@@ -763,6 +761,9 @@ class SFSpace : public Manifold<3> {
          *
          * \nopython Instead use the constructor that takes the partial
          * reflectors and fibres as Python lists (which need not be constant).
+         *
+         * \exception FailedPrecondition One of the preconditions above is
+         * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
          * orientable, and gives information about fibre-reversing paths in
@@ -804,8 +805,8 @@ class SFSpace : public Manifold<3> {
          * constructor will automatically reassign these as punctures of the
          * base orbifold.
          *
-         * Each fibre may either be an exceptional fibre (\a alpha > 1) or a
-         * regular fibre (\a alpha = 1). If it is a regular fibre, the
+         * Each fibre may either be an exceptional fibre (`alpha > 1`) or a
+         * regular fibre (`alpha = 1`). If it is a regular fibre, the
          * obstruction constant \a b will be adjusted according to the value
          * of \a beta.
          *
@@ -847,21 +848,22 @@ class SFSpace : public Manifold<3> {
          * \param reflectorsTwisted the number of twisted reflector circles
          * of the base orbifold.  These are in addition to the ordinary
          * boundary components described by \a puncturesTwisted.
-         * \param beginParRefs an iterator pointing to the beginning of the
-         * list of partial reflectors in the base orbifold.
-         * \param endParRefs an iterator pointing past the end of the list of
-         * partial reflectors in the base orbifold.
+         * \param beginPartialReflectors an iterator pointing to the beginning
+         * of the list of partial reflectors in the base orbifold.
+         * \param endPartialReflectors an iterator pointing past the end of
+         * the list of partial reflectors in the base orbifold.
          * \param beginFibres an iterator pointing to the beginning of the
          * list of fibres.
          * \param endFibres an iterator pointing past the end of the list of
          * fibres.
          */
         template <InputIteratorFor<SFSPartialReflector> ParRefIterator,
-                 InputIteratorFor<SFSFibre> FibreIterator>
+            InputIteratorFor<SFSFibre> FibreIterator>
         SFSpace(BundleType bundleType, size_t genus,
             size_t punctures, size_t puncturesTwisted,
             size_t reflectors, size_t reflectorsTwisted,
-            ParRefIterator beginParRefs, ParRefIterator endParRefs,
+            ParRefIterator beginPartialReflectors,
+            ParRefIterator endPartialReflectors,
             FibreIterator beginFibres, FibreIterator endFibres);
 
         /**
@@ -1512,15 +1514,16 @@ class SFSpace : public Manifold<3> {
          * or \c false if they should all be untwisted.
          * \param nPunctures the number of new punctures to add.
          * \param nReflectors the number of new reflector circles to add.
-         * \param beginParRefs an iterator pointing to the
+         * \param beginPartialReflectors an iterator pointing to the
          * beginning of the list of partial reflectors.
-         * \param endParRefs an iterator pointing past the end of
+         * \param endPartialReflectors an iterator pointing past the end of
          * the list of partial reflectors.
          */
         template <ForwardIteratorFor<SFSPartialReflector> ParRefIterator>
         void addOrbifoldBoundary(
                 bool twisted, size_t nPunctures, size_t nReflectors,
-                ParRefIterator beginParRefs, ParRefIterator endParRefs );
+                ParRefIterator beginPartialReflectors,
+                ParRefIterator endPartialReflectors );
         /**
          * Adds new boundaries of the given types into the base orbifold.
          * The new boundaries may be twisted or untwisted.
@@ -2007,14 +2010,15 @@ class SFSpace : public Manifold<3> {
          * automatically reassign the partial reflector as a puncture of the
          * base orbifold.
          *
-         * \param beginParRefs an iterator pointing to the beginning of the
-         * list of partial reflectors to insert.
-         * \param endParRefs an iterator pointing past the end of the list of
-         * partial reflectors to insert.
+         * \param beginPartialReflectors an iterator pointing to the beginning
+         * of the list of partial reflectors to insert.
+         * \param endPartialReflectors an iterator pointing past the end of
+         * the list of partial reflectors to insert.
          */
         template <InputIteratorFor<SFSPartialReflector> ParRefIterator>
         void insertPartialReflectors(
-                ParRefIterator beginParRefs, ParRefIterator endParRefs);
+                ParRefIterator beginPartialReflectors,
+                ParRefIterator endPartialReflectors);
 
         /**
          * Replaces the fibre (\a alpha, \a beta) at the given iterator
@@ -2094,8 +2098,8 @@ void swap(SFSpace& a, SFSpace& b) noexcept;
 
 // Inline functions for SFSFibre
 
-inline constexpr SFSFibre::SFSFibre(long newAlpha, long newBeta) :
-        alpha(newAlpha), beta(newBeta) {
+inline constexpr SFSFibre::SFSFibre(long alpha, long beta) :
+        alpha(alpha), beta(beta) {
 }
 
 // Inline functions for SFSPartialReflector
@@ -2144,10 +2148,11 @@ template <InputIteratorFor<SFSPartialReflector> ParRefIterator>
 inline SFSpace::SFSpace(BundleType bundleType, size_t genus,
         size_t punctures, size_t puncturesTwisted,
         size_t reflectors, size_t reflectorsTwisted,
-        ParRefIterator beginParRefs, ParRefIterator endParRefs) :
+        ParRefIterator beginPartialReflectors,
+        ParRefIterator endPartialReflectors) :
     SFSpace( Dummy_{}, bundleType, genus, punctures, puncturesTwisted,
             reflectors, reflectorsTwisted ) {
-    insertPartialReflectors(beginParRefs, endParRefs);
+    insertPartialReflectors(beginPartialReflectors, endPartialReflectors);
     checkPreconditionsAfterInitialisation();
 }
 
@@ -2167,11 +2172,12 @@ template <InputIteratorFor<SFSPartialReflector> ParRefIterator,
 inline SFSpace::SFSpace(BundleType bundleType, size_t genus,
         size_t punctures, size_t puncturesTwisted,
         size_t reflectors, size_t reflectorsTwisted,
-        ParRefIterator beginParRefs, ParRefIterator endParRefs,
+        ParRefIterator beginPartialReflectors,
+        ParRefIterator endPartialReflectors,
         FibreIterator beginFibres, FibreIterator endFibres) :
     SFSpace( Dummy_{}, bundleType, genus, punctures, puncturesTwisted,
             reflectors, reflectorsTwisted ) {
-    insertPartialReflectors(beginParRefs, endParRefs);
+    insertPartialReflectors(beginPartialReflectors, endPartialReflectors);
     insertFibres(beginFibres, endFibres);
     checkPreconditionsAfterInitialisation();
 }
@@ -2338,8 +2344,9 @@ inline void SFSpace::insertFibres(
 
 template <InputIteratorFor<SFSPartialReflector> ParRefIterator>
 inline void SFSpace::insertPartialReflectors(
-        ParRefIterator beginParRefs, ParRefIterator endParRefs) {
-    for (auto it = beginParRefs; it != endParRefs; ++it) {
+        ParRefIterator beginPartialReflectors,
+        ParRefIterator endPartialReflectors) {
+    for (auto it = beginPartialReflectors; it != endPartialReflectors; ++it) {
         insertPartialReflector( it->twisted, it->reflectorArcs );
     }
 }
