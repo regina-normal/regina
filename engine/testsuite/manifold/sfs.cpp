@@ -34,7 +34,6 @@
 
 #include "gtest/gtest.h"
 
-using regina::FailedPrecondition;
 using regina::InvalidArgument;
 using regina::SFSFibre;
 using regina::SFSPartialReflector;
@@ -272,23 +271,23 @@ TEST(SFSTest, structure) {
         SCOPED_TRACE("Mismatched bundle type and base genus");
 
         EXPECT_THROW( SFSpace( SFSpace::BundleType::o2, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n1, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n2, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n3, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n3, 1 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n4, 0 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n4, 1 ),
-                FailedPrecondition );
+                InvalidArgument );
         EXPECT_THROW( SFSpace( SFSpace::BundleType::n4, 2 ),
-                FailedPrecondition );
+                InvalidArgument );
     }
 
     {
@@ -307,31 +306,31 @@ TEST(SFSTest, structure) {
         for (auto bundleType : bundleTypesNoTwistedBdry) {
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 2 /* puncturesTwisted */),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 1 /* puncturesTwisted */,
                         0, 1 /* reflectorsTwisted */),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 0 /* puncturesTwisted */,
                         0, 2 /* reflectorsTwisted */),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 0 /* puncturesTwisted */,
                         0, 0 /* reflectorsTwisted */,
                         { SFSPartialReflector(true, 1),
                         SFSPartialReflector(true, 2) }),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 1 /* puncturesTwisted */,
                         0, 0 /* reflectorsTwisted */,
                         { SFSPartialReflector(true, 1) }),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 0 /* puncturesTwisted */,
                         0, 1 /* reflectorsTwisted */,
                         { SFSPartialReflector(true, 1) }),
-                    FailedPrecondition );
+                    InvalidArgument );
         }
 
         // Bundle types which should have a positive even number of twisted
@@ -342,24 +341,24 @@ TEST(SFSTest, structure) {
                 SFSpace::BundleType::n
             };
         for (auto bundleType : bundleTypesWithTwistedBdry) {
-            EXPECT_THROW( SFSpace(bundleType, 3), FailedPrecondition );
+            EXPECT_THROW( SFSpace(bundleType, 3), InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 1 /* puncturesTwisted */),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 0 /* puncturesTwisted */,
                         0, 1 /* reflectorsTwisted */),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 0 /* puncturesTwisted */,
                         0, 0 /* reflectorsTwisted */,
                         { SFSPartialReflector(true, 1) }),
-                    FailedPrecondition );
+                    InvalidArgument );
             EXPECT_THROW(
                     SFSpace(bundleType, 3, 0, 1 /* puncturesTwisted */,
                         0, 1 /* reflectorsTwisted */,
                         { SFSPartialReflector(true, 1) }),
-                    FailedPrecondition );
+                    InvalidArgument );
         }
     }
 }

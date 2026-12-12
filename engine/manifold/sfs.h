@@ -592,7 +592,7 @@ class SFSpace : public Manifold<3> {
          * \a bundleType is either `o` or `n`. Otherwise, \a bundleType
          * is either `o1`, `o2`, `n1`, `n2`, `n3`, or `n4`.
          *
-         * \exception FailedPrecondition One of the preconditions above is
+         * \exception InvalidArgument One of the preconditions above is
          * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
@@ -644,7 +644,7 @@ class SFSpace : public Manifold<3> {
          * \nopython Instead use the constructor that takes the partial
          * reflectors as a Python list (which need not be constant).
          *
-         * \exception FailedPrecondition One of the preconditions above is
+         * \exception InvalidArgument One of the preconditions above is
          * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
@@ -699,7 +699,7 @@ class SFSpace : public Manifold<3> {
          * \python Instead of using a pair of iterators, you should pass the
          * partial reflectors using a Python list.
          *
-         * \exception FailedPrecondition One of the preconditions above is
+         * \exception InvalidArgument One of the preconditions above is
          * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
@@ -762,7 +762,7 @@ class SFSpace : public Manifold<3> {
          * \nopython Instead use the constructor that takes the partial
          * reflectors and fibres as Python lists (which need not be constant).
          *
-         * \exception FailedPrecondition One of the preconditions above is
+         * \exception InvalidArgument One of the preconditions above is
          * not satisfied.
          *
          * \param bundleType indicates whether the base orbifold is
@@ -810,7 +810,7 @@ class SFSpace : public Manifold<3> {
          * obstruction constant \a b will be adjusted according to the value
          * of \a beta.
          *
-         * \exception FailedPrecondition One of the listed preconditions is
+         * \exception InvalidArgument One of the listed preconditions is
          * not satisfied.
          *
          * \pre If \a bundleType is `o2`, `n`, `n1`, or `n2`, then
@@ -876,7 +876,7 @@ class SFSpace : public Manifold<3> {
          * enforces preconditions. This constructor now attempts to convert
          * \a baseClass to the new BundleType where possible, and throws
          * UnsolvedCase where such a conversion is not well-defined (see
-         * below). Moreover, this constructor now throws FailedPrecondition
+         * below). Moreover, this constructor now throws an InvalidArgument
          * when a precondition is not satisfied; some of these preconditions
          * existed previously but were not strictly enforced, while others
          * are entirely new.
@@ -894,7 +894,7 @@ class SFSpace : public Manifold<3> {
          * \pre If \a baseClass is `n3`, then `genus >= 2`.
          * \pre If \a baseClass is `n4`, then `genus >= 3`.
          *
-         * \exception FailedPrecondition One of the preconditions above is
+         * \exception InvalidArgument One of the preconditions above is
          * not satisfied.
          * \exception UnsolvedCase There are no twisted punctures and no
          * twisted reflector circles, and \a baseClass is `bn3`.  This is
@@ -1924,7 +1924,7 @@ class SFSpace : public Manifold<3> {
          * \c false, then \a baseClass is either `o1`, `o2`, `n1`, `n2`,
          * `n3` or `n4`.
          *
-         * \exception FailedPrecondition \a hasTwistedBdry is \c true, but
+         * \exception InvalidArgument \a hasTwistedBdry is \c true, but
          * \a baseClass is not either `bo2` or `bn3`.
          * \exception UnsolvedCase The given \a baseClass cannot be mapped to
          * a unique BundleType. This occurs precisely when \a baseClass is
@@ -1957,7 +1957,7 @@ class SFSpace : public Manifold<3> {
          * - The total number of twisted boundaries in the base orbifold is
          *   even.
          *
-         * \exception FailedPrecondition One of the conditions listed above
+         * \exception InvalidArgument One of the conditions listed above
          * is not satisfied.
          */
         void checkPreconditionsAfterInitialisation();

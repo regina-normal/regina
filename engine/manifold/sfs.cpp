@@ -88,7 +88,7 @@ void SFSpace::checkPreconditionsAfterInitialisation() {
         case BundleType::n1:
         case BundleType::n2:
             if (genus_ < 1) {
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires genus >= 1 for the "
                         "given bundle type");
             }
@@ -96,7 +96,7 @@ void SFSpace::checkPreconditionsAfterInitialisation() {
         // Bundle type n3 requires genus >= 2.
         case BundleType::n3:
             if (genus_ < 2) {
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires genus >= 2 for "
                         "BundleType::n3");
             }
@@ -104,7 +104,7 @@ void SFSpace::checkPreconditionsAfterInitialisation() {
         // Bundle type n4 requires genus >= 3.
         case BundleType::n4:
             if (genus_ < 3) {
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires genus >= 3 for "
                         "BundleType::n4");
             }
@@ -120,20 +120,20 @@ void SFSpace::checkPreconditionsAfterInitialisation() {
     size_t totalTwisted = (puncturesTwisted_ + reflectorsTwisted_ +
             partialReflectorsTwisted_.size());
     if (totalTwisted % 2 != 0) {
-        throw regina::FailedPrecondition(
+        throw regina::InvalidArgument(
                 "SFSpace::SFSpace() requires the total number of twisted "
                 "boundaries in the base orbifold to be even");
     }
     if (totalTwisted == 0) {
         if (bundleType_ == BundleType::o || bundleType_ == BundleType::n) {
-            throw regina::FailedPrecondition(
+            throw regina::InvalidArgument(
                     "SFSpace::SFSpace() requires that the bundle type is not "
                     "BundleType::o or BundleType::n if the base orbifold has "
                     "no twisted boundaries");
         }
     } else {
         if (! (bundleType_ == BundleType::o || bundleType_ == BundleType::n)) {
-            throw regina::FailedPrecondition(
+            throw regina::InvalidArgument(
                     "SFSpace::SFSpace() requires that the bundle type is "
                     "BundleType::o or BundleType::n if the base orbifold "
                     "has any twisted boundaries");
@@ -151,7 +151,7 @@ SFSpace::BundleType SFSpace::convertBaseClassToBundleType(
             case Class::bn3:
                 return BundleType::n;
             default:
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires baseClass to be "
                         "either bo2 or bn3 if the base orbifold has any "
                         "twisted boundaries");
@@ -177,7 +177,7 @@ SFSpace::BundleType SFSpace::convertBaseClassToBundleType(
                         "SFSpace::SFSpace() could not convert Class::bn3 to a "
                         "well-defined BundleType");
             default:
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires baseClass to be bo1, "
                         "bo2, bn1, bn2 or bn3 if there are any punctures "
                         "and/or reflectors");
@@ -197,7 +197,7 @@ SFSpace::BundleType SFSpace::convertBaseClassToBundleType(
             case Class::n4:
                 return BundleType::n4;
             default:
-                throw regina::FailedPrecondition(
+                throw regina::InvalidArgument(
                         "SFSpace::SFSpace() requires baseClass to be o1, "
                         "o2, n1, n2, n3 or n4 if there are no punctures "
                         "and no reflectors");
