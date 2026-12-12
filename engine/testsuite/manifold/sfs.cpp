@@ -67,7 +67,8 @@ TEST(SFSTest, deprecated) {
 #pragma GCC diagnostic pop
 #endif
 
-void verifyBaseOrbifold( const SFSpace& sfs, SFSpace::BundleType bundleType,
+static void verifyBaseOrbifold( const SFSpace& sfs,
+        SFSpace::BundleType bundleType,
         size_t baseGenus, size_t punctures, size_t puncturesTwisted,
         size_t reflectors, size_t reflectorsTwisted,
         std::initializer_list<SFSPartialReflector> sortedParRefs,
@@ -91,7 +92,8 @@ void verifyBaseOrbifold( const SFSpace& sfs, SFSpace::BundleType bundleType,
                 sfs.partialReflectors(true), sortedParRefsTwisted ) );
 }
 
-void verifyReducedStructure( const SFSpace& sfs, bool expectReflectionEqual,
+static void verifyReducedStructure( const SFSpace& sfs,
+        bool expectReflectionEqual,
         SFSpace::BundleType bundleType, size_t baseGenus,
         size_t punctures, size_t puncturesTwisted,
         size_t reflectors, size_t reflectorsTwisted,
@@ -684,7 +686,7 @@ TEST(SFSTest, lens) {
             SFSpace(SFSpace::BundleType::n2, 2).isLensSpace() );
 }
 
-void verifyConstructOrientable(const SFSpace& sfs) {
+static void verifyConstructOrientable(const SFSpace& sfs) {
     // This test is designed for orientable SFS only. We therefore assume the
     // following:
     //  (1) sfs.bundleType() is either o1 or n2.
