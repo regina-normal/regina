@@ -1390,8 +1390,8 @@ class SFSpace : public Manifold<3> {
          * \param nPunctures the number of new punctures to add.
          * \param nReflectors the number of new reflector circles to add.
          */
-        void addOrbifoldBoundary(bool twisted = false, size_t nPunctures = 1,
-                size_t nReflectors = 0);
+        void addOrbifoldBoundary(bool twisted, size_t nPunctures,
+            size_t nReflectors);
         /**
          * Adds new boundaries of the given types into the base orbifold.
          * The new boundaries may be twisted or untwisted.
@@ -1450,8 +1450,8 @@ class SFSpace : public Manifold<3> {
          * \param partialReflectors the list of partial reflectors to add.
          */
         void addOrbifoldBoundary(
-                bool twisted, size_t nPunctures, size_t nReflectors,
-                std::initializer_list<SFSPartialReflector> partialReflectors );
+            bool twisted, size_t nPunctures, size_t nReflectors,
+            std::initializer_list<SFSPartialReflector> partialReflectors);
         /**
          * Adds new boundaries of the given types into the base orbifold.
          * The new boundaries may be twisted or untwisted.
@@ -1513,9 +1513,9 @@ class SFSpace : public Manifold<3> {
          */
         template <ForwardIteratorFor<SFSPartialReflector> ParRefIterator>
         void addOrbifoldBoundary(
-                bool twisted, size_t nPunctures, size_t nReflectors,
-                ParRefIterator beginPartialReflectors,
-                ParRefIterator endPartialReflectors );
+            bool twisted, size_t nPunctures, size_t nReflectors,
+            ParRefIterator beginPartialReflectors,
+            ParRefIterator endPartialReflectors);
         /**
          * Adds new boundaries of the given types into the base orbifold.
          * The new boundaries may be twisted or untwisted.
@@ -1577,8 +1577,8 @@ class SFSpace : public Manifold<3> {
          */
         template <StandardCppInteger T>
         void addOrbifoldBoundary(
-                bool twisted, size_t nPunctures, size_t nReflectors,
-                std::initializer_list<T> reflectorArcCounts );
+            bool twisted, size_t nPunctures, size_t nReflectors,
+            std::initializer_list<T> reflectorArcCounts);
         /**
          * Adds new boundaries of the given types into the base orbifold.
          * The new boundaries may be twisted or untwisted.
@@ -1643,9 +1643,8 @@ class SFSpace : public Manifold<3> {
         template <std::forward_iterator Iterator>
         requires StandardCppInteger<std::iter_value_t<Iterator>>
         void addOrbifoldBoundary(
-                bool twisted, size_t nPunctures, size_t nReflectors,
-                Iterator beginReflectorArcCounts,
-                Iterator endReflectorArcCounts );
+            bool twisted, size_t nPunctures, size_t nReflectors,
+            Iterator beginReflectorArcCounts, Iterator endReflectorArcCounts);
 
         /**
          * Adds the given fibre to this Seifert fibred space.
@@ -1897,8 +1896,8 @@ class SFSpace : public Manifold<3> {
          * boundary components described by \a puncturesTwisted.
          */
         SFSpace(Dummy_ dummy_, BundleType bundleType, size_t genus,
-            size_t punctures = 0, size_t puncturesTwisted = 0,
-            size_t reflectors = 0, size_t reflectorsTwisted = 0);
+            size_t punctures, size_t puncturesTwisted,
+            size_t reflectors, size_t reflectorsTwisted);
 
         /**
          * Converts the old base orbifold Class to the new BundleType.
@@ -1932,7 +1931,7 @@ class SFSpace : public Manifold<3> {
          * \return the BundleType.
          */
         [[deprecated]] static BundleType convertBaseClassToBundleType(
-                Class baseClass, bool hasUntwistedBdry, bool hasTwistedBdry );
+            Class baseClass, bool hasUntwistedBdry, bool hasTwistedBdry);
 
         /**
          * Internal routine for checking that this Seifert fibred space has
@@ -1964,8 +1963,8 @@ class SFSpace : public Manifold<3> {
          * \param nPunctures the number of new punctures to add.
          * \param nReflectors the number of new reflector circles to add.
          */
-        void addOrbifoldBoundaryInternal(bool twisted = false,
-                size_t nPunctures = 1, size_t nReflectors = 0);
+        void addOrbifoldBoundaryInternal(bool twisted,
+            size_t nPunctures, size_t nReflectors);
 
         /**
          * Internal routine for adding a single partial reflector boundary to
@@ -2008,8 +2007,8 @@ class SFSpace : public Manifold<3> {
          */
         template <InputIteratorFor<SFSPartialReflector> ParRefIterator>
         void insertPartialReflectors(
-                ParRefIterator beginPartialReflectors,
-                ParRefIterator endPartialReflectors);
+            ParRefIterator beginPartialReflectors,
+            ParRefIterator endPartialReflectors);
 
         /**
          * Replaces the fibre (\a alpha, \a beta) at the given iterator

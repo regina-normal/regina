@@ -407,8 +407,8 @@ TEST(SFSTest, addBoundary) {
     EXPECT_THROW( sfs.addPuncture(true, 3), InvalidArgument );
     EXPECT_THROW( sfs.addReflector(true), InvalidArgument );
     EXPECT_THROW( sfs.addReflector(true, 3), InvalidArgument );
-    EXPECT_THROW( sfs.addOrbifoldBoundary(true), InvalidArgument );
-    EXPECT_THROW( sfs.addOrbifoldBoundary(true, 3), InvalidArgument );
+    EXPECT_THROW( sfs.addOrbifoldBoundary(true, 1, 0), InvalidArgument );
+    EXPECT_THROW( sfs.addOrbifoldBoundary(true, 3, 0), InvalidArgument );
     EXPECT_THROW( sfs.addOrbifoldBoundary(true, 0, 1), InvalidArgument );
     EXPECT_THROW(
             sfs.addOrbifoldBoundary(true, 0, 0, {1}), InvalidArgument );
@@ -482,17 +482,17 @@ TEST(SFSTest, addBoundary) {
             4 /* reflectors */, 2 /* reflectorsTwisted */,
             {}, {} );
 
-    sfs.addOrbifoldBoundary();
+    sfs.addOrbifoldBoundary(false, 1, 0);
     verifyBaseOrbifold( sfs, SFSpace::BundleType::o, 0,
             5 /* punctures */, 2 /* puncturesTwisted */,
             4 /* reflectors */, 2 /* reflectorsTwisted */,
             {}, {} );
-    sfs.addOrbifoldBoundary(false);
+    sfs.addOrbifoldBoundary(false, 1, 0);
     verifyBaseOrbifold( sfs, SFSpace::BundleType::o, 0,
             6 /* punctures */, 2 /* puncturesTwisted */,
             4 /* reflectors */, 2 /* reflectorsTwisted */,
             {}, {} );
-    sfs.addOrbifoldBoundary(false, 2);
+    sfs.addOrbifoldBoundary(false, 2, 0);
     verifyBaseOrbifold( sfs, SFSpace::BundleType::o, 0,
             8 /* punctures */, 2 /* puncturesTwisted */,
             4 /* reflectors */, 2 /* reflectorsTwisted */,
@@ -503,7 +503,7 @@ TEST(SFSTest, addBoundary) {
             5 /* reflectors */, 2 /* reflectorsTwisted */,
             {}, {} );
 
-    sfs.addOrbifoldBoundary(true, 2);
+    sfs.addOrbifoldBoundary(true, 2, 0);
     verifyBaseOrbifold( sfs, SFSpace::BundleType::o, 0,
             8 /* punctures */, 4 /* puncturesTwisted */,
             5 /* reflectors */, 2 /* reflectorsTwisted */,
