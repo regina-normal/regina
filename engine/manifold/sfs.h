@@ -1935,7 +1935,9 @@ class SFSpace : public Manifold<3> {
 
         /**
          * Internal routine for checking that this Seifert fibred space has
-         * been initialised to a valid state.
+         * been initialised to a valid state.  This is intended to be used by
+         * the various class constructors, and therefore throws an
+         * InvalidArgument if an error is detected.
          *
          * In detail, this routine enforces the following conditions:
          * - For bundle types `o2`, `n`, `n1` and `n2`, `genus >= 1`.
