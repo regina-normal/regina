@@ -1640,9 +1640,8 @@ class SFSpace : public Manifold<3> {
          * \param endReflectorArcCounts an iterator pointing past the end of
          * the list of reflector arc counts.
          */
-        template <typename Iterator>
-        requires ForwardIteratorFor<Iterator, std::iter_value_t<Iterator>> &&
-                 StandardCppInteger<std::iter_value_t<Iterator>>
+        template <std::forward_iterator Iterator>
+        requires StandardCppInteger<std::iter_value_t<Iterator>>
         void addOrbifoldBoundary(
                 bool twisted, size_t nPunctures, size_t nReflectors,
                 Iterator beginReflectorArcCounts,

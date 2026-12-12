@@ -65,9 +65,8 @@ void SFSpace::addOrbifoldBoundary(
     insertPartialReflectors(beginPartialReflectors, endPartialReflectors);
 }
 
-template <typename Iterator>
-requires ForwardIteratorFor<Iterator, std::iter_value_t<Iterator>> &&
-         StandardCppInteger<std::iter_value_t<Iterator>>
+template <std::forward_iterator Iterator>
+requires StandardCppInteger<std::iter_value_t<Iterator>>
 void SFSpace::addOrbifoldBoundary(
         bool twisted, size_t nPunctures, size_t nReflectors,
         Iterator beginReflectorArcCounts, Iterator endReflectorArcCounts ) {
