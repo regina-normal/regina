@@ -1832,8 +1832,9 @@ class SFSpace : public Manifold<3> {
          *
          * The only purpose of this routine is to implement a consistent
          * ordering of Seifert fibred space representations.  The specific
-         * ordering used is purely aesthetic on the part of the author, and
-         * is subject to change in future versions of Regina.
+         * ordering used is purely aesthetic on the part of the authors, and
+         * is subject to change in future versions of Regina.  (In particular,
+         * this ordering _did_ change between Regina 7.x and Regina 8.0.)
          *
          * It does not matter whether the two spaces are homeomorphic; this
          * routine compares the specific _representations_ of these spaces
