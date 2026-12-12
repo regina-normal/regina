@@ -591,7 +591,6 @@ list of SFSAlt
   SFS [A: (2,1) (5,2)], via [[ 1 0 ] [ 0 1 ]], without reflection
   SFS [A: (2,1) (5,3)], via [[ 1 0 ] [ 0 -1 ]], using reflection
 [<regina.SFSAlt: SFS [A: (2,1) (5,2)], via [[ 1 0 ] [ 0 1 ]], without reflection>, <regina.SFSAlt: SFS [A: (2,1) (5,3)], via [[ 1 0 ] [ 0 -1 ]], using reflection>]
-[<regina.SFSAlt: SFS [A: (2,1) (5,2)], via [[ 1 0 ] [ 0 1 ]], without reflection>, <regina.SFSAlt: SFS [A: (2,1) (5,2)], via [[ 1 0 ] [ 0 -1 ]], using reflection>]
 
 SnapPeaCensusTri
 SnapPea m004
