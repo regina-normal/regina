@@ -28,16 +28,7 @@ such as SFSpace::insertFibre().
 
 These objects are small enough to pass by value and swap with
 std::swap(), with no need for any specialised move operations or swap
-functions.
-
-.. warning::
-    In Regina 4.2.1 and earlier, this class was named
-    NExceptionalFibre. The new SFSFibre class was introduced with
-    Regina 4.3, and has changed its behaviour (in particular, the
-    natural ordering of fibres has changed). Code that was written to
-    work with the old NExceptionalFibre class should be looked at
-    closely before being adapted to the new SFSFibre class (i.e., it
-    may require more than just substituting class names).)doc";
+functions.)doc";
 
 // Docstring regina::python::doc::SFSFibre::__cmp
 static constexpr const char __cmp[] =
@@ -73,82 +64,163 @@ Returns:
 static constexpr const char __init[] =
 R"doc(Creates a new exceptional fibre with the given parameters.
 
-Parameter ``newAlpha``:
+Parameter ``alpha``:
     the first parameter (the index) of this exceptional fibre; this
     must be strictly positive.
 
-Parameter ``newBeta``:
+Parameter ``beta``:
     the second parameter of this exceptional fibre; this must have no
-    common factors with the first parameter *newAlpha*.)doc";
+    common factors with the first parameter *alpha*.)doc";
 
 }; // struct SFSFibre
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
 struct SFSPartialReflector {
 
+// Docstring regina::python::doc::SFSPartialReflector::__class
 static constexpr const char __class[] =
-R"doc()doc";
+R"doc(Represents a partial reflector boundary in the base orbifold of a
+Seifert fibred space.
 
+In other words, this is a boundary component of the base orbifold
+which contains some number of reflector arcs, interspersed with
+ordinary boundary arcs.
+
+For flexibility, we allow the number of reflector arcs to be zero,
+which just corresponds to an ordinary puncture in the base orbifold.
+
+These objects are small enough to pass by value and swap with
+std::swap(), with no need for any specialised move operations or swap
+functions.)doc";
+
+// Docstring regina::python::doc::SFSPartialReflector::__cmp
 static constexpr const char __cmp[] =
-R"doc()doc";
+R"doc(Compares two partial reflector boundaries.
 
-static constexpr const char __copy[] = R"doc()doc";
+Partial reflectors are ordered first by whether they are twisted, with
+untwisted partial reflectors ordered before twisted ones, and then by
+the number of reflector arcs.
 
-// Docstring regina::python::doc::SFSFibre::__default
-static constexpr const char __default[] = R"doc()doc";
+This generates all of the usual comparison operators, including ``<``,
+``<=``, ``>``, and ``>=``.
 
-// Docstring regina::python::doc::SFSFibre::__eq
+Python:
+    This spaceship operator ``x <=> y`` is not available, but the
+    other comparison operators that it generates _are_ available.
+
+Returns:
+    the result of the comparison between this and the given partial
+    reflector.)doc";
+
+// Docstring regina::python::doc::SFSPartialReflector::__copy
+static constexpr const char __copy[] =
+R"doc(Creates a new partial reflector boundary that is a clone of the given
+partial reflector.)doc";
+
+// Docstring regina::python::doc::SFSPartialReflector::__default
+static constexpr const char __default[] =
+R"doc(Creates a new untwisted partial reflector boundary with exactly one
+reflector arc.)doc";
+
+// Docstring regina::python::doc::SFSPartialReflector::__eq
 static constexpr const char __eq[] =
-R"doc()doc";
+R"doc(Determines if this and the given partial reflector boundary are
+identical.
 
-// Docstring regina::python::doc::SFSFibre::__init
+This requires that this partial reflector is twisted if and only if
+the given one is twisted, and also that the two partial reflectors
+have the same numbers of reflector arcs.
+
+Returns:
+    ``True`` if and only if this and the given partial reflector
+    boundary are identical.)doc";
+
+// Docstring regina::python::doc::SFSPartialReflector::__init
 static constexpr const char __init[] =
-R"doc()doc";
+R"doc(Creates a new partial reflector boundary with the given properties.
 
-}; // struct SFSFibre
+Parameter ``twisted``:
+    ``True`` if the partial reflector boundary should be twisted, or
+    ``False`` if it should be untwisted.
+
+Parameter ``reflectorArcs``:
+    the number of reflector arcs in the partial reflector boundary.)doc";
+
+}; // struct SFSPartialReflector
 
 struct SFSpace {
 
 // Docstring regina::python::doc::SFSpace::__class
 static constexpr const char __class[] =
 R"doc(Represents a general Seifert fibred space, which may be orientable or
-non-orientable. Punctures and reflector boundaries in the base
-orbifold are supported.
+non-orientable.
 
-A Seifert fibred space whose base orbifold has no punctures or
-reflector boundaries can be placed into one of the six classes ``o1``,
-``o2``, ``n1``, ``n2``, ``n3`` and ``n4``, as detailed on page 88 of
-"Seifert Manifolds", Peter Orlik, Springer-Verlag, 1972. These classes
-describe whether this base surface is orientable, as well as how many
-of its generators give fibre-reversing paths in the 3-manifold.
+Punctures, reflector circles, and partial reflectors (that is,
+boundary components with reflector arcs) in the base orbifold are all
+supported.
 
-In the case where the base orbifold has punctures and/or reflector
-boundaries, we use the five simplified classes ``bo1``, ``bo2``,
-``bn1``, ``bn2`` and ``bn3``. These classes are not standard
-terminology (i.e., they have been created explicitly for Regina), and
-generally they do not provide enough information to uniquely identify
-the 3-manifold. They do however identify whether or not the base
-orbifold is orientable, and whether or not it contains any fibre-
-reversing paths.
+Any Seifert fibred space can be placed into one of the eight bundle
+types ``o``, ``o1``, ``o2``, ``n``, ``n1``, ``n2``, ``n3`` and ``n4``,
+as detailed in "On the complexity of non-orientable Seifert fibre
+spaces", A. Cattabriga, S. Matveev, M. Mulazzani, and T. Nasybullov,
+Indiana University Mathematics Journal, 69(2):pp. 421-451, 2020. These
+bundle types describe a canonical circle bundle associated to the
+Seifert fibred space, obtained by deleting small regular
+neighbourhoods of the following:
 
-When describing punctures and reflector boundaries, a _twisted_
-boundary is one that gives a fibre-reversing path, and an _untwisted_
-boundary is one around which the direction of fibres is preserved.
+* each exceptional fibre (these correspond to cone points in the base
+  orbifold);
+
+* each exceptional torus or Klein bottle (these correspond,
+  respectively, to untwisted or twisted reflector circles in the base
+  orbifold);
+
+* each exceptional annulus (these correspond to reflector arcs in the
+  base orbifold);
+
+* if the obstruction *b* is nonzero, a single ``(1,b)`` fibre.
+
+For brevity, the documentation for this class often uses the following
+non-standard terminology when discussing these bundle types:
+
+* We refer to the base surface of the canonical circle bundle as the
+  _core surface_.
+
+* If the core surface is orientable with ``g`` handles and ``n``
+  boundary components, then we fix ``2g + n`` standard generators for
+  the first homology, with ``2g`` _handle generators_ and ``n``
+  _boundary generators_.
+
+* If the core surface is non-orientable with ``g`` crosscaps and ``n``
+  boundary components, then we fix ``g + n`` standard generators for
+  the first homology, with ``g`` _crosscap generators_ and ``n``
+  _boundary generators_.
+
+The bundle type specifies whether the core surface is orientable, and
+how many of its generators give fibre-reversing paths in the
+3-manifold.
+
+When describing punctures, reflector circles, and partial reflectors,
+a _twisted_ boundary is one that gives a fibre-reversing path, and an
+_untwisted_ boundary is one around which the direction of fibres is
+preserved.
 
 Exceptional fibres are sorted first by *alpha* (the index) and then by
-*beta*. The obstruction constant *b* is stored separately, though in
-output routines such as name() and structure() it is merged in with
-the exceptional fibres. Specifically, it is merged in with the *beta*
-of the final exceptional fibre (replacing it with ``beta + b.alpha``),
-or if there are no exceptional fibres then it is presented as a single
-(1,b) fibre.
+*beta*. Partial reflectors are sorted first by whether they are
+twisted (with the untwisted ones ordered before the twisted ones), and
+then by the number of reflector arcs. The obstruction constant *b* is
+stored separately, though in output routines such as name() and
+structure() it is merged in with the exceptional fibres. Specifically,
+it is merged in with the *beta* of the final exceptional fibre
+(replacing it with ``beta + b.alpha``), or if there are no exceptional
+fibres then it is presented as a single (1,b) fibre.
 
-The optional Manifold<3> routine isHyperbolic() is implemented always
-for this class. The optional routines homology() and construct() are
-only implemented in some cases: homology() is implemented if and only
-if the base orbifold has no punctures, and construct() is implemented
-only for lens spaces and Seifert fibred spaces over the 2-sphere
-without punctures or reflector boundaries.
+The optional ``Manifold<3>`` routine isHyperbolic() is implemented
+always for this class. The optional routines
+``Manifold<3>::homology()`` and ``Manifold<3>::construct()`` are only
+implemented in some cases: homology() is implemented if and only if
+the base orbifold has no punctures and no reflector arcs (but
+reflector circles are allowed), and construct() is implemented if and
+only if the Seifert fibred space is orientable.
 
 This class implements C++ move semantics and adheres to the C++
 Swappable requirement. It is designed to avoid deep copies wherever
@@ -157,13 +229,34 @@ however, that SFSpace still requires a non-trivial (but constant
 sized) amount of data to be copied even in a move operation.
 
 .. warning::
-    In Regina 4.2.1 and earlier, this class was named NSFS. As of
-    Regina 4.3, this class was renamed due to significant changes of
-    behaviour (it became more general, and also now keeps the
-    obstruction parameter *b* separate). Code that was written to work
-    with the old NSFS class should be looked at closely before being
-    adapted to the new SFSpace class (i.e., it may require more than
-    just substituting class names).)doc";
+    The parameter reduction algorithm, as implemented by
+    ``SFSpace::reduce()``, has changed in Regina 8.0. Consequently,
+    you may see different names reported for Seifert fibred spaces
+    and/or graph manifolds, and ``reduce()`` may give you a different
+    representation of your space from earlier versions of Regina.
+
+.. warning::
+    In Regina 7.4.1 and earlier, instead of the eight bundle types
+    described above, Seifert fibred spaces were placed into one of
+    eleven classes as follows:
+
+    * If the base orbifold had no punctures or reflector circles, then
+      the Seifert fibred space was placed into one of the six classes
+      ``o1``, ``o2``, ``n1``, ``n2``, ``n3`` and ``n4``, as detailed
+      on page 88 of "Seifert Manifolds", Peter Orlik, Springer-Verlag,
+      1972 (but see the related warning in the Class enumeration
+      notes). These old classes are essentially equivalent to the
+      corresponding new bundle types.
+
+    * If the base orbifold had punctures and/or reflector circles,
+      then the Seifert fibred space was placed into one of five
+      simplified classes ``bo1``, ``bo2``, ``bn1``, ``bn2`` and
+      ``bn3``. These classes were not standard terminology (i.e., they
+      were created explicitly for Regina), and generally they did not
+      provide enough information to uniquely identify the 3-manifold.
+
+Author:
+    B.B., Alex He)doc";
 
 // Docstring regina::python::doc::SFSpace::__cmp
 static constexpr const char __cmp[] =
@@ -199,8 +292,10 @@ static constexpr const char __copy[] = R"doc(Creates a new copy of the given Sei
 
 // Docstring regina::python::doc::SFSpace::__default
 static constexpr const char __default[] =
-R"doc(Creates a new Seifert fibred space with base orbifold the 2-sphere and
-no exceptional fibres.)doc";
+R"doc(Creates a new Seifert fibred space with base orbifold the 2-sphere, no
+exceptional fibres, and obstruction constant 0.
+
+In other words, the manifold will be ``S2 x S1``.)doc";
 
 // Docstring regina::python::doc::SFSpace::__eq
 static constexpr const char __eq[] =
@@ -221,33 +316,279 @@ Returns:
     ``True`` if and only if this and the given object contain
     identical presentations of the same Seifert fibred space.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+// Docstring regina::python::doc::SFSpace::__init
 static constexpr const char __init[] =
-R"doc()doc";
+R"doc(Creates a new Seifert fibred space of the given bundle type with the
+given base orbifold, no exceptional fibres, and obstruction constant
+0.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+Precondition:
+    If *bundleType* is ``o2``, ``n``, ``n1``, or ``n2``, then ``genus
+    >= 1``.
+
+Precondition:
+    If *bundleType* is ``n3``, then ``genus >= 2``.
+
+Precondition:
+    If *bundleType* is ``n4``, then ``genus >= 3``.
+
+Precondition:
+    ``puncturesTwisted + reflectorsTwisted`` is even.
+
+Precondition:
+    If ``puncturesTwisted + reflectorsTwisted > 0``, then *bundleType*
+    is either ``o`` or ``n``. Otherwise, *bundleType* is either
+    ``o1``, ``o2``, ``n1``, ``n2``, ``n3``, or ``n4``.
+
+Exception ``FailedPrecondition``:
+    One of the preconditions above is not satisfied.
+
+Parameter ``bundleType``:
+    indicates whether the base orbifold is orientable, and gives
+    information about fibre-reversing paths in the 3-manifold. See the
+    SFSpace class notes and the BundleType enumeration notes for
+    details.
+
+Parameter ``genus``:
+    the genus of the base orbifold (the number of tori or projective
+    planes that it contains). Note that for non-orientable base
+    surfaces, this is the non-orientable genus.
+
+Parameter ``punctures``:
+    the number of untwisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``puncturesTwisted``:
+    the number of twisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``reflectors``:
+    the number of untwisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *punctures*.
+
+Parameter ``reflectorsTwisted``:
+    the number of twisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *puncturesTwisted*.)doc";
+
+// Docstring regina::python::doc::SFSpace::__init_2
 static constexpr const char __init_2[] =
-R"doc()doc";
+R"doc(Creates a new Seifert fibred space of the given bundle type with the
+given base orbifold (including partial reflectors), no exceptional
+fibres, and obstruction constant 0.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+Partial reflectors with zero reflector arcs are allowed, but this
+constructor will automatically reassign these as punctures of the base
+orbifold.
+
+Precondition:
+    If *bundleType* is ``o2``, ``n``, ``n1``, or ``n2``, then ``genus
+    >= 1``.
+
+Precondition:
+    If *bundleType* is ``n3``, then ``genus >= 2``.
+
+Precondition:
+    If *bundleType* is ``n4``, then ``genus >= 3``.
+
+Precondition:
+    The total number of twisted boundaries in the base orbifold is
+    even.
+
+Precondition:
+    If the base orbifold has any twisted boundaries at all, then
+    *bundleType* is either ``o`` or ``n``. Otherwise, *bundleType* is
+    either ``o1``, ``o2``, ``n1``, ``n2``, ``n3``, or ``n4``.
+
+Python:
+    Instead of using a pair of iterators, you should pass the partial
+    reflectors using a Python list.
+
+Exception ``FailedPrecondition``:
+    One of the preconditions above is not satisfied.
+
+Parameter ``bundleType``:
+    indicates whether the base orbifold is orientable, and gives
+    information about fibre-reversing paths in the 3-manifold. See the
+    SFSpace class notes and the BundleType enumeration notes for
+    details.
+
+Parameter ``genus``:
+    the genus of the base orbifold (the number of tori or projective
+    planes that it contains). Note that for non-orientable base
+    surfaces, this is the non-orientable genus.
+
+Parameter ``punctures``:
+    the number of untwisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``puncturesTwisted``:
+    the number of twisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``reflectors``:
+    the number of untwisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *punctures*.
+
+Parameter ``reflectorsTwisted``:
+    the number of twisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *puncturesTwisted*.
+
+Parameter ``beginPartialReflectors``:
+    an iterator pointing to the beginning of the list of partial
+    reflectors in the base orbifold.
+
+Parameter ``endPartialReflectors``:
+    an iterator pointing past the end of the list of partial
+    reflectors in the base orbifold.)doc";
+
+// Docstring regina::python::doc::SFSpace::__init_3
 static constexpr const char __init_3[] =
-R"doc()doc";
+R"doc(Creates a new Seifert fibred space of the given bundle type with the
+given base orbifold and fibres.
+
+Partial reflectors with zero reflector arcs are allowed, but this
+constructor will automatically reassign these as punctures of the base
+orbifold.
+
+Each fibre may either be an exceptional fibre (``alpha > 1``) or a
+regular fibre (``alpha = 1``). If it is a regular fibre, the
+obstruction constant *b* will be adjusted according to the value of
+*beta*.
+
+Exception ``FailedPrecondition``:
+    One of the listed preconditions is not satisfied.
+
+Precondition:
+    If *bundleType* is ``o2``, ``n``, ``n1``, or ``n2``, then ``genus
+    >= 1``.
+
+Precondition:
+    If *bundleType* is ``n3``, then ``genus >= 2``.
+
+Precondition:
+    If *bundleType* is ``n4``, then ``genus >= 3``.
+
+Precondition:
+    The total number of twisted boundaries in the base orbifold is
+    even.
+
+Precondition:
+    If the base orbifold has any twisted boundaries at all, then
+    *bundleType* is either ``o`` or ``n``. Otherwise, *bundleType* is
+    either ``o1``, ``o2``, ``n1``, ``n2``, ``n3``, or ``n4``.
+
+Python:
+    Instead of using pairs of iterators, you should pass the partial
+    reflectors and the fibres using Python lists.
+
+Parameter ``bundleType``:
+    indicates whether the base orbifold is orientable, and gives
+    information about fibre-reversing paths in the 3-manifold. See the
+    SFSpace class notes and the BundleType enumeration notes for
+    details.
+
+Parameter ``genus``:
+    the genus of the base orbifold (the number of tori or projective
+    planes that it contains). Note that for non-orientable base
+    surfaces, this is the non-orientable genus.
+
+Parameter ``punctures``:
+    the number of untwisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``puncturesTwisted``:
+    the number of twisted ordinary boundary components of the base
+    orbifold. Here "ordinary" means that the puncture gives rise to a
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
+
+Parameter ``reflectors``:
+    the number of untwisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *punctures*.
+
+Parameter ``reflectorsTwisted``:
+    the number of twisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *puncturesTwisted*.
+
+Parameter ``beginPartialReflectors``:
+    an iterator pointing to the beginning of the list of partial
+    reflectors in the base orbifold.
+
+Parameter ``endPartialReflectors``:
+    an iterator pointing past the end of the list of partial
+    reflectors in the base orbifold.
+
+Parameter ``beginFibres``:
+    an iterator pointing to the beginning of the list of fibres.
+
+Parameter ``endFibres``:
+    an iterator pointing past the end of the list of fibres.)doc";
 
 // Docstring regina::python::doc::SFSpace::__init_4
 static constexpr const char __init_4[] =
-R"doc(Creates a new Seifert fibred space of the given class with the given
-base orbifold and no exceptional fibres.
+R"doc(Deprecated constructor that creates a new Seifert fibred space of the
+given class with the given base orbifold, no exceptional fibres, and
+obstruction constant 0.
+
+.. deprecated::
+    This has been replaced by a constructor which uses the new
+    BundleType instead of the old base Class, and which strictly
+    enforces preconditions. This constructor now attempts to convert
+    *baseClass* to the new BundleType where possible, and throws
+    UnsolvedCase where such a conversion is not well-defined (see
+    below). Moreover, this constructor now throws FailedPrecondition
+    when a precondition is not satisfied; some of these preconditions
+    existed previously but were not strictly enforced, while others
+    are entirely new.
 
 Precondition:
-    If there are no punctures or reflector boundary components, then
-    *baseClass* is one of the six classes ``o1``, ``o2``, ``n1``,
-    ``n2``, ``n3`` or ``n4``. Likewise, if there are punctures and/or
-    reflector boundary components, then *baseClass* is one of the five
-    classes ``bo1``, ``bo2``, ``bn1``, ``bn2`` or ``bn3``.
+    If there are no punctures or reflector circles, then *baseClass*
+    is one of the six classes ``o1``, ``o2``, ``n1``, ``n2``, ``n3``
+    or ``n4``. Likewise, if there are punctures and/or reflector
+    circles, then *baseClass* is one of the five classes ``bo1``,
+    ``bo2``, ``bn1``, ``bn2`` or ``bn3``.
 
 Precondition:
-    If there are any twisted punctures or reflector boundary
-    components, then *baseClass* is either ``bo2`` or ``bn3``.
+    If there are any twisted punctures or reflector circles, then
+    *baseClass* is either ``bo2`` or ``bn3``.
+
+Precondition:
+    ``puncturesTwisted + reflectorsTwisted`` is even.
+
+Precondition:
+    If *baseClass* is ``o2``, ``n1``, ``n2``, ``bo2``, ``bn1``,
+    ``bn2`` or ``bn3``, then ``genus >= 1``.
+
+Precondition:
+    If *baseClass* is ``n3``, then ``genus >= 2``.
+
+Precondition:
+    If *baseClass* is ``n4``, then ``genus >= 3``.
+
+Exception ``FailedPrecondition``:
+    One of the preconditions above is not satisfied.
+
+Exception ``UnsolvedCase``:
+    There are no twisted punctures and no twisted reflector circles,
+    and *baseClass* is ``bn3``. This is because this is the one
+    scenario where the old base class ``bn3`` is too ambiguous to map
+    to the new (and more precise) bundle types.
 
 Parameter ``baseClass``:
     indicates whether the base orbifold is closed and/or orientable,
@@ -263,24 +604,24 @@ Parameter ``genus``:
 Parameter ``punctures``:
     the number of untwisted ordinary boundary components of the base
     orbifold. Here "ordinary" means that the puncture gives rise to a
-    real 3-manifold boundary (i.e., this is not a reflector boundary
-    of the base orbifold).
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
 
 Parameter ``puncturesTwisted``:
     the number of twisted ordinary boundary components of the base
     orbifold. Here "ordinary" means that the puncture gives rise to a
-    real 3-manifold boundary (i.e., this is not a reflector boundary
-    of the base orbifold).
+    real 3-manifold boundary (i.e., this is not a reflector circle of
+    the base orbifold).
 
 Parameter ``reflectors``:
-    the number of untwisted reflector boundary components of the base
-    orbifold. These are in addition to the ordinary boundary
-    components described by *punctures*.
+    the number of untwisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *punctures*.
 
 Parameter ``reflectorsTwisted``:
-    the number of twisted reflector boundary components of the base
-    orbifold. These are in addition to the ordinary boundary
-    components described by *puncturesTwisted*.)doc";
+    the number of twisted reflector circles of the base orbifold.
+    These are in addition to the ordinary boundary components
+    described by *puncturesTwisted*.)doc";
 
 // Docstring regina::python::doc::SFSpace::addCrosscap
 static constexpr const char addCrosscap[] =
@@ -290,8 +631,8 @@ This makes the base orbifold non-orientable, and increases its non-
 orientable genus by one. It is equivalent to removing a disc from the
 base orbifold and replacing it with a Mobius band.
 
-Note that this operation may alter which of the classes described by
-Class this space belongs to.
+Note that this operation may alter which of the bundle types described
+by BundleType this space belongs to.
 
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
@@ -309,8 +650,8 @@ This increases the orientable genus of the base orbifold by one, or
 the non-orientable genus by two. It is equivalent to removing a disc
 from the base orbifold and replacing it with a punctured torus.
 
-Note that this operation may alter which of the classes described by
-Class this space belongs to.
+Note that this operation may alter which of the bundle types described
+by BundleType this space belongs to.
 
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
@@ -321,17 +662,188 @@ Parameter ``fibreReversing``:
     (the default) if both generators should preserve the directions of
     the fibres.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+// Docstring regina::python::doc::SFSpace::addOrbifoldBoundary
 static constexpr const char addOrbifoldBoundary[] =
-R"doc()doc";
+R"doc(Adds new boundaries of the given types into the base orbifold. The new
+boundaries may be twisted or untwisted.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+Each puncture insertion is equivalent to removing a disc from the base
+orbifold. In the untwisted case this results in a new torus boundary
+for the 3-manifold, and in the twisted case it results in a new Klein
+bottle boundary.
+
+Each addition of a reflector circle is equivalent to removing a disc
+from the base orbifold and replacing it with an annulus with one
+reflector boundary. In the untwisted case, it has the effect of
+removing a trivially fibred solid torus from the overall 3-manifold
+and replacing it with an appropriately fibred twisted I-bundle over
+the torus.
+
+Also, in the twisted case, the total number of added punctures and
+reflector circles must be even. This routine provides more flexibility
+than is available from using only addPuncture() and addReflector(),
+since this routine allows an odd number of new punctures provided the
+number of new reflectors is also odd.
+
+The exceptional fibres and the obstruction constant *b* are not
+modified by this routine.
+
+Exception ``InvalidArgument``:
+    *twisted* is ``True`` but ``nPunctures + nReflectors`` is odd.
+
+Parameter ``twisted``:
+    ``True`` if all of the new boundaries should be twisted (i.e.,
+    they should be fibre-reversing), or ``False`` if all of the new
+    boundaries should be untwisted.
+
+Parameter ``nPunctures``:
+    the number of new punctures to add.
+
+Parameter ``nReflectors``:
+    the number of new reflector circles to add.)doc";
+
+// Docstring regina::python::doc::SFSpace::addOrbifoldBoundary_2
 static constexpr const char addOrbifoldBoundary_2[] =
-R"doc()doc";
+R"doc(Adds new boundaries of the given types into the base orbifold. The new
+boundaries may be twisted or untwisted.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+Each puncture insertion is equivalent to removing a disc from the base
+orbifold. In the untwisted case this results in a new torus boundary
+for the 3-manifold, and in the twisted case it results in a new Klein
+bottle boundary.
+
+Each addition of a reflector circle is equivalent to removing a disc
+from the base orbifold and replacing it with an annulus with one
+reflector boundary. In the untwisted case, it has the effect of
+removing a trivially fibred solid torus from the overall 3-manifold
+and replacing it with an appropriately fibred twisted I-bundle over
+the torus.
+
+Each addition of a partial reflector with ``k`` reflector arcs, with
+``k > 0``, is equivalent to removing a disc from the base orbifold,
+and replacing it with an annulus with one boundary consisting of ``k``
+reflector arcs interspersed with ``k`` ordinary boundary arcs. In the
+untwisted case, it has the effect of removing a trivially fibred solid
+torus from the overall 3-manifold, choosing ``k`` disjoint fibred
+annuli in the new resulting torus boundary component, and attaching
+``k`` product I-bundles over the Möbius band along these ``k`` fibred
+annuli. In both the twisted and untwisted cases, this results in ``k``
+new Klein bottle boundary components in the overall 3-manifold.
+
+The new punctures and reflector circles will either all be twisted (if
+*twisted* is ``True``), or all untwisted (if *twisted* is ``False``).
+Each partial reflector may be either twisted or untwisted, entirely
+independent of each other, and independent of whether *twisted* is
+``True`` or ``False``. However, the total number of twisted boundaries
+(including punctures, reflector circles, and partial reflectors) must
+be even.
+
+Partial reflectors with zero reflector arcs are allowed, but this
+routine will automatically reassign these as punctures of the base
+orbifold.
+
+The exceptional fibres and the obstruction constant *b* are not
+modified by this routine.
+
+Exception ``InvalidArgument``:
+    The total number of twisted boundaries to be added to the base
+    orbifold is odd.
+
+Python:
+    Instead of using a pair of iterators, you should pass the partial
+    reflectors using a Python list.
+
+Parameter ``twisted``:
+    ``True`` if all the new punctures and reflector circles should be
+    twisted (i.e., they should be fibre-reversing), or ``False`` if
+    they should all be untwisted.
+
+Parameter ``nPunctures``:
+    the number of new punctures to add.
+
+Parameter ``nReflectors``:
+    the number of new reflector circles to add.
+
+Parameter ``beginPartialReflectors``:
+    an iterator pointing to the beginning of the list of partial
+    reflectors.
+
+Parameter ``endPartialReflectors``:
+    an iterator pointing past the end of the list of partial
+    reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::addOrbifoldBoundary_3
 static constexpr const char addOrbifoldBoundary_3[] =
-R"doc()doc";
+R"doc(Adds new boundaries of the given types into the base orbifold. The new
+boundaries may be twisted or untwisted.
+
+Each puncture insertion is equivalent to removing a disc from the base
+orbifold. In the untwisted case this results in a new torus boundary
+for the 3-manifold, and in the twisted case it results in a new Klein
+bottle boundary.
+
+Each addition of a reflector circle is equivalent to removing a disc
+from the base orbifold and replacing it with an annulus with one
+reflector boundary. In the untwisted case, it has the effect of
+removing a trivially fibred solid torus from the overall 3-manifold
+and replacing it with an appropriately fibred twisted I-bundle over
+the torus.
+
+Each addition of a partial reflector with ``k`` reflector arcs, with
+``k > 0``, is equivalent to removing a disc from the base orbifold,
+and replacing it with an annulus with one boundary consisting of ``k``
+reflector arcs interspersed with ``k`` ordinary boundary arcs. In the
+untwisted case, it has the effect of removing a trivially fibred solid
+torus from the overall 3-manifold, choosing ``k`` disjoint fibred
+annuli in the new resulting torus boundary component, and attaching
+``k`` product I-bundles over the Möbius band along these ``k`` fibred
+annuli. In both the twisted and untwisted cases, this results in ``k``
+new Klein bottle boundary components in the overall 3-manifold.
+
+The new boundaries (punctures, reflector circles and partial
+reflectors) will either all be twisted (if *twisted* is ``True``), or
+all untwisted (is *twisted* is ``False``). In the twisted case, the
+total number of added boundaries must be even.
+
+The partial reflectors should be given as a sequence of non-negative
+integers, each of which counts the number of reflector arcs in one of
+the new partial reflectors. Partial reflectors with zero reflector
+arcs are allowed, but this routine will automatically reassign these
+as punctures of the base orbifold.
+
+The exceptional fibres and the obstruction constant *b* are not
+modified by this routine.
+
+Exception ``InvalidArgument``:
+    *twisted* is ``True`` but the total number of boundaries to be
+    added to the base orbifold is odd.
+
+Exception ``InvalidArgument``:
+    the list of reflector arc counts contains signed integers, and one
+    or more of these counts is negative.
+
+Python:
+    Instead of using a pair of iterators, you should pass the
+    reflector arc counts as a Python list of native integers.
+
+Parameter ``twisted``:
+    ``True`` if all the new boundaries should be twisted (i.e., they
+    should be fibre-reversing), or ``False`` if they should all be
+    untwisted.
+
+Parameter ``nPunctures``:
+    the number of new punctures to add.
+
+Parameter ``nReflectors``:
+    the number of new reflector circles to add.
+
+Parameter ``beginReflectorArcCounts``:
+    an iterator pointing to the beginning of the list of reflector arc
+    counts.
+
+Parameter ``endReflectorArcCounts``:
+    an iterator pointing past the end of the list of reflector arc
+    counts.)doc";
 
 // Docstring regina::python::doc::SFSpace::addPuncture
 static constexpr const char addPuncture[] =
@@ -343,8 +855,19 @@ orbifold. In the untwisted case this results in a new torus boundary
 for the 3-manifold, and in the twisted case it results in a new Klein
 bottle boundary.
 
+Also, in the twisted case, the total number of added punctures must be
+even.
+
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
+
+.. warning::
+    In Regina 7.4.1 and earlier, this routine did not impose the
+    requirement that if *twisted* is ``True`` then *nPunctures* is
+    even.
+
+Exception ``InvalidArgument``:
+    *twisted* is ``True`` but *nPunctures* is odd.
 
 Parameter ``twisted``:
     ``True`` if the new punctures should be twisted (i.e., their
@@ -356,34 +879,43 @@ Parameter ``nPunctures``:
 
 // Docstring regina::python::doc::SFSpace::addReflector
 static constexpr const char addReflector[] =
-R"doc(Adds one or more new reflector boundary components to the base
-orbifold. The new reflector boundaries may be twisted or untwisted.
+R"doc(Adds one or more new reflector circles to the base orbifold. The new
+reflector circles may be twisted or untwisted.
 
-Each addition of a reflector boundary component is equivalent to
-removing a disc from the base orbifold and replacing it with an
-annulus with one reflector boundary.
+Each addition of a reflector circle is equivalent to removing a disc
+from the base orbifold and replacing it with an annulus with one
+reflector boundary.
 
 In the untwisted case, it has the effect of removing a trivially
 fibred solid torus from the overall 3-manifold and replacing it with
 an appropriately fibred twisted I-bundle over the torus.
 
+Also, in the twisted case, the total number of added reflectors must
+be even.
+
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
 
+.. warning::
+    In Regina 7.4.1 and earlier, this routine did not impose the
+    requirement that if *twisted* is ``True`` then *nReflectors* is
+    even.
+
+Exception ``InvalidArgument``:
+    *twisted* is ``True`` but *nReflectors* is odd.
+
 Parameter ``twisted``:
-    ``True`` if the new reflector boundaries should be twisted (i.e.,
-    the boundaries should be fibre-reversing), or ``False`` if the new
-    reflector boundaries should be untwisted.
+    ``True`` if the new reflector circles should be twisted (i.e., the
+    boundaries should be fibre-reversing), or ``False`` if the new
+    reflector circles should be untwisted.
 
 Parameter ``nReflectors``:
-    the number of new reflector boundaries to add.)doc";
+    the number of new reflector circles to add.)doc";
 
 // Docstring regina::python::doc::SFSpace::baseClass
 static constexpr const char baseClass[] =
-R"doc(Returns which of the eleven predefined classes this space belongs to.
-The specific class indicates whether the base orbifold has punctures
-and/or reflector boundaries, whether the base orbifold is orientable,
-and gives information on fibre-reversing paths.
+R"doc(Deprecated routine which returns which of the eleven base orbifold
+classes this space belongs to.
 
 The class can be (indirectly) modified by calling addHandle(),
 addCrosscap(), addPuncture() or addReflector().
@@ -391,13 +923,29 @@ addCrosscap(), addPuncture() or addReflector().
 For more information on the eleven predefined classes, see the SFSpace
 class notes or the Class enumeration notes.
 
+.. warning::
+    Because the Class enumeration was originally defined only in the
+    context where the Seifert fibred space has no partial reflectors
+    (and hence no reflector arcs), this routine now throws
+    NotImplemented whenever it is called on a space with one or more
+    partial reflectors.
+
+Exception ``NotImplemented``:
+    This Seifert fibred space has one or more partial reflectors.
+
+.. deprecated::
+    The role of the Class enumeration has been replaced by the
+    BundleType enumeration, and hence this routine has been replaced
+    by the bundleType() routine. This routine now simply converts the
+    BundleType into the corresponding Class.
+
 Returns:
     the particular class to which this space belongs.)doc";
 
 // Docstring regina::python::doc::SFSpace::baseGenus
 static constexpr const char baseGenus[] =
 R"doc(Returns the genus of the base orbifold. All punctures and reflector
-boundaries in the base orbifold are ignored (i.e., they are treated as
+circles in the base orbifold are ignored (i.e., they are treated as
 though they had been replaced with ordinary filled discs).
 
 The genus is the number of tori or projective planes that the base
@@ -410,7 +958,7 @@ Returns:
 // Docstring regina::python::doc::SFSpace::baseOrientable
 static constexpr const char baseOrientable[] =
 R"doc(Returns whether or not the base surface is orientable. Reflector
-boundary components of the base orbifold are not considered here.
+circles of the base orbifold are not considered here.
 
 The orientability of the base surface can be (indirectly) modified by
 calling addCrosscap().
@@ -418,15 +966,63 @@ calling addCrosscap().
 Returns:
     ``True`` if and only if the base surface is orientable.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+// Docstring regina::python::doc::SFSpace::bundleType
 static constexpr const char bundleType[] =
-R"doc()doc";
+R"doc(Returns which of the eight bundle types this space belongs to.
+
+The specific bundle type indicates whether the base orbifold is
+orientable, and gives information on fibre-reversing paths.
+
+The bundle type can be (indirectly) modified by calling addHandle(),
+addCrosscap(), addPuncture() or addReflector().
+
+For more information on the eight bundle types, see the SFSpace class
+notes or the BundleType enumeration notes.
+
+Returns:
+    the particular bundle type to which this space belongs.)doc";
 
 // Docstring regina::python::doc::SFSpace::complementAllFibres
 static constexpr const char complementAllFibres[] =
 R"doc(Replaces each exceptional fibre of the form (*alpha*, *beta*) with a
 fibre of the form (*alpha*, *alpha* - *beta*). The obstruction
 constant *b* is not touched.)doc";
+
+// Docstring regina::python::doc::SFSpace::countFibres
+static constexpr const char countFibres[] =
+R"doc(Returns the number of exceptional fibres in this Seifert fibred space.
+
+Note that the obstruction parameter *b* is not included in this count.
+That is, any (1,k) fibres are ignored.
+
+Returns:
+    the number of exceptional fibres.)doc";
+
+// Docstring regina::python::doc::SFSpace::countPartialReflectors
+static constexpr const char countPartialReflectors[] =
+R"doc(Returns the total number of partial reflector boundaries of the base
+orbifold.
+
+This includes both twisted and untwisted partial reflectors.
+
+Returns:
+    the total number of partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::countPartialReflectors_2
+static constexpr const char countPartialReflectors_2[] =
+R"doc(Returns the number of partial reflector boundaries of the given type
+in the base orbifold.
+
+This either counts only twisted partial reflectors, or only untwisted
+partial reflectors.
+
+Parameter ``twisted``:
+    ``True`` if only twisted partial reflectors should be counted
+    (those that give fibre-reversing paths), or ``False`` if only
+    untwisted partial reflectors should be counted.
+
+Returns:
+    the number of partial reflectors of the given type.)doc";
 
 // Docstring regina::python::doc::SFSpace::fibre
 static constexpr const char fibre[] =
@@ -441,17 +1037,21 @@ notes for details.
 
 Parameter ``which``:
     determines which fibre to return; this must be between 0 and
-    getFibreCount()-1 inclusive.
+    ``countFibres() - 1`` inclusive.
 
 Returns:
     the requested fibre.)doc";
 
-// Docstring regina::python::doc::SFSpace::countFibres
-static constexpr const char countFibres[] =
-R"doc(Returns the number of exceptional fibres in this Seifert fibred space.
+// Docstring regina::python::doc::SFSpace::fibreCount
+static constexpr const char fibreCount[] =
+R"doc(Deprecated function that returns the number of exceptional fibres in
+this Seifert fibred space.
 
 Note that the obstruction parameter *b* is not included in this count.
 That is, any (1,k) fibres are ignored.
+
+.. deprecated::
+    This function has been renamed to countFibres().
 
 Returns:
     the number of exceptional fibres.)doc";
@@ -471,7 +1071,7 @@ This is possible if either
 * the base orbifold has an orientation-preserving loop that does
   reverse fibres in the 3-manifold.
 
-Note that reflector boundary components, whilst making the overall
+Note that reflector circles, whilst making the overall 3-manifold
 3-manifold non-orientable, have no bearing on the outcome of this
 routine.
 
@@ -570,9 +1170,34 @@ Parameter ``beta``:
     the second parameter of the fibre to insert; this must have no
     common factors with the first parameter *alpha*.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+// Docstring regina::python::doc::SFSpace::insertFibres
 static constexpr const char insertFibres[] =
-R"doc()doc";
+R"doc(Adds the given fibres to this Seifert fibred space.
+
+Each fibre may either be an exceptional fibre (*alpha* > 1) or a
+regular fibre (*alpha* = 1). If it is a regular fibre, the obstruction
+constant *b* will be adjusted according to the value of *beta*.
+
+For each fibre, the two parameters *alpha* and *beta* must be coprime.
+
+Note that there is no restriction on the range of the second parameter
+*beta* of each fibre. If it is out of the usual range 0 ≤ *beta* <
+*alpha*, it will be pulled back into this range and the excess will be
+pushed into the obstruction constant *b*.
+
+Exception ``InvalidArgument``:
+    There is some fibre for which *alpha* is zero.
+
+Python:
+    Instead of using a pair of iterators, you should pass the fibres
+    as a Python list.
+
+Parameter ``beginFibres``:
+    an iterator pointing to the beginning of the list of fibres to
+    insert.
+
+Parameter ``endFibres``:
+    an iterator pointing past the end of the list of fibres to insert.)doc";
 
 // Docstring regina::python::doc::SFSpace::isLensSpace
 static constexpr const char isLensSpace[] =
@@ -596,21 +1221,61 @@ since each exceptional fibre must be stored in standard form (0 ≤
 Returns:
     the obstruction constant *b*.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+// Docstring regina::python::doc::SFSpace::partialReflector
 static constexpr const char partialReflector[] =
-R"doc()doc";
+R"doc(Returns the requested partial reflector boundary of the given type.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
-static constexpr const char countPartialReflectors[] =
-R"doc()doc";
+This either accesses the list of twisted partial reflectors, or the
+list of untwisted partial reflectors. Within each of these lists,
+partial reflectors are stored in sorted order by the number of
+reflector arcs. See the SFSpace and SFSPartialReflector class notes
+for details.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
-static constexpr const char countPartialReflectors_2[] =
-R"doc()doc";
+.. warning::
+    This routine takes linear time (specifically, linear in the
+    argument *which*). If you need to iterate through all partial
+    reflectors of the given type, use partialReflectors() instead.
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
+Parameter ``twisted``:
+    ``True`` if the partial reflector should be twisted (that is,
+    gives a fibre-reversing path), or ``False`` if it should be
+    untwisted.
+
+Parameter ``which``:
+    determines which partial reflector to return; this must be between
+    0 and ``countPartialReflectors(twisted) - 1`` inclusive.
+
+Returns:
+    the requested partial reflector.)doc";
+
+// Docstring regina::python::doc::SFSpace::partialReflectors
 static constexpr const char partialReflectors[] =
-R"doc()doc";
+R"doc(Returns an object that allows iteration through (but _not_ random
+access to) all partial reflector boundaries of the given type.
+
+The object that is returned is lightweight, and can be happily copied
+by value. The C++ type of the object is subject to change, so C++
+users should use ``auto`` (just like this declaration does).
+
+The returned object is guaranteed to be a lightweight view type from
+the ``std::ranges`` library, which means it supports range-based
+``for`` loops. For example:
+
+```
+for (const SFSPartialReflector& p : sfs.partialReflectors(twisted)) {
+    ...
+}
+```
+
+The object that is returned will remain up-to-date and valid for as
+long as this Seifert fibred space exists: even as partial reflectors
+are added and/or removed, it will always reflect the partial
+reflectors that are currently in the space. Nevertheless, it is
+recommended to treat this object as temporary only, and to call
+partialReflectors() again each time you need it.
+
+Returns:
+    access to the list of all partial reflectors of the given type.)doc";
 
 // Docstring regina::python::doc::SFSpace::punctures
 static constexpr const char punctures[] =
@@ -618,7 +1283,7 @@ R"doc(Returns the total number of punctures in the base orbifold. In other
 words, this routine returns the total number of real torus or Klein
 bottle boundary components in the overall 3-manifold.
 
-Note that reflector boundaries on the base orbifold are _not_ counted
+Note that reflector circles on the base orbifold are _not_ counted
 here; only the ordinary boundary components that give rise to real
 3-manifold boundaries are included.
 
@@ -639,8 +1304,8 @@ This routine either counts only twisted punctures (which give rise to
 Klein bottle boundaries), or only untwisted punctures (which give rise
 to torus boundaries).
 
-Either way, reflector boundaries on the base orbifold are _not_
-counted here; only ordinary boundary components that give rise to real
+Either way, reflector circles on the base orbifold are _not_ counted
+here; only ordinary boundary components that give rise to to real
 3-manifold boundaries are considered.
 
 Parameter ``twisted``:
@@ -664,6 +1329,12 @@ argument *mayReflect* signifies whether this is allowed.
 This routine will not change the curves made by the fibres and the
 base orbifold on any boundary components (i.e., boundaries caused by
 punctures in the base orbifold).
+
+.. warning::
+    The behaviour of this routine has changed as of Regina 8.0.
+    Specifically, this routine now reduces the obstruction constant to
+    zero whenever the base orbifold has at least one puncture (whether
+    twisted or untwisted).
 
 .. warning::
     If *mayReflect* is ``True`` then the entire 3-manifold might be
@@ -695,26 +1366,25 @@ curve will be reflected.
 
 // Docstring regina::python::doc::SFSpace::reflectors
 static constexpr const char reflectors[] =
-R"doc(Returns the total number of reflector boundary components of the base
-orbifold. This includes both twisted and untwisted reflector
-boundaries.
+R"doc(Returns the total number of reflector circles of the base orbifold.
+This includes both twisted and untwisted reflector circles.
 
 Returns:
-    the total number of reflector boundary components.)doc";
+    the total number of reflector circles.)doc";
 
 // Docstring regina::python::doc::SFSpace::reflectors_2
 static constexpr const char reflectors_2[] =
-R"doc(Returns the number of reflector boundary components of the given type
-in the base orbifold. This either counts only twisted reflector
-boundaries, or only untwisted reflector boundaries.
+R"doc(Returns the number of reflector circles of the given type in the base
+orbifold. This either counts only twisted reflector circles, or only
+untwisted reflector circles.
 
 Parameter ``twisted``:
-    ``True`` if only twisted reflector boundaries should be counted
+    ``True`` if only twisted reflector circles should be counted
     (those that give fibre-reversing paths), or ``False`` if only
-    untwisted reflector boundaries should be counted.
+    untwisted reflector circles should be counted.
 
 Returns:
-    the number of reflector boundaries of the given type.)doc";
+    the number of reflector circles of the given type.)doc";
 
 // Docstring regina::python::doc::SFSpace::swap
 static constexpr const char swap[] =
@@ -723,35 +1393,90 @@ R"doc(Swaps the contents of this and the given Seifert fibred space.
 Parameter ``other``:
     the space whose contents should be swapped with this.)doc";
 
-//TODO This placeholder should eventually be overwritten by gendoc.sh
 struct BundleType {
 
-static constexpr const char __class[] =
-R"doc()doc";
+// Docstring regina::python::doc::SFSpace::BundleType::__class
+static constexpr const char __class[] = R"doc(The eight possible bundle types for a Seifert fibred space.)doc";
 
+// Docstring regina::python::doc::SFSpace::BundleType::n
 static constexpr const char n[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is non-orientable, and that at least
+one of its boundary generators gives a fibre-reversing path.
 
+Each fibre-reversing path arising from a boundary generator
+corresponds to either a twisted puncture, a twisted reflector circle,
+or a twisted partial reflector.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::n1
 static constexpr const char n1[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is non-orientable, that none of its
+crosscap generators give fibre-reversing paths, and also that none of
+its boundary generators give fibre-reversing paths.
 
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::n2
 static constexpr const char n2[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is non-orientable, that all of its
+crosscap generators give fibre-reversing paths, but that none of its
+boundary generators give fibre-reversing paths.
 
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::n3
 static constexpr const char n3[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is non-orientable, that it has non-
+orientable genus at least two, that all but one of its crosscap
+generators give fibre-reversing paths, and that none of its boundary
+generators give fibre-reversing paths.
 
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::n4
 static constexpr const char n4[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is non-orientable, that it has non-
+orientable genus at least three, that all but two of its crosscap
+generators give fibre-reversing paths, and that none of its boundary
+generators give fibre-reversing paths.
 
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::o
 static constexpr const char o[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is orientable, and that at least one
+of its boundary generators gives a fibre-reversing path.
 
+Each fibre-reversing path arising from a boundary generator
+corresponds to either a twisted puncture, a twisted reflector circle,
+or a twisted partial reflector.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::o1
 static constexpr const char o1[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is orientable, that none of its handle
+generators give fibre-reversing paths, and also that none of its
+boundary generators give fibre-reversing paths.
 
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
+
+// Docstring regina::python::doc::SFSpace::BundleType::o2
 static constexpr const char o2[] =
-R"doc()doc";
+R"doc(Indicates that the core surface is orientable, that all of its handle
+generators give fibre-reversing paths, but that none of its boundary
+generators give fibre-reversing paths.
+
+The condition on the boundary generators means that the base orbifold
+cannot have any twisted punctures, twisted reflector circles, or
+twisted partial reflectors.)doc";
 
 }; // struct BundleType
 
@@ -759,78 +1484,99 @@ struct Class {
 
 // Docstring regina::python::doc::SFSpace::Class::__class
 static constexpr const char __class[] =
-R"doc(Lists the six classes ``o1``, ``o2``, ``n1``, ``n2``, ``n3``, ``n4``
-for base orbifolds without boundaries, plus five classes ``bo1``,
-``b02``, ``bn1``, ``bn2``, ``bn3`` for base orbifolds with boundaries.)doc";
+R"doc(A deprecated enumeration of the six classes ``o1``, ``o2``, ``n1``,
+``n2``, ``n3``, ``n4`` for base orbifolds without boundaries, plus
+five classes `bo1, ``b02``, ``bn1``, ``bn2``, ``bn3`` for base
+orbifolds with boundaries.
+
+.. deprecated::
+    As of Regina 8.0, the SFSpace class now works with the eight
+    bundle types described by the BundleType enumeration. These old
+    class types are kept only for backward compatibility, and are not
+    used internally at all.
+
+.. warning::
+    In Regina 7.4.1 and earlier, although the implementation correctly
+    followed the conventions of Orlik [1972], some of the
+    documentation described these conventions incorrectly. In detail:
+
+    * It was previously stated that for a base orbifold of class
+      ``n3``, "precisely one of its generators gives a fibre-reversing
+      path". This should instead have said "all but one of its
+      generators give fibre-reversing paths".
+
+    * It was previously stated that for a base orbifold of class
+      ``n4``, "precisely two of its generators gives a fibre-reversing
+      path". This should instead have said "all but two of its
+      generators give fibre-reversing paths". These inconsistencies in
+      the documentation have been fixed as of Regina 8.0.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::bn1
 static constexpr const char bn1[] =
 R"doc(Indicates that the base orbifold contains punctures and/or reflector
-boundaries, that it is non-orientable, and that it contains no fibre-
+circles, that it is non-orientable, and that it contains no fibre-
 reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::bn2
 static constexpr const char bn2[] =
 R"doc(Indicates that the base orbifold contains punctures and/or reflector
-boundaries, that it is non-orientable, and that its fibre-reversing
-paths correspond precisely to its orientation-reversing paths.)doc";
+circles, that it is non-orientable, and that its fibre-reversing paths
+correspond precisely to its orientation-reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::bn3
 static constexpr const char bn3[] =
 R"doc(Indicates that the base orbifold contains punctures and/or reflector
-boundaries, that it is non-orientable, that it contains at least one
+circles, that it is non-orientable, that it contains at least one
 fibre-reversing path, and that its fibre-reversing paths do not
 correspond precisely to its orientation-reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::bo1
 static constexpr const char bo1[] =
 R"doc(Indicates that the base orbifold contains punctures and/or reflector
-boundaries, that it is orientable, and that it contains no fibre-
+circles, that it is orientable, and that it contains no fibre-
 reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::bo2
 static constexpr const char bo2[] =
 R"doc(Indicates that the base orbifold contains punctures and/or reflector
-boundaries, that it is orientable, and that it contains at least one
+circles, that it is orientable, and that it contains at least one
 fibre-reversing path.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::n1
 static constexpr const char n1[] =
 R"doc(Indicates that the base orbifold is non-orientable with no punctures
-or reflector boundaries, and that none of its generators give fibre-
+or reflector circles, and that none of its generators give fibre-
 reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::n2
 static constexpr const char n2[] =
 R"doc(Indicates that the base orbifold is non-orientable with no punctures
-or reflector boundaries, and that all of its generators give fibre-
+or reflector circles, and that all of its generators give fibre-
 reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::n3
 static constexpr const char n3[] =
 R"doc(Indicates that the base orbifold is non-orientable with no punctures
-or reflector boundaries, that it has non-orientable genus at least
-two, and that precisely one of its generators gives a fibre-reversing
-path.)doc";
+or reflector circles, that it has non-orientable genus at least two,
+and that all but one of its generators give fibre-reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::n4
 static constexpr const char n4[] =
 R"doc(Indicates that the base orbifold is non-orientable with no punctures
-or reflector boundaries, that it has non-orientable genus at least
-three, and that precisely two of its generators give fibre-reversing
-paths.)doc";
+or reflector circles, that it has non-orientable genus at least three,
+and that all but two of its generators give fibre-reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::o1
 static constexpr const char o1[] =
 R"doc(Indicates that the base orbifold is orientable with no punctures or
-reflector boundaries, and that none of its generators give fibre-
+reflector circles, and that none of its generators give fibre-
 reversing paths.)doc";
 
 // Docstring regina::python::doc::SFSpace::Class::o2
 static constexpr const char o2[] =
 R"doc(Indicates that the base orbifold is orientable with no punctures or
-reflector boundaries, and that all of its generators give fibre-
-reversing paths.)doc";
+reflector circles, and that all of its generators give fibre-reversing
+paths.)doc";
 
 }; // struct Class
 

@@ -88,6 +88,13 @@ however, that GraphTriple still requires a non-trivial (but constant
 sized) amount of data to be copied even in a move operation.
 
 .. warning::
+    The parameter reduction algorithm, as implemented by
+    ``SFSpace::reduce()``, has changed in Regina 8.0. Consequently,
+    you may see different names reported for Seifert fibred spaces
+    and/or graph manifolds, and ``reduce()`` may give you a different
+    representation of your space from earlier versions of Regina.
+
+.. warning::
     The 2-by-2 matrices used in this class are _not_ the same matrices
     that appear in the manifold name returned by name() and texName()
     and seen in the census data files. The matrices used in this class

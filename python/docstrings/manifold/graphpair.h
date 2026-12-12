@@ -50,7 +50,14 @@ This class implements C++ move semantics and adheres to the C++
 Swappable requirement. It is designed to avoid deep copies wherever
 possible, even when passing or returning objects by value. Note,
 however, that GraphPair still requires a non-trivial (but constant
-sized) amount of data to be copied even in a move operation.)doc";
+sized) amount of data to be copied even in a move operation.
+
+.. warning::
+    The parameter reduction algorithm, as implemented by
+    ``SFSpace::reduce()``, has changed in Regina 8.0. Consequently,
+    you may see different names reported for Seifert fibred spaces
+    and/or graph manifolds, and ``reduce()`` may give you a different
+    representation of your space from earlier versions of Regina.)doc";
 
 // Docstring regina::python::doc::GraphPair::__cmp
 static constexpr const char __cmp[] =
