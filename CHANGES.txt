@@ -684,39 +684,45 @@ Version 8.0  [ 21 December, 2026 ]
             - Helper class for aggregating values that uses sets to eliminate
               duplicates.
         Class SFSpace:
-            - This class has had a major overhaul, almost all thanks to Alex He:
-              + Routine construct() can now construct any orientable Seifert
-                fibred space.
-              + This class now includes Seifert fibred spaces whose base
-                orbifold has partial reflector boundaries.
-              + The eleven old classes (SFSpace::Class) have been replaced with
-                eight new bundle types (SFSpace::BundleType), following
-                Matveev et al. (2020), which (amongst other things) are better
-                at handling spaces with boundary.  The old enumeration
-                SFSpace::Class, and all functions that take or return it, are
-                now deprecated.
-              + New constructors that take an SFSpace::BundleType, a base
+            - This class has had a major overhaul: almost all of the changes
+              below are thanks to Alex He.
+            - Replaced the eleven old classes (SFSpace::Class) with eight new
+              bundle types (SFSpace::BundleType), following Matveev et al.
+              (2020), which (amongst other things) are better at handling
+              spaces with boundary:
+              + Added new constructors that take an SFSpace::BundleType, a base
                 orbifold description, and optional sequences of partial
                 reflectors and/or exceptional fibres.
-              + The (now deprecated) constructor that takes an SFSpace::Class
-                plus a base orbifold description now has several new
-                preconditions on the base orbifold (restricting parameters to
-                those that make sense mathematically).  It now tests the
-                preconditions and throws an exception if they fail; moreover,
-                it also throws an exception in the specific case where the old
-                class bn3 is too ambiguous to map to one of the new (and
-                with more precise) bundle types.
+              + New routine bundleType().
+              + The old enumeration SFSpace::Class, and all functions that
+                take or return it, are now deprecated.
+              + The old (deprecated) constructor that takes an SFSpace::Class
+                plus a base orbifold description now throws an exception in the
+                specific case where the old class bn3 is too ambiguous to map
+                to one of the new (and more precise) bundle types.
+            - This class now includes Seifert fibred spaces whose base
+              orbifold has partial reflector boundaries:
+              + Added new routines bundleType(), partialReflectors(),
+                partialReflector(), and countPartialReflectors().
               + The (now deprecated) baseClass() routine throws an exception if
                 the base orbifold has partial reflector boundaries (a scenario
                 that earlier versions of SFSpace did not cover, and which
                 therefore has no corresponding SFSpace::Class value).
-              + New routines bundleType(), fibres(), partialReflectors(),
-                partialReflector(), and countPartialReflectors().
-              + Renamed fibreCount() to countFibres(); the old name is kept as
-                a deprecated alias.
-              + Routine addPuncture() now requires an even number of punctures
-                in the twisted case (a mathematical necessity), and throws an
-                exception otherwise.
+            - Routine construct() can now construct any orientable Seifert
+              fibred space.
+            - Routine reduce() is more aggressive for manifolds with boundary:
+              if the base orbifold has punctures then it will always reduce
+              the obstruction constant to zero.
+            - New bulk-query routine fibres() and bulk-modification routines
+              insertFibres() and addOrbifoldBoundary().
+            - Renamed fibreCount() to countFibres(); the old name is kept as a
+              deprecated alias.
+            - Functions that create or modify the base orbifold now check that
+              the arguments make sense mathematically, and throw an exception
+              otherwise.  These include all constructors (which check the
+              parameters for the base orbifold), as well as addPuncture() and
+              addReflector() (which now require an even number of punctures or
+              reflectors in the twisted case).
         Class Simplex<dim>:
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
