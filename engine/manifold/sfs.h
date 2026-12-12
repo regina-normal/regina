@@ -986,7 +986,7 @@ class SFSpace : public Manifold<3> {
          * SFSpace class notes or the Class enumeration notes.
          *
          * \warning Because the Class enumeration was originally defined
-         * only in the context where the Seifert fibred space has no partial
+         * only in the context where the base orbifold has no partial
          * reflectors (and hence no reflector arcs), this routine now throws
          * NotImplemented whenever it is called on a space with one or more
          * partial reflectors.
@@ -1169,7 +1169,7 @@ class SFSpace : public Manifold<3> {
          * `for` loops.  For example:
          *
          * \code{.cpp}
-         * for (const SFSPartialReflector& p : sfs.partialReflectors(twisted)) {
+         * for (const auto& p : sfs.partialReflectors(twisted)) {
          *     ...
          * }
          * \endcode

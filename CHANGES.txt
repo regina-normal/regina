@@ -685,12 +685,19 @@ Version 8.0  [ 21 December, 2026 ]
               duplicates.
         Class SFSpace:
             - This class has had a major overhaul, almost all thanks to Alex He:
+              + Routine construct() can now construct any orientable Seifert
+                fibred space.
+              + This class now includes Seifert fibred spaces whose base
+                orbifold has partial reflector boundaries.
               + The eleven old classes (SFSpace::Class) have been replaced with
                 eight new bundle types (SFSpace::BundleType), following
                 Matveev et al. (2020), which (amongst other things) are better
                 at handling spaces with boundary.  The old enumeration
                 SFSpace::Class, and all functions that take or return it, are
                 now deprecated.
+              + New constructors that take an SFSpace::BundleType, a base
+                orbifold description, and optional sequences of partial
+                reflectors and/or exceptional fibres.
               + The (now deprecated) constructor that takes an SFSpace::Class
                 plus a base orbifold description now has several new
                 preconditions on the base orbifold (restricting parameters to
@@ -698,10 +705,13 @@ Version 8.0  [ 21 December, 2026 ]
                 preconditions and throws an exception if they fail; moreover,
                 it also throws an exception in the specific case where the old
                 class bn3 is too ambiguous to map to one of the new (and
-                more precise) bundle types.
-              + Routine construct() can now construct any orientable Seifert
-                fibred space.
-              + New routine fibres().
+                with more precise) bundle types.
+              + The (now deprecated) baseClass() routine throws an exception if
+                the base orbifold has partial reflector boundaries (a scenario
+                that earlier versions of SFSpace did not cover, and which
+                therefore has no corresponding SFSpace::Class value).
+              + New routines bundleType(), fibres(), partialReflectors(),
+                partialReflector(), and countPartialReflectors().
               + Renamed fibreCount() to countFibres(); the old name is kept as
                 a deprecated alias.
         Class Simplex<dim>:
