@@ -100,6 +100,12 @@ class SFSpace;
  * SFSAlt still requires a non-trivial (but constant sized) amount of data to
  * be copied even in a move operation.
  *
+ * \warning The parameter reduction algorithm, as implemented by
+ * `SFSpace::reduce()`, has changed in Regina 8.0. Consequently, you may see
+ * different names reported for Seifert fibred spaces and/or graph manifolds,
+ * and `reduce()` may give you a different representation of your space from
+ * earlier versions of Regina.
+ *
  * \ingroup manifold
  */
 class SFSAlt : public ShortOutput<SFSAlt> {
