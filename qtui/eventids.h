@@ -39,13 +39,11 @@
 
 // Note that QEvent::User is 1000.
 
-enum {
-    // PacketUI:
-    EVT_TREE_CHILD_ADDED = 2200,
+// PacketUI:
+static constexpr int EVT_TREE_CHILD_ADDED = 2200;
 
-    // ReginaMain:
-    EVT_PLUG_PACKET_MENU = 3001
-};
+// ReginaMain:
+static constexpr int EVT_PLUG_PACKET_MENU = 3001;
 
 #endif
 
