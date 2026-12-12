@@ -65,14 +65,6 @@ class LensSpace;
  * These objects are small enough to pass by value and swap with std::swap(),
  * with no need for any specialised move operations or swap functions.
  *
- * \warning In Regina 4.2.1 and earlier, this class was named
- * NExceptionalFibre.  The new SFSFibre class was introduced with
- * Regina 4.3, and has changed its behaviour (in particular, the
- * natural ordering of fibres has changed).  Code that was written
- * to work with the old NExceptionalFibre class should be looked at closely
- * before being adapted to the new SFSFibre class (i.e., it may require
- * more than just substituting class names).
- *
  * \ingroup manifold
  */
 struct SFSFibre {
