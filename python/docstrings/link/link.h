@@ -1295,13 +1295,12 @@ R"doc(Creates a new classical link from a braid word, presented as a string.
 
 For a braid on *n* strands (not to be confused with strands of a link
 diagram), orient the strands from left to right, and label the strands
-in order from bottom to top by 0 to *n* - 1 (inclusive). A braid word
-for such an *n*-strand braid is given by a (nonempty) sequence of
-nonzero integers between ``-(n - 1)`` and ``(n - 1)`` inclusive,
-where:
+in order from bottom to top ``1,...,n`` (inclusive). A braid word for
+such an *n*-strand braid is given by a sequence of nonzero integers
+between ``-(n - 1)`` and ``(n - 1)`` inclusive, where:
 
 * A positive integer ``s`` in the braid word indicates an exchange of
-  strands ``s - 1`` and ``s`` via a positive crossing.
+  strands ``s`` and ``s + 1`` via a positive crossing.
 
 ```
   ___   ___
@@ -1311,7 +1310,7 @@ where:
 ```
 
 * A negative integer ``-s`` in the braid word indicates an exchange of
-  strands ``s - 1`` and ``s`` via a negative crossing.
+  strands ``s`` and ``s + 1`` via a negative crossing.
 
 ```
   ___   ___
@@ -1327,13 +1326,26 @@ the given braid. In effect, this means that the given braid must have
 at least one crossing involving the uppermost strand. (But there is no
 requirement that the lowermost strand is involved in any crossings.)
 
+The corresponding link is constructed by taking the closure of the
+braid; that is, by joining the *i*th free end on the right to the
+*i*th free end on the left, for each *i*. Depending on how the braid
+word permutes the strands as we go from left to right, this could
+produce a link with anywhere between 1 and *n* components.
+
+For the special case where the braid word is empty, this routine
+returns a zero-crossing unknot.
+
+These conventions are chosen to be consistent with those used in
+SnapPy 3.0 / Spherogram 2.0 (or newer).
+
 As an example, the braid word
 
 ```
 1 -3 -3 2 1
 ```
 
-describes the following 4-strand braid:
+describes the following 4-strand braid, whose closure is a 3-component
+link:
 
 ```
 _________   ___   _______________
@@ -1348,20 +1360,6 @@ ___   _______________/ \___   ___
 ___/ \_____________________/ \___
 ```
 
-The corresponding link is constructed by taking the closure of the
-braid; that is, by taking strand *s* on the right and joining it with
-strand *s* on the left, for each *s* between 0 and ``n - 1``
-(inclusive). Depending on how the braid word permutes the strands as
-we go from left to right, this produces a link with up to *n*
-components. For example, in the 4-strand example above, the closure
-will be a 3-component link.
-
-The conventions for braids described above are chosen to be consistent
-with those used in SnapPy 3.0 / Spherogram 2.0 and newer.
-
-For the special case where the braid word is empty, this routine
-returns a zero-crossing unknot.
-
 There are two variants of this routine. This variant takes a single
 string, where the integers have been combined together and separated
 by whitespace. The other variant takes a sequence of integers, defined
@@ -1372,16 +1370,16 @@ does not matter, and additional whitespace at the beginning or end of
 the string is allowed.
 
 Exception ``InvalidArgument``:
-    The given string was not a valid braid word for a classical link.
+    The given string was not a valid braid word.
 
 Author:
     Alex He
 
 Parameter ``word``:
-    a braid word for a classical link, as described above.
+    a braid word, as described above.
 
 Returns:
-    the braid closure, as described above.)doc";
+    the corresponding braid closure.)doc";
 
 // Docstring regina::python::doc::Link::fromBraid_2
 static constexpr const char fromBraid_2[] =
@@ -1399,8 +1397,7 @@ sequence of integers. This sequence is given by passing a pair of
 begin/end iterators.
 
 Exception ``InvalidArgument``:
-    The given sequence was not a valid braid word for a classical
-    link.
+    The given sequence was not a valid braid word.
 
 Python:
     Instead of a pair of begin and past-the-end iterators, this
@@ -1411,14 +1408,14 @@ Author:
 
 Parameter ``begin``:
     an iterator that points to the beginning of the sequence of
-    integers for the braid word for a classical link.
+    integers for the braid word.
 
 Parameter ``end``:
     an iterator that points past the end of the sequence of integers
-    for the braid word for a classical link.
+    for the braid word.
 
 Returns:
-    the braid closure.)doc";
+    the corresponding braid closure.)doc";
 
 // Docstring regina::python::doc::Link::fromDT
 static constexpr const char fromDT[] =

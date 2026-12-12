@@ -401,13 +401,26 @@ analysed by hand.
 
 There are situations in which Regina is not (yet) capable of
 determining the Seifert fibred space precisely. This can only happen
-if the Seifert fibred space is closed, non-orientable, belongs to the
-class ``n3`` or ``n4``, and has sufficiently large base orbifold
-genus. In such situations this routine will throw an exception.
+if the Seifert fibred space is non-orientable, has bundle type ``n3``
+or ``n4``, and has sufficiently large base orbifold genus. In such
+situations this routine will throw an exception.
+
+.. warning::
+    In Regina 7.4.1 and earlier, for non-orientable Seifert fibred
+    spaces with at least one puncture and/or reflector, the bundle
+    types ``n3`` and ``n4`` were lumped together into a single class
+    called ``bn3``. The inability to distinguish ``n3`` and ``n4``
+    therefore only mattered for closed Seifert fibred spaces, and
+    hence Regina would only ever throw an exception in the closed
+    case. With the expansion of the more precise bundle types ``n3``
+    and ``n4`` in Regina 8.0 to include non-closed Seifert fibred
+    spaces, it is now possible for Regina to throw an exception in the
+    non-closed case also.
 
 Exception ``NotImplemented``:
-    This is one of the closed non-orientable cases where Regina cannot
-    distinguish between classes ``n3`` and ``n4``, as described above.
+    This is one of the non-orientable cases where Regina cannot
+    distinguish between bundle types ``n3`` and ``n4``, as described
+    above.
 
 Parameter ``reflect``:
     ``True`` if this region is to be reflected as the Seifert fibred

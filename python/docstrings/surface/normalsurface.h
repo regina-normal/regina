@@ -316,21 +316,32 @@ R"doc(Computes the information about the boundary slopes of this surface at
 each cusp of the triangulation. This is for use with spun-normal
 surfaces (since for closed surfaces all boundary slopes are zero).
 
-This routine is only available for use with SnapPea triangulations,
-since it needs to know the specific meridian and longitude on each
-cusp. These meridians and longitudes are _only_ available through the
-SnapPea kernel, since Regina does not use or store peripheral curves
-for its own Triangulation<3> class. Therefore:
+This routine is intended for use with SnapPea triangulations, since it
+needs to know the specific meridian and longitude on each cusp. These
+meridians and longitudes are _only_ available through the SnapPea
+kernel, since Regina does not use or store peripheral curves for its
+own Triangulation<3> class. Therefore:
 
 * If the underlying triangulation (as returned by triangulation()) is
-  not of the subclass SnapPeaTriangulation, this routine will throw an
-  exception (see below).
+  of the subclass SnapPeaTriangulation, this routine will use the
+  peripheral curves that it supplies. This is the (much) preferred
+  scenario.
 
-* In particular, this _will_ happen if you have edited or deleted the
-  original triangulation that was used to construct this normal
-  surface. This is because such a modification will trigger an
-  internal deep copy of the original, and this will only copy Regina's
-  native Triangulation<3> data.
+* If the underlying triangulation is not of of the subclass
+  SnapPeaTriangulation, this routine will work with a temporary
+  SnapPeaTriangulation, created just for this purpose. This is not
+  deterministic: there is no guarantee that multiple calls to this
+  routine will return the _same_ SnapPeaTriangulation (and therefore
+  no guarantee that multiple calls will use the same peripheral
+  curves). This is also expensive, since the creation and destruction
+  of a SnapPeaTriangulation carries significant overhead.
+
+* In particular, if you have edited or deleted the original
+  triangulation that was used to construct this normal surface, the
+  underlying triangulation will _not_ be a SnapPeaTriangulation
+  (regardless of the original source). This is because such a
+  modification will trigger an internal deep copy of the original, and
+  this will only copy Regina's native ``Triangulation<3>`` data.
 
 All cusps are treated as complete. That is, any Dehn fillings stored
 in the SnapPea triangulation will be ignored.
@@ -346,7 +357,7 @@ around the longitude. The rational boundary slope is therefore
 
 The orientations of the boundary curves of a spun-normal surface are
 chosen so that _if_ meridian and longitude are a positive basis as
-vieved from the cusp, then as one travels along an oriented boundary
+viewed from the cusp, then as one travels along an oriented boundary
 curve, the spun-normal surface spirals into the cusp to one's right
 and down into the manifold to one's left.
 
@@ -356,26 +367,32 @@ can call SnapPeaTriangulation::cuspVertex() to map these to Regina's
 vertex indices if needed.
 
 Precondition:
-    As noted above, the underlying triangulation must be a
-    SnapPeaTriangulation; this will be checked, and this routine will
-    throw an exception if this requirement is not met.
-
-Precondition:
-    At present, Regina can only compute boundary slopes if the
-    triangulation is oriented, if every vertex link in the
-    triangulation is a torus, and if the underlying coordinate system
-    is for normal surfaces only (not almost normal surfaces). These
-    conditions will likewise be checked, and this routine will throw
-    an exception if they are not met.
-
-Exception ``SnapPeaIsNull``:
-    This is a null SnapPea triangulation.
+    At present, Regina can only compute boundary slopes if: this
+    surface has finitely many quadrilaterals; its underlying
+    coordinate system is for normal surfaces only (not almost normal
+    surfaces); the surrounding triangulation is oriented; and every
+    vertex link of the surrounding triangulation is a torus. These
+    conditions will be checked, and this routine will throw an
+    exception if they are not met.
 
 Exception ``FailedPrecondition``:
-    One or more of the preconditions listed above was not met.
+    One or more of the preconditions listed above was not met; that
+    is, the underlying coordinate system is almost normal, the surface
+    has infinitely many quadrilaterals, the surrounding triangulation
+    is not oriented, and/or the surrounding triangulation has a non-
+    torus vertex link.
+
+Exception ``UnsolvedCase``:
+    Either the underlying triangulation is a null SnapPea
+    triangulation, or the temporary SnapPeaTriangulation that was
+    created (if necessary) was null or a retriangulation of the
+    original. Note that this a change in behaviour as of Regina 8.0:
+    older versions of Regina required an underlying
+    SnapPeaTriangulation as a precondition and threw SnapPeaIsNull if
+    it was null.
 
 Author:
-    William Pettersson and Stephan Tillmann
+    William Pettersson, Stephan Tillmann, Alex He
 
 Returns:
     a matrix with *number_of_vertices* rows and two columns as
@@ -457,17 +474,46 @@ This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer
 immediately.
 
-As of Regina 8.0, the underlying algorithm now uses the Agol-Hass-
-Thurston orbit counting machinery, which makes it fast even in the
-presence of extremely large normal coordinates. Specifically, the
+For compact surfaces, this routine counts the number of real boundary
+curves. As of Regina 8.0, the underlying algorithm now uses the Agol-
+Hass-Thurston orbit counting machinery, which makes it fast even in
+the presence of extremely large normal coordinates. Specifically, the
 running time is logarithmic in the number of normal arcs on the
 boundary of the triangulation.
 
-Precondition:
-    This normal surface is embedded (not singular or immersed).
+For non-compact surfaces, as of Regina 8.0, this routine is now able
+to count the number of boundary curves for a spun-normal surface,
+provided that the triangulation is oriented, every vertex link is a
+torus, and the underlying coordinate system is for normal surfaces
+only (not almost normal surfaces). This relies on the SnapPea kernel,
+so SnapPea must be able to work directly with the triangulation. See
+below for details on the exceptions that this routine can throw if
+these requirements are not met.
 
 Precondition:
-    This normal surface is compact (has finitely many discs).
+    This normal surface is embedded (not singular or immersed). This
+    precondition will _not_ be checked.
+
+Precondition:
+    If this normal surface is non-compact (has infinitely many discs),
+    then (i) the underlying coordinate system is for normal surfaces
+    only (not almost normal surfaces); (ii) the surface has finitely
+    many quadrilaterals; and (iii) it resides in an oriented
+    triangulation in which every vertex link is a torus. These
+    preconditions _will_ be checked.
+
+Exception ``FailedPrecondition``:
+    This normal surface is non-compact, and one or more of the
+    associated preconditions listed above was not met; that is, the
+    underlying coordinate system is almost normal, the surface has
+    infinitely many quadrilaterals, the surrounding triangulation is
+    not oriented, and/or the surrounding triangulation has a non-torus
+    vertex link.
+
+Exception ``UnsolvedCase``:
+    This surface is non-compact and all of the preconditions above are
+    satisfied, but SnapPea either produces a null triangulation or
+    attempts to retriangulate the surrounding triangulation.
 
 Returns:
     the number of disjoint boundary curves.
@@ -694,15 +740,47 @@ correct result for an immersed surface, but for singular surfaces it
 will report a _larger_ number than it should since it essentially
 counts each branch point as multiple vertices.
 
+As of Regina 8.0, eulerChar() is able to compute the Euler
+characteristic for a spun-normal surface (i.e., a non-compact surface
+with no octagons) provided it resides in a triangulation for which we
+can compute a boundary-null angle structure. Computing such an angle
+structure requires, in turn, that the following conditions are
+satisfied:
+
+* The triangulation is oriented.
+
+* Every vertex link is a torus.
+
+* SnapPea is able to work directly with the triangulation.
+
+See below for details on the exceptions that this routine can throw if
+these requirements are not met. For more on boundary-null angle
+structures, see Triangulation<3>::boundaryNullAngleStructure().
+
 This routine caches its results, which means that once it has been
 called for a particular surface, subsequent calls return the answer
 immediately.
 
 Precondition:
-    This normal surface is compact (has finitely many discs).
+    If this normal surface is non-compact (has infinitely many discs),
+    then (i) it has no octagons; (ii) it has finitely many
+    quadrilaterals; and (iii) it resides in an oriented triangulation
+    in which every vertex link is a torus.
+
+Exception ``FailedPrecondition``:
+    This normal surface is non-compact, and one or more of the
+    associated preconditions listed above was not met.
+
+Exception ``UnsolvedCase``:
+    This surface is non-compact and all of the preconditions above are
+    satisfied, but SnapPea either produces a null triangulation or
+    attempts to retriangulate the surrounding triangulation.
 
 Returns:
-    the Euler characteristic.)doc";
+    the Euler characteristic.
+
+Author:
+    B.B., Alex He)doc";
 
 // Docstring regina::python::doc::NormalSurface::global_swap
 static constexpr const char global_swap[] =

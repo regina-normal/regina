@@ -265,8 +265,9 @@ aesthetic ordering.
 
 The only purpose of this routine is to implement a consistent ordering
 of Seifert fibred space representations. The specific ordering used is
-purely aesthetic on the part of the author, and is subject to change
-in future versions of Regina.
+purely aesthetic on the part of the authors, and is subject to change
+in future versions of Regina. (In particular, this ordering _did_
+change between Regina 7.x and Regina 8.0.)
 
 It does not matter whether the two spaces are homeomorphic; this
 routine compares the specific _representations_ of these spaces (and
@@ -340,7 +341,7 @@ Precondition:
     is either ``o`` or ``n``. Otherwise, *bundleType* is either
     ``o1``, ``o2``, ``n1``, ``n2``, ``n3``, or ``n4``.
 
-Exception ``FailedPrecondition``:
+Exception ``InvalidArgument``:
     One of the preconditions above is not satisfied.
 
 Parameter ``bundleType``:
@@ -409,7 +410,7 @@ Python:
     Instead of using a pair of iterators, you should pass the partial
     reflectors using a Python list.
 
-Exception ``FailedPrecondition``:
+Exception ``InvalidArgument``:
     One of the preconditions above is not satisfied.
 
 Parameter ``bundleType``:
@@ -467,7 +468,7 @@ regular fibre (``alpha = 1``). If it is a regular fibre, the
 obstruction constant *b* will be adjusted according to the value of
 *beta*.
 
-Exception ``FailedPrecondition``:
+Exception ``InvalidArgument``:
     One of the listed preconditions is not satisfied.
 
 Precondition:
@@ -552,7 +553,7 @@ obstruction constant 0.
     enforces preconditions. This constructor now attempts to convert
     *baseClass* to the new BundleType where possible, and throws
     UnsolvedCase where such a conversion is not well-defined (see
-    below). Moreover, this constructor now throws FailedPrecondition
+    below). Moreover, this constructor now throws an InvalidArgument
     when a precondition is not satisfied; some of these preconditions
     existed previously but were not strictly enforced, while others
     are entirely new.
@@ -581,7 +582,7 @@ Precondition:
 Precondition:
     If *baseClass* is ``n4``, then ``genus >= 3``.
 
-Exception ``FailedPrecondition``:
+Exception ``InvalidArgument``:
     One of the preconditions above is not satisfied.
 
 Exception ``UnsolvedCase``:
@@ -861,11 +862,6 @@ even.
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
 
-.. warning::
-    In Regina 7.4.1 and earlier, this routine did not impose the
-    requirement that if *twisted* is ``True`` then *nPunctures* is
-    even.
-
 Exception ``InvalidArgument``:
     *twisted* is ``True`` but *nPunctures* is odd.
 
@@ -896,11 +892,6 @@ be even.
 The exceptional fibres and the obstruction constant *b* are not
 modified by this routine.
 
-.. warning::
-    In Regina 7.4.1 and earlier, this routine did not impose the
-    requirement that if *twisted* is ``True`` then *nReflectors* is
-    even.
-
 Exception ``InvalidArgument``:
     *twisted* is ``True`` but *nReflectors* is odd.
 
@@ -925,10 +916,10 @@ class notes or the Class enumeration notes.
 
 .. warning::
     Because the Class enumeration was originally defined only in the
-    context where the Seifert fibred space has no partial reflectors
-    (and hence no reflector arcs), this routine now throws
-    NotImplemented whenever it is called on a space with one or more
-    partial reflectors.
+    context where the base orbifold has no partial reflectors (and
+    hence no reflector arcs), this routine now throws NotImplemented
+    whenever it is called on a space with one or more partial
+    reflectors.
 
 Exception ``NotImplemented``:
     This Seifert fibred space has one or more partial reflectors.
@@ -1262,7 +1253,7 @@ the ``std::ranges`` library, which means it supports range-based
 ``for`` loops. For example:
 
 ```
-for (const SFSPartialReflector& p : sfs.partialReflectors(twisted)) {
+for (const auto& p : sfs.partialReflectors(twisted)) {
     ...
 }
 ```

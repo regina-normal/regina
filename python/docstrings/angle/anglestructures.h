@@ -45,6 +45,9 @@ and each column will represent a coordinate in the underlying
 coordinate system (which is described in the notes for
 AngleStructure::vector()).
 
+Precondition:
+    *tri* is not a null SnapPea triangulation.
+
 Parameter ``tri``:
     the triangulation upon which these boundary-null angle structure
     equations will be based.
