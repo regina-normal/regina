@@ -1319,10 +1319,6 @@ class SFSpace : public Manifold<3> {
          * The exceptional fibres and the obstruction constant \a b are
          * not modified by this routine.
          *
-         * \warning In Regina 7.4.1 and earlier, this routine did not impose
-         * the requirement that if \a twisted is \c true then \a nPunctures
-         * is even.
-         *
          * \exception InvalidArgument \a twisted is \c true but \a nPunctures
          * is odd.
          *
@@ -1349,10 +1345,6 @@ class SFSpace : public Manifold<3> {
          *
          * The exceptional fibres and the obstruction constant \a b are
          * not modified by this routine.
-         *
-         * \warning In Regina 7.4.1 and earlier, this routine did not impose
-         * the requirement that if \a twisted is \c true then \a nReflectors
-         * is even.
          *
          * \exception InvalidArgument \a twisted is \c true but \a nReflectors
          * is odd.
