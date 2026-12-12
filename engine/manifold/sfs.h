@@ -302,6 +302,12 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p);
  * SFSpace still requires a non-trivial (but constant sized) amount of data to
  * be copied even in a move operation.
  *
+ * \warning The parameter reduction algorithm, as implemented by
+ * `SFSpace::reduce()`, has changed in Regina 8.0. Consequently, you may see
+ * different names reported for Seifert fibred spaces and/or graph manifolds,
+ * and `reduce()` may give you a different representation of your space from
+ * earlier versions of Regina.
+ *
  * \warning In Regina 7.4.1 and earlier, instead of the eight bundle types
  * described above, Seifert fibred spaces were placed into one of eleven
  * classes as follows:
