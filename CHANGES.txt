@@ -685,7 +685,7 @@ Version 8.0  [ 21 December, 2026 ]
               duplicates.
         Class SFSpace:
             - This class has had a major overhaul, almost all thanks to Alex He:
-              + The eleven old classes (SFSpace::Class) has been replaced with
+              + The eleven old classes (SFSpace::Class) have been replaced with
                 eight new bundle types (SFSpace::BundleType), following
                 Matveev et al. (2020), which (amongst other things) are better
                 at handling spaces with boundary.  The old enumeration
