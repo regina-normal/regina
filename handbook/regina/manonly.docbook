@@ -70,6 +70,7 @@
   <!ENTITY python "Python">
   <!ENTITY rdquo "&#34;">
   <!ENTITY s3 "S<superscript>3</superscript>">
+  <!ENTITY snappea "<application>SnapPea</application>">
   <!ENTITY snappy "<application>SnapPy</application>">
   <!ENTITY url "<acronym>URL</acronym>">
   <!ENTITY windows "<application>Windows</application>">
