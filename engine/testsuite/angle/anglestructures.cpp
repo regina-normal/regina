@@ -284,8 +284,43 @@ static void verifyAngleVector(
     EXPECT_TRUE( (equations * vec).isZero() );
 }
 
+static bool expectBoundaryNullAngleStructure(const Triangulation<3>& tri) {
+    // If we expect a solution, then actually testing whether the calculation
+    // proceeds correctly is deferred elsewhere. However, if we do _not_
+    // expect a solution, then this routine tests that the correct exceptions
+    // are thrown.
+
+    // At present, hasBoundaryNullAngleStructure() requires that tri is
+    // oriented.
+    if (! tri.isOriented()) {
+        EXPECT_THROW( tri.boundaryNullAngleStructure(),
+                regina::FailedPrecondition );
+        return false;
+    }
+
+    // We also require that every vertex link is a torus.
+    for ( const auto v : tri.vertices() ) {
+        if ( (! v->isIdeal()) || (! v->isLinkOrientable()) ||
+                (v->linkEulerChar() != 0) ) {
+            EXPECT_THROW( tri.boundaryNullAngleStructure(),
+                    regina::FailedPrecondition );
+            return false;
+        }
+    }
+
+    // At this point, we can compute a boundary-null angle structure as long
+    // as SnapPea is able to work directly with tri.
+    if (regina::SnapPeaTriangulation(tri).isNull()) {
+        EXPECT_THROW( tri.boundaryNullAngleStructure(),
+                regina::UnsolvedCase );
+        return false;
+    }
+    return true;
+}
+
 static void verifyBoundaryNullAngleStructureNoSolution(
         const Triangulation<3>& tri) {
+    // Used internally in verifyGeneralAngleStructure().
     EXPECT_THROW( tri.boundaryNullAngleStructure(),
             regina::FailedPrecondition );
     if ( tri.isOrientable() && (! tri.isOriented()) ) {
@@ -295,47 +330,6 @@ static void verifyBoundaryNullAngleStructureNoSolution(
         EXPECT_THROW( orientedTri.boundaryNullAngleStructure(),
                 regina::FailedPrecondition );
     }
-}
-
-static void verifyBoundaryNullAngleStructureBasic(
-        const Triangulation<3>& tri) {
-    // At present, hasBoundaryNullAngleStructure() requires that tri is
-    // oriented.
-    if (! tri.isOriented()) {
-        EXPECT_THROW( tri.boundaryNullAngleStructure(),
-                regina::FailedPrecondition );
-        return;
-    }
-
-    // We also require that every vertex link is a torus.
-    for ( const auto v : tri.vertices() ) {
-        if ( (! v->isIdeal()) || (! v->isLinkOrientable()) ||
-                (v->linkEulerChar() != 0) ) {
-            EXPECT_THROW( tri.boundaryNullAngleStructure(),
-                    regina::FailedPrecondition );
-            return;
-        }
-    }
-
-    // At this point, we can compute a boundary-null angle structure as long
-    // as SnapPea is able to work directly with tri.
-    const regina::SnapPeaTriangulation snapPea(tri);
-    if (snapPea.isNull()) {
-        EXPECT_THROW( tri.boundaryNullAngleStructure(),
-                regina::UnsolvedCase );
-        return;
-    }
-
-    // Proceed under the assumption that SnapPea will never retriangulate tri.
-    // Check that the computed angle structure does indeed satisfy the
-    // boundary-null condition.
-    ASSERT_NO_THROW( { tri.boundaryNullAngleStructure(); } );
-    regina::MatrixInt m =
-        regina::makeBoundaryNullAngleEquations(snapPea);
-    verifyAngleVector(tri.boundaryNullAngleStructure(), m);
-    // Repeat the test with snapPea instead of tri, since the implementation
-    // follows a slightly different branch in this case.
-    verifyAngleVector(snapPea.boundaryNullAngleStructure(), m);
 }
 
 static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
@@ -357,6 +351,7 @@ static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
                 EXPECT_FALSE(exists);
                 EXPECT_THROW(tri.generalAngleStructure(), regina::NoSolution);
                 verifyBoundaryNullAngleStructureNoSolution(tri);
+                // Make sure caching behaviour is correct.
                 EXPECT_FALSE( tri.hasGeneralAngleStructure() );
                 EXPECT_THROW(tri.generalAngleStructure(), regina::NoSolution);
                 return;
@@ -369,17 +364,27 @@ static void verifyGeneralAngleStructure(const Triangulation<3>& tri,
     if (exists) {
         regina::MatrixInt m = regina::makeAngleEquations(tri);
         const AngleStructure& ans = tri.generalAngleStructure();
-        auto origAddress = std::addressof(ans);
+        auto address = std::addressof(ans);
         verifyAngleVector(ans, m);
 
         // Subsequent computations shouldn't change the cached answer.
-        verifyBoundaryNullAngleStructureBasic(tri);
+        if (expectBoundaryNullAngleStructure(tri)) {
+            // Should be safe to assume that SnapPea won't retriangulate.
+            const regina::SnapPeaTriangulation snapPea(tri);
+            regina::MatrixInt m =
+                regina::makeBoundaryNullAngleEquations(snapPea);
+            verifyAngleVector(tri.boundaryNullAngleStructure(), m);
+            // Do the same test with snapPea, since the implementation
+            // follows a different branch in this case.
+            verifyAngleVector(snapPea.boundaryNullAngleStructure(), m);
+        }
         const AngleStructure& repeat = tri.generalAngleStructure();
-        EXPECT_EQ(origAddress, std::addressof(repeat));
+        EXPECT_EQ(address, std::addressof(repeat));
         verifyAngleVector(repeat, m);
     } else {
         EXPECT_THROW(tri.generalAngleStructure(), regina::NoSolution);
         verifyBoundaryNullAngleStructureNoSolution(tri);
+        // Make sure caching behaviour is correct.
         EXPECT_FALSE( tri.hasGeneralAngleStructure() );
         EXPECT_THROW(tri.generalAngleStructure(), regina::NoSolution);
     }
@@ -412,8 +417,41 @@ static void verifyBoundaryNullAngleStructure(const Triangulation<3>& tri,
     }
     Triangulation<3> orientedTri(tri);
     orientedTri.orient();
-    verifyBoundaryNullAngleStructureBasic(orientedTri);
-    //TODO
+    if (expectBoundaryNullAngleStructure(orientedTri)) {
+        // Should be safe to assume that SnapPea won't retriangulate.
+        const regina::SnapPeaTriangulation snapPea(orientedTri);
+        regina::MatrixInt bdryNullEqns =
+            regina::makeBoundaryNullAngleEquations(snapPea);
+        const AngleStructure& ans = orientedTri.boundaryNullAngleStructure();
+        auto address = std::addressof(ans);
+        verifyAngleVector(ans, bdryNullEqns);
+        // Do the same test with snapPea, since the implementation follows a
+        // different branch in this case.
+        const AngleStructure& snapPeaAns =
+            snapPea.boundaryNullAngleStructure();
+        auto snapPeaAddress = std::addressof(snapPeaAns);
+        verifyAngleVector(snapPeaAns, bdryNullEqns);
+
+        // Make sure caching behaviour is correct.
+        regina::MatrixInt generalEqns =
+            regina::makeAngleEquations(orientedTri);
+        EXPECT_TRUE( orientedTri.hasGeneralAngleStructure() );
+        verifyAngleVector(orientedTri.generalAngleStructure(), generalEqns);
+        const AngleStructure& repeat =
+            orientedTri.boundaryNullAngleStructure();
+        EXPECT_EQ(address, std::addressof(repeat));
+        verifyAngleVector(repeat, bdryNullEqns);
+        // Again, do the same test with snapPea.
+        EXPECT_TRUE( snapPea.hasGeneralAngleStructure() );
+        verifyAngleVector(snapPea.generalAngleStructure(), generalEqns);
+        const AngleStructure& snapPeaRepeat =
+            snapPea.boundaryNullAngleStructure();
+        EXPECT_EQ(snapPeaAddress, std::addressof(snapPeaRepeat));
+        verifyAngleVector(snapPeaRepeat, bdryNullEqns);
+    } else {
+        orientedTri.hasGeneralAngleStructure();
+        EXPECT_FALSE( expectBoundaryNullAngleStructure(orientedTri) );
+    }
 }
 
 TEST(AngleStructuresTest, boundaryNullAngleStructure) {
