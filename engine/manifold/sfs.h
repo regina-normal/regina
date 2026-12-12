@@ -1189,6 +1189,18 @@ class SFSpace : public Manifold<3> {
          */
         size_t countFibres() const;
         /**
+         * Deprecated function that returns the number of exceptional fibres
+         * in this Seifert fibred space.
+         *
+         * Note that the obstruction parameter \a b is not included in
+         * this count.  That is, any (1,k) fibres are ignored.
+         *
+         * \deprecated This function has been renamed to countFibres().
+         *
+         * \return the number of exceptional fibres.
+         */
+        [[deprecated]] size_t fibreCount() const;
+        /**
          * Returns the requested exceptional fibre.  Fibres are stored
          * in sorted order by \a alpha (the index) and then by \a beta.
          * See the SFSpace class notes for details.
@@ -2264,6 +2276,10 @@ inline auto SFSpace::partialReflectors(bool twisted) const {
 }
 
 inline size_t SFSpace::countFibres() const {
+    return fibres_.size();
+}
+
+inline size_t SFSpace::fibreCount() const {
     return fibres_.size();
 }
 

@@ -134,11 +134,13 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
             rdoc::countPartialReflectors)
         .def("countPartialReflectors",
             overload_cast<bool>(&SFSpace::countPartialReflectors, pybind11::const_),
-            rdoc::countPartialReflectors)
+            rdoc::countPartialReflectors_2)
         .def("partialReflector", &SFSpace::partialReflector, rdoc::partialReflector)
         .def("partialReflectors", &SFSpace::partialReflectors,
             pybind11::keep_alive<0, 1>(), rdoc::partialReflectors)
         .def("countFibres", &SFSpace::countFibres, rdoc::countFibres)
+        .def("fibreCount", &SFSpace::countFibres, // deprecated
+             rdoc::fibreCount)
         .def("fibre", &SFSpace::fibre, rdoc::fibre)
         .def("fibres", &SFSpace::fibres,
             pybind11::keep_alive<0, 1>(), rdoc::fibres)
