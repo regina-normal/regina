@@ -59,11 +59,11 @@ AbelianGroup GraphPair::homology() const {
     //            fibre constraint 1,
     //            joining of boundaries.
     unsigned long genus0 = sfs_[0].baseGenus();
-    unsigned long fibres0 = sfs_[0].fibreCount();
+    unsigned long fibres0 = sfs_[0].countFibres();
     unsigned long ref0 = sfs_[0].reflectors();
     unsigned long all0 = 3 + genus0 + fibres0 + 2 * ref0;
     unsigned long genus1 = sfs_[1].baseGenus();
-    unsigned long fibres1 = sfs_[1].fibreCount();
+    unsigned long fibres1 = sfs_[1].countFibres();
     unsigned long ref1 = sfs_[1].reflectors();
 
     // If we have an orientable base space, we get two curves per genus.

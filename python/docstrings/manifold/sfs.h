@@ -446,8 +446,8 @@ Parameter ``which``:
 Returns:
     the requested fibre.)doc";
 
-// Docstring regina::python::doc::SFSpace::fibreCount
-static constexpr const char fibreCount[] =
+// Docstring regina::python::doc::SFSpace::countFibres
+static constexpr const char countFibres[] =
 R"doc(Returns the number of exceptional fibres in this Seifert fibred space.
 
 Note that the obstruction parameter *b* is not included in this count.

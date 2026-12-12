@@ -80,7 +80,7 @@ AbelianGroup GraphTriple::homology() const {
     int s;
     for (s = 0; s < 3; s++) {
         genus[s] = sfs[s]->baseGenus();
-        fibres[s] = sfs[s]->fibreCount();
+        fibres[s] = sfs[s]->countFibres();
         ref[s] = sfs[s]->reflectors();
 
         // If we have an orientable base space, we get two curves per genus.

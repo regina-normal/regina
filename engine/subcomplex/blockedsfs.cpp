@@ -257,13 +257,13 @@ std::unique_ptr<Manifold<3>> BlockedSFS::manifold() const {
                 (! ans.baseOrientable()) &&
                 ans.punctures() == 0 &&
                 ans.reflectors() == 0 &&
-                ans.fibreCount() <= 1) {
+                ans.countFibres() <= 1) {
             auto altAns = std::make_unique<SFSpace>(/* S2 x S1 */);
             altAns->insertFibre(2, 1);
             altAns->insertFibre(2, -1);
 
             SFSFibre rp2Fibre;
-            if (ans.fibreCount() == 0) {
+            if (ans.countFibres() == 0) {
                 rp2Fibre.alpha = 1;
                 rp2Fibre.beta = ans.obstruction();
             } else {

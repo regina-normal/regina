@@ -465,7 +465,7 @@ void SFSpace::reduce(bool mayReflect) {
     } else if (fibreNegating() && b_) {
         // (p,q) == (p,-q), and so (1,2) == (1,0).
         b_ = b_ % 2;
-        if (b_ && fibreCount()) {
+        if (b_ && countFibres()) {
             // We have b == ±1.
             // Merge this into the first exceptional fibre instead.
             // Instead of modifying the fibre directly, delete and reinsert
@@ -487,7 +487,7 @@ void SFSpace::reduce(bool mayReflect) {
     }
 
     // Completely finish off the case with no exceptional fibres.
-    if (! fibreCount()) {
+    if (! countFibres()) {
         // Not much more we can do.
         // Just reflect if it helps.
         if (mayReflect && b_ < 0)
@@ -636,11 +636,11 @@ void SFSpace::reduce(bool mayReflect) {
         // negative.
 
         if (mayReflect) {
-            if (b_ < (-b_ - static_cast<long>(fibreCount()))) {
-                b_ = -b_ - static_cast<long>(fibreCount());
+            if (b_ < (-b_ - static_cast<long>(countFibres()))) {
+                b_ = -b_ - static_cast<long>(countFibres());
                 complementAllFibres();
             } else if ((canShiftObstructionIntoBoundary) ||
-                    (b_ == (-b_ - static_cast<long>(fibreCount())))) {
+                    (b_ == (-b_ - static_cast<long>(countFibres())))) {
                 // Reflecting won't change b, but it will complement all
                 // fibres.  See whether this is worthwhile.
                 bool shouldReflect = false;
@@ -774,13 +774,13 @@ std::optional<LensSpace> SFSpace::isLensSpace() const {
         // Base orbifold is the sphere.
         if (fibres_.empty())
             return LensSpace(b_ >= 0 ? b_ : -b_, 1);
-        else if (fibreCount() == 1) {
+        else if (countFibres() == 1) {
             long q = fibres_.front().alpha;
             long p = fibres_.front().beta + (b_ * q);
 
             // We have SFS [S2 : (q,p)].
             return LensSpace(p >= 0 ? p : -p, q >= 0 ? q : -q);
-        } else if (fibreCount() == 2) {
+        } else if (countFibres() == 2) {
             // Precisely two fibres.
             long q = fibres_.back().alpha;
             long p = fibres_.back().beta + (b_ * q);
@@ -805,7 +805,7 @@ std::optional<LensSpace> SFSpace::isLensSpace() const {
         return std::nullopt;
     } else if (genus_ == 1 && bundleType_ == BundleType::n2) {
         // Base orbifold is the projective plane.
-        if (fibreCount() == 1) {
+        if (countFibres() == 1) {
             // We have precisely one exceptional fibre.
             long a = fibres_.front().alpha;
             long n = b_ * a + fibres_.front().beta;
@@ -1658,14 +1658,14 @@ AbelianGroup SFSpace::homology() const {
         // We ignore a_i and b_i, and just add extra rank 2g at the end.
         // Generators in the matrix are q_1, ..., q_r, h, z_1, ..., z_t,
         //                              y_1, ..., y_t.
-        MatrixInt pres(fibreCount() + nRef + (twisted ? 2 : 1),
-            fibreCount() + 1 + 2 * nRef);
+        MatrixInt pres(countFibres() + nRef + (twisted ? 2 : 1),
+            countFibres() + 1 + 2 * nRef);
 
         size_t which = 0;
         for (const auto& f : fibres_) {
-            pres(fibreCount() + nRef, which) = 1;
+            pres(countFibres() + nRef, which) = 1;
 
-            pres(which, fibreCount()) = f.beta;
+            pres(which, countFibres()) = f.beta;
             pres(which, which) = f.alpha;
 
             ++which;
@@ -1673,17 +1673,17 @@ AbelianGroup SFSpace::homology() const {
 
         size_t ref;
         for (ref = 0; ref < nRef; ref++) {
-            pres(fibreCount() + ref, fibreCount()) = -1;
-            pres(fibreCount() + ref, fibreCount() + 1 + ref) = 2;
-            pres(fibreCount() + nRef, fibreCount() + 1 + nRef + ref) = 1;
+            pres(countFibres() + ref, countFibres()) = -1;
+            pres(countFibres() + ref, countFibres() + 1 + ref) = 2;
+            pres(countFibres() + nRef, countFibres() + 1 + nRef + ref) = 1;
         }
 
-        pres(fibreCount() + nRef, fibreCount()) = -b_;
+        pres(countFibres() + nRef, countFibres()) = -b_;
 
         if (reflectorsTwisted_)
-            pres(fibreCount() + nRef + 1, fibreCount()) = 1;
+            pres(countFibres() + nRef + 1, countFibres()) = 1;
         else if (twisted)
-            pres(fibreCount() + nRef + 1, fibreCount()) = 2;
+            pres(countFibres() + nRef + 1, countFibres()) = 2;
 
         AbelianGroup ans(std::move(pres));
         ans.addRank(2 * genus_);
@@ -1700,14 +1700,14 @@ AbelianGroup SFSpace::homology() const {
         //
         // Generators in the matrix are q_1, ..., q_r, v_1, ..., v_g, h,
         //                              z_1, ..., z_t, y_1, ..., y_t.
-        MatrixInt pres(fibreCount() + nRef + (twisted ? 2 : 1),
-            fibreCount() + genus_ + 1 + 2 * nRef);
+        MatrixInt pres(countFibres() + nRef + (twisted ? 2 : 1),
+            countFibres() + genus_ + 1 + 2 * nRef);
 
         size_t which = 0;
         for (const auto& f : fibres_) {
-            pres(fibreCount() + nRef, which) = 1;
+            pres(countFibres() + nRef, which) = 1;
 
-            pres(which, fibreCount() + genus_) = f.beta;
+            pres(which, countFibres() + genus_) = f.beta;
             pres(which, which) = f.alpha;
 
             ++which;
@@ -1715,19 +1715,19 @@ AbelianGroup SFSpace::homology() const {
 
         size_t ref;
         for (ref = 0; ref < nRef; ref++) {
-            pres(fibreCount() + ref, fibreCount() + genus_) = -1;
-            pres(fibreCount() + ref, fibreCount() + genus_ + 1 + ref) = 2;
-            pres(fibreCount() + nRef, fibreCount() + genus_ + 1 + nRef + ref) = 1;
+            pres(countFibres() + ref, countFibres() + genus_) = -1;
+            pres(countFibres() + ref, countFibres() + genus_ + 1 + ref) = 2;
+            pres(countFibres() + nRef, countFibres() + genus_ + 1 + nRef + ref) = 1;
         }
 
         for (which = 0; which < genus_; which++)
-            pres(fibreCount() + nRef, fibreCount() + which) = 2;
-        pres(fibreCount() + nRef, fibreCount() + genus_) = -b_;
+            pres(countFibres() + nRef, countFibres() + which) = 2;
+        pres(countFibres() + nRef, countFibres() + genus_) = -b_;
 
         if (reflectorsTwisted_)
-            pres(fibreCount() + nRef + 1, fibreCount() + genus_) = 1;
+            pres(countFibres() + nRef + 1, countFibres() + genus_) = 1;
         else if (twisted)
-            pres(fibreCount() + nRef + 1, fibreCount() + genus_) = 2;
+            pres(countFibres() + nRef + 1, countFibres() + genus_) = 2;
 
         return AbelianGroup(std::move(pres));
     }
@@ -1927,7 +1927,7 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
 
     // Pull off the number of fibres we're capable of dealing with.
     // At this moment this is four.
-    if (fibreCount() > 4)
+    if (countFibres() > 4)
         return writeStructure(out);
 
     SFSFibre fibre[4];
@@ -1941,12 +1941,12 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
     // SFS over the 2-sphere:
     if (genus_ == 0 && bundleType_ == BundleType::o1 &&
             punctures() == 0 && reflectors() == 0) {
-        if (fibreCount() == 4 && fibre[0] == two && fibre[1] == two &&
+        if (countFibres() == 4 && fibre[0] == two && fibre[1] == two &&
                 fibre[2] == two && fibre[3] == two && b_ == -2) {
             // [ S2 : (2,1), (2,1), (2,-1), (2,-1) ]
             // Orlik, p138, case M2.
             return out << (tex ? "K^2/n2 \\twisted S^1" : "KB/n2 x~ S1");
-        } else if (fibreCount() == 3 && fibre[0] == two &&
+        } else if (countFibres() == 3 && fibre[0] == two &&
                 std::gcd(fibre[2].alpha, fibre[2].beta) == 1 && b_ >= -1) {
             // [ S2 : (2,1), (...), (...) ]
 
@@ -2094,7 +2094,7 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
                 else
                     return out << "T x I / [ 0,1 | -1,0 ]";
             }
-        } else if (fibreCount() == 3 && fibre[0] == three && fibre[1] == three
+        } else if (countFibres() == 3 && fibre[0] == three && fibre[1] == three
                 && fibre[2] == three && b_ == -1) {
             // [ S2 : (3,1), (3,1), (3,-2) ]
             // Orlik, p138, case M3.
@@ -2108,7 +2108,7 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
     // SFS over the real projective plane:
     if (genus_ == 1 && bundleType_ == BundleType::n2 &&
             punctures() == 0 && reflectors() == 0) {
-        if (fibreCount() == 0) {
+        if (countFibres() == 0) {
             // No exceptional fibres.
             if (b_ == 0) {
                 // [ RP2 ]
@@ -2120,7 +2120,7 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
                 // Is this Orlik, p112, case (vi)?  What is this?
                 // ans << "S3/Q" << (4 * (b > 0 ? b : -b));
             }
-        } else if (fibreCount() == 1 && fibre[0].alpha > 1) {
+        } else if (countFibres() == 1 && fibre[0].alpha > 1) {
             // Just one exceptional fibre.
             long a = fibre[0].alpha;
             long n = b_ * a + fibre[0].beta;

@@ -70,7 +70,7 @@ SFSAlt::SFSAlt(const SFSpace& original) :
             alt_.punctures(false) == 1 &&
             alt_.punctures(true) == 0 &&
             alt_.reflectors() == 0 &&
-            alt_.fibreCount() == 0 &&
+            alt_.countFibres() == 0 &&
             alt_.obstruction() == 0) {
         alt_ = SFSpace(SFSpace::BundleType::o1, 0 /* genus */,
             1 /* punctures */, 0 /* twisted */,

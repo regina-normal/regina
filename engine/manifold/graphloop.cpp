@@ -52,7 +52,7 @@ AbelianGroup GraphLoop::homology() const {
     //            obstruction relation, reflector relations,
     //            fibre constraint, joining boundaries.
     unsigned long genus = sfs_.baseGenus();
-    unsigned long fibres = sfs_.fibreCount();
+    unsigned long fibres = sfs_.countFibres();
     unsigned long ref = sfs_.reflectors();
 
     // If we have an orientable base space, we get two curves per genus.
@@ -150,7 +150,7 @@ void GraphLoop::reduce() {
     // TODO: For non-orientable manifolds, reflect()/reduce() may yield
     // better results.
     Matrix2 compMatch =
-        Matrix2(1, 0, sfs_.fibreCount(), 1) *
+        Matrix2(1, 0, sfs_.countFibres(), 1) *
         Matrix2(1, 0, 0, -1) *
         matchingReln_ *
         Matrix2(1, 0, 0, -1);

@@ -366,7 +366,7 @@ inline void SFSAlt::swap(SFSAlt& other) noexcept {
 }
 
 inline bool SFSAlt::canNegate(const SFSpace& sfs) {
-    return (sfs.fibreNegating() && (sfs.fibreCount() % 2 != 0));
+    return (sfs.fibreNegating() && (sfs.countFibres() % 2 != 0));
 }
 
 inline const SFSpace& SFSAlt::alt() const& {

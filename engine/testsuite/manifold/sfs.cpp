@@ -92,7 +92,7 @@ void verifyReducedStructure( const SFSpace& sfs, bool expectReflectionEqual,
     verifyBaseOrbifold( reduced, bundleType, baseGenus,
             punctures, puncturesTwisted, reflectors, reflectorsTwisted,
             sortedParRefs, sortedParRefsTwisted );
-    EXPECT_EQ( reduced.fibreCount(), sortedFibres.size() );
+    EXPECT_EQ( reduced.countFibres(), sortedFibres.size() );
     EXPECT_TRUE( std::ranges::equal(
                 reduced.fibres(), sortedFibres ) );
     EXPECT_EQ( reduced.obstruction(), obstruction );
@@ -394,7 +394,7 @@ TEST(SFSTest, addGenus) {
     EXPECT_EQ( sfs.punctures(), 0 );
     EXPECT_EQ( sfs.reflectors(), 0 );
     EXPECT_EQ( sfs.partialReflectorCount(), 0 );
-    EXPECT_EQ( sfs.fibreCount(), 0 );
+    EXPECT_EQ( sfs.countFibres(), 0 );
     EXPECT_EQ( sfs.obstruction(), 0 );
 }
 
@@ -563,7 +563,7 @@ TEST(SFSTest, addBoundary) {
             SFSPartialReflector(true, 2), SFSPartialReflector(true, 3) } );
 
     // To be safe, check that we didn't change the fibres and obstruction.
-    EXPECT_EQ( sfs.fibreCount(), 0 );
+    EXPECT_EQ( sfs.countFibres(), 0 );
     EXPECT_EQ( sfs.obstruction(), 0 );
 }
 

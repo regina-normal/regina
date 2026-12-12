@@ -1187,7 +1187,7 @@ class SFSpace : public Manifold<3> {
          *
          * \return the number of exceptional fibres.
          */
-        size_t fibreCount() const;
+        size_t countFibres() const;
         /**
          * Returns the requested exceptional fibre.  Fibres are stored
          * in sorted order by \a alpha (the index) and then by \a beta.
@@ -1198,7 +1198,7 @@ class SFSpace : public Manifold<3> {
          * all fibres, use fibres() instead.
          *
          * \param which determines which fibre to return; this must be between
-         * 0 and fibreCount()-1 inclusive.
+         * 0 and `countFibres() - 1` inclusive.
          * \return the requested fibre.
          */
         SFSFibre fibre(size_t which) const;
@@ -2263,7 +2263,7 @@ inline auto SFSpace::partialReflectors(bool twisted) const {
                 std::views::all(partialReflectors_) );
 }
 
-inline size_t SFSpace::fibreCount() const {
+inline size_t SFSpace::countFibres() const {
     return fibres_.size();
 }
 
@@ -2324,7 +2324,7 @@ inline void SFSpace::insertPartialReflectors(
 
 inline void SFSpace::reflect() {
     complementAllFibres();
-    b_ = -b_ - static_cast<long>(fibreCount());
+    b_ = -b_ - static_cast<long>(countFibres());
 }
 
 inline bool SFSpace::isHyperbolic() const {
