@@ -192,16 +192,18 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
             "twisted"_a = false, "nPunctures"_a = 1, rdoc::addPuncture)
         .def("addReflector", &SFSpace::addReflector,
             "twisted"_a = false, "nReflectors"_a = 1, rdoc::addReflector)
-        // For some reason overload_cast fails here.
+        // overload_cast fails here due to the mix of templated vs
+        // non-templated variants of addOrbifoldBoundary().
+        // Just use static_cast instead.
         .def("addOrbifoldBoundary",
             static_cast<void (SFSpace::*)(bool, size_t, size_t)>(
                 &SFSpace::addOrbifoldBoundary),
-            "twisted"_a = false, "nPunctures"_a = 1, "nReflectors"_a = 0,
+            "twisted"_a, "nPunctures"_a, "nReflectors"_a,
             rdoc::addOrbifoldBoundary)
         .def("addOrbifoldBoundary",
                 [](SFSpace& sfs,
                     bool twisted, size_t nPunctures, size_t nReflectors,
-                    std::vector<SFSPartialReflector> parRefs) {
+                    const std::vector<SFSPartialReflector>& parRefs) {
                     sfs.addOrbifoldBoundary(
                             twisted, nPunctures, nReflectors,
                             parRefs.begin(), parRefs.end() );
@@ -211,7 +213,7 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
         .def("addOrbifoldBoundary",
                 [](SFSpace& sfs,
                     bool twisted, size_t nPunctures, size_t nReflectors,
-                    std::vector<unsigned> refArcCounts) {
+                    const std::vector<size_t>& refArcCounts) {
                     sfs.addOrbifoldBoundary(
                             twisted, nPunctures, nReflectors,
                             refArcCounts.begin(), refArcCounts.end() );
@@ -225,7 +227,7 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
             overload_cast<long, long>(&SFSpace::insertFibre),
             rdoc::insertFibre_2)
         .def("insertFibres",
-                [](SFSpace& sfs, std::vector<SFSFibre> f) {
+                [](SFSpace& sfs, const std::vector<SFSFibre>& f) {
                     sfs.insertFibres( f.begin(), f.end() );
                 }, "fibres"_a, rdoc::insertFibres)
         .def("reflect", &SFSpace::reflect, rdoc::reflect)
