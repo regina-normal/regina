@@ -714,6 +714,9 @@ Version 8.0  [ 21 December, 2026 ]
                 partialReflector(), and countPartialReflectors().
               + Renamed fibreCount() to countFibres(); the old name is kept as
                 a deprecated alias.
+              + Routine addPuncture() now requires an even number of punctures
+                in the twisted case (a mathematical necessity), and throws an
+                exception otherwise.
         Class Simplex<dim>:
             - Now has a unified implementation across all dimensions.  There
               are no more dimension-specific class specialisations or headers,
