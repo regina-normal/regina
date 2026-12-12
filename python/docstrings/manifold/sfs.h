@@ -601,11 +601,11 @@ static constexpr const char partialReflector[] =
 R"doc()doc";
 
 //TODO This placeholder should eventually be overwritten by gendoc.sh
-static constexpr const char partialReflectorCount[] =
+static constexpr const char countPartialReflectors[] =
 R"doc()doc";
 
 //TODO This placeholder should eventually be overwritten by gendoc.sh
-static constexpr const char partialReflectorCount_2[] =
+static constexpr const char countPartialReflectors_2[] =
 R"doc()doc";
 
 //TODO This placeholder should eventually be overwritten by gendoc.sh

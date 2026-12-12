@@ -68,10 +68,10 @@ void verifyBaseOrbifold( const SFSpace& sfs, SFSpace::BundleType bundleType,
     EXPECT_EQ( sfs.reflectors(), reflectors + reflectorsTwisted );
     EXPECT_EQ( sfs.reflectors(false), reflectors );
     EXPECT_EQ( sfs.reflectors(true), reflectorsTwisted );
-    EXPECT_EQ( sfs.partialReflectorCount(),
+    EXPECT_EQ( sfs.countPartialReflectors(),
             sortedParRefs.size() + sortedParRefsTwisted.size() );
-    EXPECT_EQ( sfs.partialReflectorCount(false), sortedParRefs.size() );
-    EXPECT_EQ( sfs.partialReflectorCount(true),
+    EXPECT_EQ( sfs.countPartialReflectors(false), sortedParRefs.size() );
+    EXPECT_EQ( sfs.countPartialReflectors(true),
             sortedParRefsTwisted.size() );
     EXPECT_TRUE( std::ranges::equal(
                 sfs.partialReflectors(false), sortedParRefs ) );
@@ -393,7 +393,7 @@ TEST(SFSTest, addGenus) {
     // of the other properties.
     EXPECT_EQ( sfs.punctures(), 0 );
     EXPECT_EQ( sfs.reflectors(), 0 );
-    EXPECT_EQ( sfs.partialReflectorCount(), 0 );
+    EXPECT_EQ( sfs.countPartialReflectors(), 0 );
     EXPECT_EQ( sfs.countFibres(), 0 );
     EXPECT_EQ( sfs.obstruction(), 0 );
 }

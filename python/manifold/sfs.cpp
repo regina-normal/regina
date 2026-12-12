@@ -129,12 +129,12 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
         .def("reflectors",
             overload_cast<bool>(&SFSpace::reflectors, pybind11::const_),
             rdoc::reflectors_2)
-        .def("partialReflectorCount",
-            overload_cast<>(&SFSpace::partialReflectorCount, pybind11::const_),
-            rdoc::partialReflectorCount)
-        .def("partialReflectorCount",
-            overload_cast<bool>(&SFSpace::partialReflectorCount, pybind11::const_),
-            rdoc::partialReflectorCount_2)
+        .def("countPartialReflectors",
+            overload_cast<>(&SFSpace::countPartialReflectors, pybind11::const_),
+            rdoc::countPartialReflectors)
+        .def("countPartialReflectors",
+            overload_cast<bool>(&SFSpace::countPartialReflectors, pybind11::const_),
+            rdoc::countPartialReflectors)
         .def("partialReflector", &SFSpace::partialReflector, rdoc::partialReflector)
         .def("partialReflectors", &SFSpace::partialReflectors,
             pybind11::keep_alive<0, 1>(), rdoc::partialReflectors)

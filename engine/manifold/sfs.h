@@ -1112,7 +1112,7 @@ class SFSpace : public Manifold<3> {
          *
          * \return the total number of partial reflectors.
          */
-        size_t partialReflectorCount() const;
+        size_t countPartialReflectors() const;
         /**
          * Returns the number of partial reflector boundaries of the given
          * type in the base orbifold.
@@ -1125,7 +1125,7 @@ class SFSpace : public Manifold<3> {
          * only untwisted partial reflectors should be counted.
          * \return the number of partial reflectors of the given type.
          */
-        size_t partialReflectorCount(bool twisted) const;
+        size_t countPartialReflectors(bool twisted) const;
         /**
          * Returns the requested partial reflector boundary of the given type.
          *
@@ -1143,7 +1143,7 @@ class SFSpace : public Manifold<3> {
          * (that is, gives a fibre-reversing path), or \c false if it should
          * be untwisted.
          * \param which determines which partial reflector to return; this
-         * must be between 0 and `partialReflectorCount(twisted) - 1`
+         * must be between 0 and `countPartialReflectors(twisted) - 1`
          * inclusive.
          * \return the requested partial reflector.
          */
@@ -2186,7 +2186,7 @@ inline SFSpace::BundleType SFSpace::bundleType() const {
 }
 
 inline SFSpace::Class SFSpace::baseClass() const {
-    if ( partialReflectorCount() > 0 ) {
+    if ( countPartialReflectors() > 0 ) {
         throw regina::NotImplemented(
                 "SFSpace::baseClass() does not support partial reflectors");
     }
@@ -2249,11 +2249,11 @@ inline size_t SFSpace::reflectors(bool twisted) const {
     return (twisted ? reflectorsTwisted_ : reflectors_);
 }
 
-inline size_t SFSpace::partialReflectorCount() const {
+inline size_t SFSpace::countPartialReflectors() const {
     return partialReflectors_.size() + partialReflectorsTwisted_.size();
 }
 
-inline size_t SFSpace::partialReflectorCount(bool twisted) const {
+inline size_t SFSpace::countPartialReflectors(bool twisted) const {
     return (twisted ? partialReflectorsTwisted_.size() :
             partialReflectors_.size());
 }

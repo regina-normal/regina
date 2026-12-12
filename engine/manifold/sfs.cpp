@@ -856,7 +856,7 @@ std::strong_ordering SFSpace::operator <=> (const SFSpace& rhs) const {
     // At least for now, we will sort first according to the partial
     // reflectors. If these are the same, then we proceed according to the
     // ordering that was used before SFSpace supported partial reflectors.
-    if (auto c = partialReflectorCount() <=> rhs.partialReflectorCount();
+    if (auto c = countPartialReflectors() <=> rhs.countPartialReflectors();
             c != 0) {
         return c;
     }
@@ -1352,7 +1352,7 @@ Triangulation<3> SFSpace::construct() const {
 
     // Things that we don't deal with just yet.
     if (puncturesTwisted_ || reflectors_ || reflectorsTwisted_ ||
-            partialReflectorCount()) {
+            countPartialReflectors()) {
         throw NotImplemented("SFSpace::construct() is currently implemented "
             "only for spaces for which the boundary of the base orbifold is "
             "either empty or consists entirely of untwisted punctures");
@@ -1631,7 +1631,7 @@ Triangulation<3> SFSpace::construct() const {
 }
 
 AbelianGroup SFSpace::homology() const {
-    if (punctures_ || puncturesTwisted_ || partialReflectorCount()) {
+    if (punctures_ || puncturesTwisted_ || countPartialReflectors()) {
         // Not just now.
         throw NotImplemented("SFSpace::homology() is currently not "
             "implemented for spaces whose base orbifolds have punctures "
@@ -1749,7 +1749,7 @@ std::ostream& SFSpace::writeCommonBase(std::ostream& out, bool tex) const {
     // components to be named.  Otherwise this messes up the reflector
     // boundary output.
     size_t totRef = reflectors_ + reflectorsTwisted_;
-    size_t totParRef = partialReflectorCount();
+    size_t totParRef = countPartialReflectors();
     size_t totBdries = totRef + totParRef + punctures_ + puncturesTwisted_;
 
     if (totParRef > 0) {
@@ -1908,7 +1908,7 @@ std::ostream& SFSpace::writeCommonName(std::ostream& out, bool tex) const {
     if (fibreNegating())
         return writeStructure(out);
     if (reflectors_ || reflectorsTwisted_ ||
-            punctures_ || puncturesTwisted_ || partialReflectorCount()) {
+            punctures_ || puncturesTwisted_ || countPartialReflectors()) {
         return writeStructure(out);
     }
 
