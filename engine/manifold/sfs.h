@@ -547,7 +547,7 @@ class SFSpace : public Manifold<3> {
                  These are in addition to the regular boundary components
                  described by \a puncturesTwisted_. */
 
-        std::list<SFSPartialReflector> partialReflectors_;
+        std::list<SFSPartialReflector> partialReflectorsUntwisted_;
             /**< The fibre-preserving partial reflectors.  This list will be
                  sorted by the number of reflector arcs, and will only
                  contain partial reflectors for which this number is strictly
@@ -2199,7 +2199,7 @@ inline void SFSpace::swap(SFSpace& other) noexcept {
     std::swap(puncturesTwisted_, other.puncturesTwisted_);
     std::swap(reflectors_, other.reflectors_);
     std::swap(reflectorsTwisted_, other.reflectorsTwisted_);
-    partialReflectors_.swap(other.partialReflectors_);
+    partialReflectorsUntwisted_.swap(other.partialReflectorsUntwisted_);
     partialReflectorsTwisted_.swap(other.partialReflectorsTwisted_);
     fibres_.swap(other.fibres_);
     std::swap(b_, other.b_);
@@ -2274,17 +2274,17 @@ inline size_t SFSpace::reflectors(bool twisted) const {
 }
 
 inline size_t SFSpace::countPartialReflectors() const {
-    return partialReflectors_.size() + partialReflectorsTwisted_.size();
+    return partialReflectorsUntwisted_.size() + partialReflectorsTwisted_.size();
 }
 
 inline size_t SFSpace::countPartialReflectors(bool twisted) const {
     return (twisted ? partialReflectorsTwisted_.size() :
-            partialReflectors_.size());
+            partialReflectorsUntwisted_.size());
 }
 
 inline auto SFSpace::partialReflectors(bool twisted) const {
     return ( twisted ? std::views::all(partialReflectorsTwisted_) :
-                std::views::all(partialReflectors_) );
+                std::views::all(partialReflectorsUntwisted_) );
 }
 
 inline size_t SFSpace::countFibres() const {

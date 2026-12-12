@@ -68,7 +68,7 @@ std::ostream& operator << (std::ostream& out, const SFSPartialReflector& p) {
 SFSPartialReflector SFSpace::partialReflector(
         bool twisted, size_t which ) const {
     auto pos = ( twisted ? partialReflectorsTwisted_.begin() :
-            partialReflectors_.begin() );
+            partialReflectorsUntwisted_.begin() );
     advance(pos, which);
     return *pos;
 }
@@ -412,8 +412,8 @@ void SFSpace::insertPartialReflector(bool twisted, size_t reflectorArcs) {
                 std::ranges::lower_bound(partialReflectorsTwisted_, parRef),
                 parRef);
     } else {
-        partialReflectors_.insert(
-                std::ranges::lower_bound(partialReflectors_, parRef),
+        partialReflectorsUntwisted_.insert(
+                std::ranges::lower_bound(partialReflectorsUntwisted_, parRef),
                 parRef);
     }
 }
@@ -834,7 +834,7 @@ bool SFSpace::operator == (const SFSpace& compare) const {
         return false;
     if (reflectorsTwisted_ != compare.reflectorsTwisted_)
         return false;
-    if (! (partialReflectors_ == compare.partialReflectors_))
+    if (! (partialReflectorsUntwisted_ == compare.partialReflectorsUntwisted_))
         return false;
     if (! (partialReflectorsTwisted_ == compare.partialReflectorsTwisted_))
         return false;
@@ -868,7 +868,7 @@ std::strong_ordering SFSpace::operator <=> (const SFSpace& rhs) const {
             c != 0) {
         return c;
     }
-    if (auto c = partialReflectors_ <=> rhs.partialReflectors_; c != 0) {
+    if (auto c = partialReflectorsUntwisted_ <=> rhs.partialReflectorsUntwisted_; c != 0) {
         return c;
     }
 
@@ -1835,7 +1835,7 @@ std::ostream& SFSpace::writeCommonBase(std::ostream& out, bool tex) const {
             }
 
             // Now write all the partial reflectors.
-            for (const auto& parRef : partialReflectors_) {
+            for (const auto& parRef : partialReflectorsUntwisted_) {
                 out << ' ' << parRef;
             }
             for (const auto& parRef : partialReflectorsTwisted_) {
