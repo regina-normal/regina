@@ -40,6 +40,16 @@ using regina::SFSPartialReflector;
 using regina::SFSpace;
 using regina::BlockedSFS;
 
+#if defined(__GNUC__)
+// By design the following test uses deprecated functions.
+// Silence the inevitable warnings that will occur.
+#pragma GCC diagnostic push
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated"
+#else
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+#endif
 TEST(SFSTest, deprecated) {
     // Some temporary tests to make sure that deprecated routines have been
     // refactored correctly.
@@ -53,6 +63,9 @@ TEST(SFSTest, deprecated) {
             { SFSPartialReflector(false, 2), SFSPartialReflector(true, 1) } );
     EXPECT_THROW( withMixedParRefs.baseClass(), regina::NotImplemented );
 }
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
 void verifyBaseOrbifold( const SFSpace& sfs, SFSpace::BundleType bundleType,
         size_t baseGenus, size_t punctures, size_t puncturesTwisted,

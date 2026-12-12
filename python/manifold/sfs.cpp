@@ -29,7 +29,32 @@
  **************************************************************************/
 
 #include "regina-config.h" // for REGINA_PYBIND11_VERSION
+
+// This is awkward.  Because SFSpace::Class is deprecated, we are getting
+// deprecation warnings from within pybind11 internals (e.g., where pybind11
+// declares a type alias involving SFSpace::Class within pybind11/cast.h).
+// The place we need to silence those warnings is here, at the point where
+// we include pybind11.h.  Once SFSpace::Class is removed completely
+// (presumably in Regina 9.0), this ugly pragma push/pop block can just revert
+// to a plain old #include "pybind11/pybind11.h".
+#if defined(__GNUC__)
+// Constructors and functions involving SFSpace::Class are deprecated, but we
+// still need to bind them (and it is not simple to just reimplement them here).
+// Silence the inevitable deprecation warnings that will occur.
+#pragma GCC diagnostic push
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated"
+#else
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+#endif
+
 #include "pybind11/pybind11.h"
+
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 #if REGINA_PYBIND11_VERSION == 3
 #include <pybind11/native_enum.h>
 #endif
@@ -103,16 +128,30 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
         }), "bundleType"_a, "genus"_a, "punctures"_a, "puncturesTwisted"_a,
                 "reflectors"_a, "reflectorsTwisted"_a, "partialReflectors"_a,
                 "fibres"_a, rdoc::__init_3)
+        .def(pybind11::init<const SFSpace&>(), rdoc::__copy)
+#if defined(__GNUC__)
+// Constructors and functions involving SFSpace::Class are deprecated, but we
+// still need to bind them (and it is not simple to just reimplement them here).
+// Silence the inevitable deprecation warnings that will occur.
+#pragma GCC diagnostic push
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated"
+#else
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+#endif
         .def(pybind11::init<SFSpace::Class,
                 size_t, size_t, size_t, size_t, size_t>(),
             "baseClass"_a, "genus"_a,
             "punctures"_a = 0, "puncturesTwisted"_a = 0,
             "reflectors"_a = 0, "reflectorsTwisted"_a = 0,
             rdoc::__init_4) // deprecated constructor
-        .def(pybind11::init<const SFSpace&>(), rdoc::__copy)
+        .def("baseClass", &SFSpace::baseClass, rdoc::baseClass) // deprecated
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
         .def("swap", &SFSpace::swap, rdoc::swap)
         .def("bundleType", &SFSpace::bundleType, rdoc::bundleType)
-        .def("baseClass", &SFSpace::baseClass, rdoc::baseClass) // deprecated
         .def("baseGenus", &SFSpace::baseGenus, rdoc::baseGenus)
         .def("baseOrientable", &SFSpace::baseOrientable, rdoc::baseOrientable)
         .def("fibreReversing", &SFSpace::fibreReversing, rdoc::fibreReversing)
@@ -223,7 +262,17 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
 #endif
         ;
 
-    // Deprecated:
+#if defined(__GNUC__)
+// The enum SFSpace::Class is deprecated, but we still need to bind it.
+// Silence the inevitable deprecation warnings that will occur.
+#pragma GCC diagnostic push
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated"
+#else
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+#endif
+
 #if REGINA_PYBIND11_VERSION == 3
     pybind11::native_enum<SFSpace::Class>(s, "Class", "enum.Enum",
             rdoc::Class::__class)
@@ -247,6 +296,10 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
         .finalize()
 #endif
         ;
+
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
 
     regina::python::addStdView<decltype(SFSpace().fibres())>(internal,
         "SFSpace_fibres");
