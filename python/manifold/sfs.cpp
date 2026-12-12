@@ -250,6 +250,8 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
 
     regina::python::addStdView<decltype(SFSpace().fibres())>(internal,
         "SFSpace_fibres");
+    regina::python::addStdView<decltype(SFSpace().partialReflectors(true))>(
+        internal, "SFSpace_partialReflectors");
 
     RDOC_SCOPE_END
 }
