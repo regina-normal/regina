@@ -100,13 +100,19 @@ class Bitmask {
          */
         static constexpr bool fixedSize = false;
 
+        /**
+         * The machine-native integer type that this class uses to pack
+         * bits together in internal storage.
+         *
+         * \nopython
+         */
         using Block = unsigned int;
-            /**< The machine-native integer type that this class uses to pack
-                 bits together in internal storage. */
 
+        /**
+         * The number of bits that can fit into a single machine-native
+         * integer block.
+         */
         static constexpr int bitsPerBlock = 8 * sizeof(Block);
-            /**< The number of bits that can fit into a single machine-native
-                 integer block. */
 
     private:
         FixedArray<Block> blocks_;

@@ -56,9 +56,13 @@ namespace regina {
  */
 class BoolSet {
     public:
+        /**
+         * A small unsigned integer type used by routines such as
+         * byteCode() and fromByteCode() to encode boolean sets.
+         *
+         * \nopython
+         */
         using ByteCode = uint8_t;
-            /**< A small unsigned integer type used by routines such as
-                 byteCode() and fromByteCode() to encode boolean sets. */
 
     private:
         ByteCode code_;

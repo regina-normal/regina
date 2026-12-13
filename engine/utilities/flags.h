@@ -80,11 +80,15 @@ class Flags {
     public:
         /**
          * The underlying enumeration type used to represent individual flags.
+         *
+         * \nopython
          */
         using Enum = T;
 
         /**
          * The native C++ integer type used to store individual flags.
+         *
+         * \nopython
          */
         using BaseInt = std::underlying_type_t<T>;
 

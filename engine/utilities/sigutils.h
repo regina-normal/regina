@@ -81,6 +81,8 @@ class Base64Encoder {
     public:
         /**
          * The type of the final encoding that this class produces.
+         *
+         * \nopython
          */
         using Encoding = std::string;
 
@@ -488,12 +490,16 @@ class Base64Decoder {
     public:
         /**
          * The corresponding encoder class.
+         *
+         * \nopython
          */
         using Encoder = Base64Encoder;
 
         /**
          * The type of a typical encoding that this class would decode.
          * This is the same type as `Encoder::Encoding`.
+         *
+         * \nopython
          */
         using Encoding = std::string;
 
@@ -1039,6 +1045,8 @@ class BitEncoder {
     public:
         /**
          * The type of the final encoding that this class produces.
+         *
+         * \nopython
          */
         using Encoding = ByteSequence;
 
@@ -1258,12 +1266,16 @@ class BitDecoder {
     public:
         /**
          * The corresponding encoder class.
+         *
+         * \nopython
          */
         using Encoder = BitEncoder;
 
         /**
          * The type of a typical encoding that this class would decode.
          * This is the same type as `Encoder::Encoding`.
+         *
+         * \nopython
          */
         using Encoding = ByteSequence;
 
@@ -1537,6 +1549,8 @@ class Base64BitEncoder : private Base64Encoder {
     public:
         /**
          * The type of the final encoding that this class produces.
+         *
+         * \nopython
          */
         using Encoding = std::string;
 
@@ -1840,12 +1854,16 @@ class Base64BitDecoder : private Base64Decoder<Iterator> {
     public:
         /**
          * The corresponding encoder class.
+         *
+         * \nopython
          */
         using Encoder = Base64BitEncoder;
 
         /**
          * The type of a typical encoding that this class would decode.
          * This is the same type as `Encoder::Encoding`.
+         *
+         * \nopython
          */
         using Encoding = std::string;
 
