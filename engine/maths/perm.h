@@ -1640,6 +1640,9 @@ inline std::ostream& operator << (std::ostream& out, const PermClass<n>& c) {
 
 // Static variables for Perm
 
+// Doxygen struggles to match these up to the original declarations.
+#ifndef __DOXYGEN
+
 template <int n> requires (2 <= n && n <= maxPermDegree())
 std::mutex Perm<n>::precomputeMutex;
 
@@ -1648,6 +1651,8 @@ typename Perm<n>::ImagePack* Perm<n>::invLower_ = nullptr;
 
 template <int n> requires (2 <= n && n <= maxPermDegree())
 typename Perm<n>::ImagePack* Perm<n>::invUpper_ = nullptr;
+
+#endif // not doxygen
 
 // Inline functions for Perm
 

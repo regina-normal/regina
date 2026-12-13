@@ -1146,7 +1146,7 @@ class IsoSigPrintable {
          * \return 1 or 2 if \a sig was identified as a first-generation or
          * second-generation signature respectively, or 0 if \a sig was
          * explicitly discovered to be neither of these.  Note that, if
-         * \s sig is _not_ a string-based isomorphism signature of any
+         * \a sig is _not_ a string-based isomorphism signature of any
          * generation, this routine could return any of the values 0, 1 or 2.
          */
         static int generation(const std::string& sig);

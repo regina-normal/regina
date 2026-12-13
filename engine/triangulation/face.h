@@ -28,7 +28,7 @@
  *                                                                        *
  **************************************************************************/
 
-/*! \file triangulation/detail/face.h
+/*! \file triangulation/face.h
  *  \brief Data structures for lower-dimensional faces of triangulations.
  */
 

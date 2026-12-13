@@ -1392,7 +1392,7 @@ class BitDecoder {
          * at least \a nBits bits in size.
          *
          * \param nBits the number of bits to decode.
-         * \param bits an integer holding the bits that were decoded.  The bits
+         * \return an integer holding the bits that were decoded.  The bits
          * will be stored in order from the least significant bit.
          */
         template <UnsignedCppInteger IntType>
@@ -1972,7 +1972,7 @@ class Base64BitDecoder : private Base64Decoder<Iterator> {
          * at least \a nBits bits in size.
          *
          * \param nBits the number of bits to decode.
-         * \param bits an integer holding the bits that were decoded.  The bits
+         * \return an integer holding the bits that were decoded.  The bits
          * will be stored in order from the least significant bit.
          */
         template <UnsignedCppInteger IntType>

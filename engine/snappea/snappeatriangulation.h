@@ -1380,8 +1380,6 @@ class SnapPeaTriangulation :
          * \param l the second (longitudinal) filling coefficient.
          * \param whichCusp the index of the cusp to fill according to
          * SnapPea; this must be between 0 and countCusps()-1 inclusive.
-         * \return \c true if and only if the filling coefficients were
-         * accepted (according to the conditions outlined above).
          */
         void fill(int m, int l, unsigned whichCusp = 0);
 

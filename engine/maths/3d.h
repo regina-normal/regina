@@ -308,6 +308,7 @@ struct Vector3D {
 // Vector3D<Real> and std::array<Real, 3>, since conversions exist in both
 // directions.
 
+#ifndef __DOXYGEN
 } // namespace regina
 template <std::floating_point Real>
 struct std::common_type<regina::Vector3D<Real>, std::array<Real, 3>> {
@@ -318,6 +319,7 @@ struct std::common_type<std::array<Real, 3>, regina::Vector3D<Real>> {
     using type = regina::Vector3D<Real>;
 };
 namespace regina {
+#endif
 
 /**
  * Writes the given vector to the given output stream.

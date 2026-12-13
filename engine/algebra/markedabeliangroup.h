@@ -187,9 +187,9 @@ class MarkedAbelianGroup : public ShortOutput<MarkedAbelianGroup, true> {
          * \exception InvalidArgument The number of columns in \a M does
          * not match the number of rows in \a N.
          *
-         * \param M the `right' matrix in the chain complex; that is,
+         * \param M the `right` matrix in the chain complex; that is,
          * the matrix that one takes the kernel of when computing homology.
-         * \param N the `left' matrix in the chain complex; that is, the
+         * \param N the `left` matrix in the chain complex; that is, the
          * matrix that one takes the image of when computing homology.
          */
         MarkedAbelianGroup(MatrixInt M, MatrixInt N);
@@ -211,9 +211,9 @@ class MarkedAbelianGroup : public ShortOutput<MarkedAbelianGroup, true> {
          * \exception InvalidArgument The number of columns in \a M does
          * not match the number of rows in \a N.
          *
-         * \param M the `right' matrix in the chain complex; that is,
+         * \param M the `right` matrix in the chain complex; that is,
          * the matrix that one takes the kernel of when computing homology.
-         * \param N the `left' matrix in the chain complex; that is, the
+         * \param N the `left` matrix in the chain complex; that is, the
          * matrix that one takes the image of when computing homology.
          * \param pcoeff specifies the coefficient ring, Z_pcoeff.
          * This must be non-negative; a value of 0 indicates that you

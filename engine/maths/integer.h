@@ -3071,6 +3071,11 @@ inline MakeUnsigned<IntType> differenceAsUnsigned(IntType x, IntType y) {
 
 // Inline functions for IntegerBase
 
+// Doxygen struggles with inline implementations of template members of
+// template classes - it cannot match them to the original declarations.
+// Just hide all inline implementations from doxygen for now.
+#ifndef __DOXYGEN
+
 template <bool withInfinity>
 inline const IntegerBase<withInfinity> IntegerBase<withInfinity>::zero;
 
@@ -5083,13 +5088,9 @@ inline void IntegerBase<withInfinity>::forceReduce() {
     d_.native_ = extracted; // overwrites d_.gmp_
 }
 
-#ifndef __DOXYGEN // Doxygen gets confused by the specialisations.
-
 template <>
 inline const IntegerBase<true> IntegerBase<true>::infinity(
     detail::InfiniteTag{});
-
-#endif // __DOXYGEN
 
 template <bool withInfinity>
 inline void swap(IntegerBase<withInfinity>& a, IntegerBase<withInfinity>& b)
@@ -5601,6 +5602,8 @@ inline constexpr void swap(NativeInteger<bytes>& a, NativeInteger<bytes>& b)
         noexcept {
     a.swap(b);
 }
+
+#endif // not doxygen
 
 } // namespace regina
 

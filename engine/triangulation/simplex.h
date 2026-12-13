@@ -28,7 +28,7 @@
  *                                                                        *
  **************************************************************************/
 
-/*! \file triangulation/detail/simplex.h
+/*! \file triangulation/simplex.h
  *  \brief Data structures for top-dimensional simplices in a triangulation.
  */
 

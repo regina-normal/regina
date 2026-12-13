@@ -329,7 +329,7 @@ class BoolSet {
          * Any letters in this code will be upper-case.
          */
         constexpr const char* stringCode() const;
-#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
+#if defined(__APIDOCS) || __cpp_lib_constexpr_string >= 201907L
         /**
          * Deprecated routine that sets this to be the boolean set represented
          * by the given string code.  See stringCode() for more information
@@ -506,7 +506,7 @@ inline constexpr const char* BoolSet::stringCode() const {
     return stringCodes[code_];
 }
 
-#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
+#if defined(__APIDOCS) || __cpp_lib_constexpr_string >= 201907L
 inline constexpr BoolSet BoolSet::fromStringCode(const std::string& code) {
 #else
 inline BoolSet BoolSet::fromStringCode(const std::string& code) {
@@ -530,7 +530,7 @@ inline BoolSet BoolSet::fromStringCode(const std::string& code) {
         throw InvalidArgument("Not a valid string code");
 }
 
-#if defined(APIDOCS) || __cpp_lib_constexpr_string >= 201907L
+#if defined(__APIDOCS) || __cpp_lib_constexpr_string >= 201907L
 inline constexpr bool BoolSet::setStringCode(const std::string& code) {
 #else
 inline bool BoolSet::setStringCode(const std::string& code) {

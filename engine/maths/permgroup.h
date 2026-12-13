@@ -64,8 +64,8 @@ enum class NamedPermGroup {
      */
     Symmetric = 1,
     /**
-     * Represents the alternating group on \a n elements, containing all `n!/2`
-     * even permutations.
+     * Represents the alternating group on \a n elements, containing all
+     * `(n!) / 2` even permutations.
      */
     Alternating = 2
 };

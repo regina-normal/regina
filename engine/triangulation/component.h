@@ -33,7 +33,7 @@
 #define __REGINA_COMPONENT_H
 #endif
 
-/*! \file triangulation/detail/component.h
+/*! \file triangulation/component.h
  *  \brief Data structures for connected components of triangulations.
  */
 

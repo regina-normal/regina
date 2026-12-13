@@ -1155,6 +1155,11 @@ struct RingTraits<Polynomial<T>> {
 
 // Inline functions for Polynomial:
 
+// Doxygen struggles with inline implementations of template members of
+// template classes - it cannot match them to the original declarations.
+// Just hide all inline implementations from doxygen for now.
+#ifndef __DOXYGEN
+
 template <CoefficientDomain T>
 inline Polynomial<T>::Polynomial() : degree_(0), coeff_(new T[1]) {
     // The default constructor for T already initialises coeff_[0] to zero.
@@ -1345,9 +1350,6 @@ Polynomial<T>& Polynomial<T>::operator = (const Polynomial<T>& value) {
     return *this;
 }
 
-#ifndef __DOXYGEN
-// Doxygen does not match this to the documented declaration.  I think the
-// issue is that the return type "looks" different due to the explicit <T>.
 template <CoefficientDomain T>
 template <CoefficientDomain U>
 requires std::assignable_from<T&, U>
@@ -1364,7 +1366,6 @@ Polynomial<T>& Polynomial<T>::operator = (const Polynomial<U>& value) {
         coeff_[i] = value[i];
     return *this;
 }
-#endif // __DOXYGEN
 
 template <CoefficientDomain T>
 inline Polynomial<T>& Polynomial<T>::operator = (Polynomial<T>&& value)
@@ -2071,6 +2072,8 @@ template <CoefficientDomain T>
 inline Polynomial<T> operator / (Polynomial<T> lhs, const Polynomial<T>& rhs) {
     return std::move(lhs /= rhs);
 }
+
+#endif // not doxygen
 
 } // namespace regina
 

@@ -167,8 +167,8 @@ class LPConstraintNone {
          * coordinates, presented as a C-style array.  This is the same
          * permutation returned by `LPInitialTableaux<...>::columnPerm()`.
          */
-        static void addRows(detail::LPCol<constraints.size(), Coefficient>*,
-                const Triangulation<3>&, const size_t*) {
+        static void addRows(detail::LPCol<constraints.size(), Coefficient>* col,
+                const Triangulation<3>& tri, const size_t* columnPerm) {
         }
 
         LPConstraintNone() = delete;
@@ -588,7 +588,7 @@ class BanNone : public ShortOutput<BanNone> {
          * normal surface coordinates (not angle structure coordinates).
          */
         template <LPConstraint Constraint>
-        BanNone(const LPInitialTableaux<Constraint>&) {}
+        BanNone(const LPInitialTableaux<Constraint>& init) {}
 
         /**
          * Enforces all bans described by this class in the given tableaux.
@@ -619,7 +619,7 @@ class BanNone : public ShortOutput<BanNone> {
          * \return `true` if and only if the given encoding is supported by
          * this specific constraint class.
          */
-        static constexpr bool supported(NormalEncoding) {
+        static constexpr bool supported(NormalEncoding enc) {
             return true;
         }
 
