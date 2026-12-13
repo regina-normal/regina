@@ -3666,7 +3666,7 @@ static void verifyAsSnapPea(const TriangulationTest<3>::TestCase& test) {
     const SnapPeaTriangulation* s5;
     ASSERT_NO_THROW({ s5 = std::addressof(move.asSnapPea()); });
     EXPECT_EQ(static_cast<const Triangulation<3>&>(*s5), move);
-    EXPECT_NE(static_cast<const Triangulation<3>&>(*s4), test.tri);
+    EXPECT_NE(static_cast<const Triangulation<3>&>(*s5), test.tri);
     // Note: we could have s5 == s4 or s5 != s4, depending on whether the new
     // SnapPeaTriangulation happens to be created in exactly the same place as
     // the old one that was just destroyed.
