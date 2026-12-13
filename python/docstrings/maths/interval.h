@@ -120,7 +120,7 @@ Returns:
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the given objects.
 
-This global routine simply calls `IntervalIsometries<T>::swap().; it
+This global routine simply calls ``IntervalIsometries<T>::swap()``; it
 is provided so that ``IntervalIsometries<T>`` meets the C++ Swappable
 requirements.
 

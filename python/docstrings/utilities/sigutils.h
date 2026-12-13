@@ -115,7 +115,7 @@ Template parameter ``IntType``:
 Parameter ``nBits``:
     the number of bits to decode.
 
-Parameter ``bits``:
+Returns:
     an integer holding the bits that were decoded. The bits will be
     stored in order from the least significant bit.)doc";
 
@@ -1099,7 +1099,7 @@ Template parameter ``IntType``:
 Parameter ``nBits``:
     the number of bits to decode.
 
-Parameter ``bits``:
+Returns:
     an integer holding the bits that were decoded. The bits will be
     stored in order from the least significant bit.)doc";
 

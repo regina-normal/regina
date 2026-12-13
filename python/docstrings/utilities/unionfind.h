@@ -76,7 +76,7 @@ Returns:
 static constexpr const char global_swap[] =
 R"doc(Swaps the contents of the two given union-find structures.
 
-This global routine simply calls `UnionFind<Index>::swap().; it is
+This global routine simply calls ``UnionFind<Index>::swap()``; it is
 provided so that ``UnionFind<Index>`` meets the C++ Swappable
 requirements.
 

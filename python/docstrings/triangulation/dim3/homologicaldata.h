@@ -219,7 +219,8 @@ Returns:
 static constexpr const char embeddabilityComment[] =
 R"doc(Returns a comment on whether the manifold might embed in a homology
 3-sphere or 4-sphere. Basically, this routine runs through all the
-Kawauchi-Kojima conditions, plus a few other `elementary' conditions.
+Kawauchi-Kojima conditions, plus a few other ``elementary``
+conditions.
 
 Each comment will be formatted as one or more English sentences (i.e.,
 with capitalisation and punctuation). The comments themselves are

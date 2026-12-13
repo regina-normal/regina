@@ -16,7 +16,7 @@ struct NamedPermGroup {
 // Docstring regina::python::doc::NamedPermGroup::Alternating
 static constexpr const char Alternating[] =
 R"doc(Represents the alternating group on *n* elements, containing all
-``n!/2`` even permutations.)doc";
+``(n!) / 2`` even permutations.)doc";
 
 // Docstring regina::python::doc::NamedPermGroup::Symmetric
 static constexpr const char Symmetric[] =

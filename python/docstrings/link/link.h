@@ -5440,7 +5440,7 @@ Parameter ``sig``:
 Returns:
     1 or 2 if *sig* is a first-generation or second-generation
     signature respectively, or 0 if *sig* was explicitly discovered to
-    be neither of these. As described above, if \s sig is _not_ a
+    be neither of these. As described above, if *sig* is _not_ a
     knot/link signature of any generation, this routine could return
     any of the values 0, 1 or 2.)doc";
 

@@ -516,7 +516,7 @@ If the triangulation component being encoded has no simplex or facet
 locks, then this will be an empty array. Otherwise it will be an array
 whose length is the total number of top-dimensional simplices in the
 component, and whose elements are the lock masks for the individual
-simplices (as indicated by `Simplex<dim>`::lockMask()`).
+simplices (as indicated by ``Simplex<dim>::lockMask()``).
 
 Python:
     This routine returns a deep copy (not a reference), in the form of
@@ -784,7 +784,7 @@ If the triangulation component being encoded has no simplex or facet
 locks, then this will be an empty array. Otherwise it will be an array
 whose length is the total number of top-dimensional simplices in the
 component, and whose elements are the lock masks for the individual
-simplices (as indicated by `Simplex<dim>`::lockMask()`).
+simplices (as indicated by ``Simplex<dim>::lockMask()``).
 
 Python:
     This routine returns a deep copy (not a reference), in the form of
@@ -1155,7 +1155,7 @@ Parameter ``sig``:
 Returns:
     1 or 2 if *sig* was identified as a first-generation or second-
     generation signature respectively, or 0 if *sig* was explicitly
-    discovered to be neither of these. Note that, if \s sig is _not_ a
+    discovered to be neither of these. Note that, if *sig* is _not_ a
     string-based isomorphism signature of any generation, this routine
     could return any of the values 0, 1 or 2.)doc";
 

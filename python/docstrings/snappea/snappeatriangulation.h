@@ -983,11 +983,7 @@ Parameter ``l``:
 
 Parameter ``whichCusp``:
     the index of the cusp to fill according to SnapPea; this must be
-    between 0 and countCusps()-1 inclusive.
-
-Returns:
-    ``True`` if and only if the filling coefficients were accepted
-    (according to the conditions outlined above).)doc";
+    between 0 and countCusps()-1 inclusive.)doc";
 
 // Docstring regina::python::doc::SnapPeaTriangulation::filledAll
 static constexpr const char filledAll[] =

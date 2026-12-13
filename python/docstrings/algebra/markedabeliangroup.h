@@ -447,11 +447,11 @@ Exception ``InvalidArgument``:
     *N*.
 
 Parameter ``M``:
-    the `right' matrix in the chain complex; that is, the matrix that
-    one takes the kernel of when computing homology.
+    the ``right`` matrix in the chain complex; that is, the matrix
+    that one takes the kernel of when computing homology.
 
 Parameter ``N``:
-    the `left' matrix in the chain complex; that is, the matrix that
+    the ``left`` matrix in the chain complex; that is, the matrix that
     one takes the image of when computing homology.)doc";
 
 // Docstring regina::python::doc::MarkedAbelianGroup::__init_2
@@ -476,11 +476,11 @@ Exception ``InvalidArgument``:
     *N*.
 
 Parameter ``M``:
-    the `right' matrix in the chain complex; that is, the matrix that
-    one takes the kernel of when computing homology.
+    the ``right`` matrix in the chain complex; that is, the matrix
+    that one takes the kernel of when computing homology.
 
 Parameter ``N``:
-    the `left' matrix in the chain complex; that is, the matrix that
+    the ``left`` matrix in the chain complex; that is, the matrix that
     one takes the image of when computing homology.
 
 Parameter ``pcoeff``:
