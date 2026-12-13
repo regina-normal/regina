@@ -1935,8 +1935,8 @@ class SFSpace : public Manifold<3> {
          *
          * \return the BundleType.
          */
-        [[deprecated]] static BundleType convertBaseClassToBundleType(
-            Class baseClass, bool hasUntwistedBdry, bool hasTwistedBdry);
+        static BundleType convertBaseClassToBundleType(Class baseClass,
+            bool hasUntwistedBdry, bool hasTwistedBdry);
 
         /**
          * Internal routine for checking that this Seifert fibred space has
