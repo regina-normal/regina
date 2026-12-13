@@ -6,7 +6,7 @@
   <summary>Mathematical software for low-dimensional topology</summary>
 
   <metadata_license>FSFAP</metadata_license>
-  <project_license>GPL-2.0-or-later</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <content_rating type="oars-1.0" />
 
   <description>
@@ -65,7 +65,11 @@
     <release version="8.0" date="2026-12-18">
       <description>
         <p>
-          TODO: Describe.
+          A major release with significant optimisations and many new features.
+          Introduces second-generation isomorphism signatures; adds theta
+          polynomials, parity projections, braid closures, general orientable
+          SFS construction, more capabilities for spun-normal surfaces, knot
+          census lookup, Agol-Hass-Thurston orbit counting, and more.
         </p>
       </description>
     </release>
