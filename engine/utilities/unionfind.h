@@ -232,7 +232,7 @@ class UnionFind : public ShortOutput<UnionFind<Index>> {
 /**
  * Swaps the contents of the two given union-find structures.
  *
- * This global routine simply calls `UnionFind<Index>::swap().; it is provided
+ * This global routine simply calls `UnionFind<Index>::swap()`; it is provided
  * so that `UnionFind<Index>` meets the C++ Swappable requirements.
  *
  * \param a the first structure whose contents should be swapped.

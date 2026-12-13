@@ -290,7 +290,7 @@ concept LPStructureConstraint =
  *   adjustment in the presence of octagons (i.e., the coefficient of the
  *   hypothetical octagon type might not just be the sum of coefficients of the
  *   two actual quadrilateral types used to represent it).  For this we use the
- *   class constant `T::octAdjustment'.  In particular, for each of the two
+ *   class constant `T::octAdjustment`.  In particular, for each of the two
  *   quadrilateral columns used to represent an octagon type, the coefficient
  *   for each linear constraint will be adjusted by adding `T::octAdjustment`.
  *

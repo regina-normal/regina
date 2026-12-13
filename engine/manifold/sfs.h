@@ -425,7 +425,7 @@ class SFSpace : public Manifold<3> {
         /**
          * A deprecated enumeration of the six classes `o1`, `o2`, `n1`,
          * `n2`, `n3`, `n4` for base orbifolds without boundaries, plus
-         * five classes `bo1, `b02`, `bn1`, `bn2`, `bn3` for base
+         * five classes `bo1`, `b02`, `bn1`, `bn2`, `bn3` for base
          * orbifolds with boundaries.
          *
          * \deprecated As of Regina 8.0, the SFSpace class now works with the

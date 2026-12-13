@@ -2052,7 +2052,7 @@ class Packet : public std::enable_shared_from_this<Packet>,
  *
  * These constants only know about two types of relationships:
  *
- * - an object of type \a Held being part of a larger `PacketOf`<Held>`
+ * - an object of type \a Held being part of a larger `PacketOf<Held>`
  *   (indicated by the constant PacketHeldBy::Packet);
  *
  * - an object of type `Triangulation<3>` being part of a larger

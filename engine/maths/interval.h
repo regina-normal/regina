@@ -688,7 +688,7 @@ start1:
 /**
  * Swaps the contents of the given objects.
  *
- * This global routine simply calls `IntervalIsometries<T>::swap().; it is
+ * This global routine simply calls `IntervalIsometries<T>::swap()`; it is
  * provided so that `IntervalIsometries<T>` meets the C++ Swappable
  * requirements.
  *

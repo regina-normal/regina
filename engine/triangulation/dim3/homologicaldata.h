@@ -487,9 +487,9 @@ private:
         construct the Kawauchi-Kojima invariants. */
     std::vector<Matrix<Rational>> linkingFormPD;
 
-    /** True if torsion linking form is `hyperbolic'.   */
+    /** True if torsion linking form is `hyperbolic`.   */
     bool torsionLinkingFormIsHyperbolic;
-    /** True if torsion linking form is `split' */
+    /** True if torsion linking form is `split` */
     bool torsionLinkingFormIsSplit;
     /** True if torsion linking form satisfies the Kawauchi-Kojima 2-torsion
         condition */
@@ -956,7 +956,7 @@ public:
      * Returns a comment on whether the manifold might embed in
      * a homology 3-sphere or 4-sphere. Basically, this routine runs
      * through all the Kawauchi-Kojima conditions, plus a
-     * few other `elementary' conditions.
+     * few other `elementary` conditions.
      *
      * Each comment will be formatted as one or more English sentences
      * (i.e., with capitalisation and punctuation).  The comments

@@ -596,7 +596,7 @@ static_assert(! std::is_void<DoubleLong>(),
  *
  * This is like `std::make_signed_t<T>` but with explicit support for 128-bit
  * integers on those platforms that support them.  (In contrast some compilers
- * support 128-bit integers but do not implement `std::make_signed_t for them.)
+ * support 128-bit integers but do not implement `std::make_signed_t` for them.)
  *
  * \nopython
  *
@@ -611,7 +611,7 @@ using MakeSigned = typename IntOfSize<sizeof(T)>::type;
  *
  * This is like `std::make_unsigned_t<T>` but with explicit support for 128-bit
  * integers on those platforms that support them.  (In contrast some compilers
- * support 128-bit integers but do not implement `std::make_unsigned_t for
+ * support 128-bit integers but do not implement `std::make_unsigned_t` for
  * them.)
  *
  * \nopython

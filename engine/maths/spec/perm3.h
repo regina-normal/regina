@@ -131,7 +131,7 @@ class Perm<3> {
          * This alias is provided to assist with generic programming, since
          * permutation codes for `Perm<3>` are (and always have been) consistent
          * with the second-generation permutation codes used with medium-sized
-         * permutation types `Perm<4..7>', which represent indices into \a Sn.
+         * permutation types `Perm<4..7>`, which represent indices into \a Sn.
          */
         using Code2 = Code;
 

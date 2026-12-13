@@ -441,7 +441,7 @@ class IsoSigData<1, dim> {
          * be an array whose length is the total number of top-dimensional
          * simplices in the component, and whose elements are the lock masks
          * for the individual simplices (as indicated by
-         * `Simplex<dim>`::lockMask()`).
+         * `Simplex<dim>::lockMask()`).
          *
          * \python This routine returns a deep copy (not a reference), in the
          * form of a Python list.
@@ -830,7 +830,7 @@ class IsoSigData<2, dim> {
          * be an array whose length is the total number of top-dimensional
          * simplices in the component, and whose elements are the lock masks
          * for the individual simplices (as indicated by
-         * `Simplex<dim>`::lockMask()`).
+         * `Simplex<dim>::lockMask()`).
          *
          * \python This routine returns a deep copy (not a reference), in the
          * form of a Python list.
