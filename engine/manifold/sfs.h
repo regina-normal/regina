@@ -447,7 +447,11 @@ class SFSpace : public Manifold<3> {
          * These inconsistencies in the documentation have been fixed as of
          * Regina 8.0.
          */
-        enum class [[deprecated]] Class {
+        enum class Class {
+            // We do not use the [[deprecated]] attribute here because it
+            // causes many, many warnings under gcc that are difficult to
+            // remove.  Instead we use [[deprecated]] on all functions that
+            // take or return anything of this type.
             /**
              * Indicates that the base orbifold is orientable with
              * no punctures or reflector circles, and that none
