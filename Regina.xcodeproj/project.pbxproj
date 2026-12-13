@@ -3882,6 +3882,11 @@
 		05AF826E30CA166F00298DAF /* bytesequence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bytesequence.h; sourceTree = "<group>"; };
 		05AF826F30CA166F00298DAF /* unionfind.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = unionfind.h; sourceTree = "<group>"; };
 		05AF827030CCA8E300298DAF /* sfs-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "sfs-impl.h"; sourceTree = "<group>"; };
+		05AF827230CEAA4200298DAF /* aut.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = aut.py; sourceTree = "<group>"; };
+		05AF827330CEAACA00298DAF /* siglist.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = siglist.h; sourceTree = "<group>"; };
+		05AF827430CEAAE800298DAF /* linksig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = linksig.h; sourceTree = "<group>"; };
+		05AF827530CEAAFF00298DAF /* interval.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = interval.h; sourceTree = "<group>"; };
+		05AF827630CEAB1800298DAF /* forward.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = forward.h; sourceTree = "<group>"; };
 		05AF8FD227F66B4E00D3A383 /* hilbertprimal.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = hilbertprimal.cpp; sourceTree = "<group>"; };
 		05B0E139259AAC87000B62A3 /* Python3.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Python3.framework; path = Library/Frameworks/Python3.framework; sourceTree = DEVELOPER_DIR; };
 		05B14EA319B423A0002138C0 /* mkcensusdb */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mkcensusdb; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -4834,6 +4839,7 @@
 				05098AA728F44AAE005E4716 /* cyclotomic.h */,
 				05A1C55C2EF37809004A309E /* forward.h */,
 				05098A9528F24D98005E4716 /* integer.h */,
+				05AF827530CEAAFF00298DAF /* interval.h */,
 				05098AAF28F44AAF005E4716 /* laurent.h */,
 				05098AAC28F44AAF005E4716 /* laurent2.h */,
 				05098AAE28F44AAF005E4716 /* matrix.h */,
@@ -4897,6 +4903,7 @@
 				05098AC528F62234005E4716 /* dehydration.h */,
 				05098AC328F62234005E4716 /* isosig.h */,
 				05098AC428F62234005E4716 /* orb.h */,
+				05AF827330CEAACA00298DAF /* siglist.h */,
 			);
 			path = foreign;
 			sourceTree = "<group>";
@@ -5017,6 +5024,7 @@
 				05098B3E2900186E005E4716 /* facepair.h */,
 				05E62AF72FCB856600AE1B84 /* facetpairing.h */,
 				05098B412900186E005E4716 /* facetspec.h */,
+				05AF827630CEAB1800298DAF /* forward.h */,
 				05E6297F2FBFABC700AE1B84 /* isomorphism.h */,
 				050613582F8DA075009CF16A /* isosig.h */,
 				05E62AE92FCA3E9700AE1B84 /* simplex.h */,
@@ -5055,6 +5063,7 @@
 			children = (
 				05098B452900186E005E4716 /* examplelink.h */,
 				05098B442900186E005E4716 /* link.h */,
+				05AF827430CEAAE800298DAF /* linksig.h */,
 				05098B462900186E005E4716 /* modellinkgraph.h */,
 				0591FB382E5C39270061D270 /* spatiallink.h */,
 				05098B432900186E005E4716 /* tangle.h */,
@@ -5892,6 +5901,7 @@
 			children = (
 				05FB46DA1DD92D4A00BB00E5 /* abeliangroup.cpp */,
 				05FB46DB1DD92D4A00BB00E5 /* abeliangroup.h */,
+				05AF827230CEAA4200298DAF /* aut.py */,
 				052F9BFF180600FA00FAE4DF /* CMakeLists.txt */,
 				057B0CB526A5067B0017F5EA /* covers.cpp */,
 				05FB46DC1DD92D4A00BB00E5 /* grouppresentation.cpp */,
