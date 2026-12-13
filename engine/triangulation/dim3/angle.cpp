@@ -107,7 +107,7 @@ bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
         return true;
     }
 
-    // Do we satisfy the preconditions for locating a boundary null
+    // Do we satisfy the preconditions for locating a boundary-null
     // angle structure?
     auto status = GeneralAngleStructureStatus::BdryNull;
     if (! isOriented()) {
@@ -129,7 +129,7 @@ bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
     }
 
     // From here on, if needBdryNull is true, then we are known to satisfy the
-    // preconditions for a boundary null angle structure.
+    // preconditions for a boundary-null angle structure.
 
     // Look for shortcuts where we can.
     if (! hasBoundaryTriangles()) {
@@ -138,12 +138,12 @@ bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
         if (countEdges() != simplices_.size()) {
             generalAngleStructure_ = true; // confirmed: no solution
             // If we make it here, we do not satisfy the preconditions for a
-            // boundary null angle structure, which means needBdryNull is false.
+            // boundary-null angle structure, which means needBdryNull is false.
             // We can just quietly return false in this case.
             return false;
         }
 
-        // When searching for a generalised (not necessarily boundary null)
+        // When searching for a generalised (not necessarily boundary-null)
         // structure:
         //
         // If the triangulation is valid, we also need every vertex link
@@ -168,7 +168,7 @@ bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
     // appear as a leading coefficient in row Hermite normal form.
     MatrixInt eqns;
     if (status == GeneralAngleStructureStatus::BdryNull) {
-        // We satisfy the preconditions for a boundary null angle structure,
+        // We satisfy the preconditions for a boundary-null angle structure,
         // so try to find one if we can.
         // Note: asSnapPea() could throw an UnsolvedCase exception.
         try {
@@ -207,7 +207,7 @@ bool Triangulation<3>::findGeneralAngleStructure(bool needBdryNull) const {
         // There is no solution.
         if (needBdryNull) {
             // This should never happen.
-            throw ImpossibleScenario("The preconditions for a boundary null "
+            throw ImpossibleScenario("The preconditions for a boundary-null "
                 "angle structure were satisfied but none was found");
         }
         generalAngleStructure_ = true; // confirmed: no solution
