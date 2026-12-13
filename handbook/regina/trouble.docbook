@@ -252,7 +252,7 @@
       the answers correct.
      </para>
      <para>
-      The test suite is split into several sections, including
+      The test suite is split into many individual tests, including
       simpler &python; and command-line utilities tests, as well as
       rich and detailed &cpp; calculation engine tests.
       The detailed &cpp; test suite is shipped with every full installation of
@@ -267,68 +267,67 @@
       <userinput>regina-helper test</userinput>.  If you are building &regina;
       from source, you can run all sections of the test suite (&python;,
       utilities and &cpp; tests) by moving into your main build directory and
-      typing <userinput>make test ARGS=-V</userinput>.
+      typing <userinput>make test</userinput>.
+     </para>
+     <para>
+      If your machine has many cores, you can speed things up by running the
+      tests in parallel: from the main build directory type
+      <userinput>make test ARGS=-j<replaceable>N</replaceable></userinput>,
+      where <replaceable>N</replaceable> is the number of cores you wish to use.
      </para>
 <screen>
-<prompt>example:~/source/regina/build&gt;</prompt> <userinput>make test ARGS=-V</userinput>
+<prompt>example:~/source/regina/build&gt;</prompt> <userinput>make test ARGS=-j20</userinput>
 Running tests...
-...
-... (some initial output)
-...
-1: Test command: /home/bab/git/regina/build/engine/testsuite/regina-testsuite
-1: Test timeout computed to be: 10000000
-1: [==========] Running 201 tests from 29 test suites.
-1: [----------] Global test environment set-up.
-1: [----------] 2 tests from AbelianGroupTest
-1: [ RUN      ] AbelianGroupTest.incrementalBuild
-1: [       OK ] AbelianGroupTest.incrementalBuild (0 ms)
-1: [ RUN      ] AbelianGroupTest.tightEncoding
-1: [       OK ] AbelianGroupTest.tightEncoding (0 ms)
-1:
-1: [----------] 6 tests from CoversTest
-1: [ RUN      ] CoversTest.trivial
-1: [       OK ] CoversTest.trivial (7 ms)
-...
-... (more output)
-...
-2: ----------------------------------------------
-2: Test suite for Regina's command-line utilities
-2: ----------------------------------------------
-2:
-2: Running censuslookup.test ... ok
-2: Running regconcat.test (with filter) ... ok
-...
-... (more output)
-...
-3: ---------------------------------------
-3: Test suite for Regina's Python bindings
-3: ---------------------------------------
-3:
-3: Running alltypes.test ... ok
-3: Running angles.test ... ok
-...
-... (more output)
-...
-3: Regina calculation engine test suite
-3:
-3: AbelianGroupTest::incrementalBuild... ok.
-3: AngleStructuresTest::empty... ok.
-3: AngleStructuresTest::oneTet... ok.
-...
-... (lots and lots of output)
-...
-4: ----------------------------------------------------------------
-4: Test suite for Python bindings with a basic embedded interpreter
-4: ----------------------------------------------------------------
-4:
-4: Running alltypes.test ... ok
-4: Running angles.test ... ok
+Test project /Users/bab/git/regina/build
+        Start 716: TightEncodingTest.integer
+        Start 521: Dim3Test.move02
+        Start 596: Dim4Test.pachner
+        Start   5: CoversTest.knots
+        Start 617: Dim4Test.s1Bundle
+        Start   6: CoversTest.freeAbelian
+        Start 661: Dim6Test.isomorphismSignature
+        Start 616: Dim4Test.iBundle
+        Start 619: Dim4Test.bundleWithMonodromy
+        Start 601: Dim4Test.subdivide
+        Start 728: Utils.tricensus
+        Start 548: Dim3Test.sphereRecognition
+        Start 425: NormalSurfacesTest.cutAlong
+        Start 491: Isomorphism3Test.tightEncoding
+        Start 552: Dim3Test.TxIRecognition
+        Start 418: NormalSurfacesTest.treeVsDD
+        Start 614: Dim4Test.truncateIdeal
+        Start 342: PermTestSmall.conjugates
+        Start 431: FacetPairing2Test.makeCanonical
+        Start 593: Dim4Test.isomorphismSignature
+  1/867 Test #593: Dim4Test.isomorphismSignature ...........   Passed    1.60 sec
+        Start 620: Dim4Test.retriangulate
+  2/867 Test #342: PermTestSmall.conjugates ................   Passed    1.66 sec
+        Start 727: Utils.sigconvert
+  3/867 Test #431: FacetPairing2Test.makeCanonical .........   Passed    1.72 sec
+        Start 618: Dim4Test.boundarySpin
+  4/867 Test #614: Dim4Test.truncateIdeal ..................   Passed    1.73 sec
+        Start 849: PythonBasic.standardsubcomplex
+  5/867 Test #418: NormalSurfacesTest.treeVsDD .............   Passed    1.80 sec
+        Start 550: Dim3Test.solidTorusRecognition
+  6/867 Test #552: Dim3Test.TxIRecognition .................   Passed    1.97 sec
+        Start   4: CoversTest.manifolds
+  7/867 Test #491: Isomorphism3Test.tightEncoding ..........   Passed    2.10 sec
+        Start   8: CoversTest.cyclic
 ...
 ... (more output)
 ...
-100% tests passed, 0 tests failed out of 4
+860/867 Test #714: SigUtilsTest.bitEncoder .................   Passed    0.01 sec
+861/867 Test #385: RationalTest.infinity ...................   Passed    0.01 sec
+862/867 Test #123: SFSTest.lens ............................   Passed    0.01 sec
+863/867 Test #705: BoolSetTest.comparisons .................   Passed    0.01 sec
+864/867 Test #203: IntervalIsometriesTest.singleIdentity....   Passed    0.01 sec
+865/867 Test #118: SFSTest.deprecated ......................   Passed    0.01 sec
+866/867 Test #120: SFSTest.addGenus ........................   Passed    0.01 sec
+867/867 Test #122: SFSTest.structureString .................   Passed    0.01 sec
 
-Total Test time (real) =  171.41 sec
+100% tests passed out of 867
+
+Total Test time (real) =   8.57 sec
 <prompt>example:~/source/regina/build&gt;</prompt>
 </screen>
      <para>
