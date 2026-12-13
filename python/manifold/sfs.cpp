@@ -129,27 +129,6 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
                 "reflectors"_a, "reflectorsTwisted"_a, "partialReflectors"_a,
                 "fibres"_a, rdoc::__init_3)
         .def(pybind11::init<const SFSpace&>(), rdoc::__copy)
-#if defined(__GNUC__)
-// Constructors and functions involving SFSpace::Class are deprecated, but we
-// still need to bind them (and it is not simple to just reimplement them here).
-// Silence the inevitable deprecation warnings that will occur.
-#pragma GCC diagnostic push
-#if defined(__clang__)
-#pragma GCC diagnostic ignored "-Wdeprecated"
-#else
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
-#endif
-        .def(pybind11::init<SFSpace::Class,
-                size_t, size_t, size_t, size_t, size_t>(),
-            "baseClass"_a, "genus"_a,
-            "punctures"_a = 0, "puncturesTwisted"_a = 0,
-            "reflectors"_a = 0, "reflectorsTwisted"_a = 0,
-            rdoc::__init_4) // deprecated constructor
-        .def("baseClass", &SFSpace::baseClass, rdoc::baseClass) // deprecated
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif
         .def("swap", &SFSpace::swap, rdoc::swap)
         .def("bundleType", &SFSpace::bundleType, rdoc::bundleType)
         .def("baseGenus", &SFSpace::baseGenus, rdoc::baseGenus)
@@ -172,9 +151,11 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
             overload_cast<>(&SFSpace::countPartialReflectors, pybind11::const_),
             rdoc::countPartialReflectors)
         .def("countPartialReflectors",
-            overload_cast<bool>(&SFSpace::countPartialReflectors, pybind11::const_),
+            overload_cast<bool>(&SFSpace::countPartialReflectors,
+                pybind11::const_),
             rdoc::countPartialReflectors_2)
-        .def("partialReflector", &SFSpace::partialReflector, rdoc::partialReflector)
+        .def("partialReflector", &SFSpace::partialReflector,
+            rdoc::partialReflector)
         .def("partialReflectors", &SFSpace::partialReflectors,
             pybind11::keep_alive<0, 1>(), rdoc::partialReflectors)
         .def("countFibres", &SFSpace::countFibres, rdoc::countFibres)
@@ -237,6 +218,29 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
             "mayReflect"_a = true, rdoc::reduce)
         .def("isLensSpace", &SFSpace::isLensSpace, rdoc::isLensSpace)
     ;
+
+#if defined(__GNUC__)
+// Constructors and functions involving SFSpace::Class are deprecated, but we
+// still need to bind them (and it is not simple to just reimplement them here).
+// Silence the inevitable deprecation warnings that will occur.
+#pragma GCC diagnostic push
+#if defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated"
+#else
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+#endif
+    s.def(pybind11::init<SFSpace::Class,
+                size_t, size_t, size_t, size_t, size_t>(),
+            "baseClass"_a, "genus"_a,
+            "punctures"_a = 0, "puncturesTwisted"_a = 0,
+            "reflectors"_a = 0, "reflectorsTwisted"_a = 0,
+            rdoc::__init_4) // deprecated constructor
+        .def("baseClass", &SFSpace::baseClass, rdoc::baseClass); // deprecated
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
     regina::python::add_eq_operators(s, rdoc::__eq);
     // Do not bind comparison operators, since these are already inherited
     // via Manifold<3> and we do not want to hide those more general versions.
