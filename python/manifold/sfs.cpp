@@ -268,17 +268,7 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
 #endif
         ;
 
-#if defined(__GNUC__)
-// The enum SFSpace::Class is deprecated, but we still need to bind it.
-// Silence the inevitable deprecation warnings that will occur.
-#pragma GCC diagnostic push
-#if defined(__clang__)
-#pragma GCC diagnostic ignored "-Wdeprecated"
-#else
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#endif
-#endif
-
+    // The inner type SFSpace::Class is deprecated:
 #if REGINA_PYBIND11_VERSION == 3
     pybind11::native_enum<SFSpace::Class>(s, "Class", "enum.Enum",
             rdoc::Class::__class)
@@ -302,10 +292,6 @@ void addSFSpace(pybind11::module_& m, pybind11::module_& internal) {
         .finalize()
 #endif
         ;
-
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif
 
     regina::python::addStdView<decltype(SFSpace().fibres())>(internal,
         "SFSpace_fibres");
