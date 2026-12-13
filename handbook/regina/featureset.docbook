@@ -26,11 +26,10 @@
       individual tetrahedron face gluings by hand;
      </para></listitem>
      <listitem><para>
-      automatic generation of several standard families of triangulations,
-      such as layered solid tori and layered lens spaces
-      <xref linkend="bib-0-efficiency"/>,
-      <xref linkend="bib-layeredlensspaces"/>,
-      and standard constructions of &sfslong;s over the sphere;
+      automatic generation of standard families of triangulations,
+      including handlebodies, orientable &sfslong;s;,
+      layered solid tori <xref linkend="bib-0-efficiency"/>,
+      and layered lens spaces <xref linkend="bib-layeredlensspaces"/>;
      </para></listitem>
      <listitem><para>
       reconstruction from
@@ -250,7 +249,7 @@
   </para>
   <para>
    You can create knots and links from Gauss, Dowker-Thistlethwaite
-   or planar diagram codes, knot/link signatures,
+   or planar diagram codes, knot/link signatures, braid closures,
    parameterised families of knots and links,
    or construction of ready-made examples.
    You can also create new links from old, such as through composition,
@@ -297,7 +296,8 @@
    and knots and links <xref linkend="bib-burton-knots"/>.
   </para>
   <para>
-   &regina; can also search for a given triangulation across these databases
+   &regina; can also search for a given triangulation or link diagram
+   across these databases
    (and indeed across much larger extensions of these databases),
    using isomorphism signatures <xref linkend="bib-burton-pachner-orprime"/>,
    and fast hashing techniques.
@@ -397,6 +397,11 @@
    analogous operations are available.  In particular, you can view
    hypersurfaces in different coordinate systems, calculate basic
    properties, and test for local (but not yet global) compatibility.
+  </para>
+  <para>
+   &regina; includes an implementation of the Agol-Hass-Thurston orbit
+   counting algorithm, which makes several operations fast even in the
+   presence of enormous normal coordinates.
   </para>
  </sect2>
 
