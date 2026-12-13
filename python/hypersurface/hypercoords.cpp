@@ -57,6 +57,7 @@ void addHyperCoords(pybind11::module_& m) {
         .value("Standard", HyperCoords::Standard, rdoc::Standard)
         .value("Prism", HyperCoords::Prism, rdoc::Prism)
         .value("Edge", HyperCoords::Edge, rdoc::Edge)
+        .value("Arc", HyperCoords::Arc, rdoc::Arc)
 #if REGINA_PYBIND11_VERSION == 3
         .finalize()
 #endif
