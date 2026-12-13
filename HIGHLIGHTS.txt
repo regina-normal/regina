@@ -8,6 +8,45 @@ Regina - Software for low-dimensional topology
 
 Version 8.0  [ 21 December, 2026 ]
 
+    Overview:
+        - This is a major release with a lot of work behind it, much of which
+          is behind the scenes.  The C++ API is cleaner, and there has been a
+          lot of optimisation in the core mathematical code.
+        - As with every major release, some of the API changes break backward
+          compatibility.  See https://regina-normal.github.io/api/recent.html
+          for a detailed guide on how to update your code.
+        - Regina is now licensed under GPLv3 or later (not GPLv2 or later);
+          see the full license text for details.
+    Requirements:
+        - Regina now requires Python ≥ 3.8, and requires liblzma at build time.
+        - Added support for Tkrzw as an alternative to Tokyo Cabinet / LMDB,
+          and dropped support for QDBM.
+    Features:
+        - Isomorphism signatures for triangulations and knot/link signatures
+          have changed, and are much improved.  Regina still supports the old
+          (first-generation) signatures; however, the new (second-generation)
+          signatures are shorter and faster to compute, offer both oriented
+          and unoriented variants for triangulations, and come in both printable
+          form (for humans) and binary form (to consume even less space).
+          There is a new command-line tool sigconvert to convert between
+          formats, and in C++ / Python you can access second-generation
+          signatures via neoSig().
+        - You can now compute theta polynomials of knots (the Bar-Natan /
+          van der Veen invariant), and parity projections of virtual knots.
+        - You can now build links from braid closures, and triangulations of
+          any orientable Seifert fibred space (not just over the 2-sphere);
+          thanks to Alex He.
+        - For spun-normal surfaces, you can now compute Euler characteristic
+          and count boundary components; thanks again to Alex He.
+        - Normal surfaces / hypersurfaces now use Agol-Hass-Thurston for
+          connectivity and two-sidedness testing, and for counting components
+          and boundary components.  This makes these tests fast even in the
+          presence of enormous normal coordinates.
+        - Knots now offer census lookup, for both classical and virtual knots.
+        - Many other smaller features and optimisations, including better
+          representations of Seifert fibred spaces (thanks to Alex He),
+          arc coordinates for normal hypersurfaces, and more.
+
 Version 7.4.1  [ 30 November, 2025 ]
 
     Overview:
