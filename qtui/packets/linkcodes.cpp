@@ -122,7 +122,6 @@ QWidget* LinkCodesUI::getInterface() {
 
 void LinkCodesUI::refresh() {
     // Don't use unicode because we want clipboard copy to fetch pure ASCII.
-    QString ans;
     if (type->currentIndex() == 1) {
         code->setWhatsThis("A description of this knot using "
             "Dowker-Thistlethwaite notation.  This is a very short "
@@ -135,23 +134,15 @@ void LinkCodesUI::refresh() {
         if (! link->isClassical()) {
             code->setPlainText(tr("Dowker-Thistlethwaite notation is only "
                 "available for classical (not virtual) knot diagrams."));
-            code->setWordWrapMode(QTextOption::WordWrap);
-            return;
-        }
-        if (link->countComponents() != 1) {
+        } else if (link->countComponents() != 1) {
             code->setPlainText(tr("Dowker-Thistlethwaite notation is currently "
                 "only available for knots."));
-            code->setWordWrapMode(QTextOption::WordWrap);
-            return;
-        }
-        if (link->size() > 26) {
-            ans = link->dt(false).c_str();
+        } else if (link->size() > 26) {
+            code->setPlainText(link->dt(false).c_str());
         } else {
-            std::string alpha = link->dt(true);
-            std::string numer = link->dt(false);
-            ans = (alpha + "\n\n" + numer + "\n").c_str();
+            code->setPlainText(
+                (link->dt(true) + "\n\n" + link->dt(false) + "\n").c_str());
         }
-
         code->setWordWrapMode(QTextOption::WordWrap);
     } else if (type->currentIndex() == 2) {
         code->setWhatsThis("The knot/link signatures of this link diagram.  "
@@ -171,53 +162,29 @@ void LinkCodesUI::refresh() {
             code->setPlainText(tr("Knot/link signatures are only available "
                 "for links with fewer than 64 components."));
             code->setWordWrapMode(QTextOption::WordWrap);
-            return;
+        } else {
+            code->setPlainText(
+                (std::string("2nd-gen:\n") + link->neoSig() + "\n\n"
+                "1st-gen (Regina ≤ 7.x):\n" + link->knotSig() + "\n").c_str());
+            code->setWordWrapMode(QTextOption::WrapAnywhere);
         }
-        ans = (std::string("2nd-gen:\n") + link->neoSig() +
-            "\n\n1st-gen (Regina ≤ 7.x):\n" + link->knotSig() + "\n").c_str();
-
-        code->setWordWrapMode(QTextOption::WrapAnywhere);
     } else if (type->currentIndex() == 3) {
         // Does this link support PD codes?
         code->setWhatsThis("A description of this link using a "
             "planar diagram code.  This format is used in the Knot Atlas.<p>"
             "You can copy this text to the clipboard if you need to send it "
             "to some other application.");
-
-        // TODO: Change this code to use Link::countTrivialComponents() and
-        // Link::pdAmbiguous().
-        bool hasAllOver = false;
-        for (regina::StrandRef c : link->components()) {
-            if (! c) {
-                code->setPlainText(tr("Planar diagram codes cannot represent "
-                    "zero-crossing unknot components."));
-                code->setWordWrapMode(QTextOption::WordWrap);
-                return;
-            }
-
-            bool allOver = true;
-            regina::StrandRef s = c;
-            do {
-                if (s.strand() == 0) {
-                    allOver = false;
-                    break;
-                }
-                ++s;
-            } while (allOver && s != c);
-
-            if (allOver) {
-                hasAllOver = true;
-                break;
-            }
-        }
-
-        if (hasAllOver) {
-            ans = (link->pd() + "\n\nThis link has a component that "
+        if (link->countTrivialComponents() > 0) {
+            code->setPlainText(tr("Planar diagram codes cannot represent "
+                "zero-crossing unknot components."));
+        } else if (link->pdAmbiguous()) {
+            code->setPlainText((link->pd() +
+                "\n\nThis link has a component that "
                 "consists entirely of over-crossings. A planar diagram code "
                 "does not carry enough information to reconstruct the "
-                "orientation of such a component.\n").c_str();
+                "orientation of such a component.\n").c_str());
         } else {
-            ans = link->pd().c_str();
+            code->setPlainText(link->pd().c_str());
         }
         code->setWordWrapMode(QTextOption::WordWrap);
     } else if (type->currentIndex() == 4) {
@@ -226,10 +193,9 @@ void LinkCodesUI::refresh() {
             "in Jenkins' HOMFLY-PT polynomial software.<p>"
             "You can copy this text to the clipboard if you need to send it "
             "to some other application.");
-        ans = link->jenkins().c_str();
-
+        code->setPlainText(link->jenkins().c_str());
         code->setWordWrapMode(QTextOption::WordWrap);
-    } else {
+    } else { // index == 0
         code->setWhatsThis(
             "The classical, oriented and signed Gauss codes of the link.  "
             "The classical Gauss code is widely used but ambiguous for "
@@ -240,19 +206,16 @@ void LinkCodesUI::refresh() {
             "You can copy this text to the clipboard if you need to send it "
             "to some other application.");
         if (link->countComponents() != 1) {
-            code->setPlainText(tr("Gauss codes are currently "
-                "only available for knots."));
-            code->setWordWrapMode(QTextOption::WordWrap);
-            return;
+            code->setPlainText(
+                tr("Gauss codes are currently only available for knots."));
+        } else {
+            code->setPlainText(
+                (std::string("Classical:\n") + link->gauss() +
+                "\n\nOriented:\n" + link->orientedGauss() +
+                "\n\nSigned:\n" + link->signedGauss() + "\n").c_str());
         }
-        ans = (std::string("Classical:\n") + link->gauss() +
-            "\n\nOriented:\n" + link->orientedGauss() +
-            "\n\nSigned:\n" + link->signedGauss() + "\n").c_str();
-
         code->setWordWrapMode(QTextOption::WordWrap);
     }
-
-    code->setPlainText(ans);
 
     census->refresh();
 }
