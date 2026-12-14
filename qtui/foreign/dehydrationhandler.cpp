@@ -34,6 +34,7 @@
 #include "utilities/exception.h"
 
 #include "dehydrationhandler.h"
+#include "fileguard.h"
 #include "reginamain.h"
 #include "reginasupport.h"
 #include "../packetfilter.h"
@@ -53,15 +54,15 @@ std::shared_ptr<regina::Packet> DehydrationHandler::importData(
         "<i>Mathematics of Computation</i> <b>68</b>, 1999.</qt>");
 
     std::shared_ptr<regina::Packet> ans;
+    FileGuard guard(filename);
     try {
-        ans = regina::readDehydrationList(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        ans = regina::readDehydrationList(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("The import failed."),
             QObject::tr("<qt>I could not open the file <tt>%1</tt>.  "
                 "Please check that this file is readable.</qt>")
-                .arg(filename.toHtmlEscaped()));
+                .arg(guard.htmlName()));
         return nullptr;
     }
 

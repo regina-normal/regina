@@ -38,6 +38,7 @@
 #include "triangulation/forward.h"
 
 #include "foreign/siglist.h"
+#include "fileguard.h"
 #include "packetimporter.h"
 #include "reginamain.h"
 #include "reginasupport.h"
@@ -109,15 +110,15 @@ std::shared_ptr<regina::Packet> SigHandler<PacketType>::importData(
     }
 
     std::shared_ptr<regina::Packet> ans;
+    FileGuard guard(filename);
     try {
-        ans = regina::readSigList<PacketType>(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        ans = regina::readSigList<PacketType>(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("The import failed."),
             QObject::tr("<qt>I could not open the file <tt>%1</tt>.  "
                 "Please check that this file is readable.</qt>")
-                .arg(filename.toHtmlEscaped()));
+                .arg(guard.htmlName()));
         return nullptr;
     }
 

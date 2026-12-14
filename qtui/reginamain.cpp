@@ -34,6 +34,7 @@
 
 #include "eventids.h"
 #include "examplesaction.h"
+#include "fileguard.h"
 #include "introdialog.h"
 #include "messagelayer.h"
 #include "packetmanager.h"
@@ -293,8 +294,8 @@ void ReginaMain::fileOpen() {
 
 void ReginaMain::fileOpenUrl(const QUrl& url) {
     // Can we read data from the file?
-    QString f = url.toLocalFile();
-    if (f.isEmpty()) {
+    FileGuard guard(url.toLocalFile());
+    if (guard.isEmpty()) {
         ReginaSupport::warn(this,
             tr("The filename is empty."),
             tr("There may be a miscommunication between Regina and "
@@ -304,18 +305,18 @@ void ReginaMain::fileOpenUrl(const QUrl& url) {
 
     std::shared_ptr<regina::Packet> data;
     try {
-        data = regina::open(static_cast<const char*>(QFile::encodeName(f)));
+        data = regina::open(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(this,
             tr("I could not read the selected file."),
             tr("<qt>Please check that you have permissions to read "
-                "the file <tt>%1</tt>.</qt>").arg(f.toHtmlEscaped()));
+                "the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
         return;
     } catch (const regina::InvalidInput&) {
         ReginaSupport::sorry(this,
             tr("I could not open the selected file."),
             tr("<qt>The file <tt>%1</tt> does not appear to be a "
-                "Regina data file.</qt>").arg(f.toHtmlEscaped()));
+                "Regina data file.</qt>").arg(guard.htmlName()));
         return;
     }
 
@@ -335,7 +336,7 @@ void ReginaMain::fileOpenUrl(const QUrl& url) {
 
     // If we already have a document open, make a new window.
     ReginaMain* useWindow = (starterWindow_ ? this : manager->newWindow(false));
-    useWindow->initData(data, std::move(f), QString());
+    useWindow->initData(data, guard.filename(), QString());
     useWindow->starterWindow_ = false;
 }
 
@@ -737,12 +738,13 @@ bool ReginaMain::saveFile() {
             writeTree = child;
     }
 
+    FileGuard guard(localFile);
     try {
-        writeTree->save(static_cast<const char*>(QFile::encodeName(localFile)));
+        writeTree->save(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::warn(this,
             tr("<qt>I could not save the data file <tt>%1</tt>.</qt>").
-                arg(localFile.toHtmlEscaped()),
+                arg(guard.htmlName()),
             tr("Please check that you have permissions to write "
                 "to this file."));
         return false;

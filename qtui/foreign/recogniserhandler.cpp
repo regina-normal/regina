@@ -30,6 +30,7 @@
 
 #include "triangulation/dim3.h"
 
+#include "fileguard.h"
 #include "reginasupport.h"
 #include "recogniserhandler.h"
 #include "../packetfilter.h"
@@ -62,16 +63,16 @@ bool RecogniserHandler::exportData(const regina::Packet& data,
                 "to the 3-manifold recogniser format."));
         return false;
     }
+    FileGuard guard(filename);
     try {
-        tri.saveRecogniser(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        tri.saveRecogniser(guard.encodedName());
         return true;
     } catch (const regina::FileError&) {
         ReginaSupport::warn(parentWidget,
             QObject::tr("The export failed."),
             QObject::tr("<qt>An unknown error occurred, probably related "
             "to file I/O.  Please check that you have permissions to write "
-            "to the file <tt>%1</tt>.</qt>").arg(filename.toHtmlEscaped()));
+            "to the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
         return false;
     }
 }

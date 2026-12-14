@@ -34,6 +34,7 @@
 
 // UI includes:
 #include "attachmentui.h"
+#include "fileguard.h"
 #include "reginamain.h"
 #include "reginasupport.h"
 #include "sharedtempfile.h"
@@ -143,13 +144,14 @@ void AttachmentUI::save() {
     if (file.isEmpty())
         return;
 
+    FileGuard guard(file);
     try {
-        attachment->save(static_cast<const char*>(QFile::encodeName(file)));
+        attachment->save(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::warn(ui, QObject::tr("I could not save the attachment."),
             QObject::tr("<qt>An unknown error occurred, probably related "
             "to file I/O.  Please check that you have permissions to write "
-            "to the file <tt>%1</tt>.</qt>").arg(file.toHtmlEscaped()));
+            "to the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
     }
 }
 

@@ -32,6 +32,7 @@
 #include "triangulation/dim3.h"
 #include "utilities/exception.h"
 
+#include "fileguard.h"
 #include "orbhandler.h"
 #include "reginamain.h"
 #include "reginasupport.h"
@@ -44,20 +45,20 @@ const OrbHandler OrbHandler::instance;
 
 std::shared_ptr<regina::Packet> OrbHandler::importData(const QString& filename,
         ReginaMain* parentWidget) const {
+    FileGuard guard(filename);
     try {
-        return regina::readOrb(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        return regina::readOrb(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("I could not read the selected file."),
             QObject::tr("<qt>Please check that you have permissions to read "
-                "the file <tt>%1</tt>.</qt>").arg(filename.toHtmlEscaped()));
+                "the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
         return nullptr;
     } catch (const regina::InvalidInput&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("I could not open the selected file."),
             QObject::tr("<qt>The file <tt>%1</tt> does not appear to be an "
-                "Orb / Casson file.</qt>").arg(filename.toHtmlEscaped()));
+                "Orb / Casson file.</qt>").arg(guard.htmlName()));
         return nullptr;
     }
 }

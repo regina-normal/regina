@@ -2974,6 +2974,7 @@
 		054C6A7C1DCC20DA005373F0 /* example.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = example.h; sourceTree = "<group>"; };
 		054C6A7D1DCC20DA005373F0 /* strings.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = strings.h; sourceTree = "<group>"; };
 		054C6A811DCC2127005373F0 /* example.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = example.h; sourceTree = "<group>"; };
+		054C9F2630D02C1A00F1DCD1 /* fileguard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = fileguard.h; sourceTree = "<group>"; };
 		054DF93E28CABBC300EC3D81 /* sizes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = sizes.cpp; sourceTree = "<group>"; };
 		054DF93F28CABBC300EC3D81 /* tree.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = tree.cpp; sourceTree = "<group>"; };
 		054DF94028CABC2800EC3D81 /* basic.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = basic.cpp; sourceTree = "<group>"; };
@@ -6785,6 +6786,7 @@
 				0564A4221811D91E002CC2AE /* examplesaction.cpp */,
 				0564A4231811D91E002CC2AE /* examplesaction.h */,
 				0564A4241811D91E002CC2AE /* exports.cpp */,
+				054C9F2630D02C1A00F1DCD1 /* fileguard.h */,
 				0564A4251811D91E002CC2AE /* foreign */,
 				0581D2782E2D31C50099E9E7 /* graphviz.cpp */,
 				0581D2772E2D31C50099E9E7 /* graphviz.h */,

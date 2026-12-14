@@ -30,6 +30,7 @@
 
 #include "snappea/snappeatriangulation.h"
 
+#include "fileguard.h"
 #include "reginamain.h"
 #include "reginasupport.h"
 #include "snappeahandler.h"
@@ -42,15 +43,16 @@ const SnapPeaHandler SnapPeaHandler::instance;
 
 std::shared_ptr<regina::Packet> SnapPeaHandler::importData(
         const QString& filename, ReginaMain* parentWidget) const {
+    FileGuard guard(filename);
     try {
         return regina::make_packet<regina::SnapPeaTriangulation>(std::in_place,
-            static_cast<const char*>(QFile::encodeName(filename)));
+            guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("The import failed."),
             QObject::tr("<qt>Please check that the file <tt>%1</tt> "
                 "is readable and in SnapPea format.</qt>").
-                arg(filename.toHtmlEscaped()));
+                arg(guard.htmlName()));
         return nullptr;
     }
 }
@@ -85,15 +87,16 @@ bool SnapPeaHandler::exportData(const regina::Packet& data,
                 "to SnapPea format."));
         return false;
     }
+    FileGuard guard(filename);
     try {
-        tri.saveSnapPea(static_cast<const char*>(QFile::encodeName(filename)));
+        tri.saveSnapPea(guard.encodedName());
         return true;
     } catch (const regina::FileError&) {
         ReginaSupport::warn(parentWidget,
             QObject::tr("The export failed."),
             QObject::tr("<qt>An unknown error occurred, probably related "
             "to file I/O.  Please check that you have permissions to write "
-            "to the file <tt>%1</tt>.</qt>").arg(filename.toHtmlEscaped()));
+            "to the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
         return false;
     }
 }

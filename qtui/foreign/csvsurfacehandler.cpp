@@ -32,6 +32,7 @@
 #include "triangulation/dim3.h"
 
 #include "csvsurfacehandler.h"
+#include "fileguard.h"
 #include "reginasupport.h"
 #include "../packetfilter.h"
 
@@ -47,9 +48,9 @@ PacketFilter* CSVSurfaceHandler::canExport() const {
 bool CSVSurfaceHandler::exportData(const regina::Packet& data,
         const QString& filename, QWidget* parentWidget) const {
     auto& list = regina::static_packet_cast<regina::NormalSurfaces>(data);
+    FileGuard guard(filename);
     try {
-        list.saveCSVStandard(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        list.saveCSVStandard(guard.encodedName());
         return true;
     } catch (const regina::UnsolvedCase&) {
         ReginaSupport::warn(parentWidget,
@@ -63,7 +64,7 @@ bool CSVSurfaceHandler::exportData(const regina::Packet& data,
             QObject::tr("The export failed."),
             QObject::tr("<qt>An unknown error occurred, probably related "
             "to file I/O.  Please check that you have permissions to write "
-            "to the file <tt>%1</tt>.</qt>").arg(filename.toHtmlEscaped()));
+            "to the file <tt>%1</tt>.</qt>").arg(guard.htmlName()));
         return false;
     }
 }

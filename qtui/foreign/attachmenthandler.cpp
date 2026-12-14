@@ -32,6 +32,7 @@
 #include "utilities/exception.h"
 
 #include "attachmenthandler.h"
+#include "fileguard.h"
 #include "reginamain.h"
 #include "reginasupport.h"
 #include "../packetfilter.h"
@@ -44,21 +45,21 @@ const AttachmentHandler AttachmentHandler::instance;
 std::shared_ptr<regina::Packet> AttachmentHandler::importData(
         const QString& filename, ReginaMain* parentWidget) const {
     std::shared_ptr<regina::Attachment> ans;
+    FileGuard guard(filename);
     try {
-        ans = std::make_shared<regina::Attachment>(
-            static_cast<const char*>(QFile::encodeName(filename)));
+        ans = std::make_shared<regina::Attachment>(guard.encodedName());
     } catch (const regina::FileError&) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("The import failed."),
             QObject::tr("<qt>Please check that the file <tt>%1</tt> "
-            "is readable.</qt>").arg(filename.toHtmlEscaped()));
+            "is readable.</qt>").arg(guard.htmlName()));
         return nullptr;
     }
     if (ans->isNull()) {
         ReginaSupport::sorry(parentWidget,
             QObject::tr("This file is empty."),
             QObject::tr("<qt>The file <tt>%1</tt> contains no data.</qt>")
-                .arg(filename.toHtmlEscaped()));
+                .arg(guard.htmlName()));
         return nullptr;
     }
     ans->setLabel(ans->filename());
