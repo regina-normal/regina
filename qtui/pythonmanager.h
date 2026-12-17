@@ -120,6 +120,7 @@ class PythonManager {
          * documentation.
          */
         static void openPythonReference(QWidget* topLevelWindow);
+        static void openPythonReferenceOnline(QWidget* topLevelWindow);
 };
 
 #endif

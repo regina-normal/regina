@@ -54,6 +54,9 @@ void PythonManager::deregisterConsole(PythonConsole* console) {
 }
 
 void PythonManager::openPythonReference(QWidget* topLevelWindow) {
+#if defined(REGINA_ONLINE_DOCS)
+    openPythonReferenceOnline(topLevelWindow);
+#else
     QString docDir =
         QFile::decodeName(regina::GlobalDirs::engineDocs().c_str());
     QString index = docDir + "/index.html";
@@ -62,15 +65,20 @@ void PythonManager::openPythonReference(QWidget* topLevelWindow) {
         QDesktopServices::openUrl(QUrl::fromLocalFile(index));
     } else {
         // Fall back to the version of the API docs on the website.
-        if (! QDesktopServices::openUrl(QUrl(
-                "https://regina-normal.github.io/" PACKAGE_VERSION
-                "/engine-docs/index.html"))) {
-            ReginaSupport::warn(topLevelWindow,
-                QObject::tr("I could not find the Python API reference."),
-                QObject::tr("<qt>It should be installed in: <tt>%1/</tt><p>"
-                "Please mail the authors for assistance.</qt>")
-                .arg(docDir.toHtmlEscaped()));
-        }
+        openPythonReferenceOnline(topLevelWindow);
+    }
+#endif
+}
+
+void PythonManager::openPythonReferenceOnline(QWidget* topLevelWindow) {
+    static const char* page = "https://regina-normal.github.io/"
+        PACKAGE_VERSION "/engine-docs/index.html";
+    if (! QDesktopServices::openUrl(QUrl(page))) {
+        ReginaSupport::warn(topLevelWindow,
+            QObject::tr("I could not find the Python API reference."),
+            QObject::tr("<qt>It should be available online at: "
+                "<tt>%1</tt><p>Please mail the authors for "
+                "assistance.</qt>").arg(page));
     }
 }
 

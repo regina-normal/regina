@@ -344,6 +344,8 @@ class ReginaPrefSet : public QObject {
          */
         static void openHandbook(const char* section, const char* handbook,
             QWidget* parentWidget);
+        static void openHandbookOnline(const char* section,
+            const char* handbook, QWidget* parentWidget);
 
         /**
          * Inform everyone who needs to know that this preference set
