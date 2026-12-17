@@ -1,5 +1,5 @@
 diff --git a/engine/snappea/snappy/SnapPy.h b/engine/snappea/snappy/SnapPy.h
-index f9a7363..e46a619 100644
+index f9a73631b..e46a61906 100644
 --- a/engine/snappea/snappy/SnapPy.h
 +++ b/engine/snappea/snappy/SnapPy.h
 @@ -1,3 +1,14 @@
@@ -25,7 +25,7 @@ index f9a7363..e46a619 100644
 +#include "../kernel/end_namespace.h"
 +#endif
 diff --git a/engine/snappea/snappy/snappy_get_gluing_equations.cpp b/engine/snappea/snappy/snappy_get_gluing_equations.cpp
-index c96db95..6403eb6 100644
+index 6215d1ffa..034b50272 100644
 --- a/engine/snappea/snappy/snappy_get_gluing_equations.cpp
 +++ b/engine/snappea/snappy/snappy_get_gluing_equations.cpp
 @@ -1,5 +1,18 @@
@@ -36,13 +36,13 @@ index c96db95..6403eb6 100644
 +
 +/*
 + * This file was originally named "get_gluing_equations.c" when distributed with
-+ * SnapPy, but has been renamed here to avoid conflict. 
++ * SnapPy, but has been renamed here to avoid conflict.
 + *
 + * SnapPy, and this file as a result, is licensed under the GNU General Public
 + * License.
 + *
-+ * M. Culler, N. M. Dunfield, M. Goerner, and J. R. Weeks. 
-+ * SnapPy, a computer program for studying the geometry and 
++ * M. Culler, N. M. Dunfield, M. Goerner, and J. R. Weeks.
++ * SnapPy, a computer program for studying the geometry and
 + * topology of 3-manifolds, http://snappy.computop.org
 + *
 + * */
