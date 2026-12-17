@@ -1813,9 +1813,8 @@ class SnapPeaTriangulation :
         /*@{*/
 
         /**
-         * Constructs the canonical cell decomposition, using an
-         * arbitrary retriangulation if this decomposition contains
-         * non-tetrahedron cells.
+         * Constructs the canonical cell decomposition, using an arbitrary
+         * geometric subdivision of any non-tetrahedral cells.
          *
          * Any fillings on the cusps of this SnapPea triangulation will be
          * ignored for the purposes of canonisation, though they will be
@@ -1826,15 +1825,21 @@ class SnapPeaTriangulation :
          * Jeffrey R. Weeks, Topology Appl. 52 (1993), 127-149.
          *
          * If the canonical cell decomposition is already a triangulation then
-         * we leave it untouched, and otherwise we triangulate it arbitrarily.
-         * Either way, we preserve the hyperbolic structure.
+         * we return it as is; otherwise we make an arbitrary geometric
+         * subdivision of any non-tetrahedral cells (where _geometric_ means
+         * no flat or negatively oriented tetrahedra).  Either way, we preserve
+         * the hyperbolic structure.
+         *
+         * SnapPea is not always able to complete this task: it might fail
+         * to find the canonical cell decomposition entirely (e.g., if this is
+         * not a hyperbolic manifold), or it might be unable to subdivide
+         * non-tetrahedral cells without producing flat or negatively oriented
+         * tetrahedra.  If SnapPea does fail then then this routine will throw
+         * an exception (see below for details).
          *
          * If you need a canonical triangulation (as opposed to an arbitrary
-         * retriangulation), then you should call canonise() instead.
-         *
-         * SnapPea is not always able to triangulate the canonical cell
-         * decomposition: if it fails then then this routine will throw an
-         * exception (see below for details).
+         * geometric subdivision of non-tetrahedral cells), then you should
+         * call canonise() instead.
          *
          * \snappy The function `canonise()` means different
          * things for SnapPy versus the SnapPea kernel.  Here Regina follows
@@ -1843,29 +1848,30 @@ class SnapPeaTriangulation :
          * corresponds to SnapPy's `Manifold.canonize()` and the
          * SnapPea kernel's `proto_canonize(manifold)`.
          * Regina's routine SnapPeaTriangulation::canonise()
-         * corresponds to the SnapPea kernel's `canonize(manifold)`,
-         * and is not available through SnapPy at all.
+         * corresponds to SnapPy's `Manifold.canonical_retriangulation()`
+         * and the SnapPea kernel's `canonize(manifold)`.
          *
          * \warning The SnapPea kernel does not always compute the canonical
-         * cell decomposition correctly.  Sometimes it gives the wrong answer,
-         * although in such a case it still guarantees that the manifold it
-         * _does_ return is homeomorphic to the original.  Sometimes it
-         * gives no answer at all, in which case this routine will throw
-         * an exception (see below).
+         * cell decomposition correctly.  Sometimes it gives the wrong answer
+         * (e.g., due to floating-point error), although in such cases it still
+         * guarantees that the manifold it _does_ return is homeomorphic to the
+         * original.  Sometimes it gives no answer at all, in which case this
+         * routine will throw an exception (see below).
          *
          * \exception SnapPeaIsNull This is a null SnapPea triangulation.
          *
-         * \exception UnsolvedCase The SnapPea kernel was unable to
-         * triangulate the canonical cell decomposition.
+         * \exception UnsolvedCase The SnapPea kernel was unable to compute
+         * the canonical cell decomposition, or was unable to find a geometric
+         * subdivision of its non-tetrahedral cells.
          *
          * \return a triangulation of the canonical cell decomposition.
          */
         SnapPeaTriangulation protoCanonise() const;
 
         /**
-         * An alias for protoCanonise(), which constructs the canonical
-         * cell decomposition using an arbitrary retriangulation if necessary.
-         * See protoCanonise() for further details.
+         * An alias for protoCanonise(), which constructs the canonical cell
+         * decomposition using an arbitrary geometric subdivision of any
+         * non-tetrahedral cells.  See protoCanonise() for further details.
          *
          * This alias is provided as "glue" between the British spelling
          * used throughout Regina and the American spelling used
@@ -1873,8 +1879,9 @@ class SnapPeaTriangulation :
          *
          * \exception SnapPeaIsNull This is a null SnapPea triangulation.
          *
-         * \exception UnsolvedCase The SnapPea kernel was unable to
-         * triangulate the canonical cell decomposition.
+         * \exception UnsolvedCase The SnapPea kernel was unable to compute
+         * the canonical cell decomposition, or was unable to find a geometric
+         * subdivision of its non-tetrahedral cells.
          *
          * \return a triangulation of the canonical cell decomposition.
          */
@@ -1925,15 +1932,15 @@ class SnapPeaTriangulation :
          * corresponds to SnapPy's `Manifold.canonize()` and the
          * SnapPea kernel's `proto_canonize(manifold)`.
          * Regina's routine SnapPeaTriangulation::canonise()
-         * corresponds to the SnapPea kernel's `canonize(manifold)`,
-         * and is not available through SnapPy at all.
+         * corresponds to SnapPy's `Manifold.canonical_retriangulation()`
+         * and the SnapPea kernel's `canonize(manifold)`.
          *
          * \warning The SnapPea kernel does not always compute the canonical
-         * cell decomposition correctly.  Sometimes it gives the wrong answer,
-         * although in such a case it still guarantees that the manifold it
-         * _does_ return is homeomorphic to the original.  Sometimes it
-         * gives no answer at all, in which case this routine will throw
-         * an exception (see below).
+         * cell decomposition correctly.  Sometimes it gives the wrong answer
+         * (e.g., due to floating-point error), although in such cases it still
+         * guarantees that the manifold it _does_ return is homeomorphic to the
+         * original.  Sometimes it gives no answer at all, in which case this
+         * routine will throw an exception (see below).
          *
          * \exception SnapPeaIsNull This is a null SnapPea triangulation.
          *
