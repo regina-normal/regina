@@ -1014,7 +1014,7 @@ class Laurent :
                 if (std::get<1>(*it) == 0)
                     continue;
 
-                auto res = std::ranges::copy(
+                std::ranges::copy(
                     std::ranges::begin(std::get<0>(*it)),
                     std::ranges::end(std::get<0>(*it)),
                     exp.begin());
