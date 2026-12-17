@@ -31,6 +31,7 @@
 #include <climits>
 #include "link/examplelink.h"
 #include "link/link.h"
+#include "manifold/snappeacensusmfd.h"
 #include "maths/matrix.h"
 #include "snappea/examplesnappea.h"
 #include "snappea/snappeatriangulation.h"
@@ -342,6 +343,27 @@ TEST_F(SnapPeaTest, spunBoundaries) {
     EXPECT_TRUE(found[1]) << "Missing boundary intersections: [1, -4]";
     EXPECT_TRUE(found[2]) << "Missing boundary intersections: [-1, 4]";
     EXPECT_TRUE(found[3]) << "Missing boundary intersections: [-1, -4]";
+}
+
+TEST_F(SnapPeaTest, canonise) {
+    // Manifold m412 has a canonical cell decomposition with non-tetrahedral
+    // cells.  The equivalent first-generation isosigs for the tests below
+    // have been verified with SnapPy.
+    {
+        auto m412 = Triangulation<3>::fromSig("fFsK8hwlxYa");
+
+        auto s = SnapPeaTriangulation(m412);
+        EXPECT_EQ(s.neoSig(), "fFsK8hwlxYa");
+        EXPECT_EQ(s.countVertices(), 2);
+        EXPECT_EQ(s.countBoundaryComponents(), 2);
+        EXPECT_EQ(s.solutionType(), SnapPeaTriangulation::Solution::Geometric);
+
+        Triangulation<3> c;
+        ASSERT_NO_THROW({ c = s.canonise(); });
+        EXPECT_EQ(c.neoSig(), "m3sS0nrnxC--daMzMrerere");
+        EXPECT_EQ(c.countVertices(), 3);
+        EXPECT_EQ(c.countBoundaryComponents(), 2);
+    }
 }
 
 TEST_F(SnapPeaTest, incompatible) {
