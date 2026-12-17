@@ -11,11 +11,11 @@
 
 #include "SnapPea.h"
 
-/* We build the snappea kernel as C++, so link it as C++. - B.B., 27/03/2014.
+#ifdef FORCE_C_LINKAGE
 #ifdef __cplusplus
 extern "C" {
 #endif
-*/
+#endif
 
 #include <string.h>
 #include <math.h>
@@ -32,11 +32,11 @@ extern "C" {
 #include "kernel_prototypes.h"
 #include "tables.h"
 
-/* We build the snappea kernel as C++, so link it as C++. - B.B., 27/03/2014.
+#ifdef FORCE_C_LINKAGE
 #ifdef __cplusplus
 }
 #endif
-*/
+#endif
 
 #endif
 /* Local Variables:                      */

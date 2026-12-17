@@ -16,5 +16,3 @@
 #endif
 #endif
 #endif
-
-namespace regina::snappea {

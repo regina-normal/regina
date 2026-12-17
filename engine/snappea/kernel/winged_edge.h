@@ -54,7 +54,6 @@ typedef enum
  *  (Indeed even the existence of the Tetrahedron structure is private to
  *  the kernel, so we are "cheating" a bit even by including the typedef.)
  */
-struct Tetrahedron; // To distinguish snappea's Tetrahedron from regina's
 typedef struct Tetrahedron      TetrahedronSneak;
 
 
@@ -332,6 +331,15 @@ struct WEFace
      *  the origin to its (the origin's) image under the group_element.
      */
     O31Matrix       *group_element;
+
+    /**
+     *  group_element_word is the (optional) word in the original generators
+     *  corresponding to group_element.
+     *
+     *  Added by MG 2022-01-24.
+     */
+
+    int             *group_element_word;
 
     /**
      *  The distance from the face plane to the origin.

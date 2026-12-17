@@ -127,5 +127,5 @@
 #define PACKAGE_BUILD_STRING "Regina 8.0 (Self-contained Python wheel)"
 
 /* Define to the version of SnapPy that is bundled with Regina. */
-#define SNAPPY_VERSION "3.0.3"
+#define SNAPPY_VERSION "3.3.2"
 

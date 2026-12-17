@@ -14,6 +14,7 @@
 
 #include "kernel_namespace.h"
 
+
 /************************************************************************/
 /*                                                                      */
 /*                              chern_simons.c                          */
@@ -93,14 +94,14 @@ extern void close_cusps(Triangulation *manifold,
  * Complex constant
  */
 /** @{ */
-extern const Complex  Zero,
-                      One,
-                      Two,
-                      Four,
-                      MinusOne,
-                      I,
-                      TwoPiI,
-                      Infinity;
+extern Complex  Zero,
+                One,
+                Two,
+                Four,
+                MinusOne,
+                I,
+                TwoPiI,
+                Infinity;
 /** @} */
 
 /************************************************************************/
@@ -668,9 +669,9 @@ extern void recognize_embedded_surface( Triangulation   *manifold,
 /*                                                                      */
 /************************************************************************/
 
-extern const O31Matrix    O31_identity;
+extern O31Matrix    O31_identity;
 
-extern void         o31_copy(O31Matrix dest, const O31Matrix source);
+extern void         o31_copy(O31Matrix dest, O31Matrix source);
 extern void         o31_invert(O31Matrix m, O31Matrix m_inverse);
 extern FuncResult   gl4R_invert(GL4RMatrix m, GL4RMatrix m_inverse);
 extern void         o31_product(O31Matrix a, O31Matrix b, O31Matrix product);
@@ -1061,7 +1062,7 @@ extern void tidy_peripheral_curves(Triangulation *manifold);
 extern Real safe_acos(Real x);
 extern Real safe_asin(Real x);
 extern Real safe_sqrt(Real x);
-/** @} */
+/** @{ */
 
 extern Real arcsinh(Real x);
 /**<
@@ -1115,6 +1116,7 @@ extern void free_tetrahedron(Tetrahedron *tet);
 extern void clear_shape_history(Tetrahedron *tet);
 extern void copy_shape_history(ShapeInversion *source, ShapeInversion **dest);
 extern void clear_one_shape_history(Tetrahedron *tet, FillingStatus which_history);
+extern void check_neighbors_and_gluings(Triangulation *manifold);
 /** @} */
 
 extern FuncResult check_Euler_characteristic_of_boundary(Triangulation *manifold);
@@ -1176,6 +1178,30 @@ extern Real birectangular_tetrahedron_volume(
 /**<
  *  Computes the volume of a birectangular tetrahedron using Vinberg's
  *  article.  Please see volume.c for a citation to Vinberg's article.
+ */
+
+
+/************************************************************************/
+/*                                                                      */
+/*                               words.c                                */
+/*                                                                      */
+/************************************************************************/
+
+extern int *invert_group_word(int *word);
+/**<
+ *  Reverses order and flips signs of a null-terminated array of integers.
+ */
+
+extern int *concat_group_words(int *word0, int *word1);
+/**<
+ *  The result is the concatenation of the two words (encoded as null-terminated
+ *  array) after removing the last letter of the first word and first latter of
+ *  the second word for as long as one is the negative of the other.
+ */
+
+extern int *copy_group_word(int *word);
+/**<
+ *  Make copy of null-terminated array.
  */
 
 #include "end_namespace.h"

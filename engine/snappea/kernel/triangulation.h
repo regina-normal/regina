@@ -62,7 +62,7 @@ typedef struct ComplexWithLog   ComplexWithLog;
 typedef struct TetShape         TetShape;
 typedef struct Tetrahedron      Tetrahedron;
 typedef struct EdgeClass        EdgeClass;
-struct Cusp;
+typedef struct Cusp             Cusp;
 
 
 /**
