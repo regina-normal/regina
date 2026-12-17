@@ -127,6 +127,15 @@ IF(NOT PYTHON_CORE_IN_ZIP)
     FORCE)
 ENDIF(NOT PYTHON_CORE_IN_ZIP)
 
+# On some platforms, the help menu needs to send users online to read the docs
+# instead of reading local copies (e.g., on Ubuntu, where the default web
+# browser is so locked down that it cannot read files in /usr/share/doc/).
+IF(NOT REGINA_ONLINE_DOCS)
+  SET (REGINA_ONLINE_DOCS OFF CACHE STRING
+    "Directs users to read documentation online instead of opening the locally installed copy."
+    FORCE)
+ENDIF(NOT REGINA_ONLINE_DOCS)
+
 # The iOS build of Regina links the python module directly into the GUI,
 # and there is a flag in regina-config.h to indicate this.
 # Such a configuration is not, however, supported by regina's cmake build

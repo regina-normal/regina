@@ -70,6 +70,9 @@ QFont ReginaPrefSet::fixedWidthFont() {
 
 void ReginaPrefSet::openHandbook(const char* section, const char* handbook,
         QWidget* parentWidget) {
+#if defined(REGINA_ONLINE_DOCS)
+    openHandbookOnline(section, handbook, parentWidget);
+#else
     QString handbookName = (handbook ? handbook : "regina");
 
     QString home = QFile::decodeName(regina::GlobalDirs::home().c_str());
@@ -102,15 +105,22 @@ void ReginaPrefSet::openHandbook(const char* section, const char* handbook,
         }
     } else {
         // Fall back to the version of the handbook on the website.
-        if (! QDesktopServices::openUrl(QUrl(QString(
-                "https://regina-normal.github.io/" PACKAGE_VERSION
-                "/docs/%1/%2.html").arg(handbookName).arg(section)))) {
-            ReginaSupport::warn(parentWidget,
-                QObject::tr("I could not find the requested documentation."),
-                QObject::tr("<qt>It should be installed at: "
-                    "<tt>%1</tt><p>Please mail the authors for "
-                    "assistance.</qt>").arg(index.toHtmlEscaped()));
-        }
+        openHandbookOnline(section, handbook, parentWidget);
+    }
+#endif
+}
+
+void ReginaPrefSet::openHandbookOnline(const char* section,
+        const char* handbook, QWidget* parentWidget) {
+    QString handbookName = (handbook ? handbook : "regina");
+    QString page = QString("https://regina-normal.github.io/" PACKAGE_VERSION
+        "/docs/%1/%2.html").arg(handbookName).arg(section);
+    if (! QDesktopServices::openUrl(QUrl(page))) {
+        ReginaSupport::warn(parentWidget,
+            QObject::tr("I could not find the requested documentation."),
+            QObject::tr("<qt>It should be available online at: "
+                "<tt>%1</tt><p>Please mail the authors for "
+                "assistance.</qt>").arg(page.toHtmlEscaped()));
     }
 }
 
