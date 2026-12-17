@@ -1033,6 +1033,9 @@
 		05772F19270CFBAA00D26D8A /* treelp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772F15270CFBA900D26D8A /* treelp.cpp */; };
 		05772F1B270CFBAA00D26D8A /* typetrie.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772F16270CFBA900D26D8A /* typetrie.cpp */; };
 		05772F1D270CFBAA00D26D8A /* pyenumerate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05772F17270CFBA900D26D8A /* pyenumerate.cpp */; };
+		05781B2E30D41D23000FFA2E /* ostream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05781B2D30D41D23000FFA2E /* ostream.cpp */; };
+		05781B2F30D41D23000FFA2E /* ostream.h in Headers */ = {isa = PBXBuildFile; fileRef = 05781B2C30D41D23000FFA2E /* ostream.h */; };
+		05781B3030D41D23000FFA2E /* ostream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05781B2D30D41D23000FFA2E /* ostream.cpp */; };
 		057B0CA026A2AB770017F5EA /* tightencoding.h in Headers */ = {isa = PBXBuildFile; fileRef = 057B0C9F26A2AB760017F5EA /* tightencoding.h */; };
 		057B0CA726A2ABF40017F5EA /* tightencoding.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 057B0CA326A2ABE90017F5EA /* tightencoding.cpp */; };
 		057B0CA826A2ABF40017F5EA /* xmlutils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 057B0CA126A2ABE90017F5EA /* xmlutils.cpp */; };
@@ -3549,6 +3552,8 @@
 		0577E71E1F970D4600CBDF15 /* LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE.txt; sourceTree = "<group>"; };
 		0577E71F1F970D6800CBDF15 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		0577E7201F970D6800CBDF15 /* findtext */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = findtext; sourceTree = "<group>"; };
+		05781B2C30D41D23000FFA2E /* ostream.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ostream.h; sourceTree = "<group>"; };
+		05781B2D30D41D23000FFA2E /* ostream.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ostream.cpp; sourceTree = "<group>"; };
 		057B0C9F26A2AB760017F5EA /* tightencoding.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = tightencoding.h; sourceTree = "<group>"; };
 		057B0CA126A2ABE90017F5EA /* xmlutils.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = xmlutils.cpp; sourceTree = "<group>"; };
 		057B0CA226A2ABE90017F5EA /* base64.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = base64.cpp; sourceTree = "<group>"; };
@@ -6196,6 +6201,8 @@
 				0518B9FD29D595930020ADC1 /* my_malloc.cpp */,
 				0518BA0029D595930020ADC1 /* o31_matrices.cpp */,
 				0518B9FE29D595930020ADC1 /* orient.cpp */,
+				05781B2C30D41D23000FFA2E /* ostream.h */,
+				05781B2D30D41D23000FFA2E /* ostream.cpp */,
 				0518BA0229D595930020ADC1 /* peripheral_curves.cpp */,
 				0518B9FC29D595930020ADC1 /* positioned_tet.cpp */,
 				052F9D49180600FA00FAE4DF /* positioned_tet.h */,
@@ -8638,6 +8645,7 @@
 				05E62AB02FC5F1AF00AE1B84 /* zstd_stream_wrapper.hpp in Headers */,
 				05E62AB12FC5F1AF00AE1B84 /* bxzstr_config.hpp in Headers */,
 				05E62AB22FC5F1AF00AE1B84 /* z_stream_wrapper.hpp in Headers */,
+				05781B2F30D41D23000FFA2E /* ostream.h in Headers */,
 				05E62AB32FC5F1AF00AE1B84 /* bz_stream_wrapper.hpp in Headers */,
 				05E62AB42FC5F1AF00AE1B84 /* stream_wrapper.hpp in Headers */,
 				05E62AB52FC5F1AF00AE1B84 /* lzma_stream_wrapper.hpp in Headers */,
@@ -9821,6 +9829,7 @@
 				0553FAEA2AEBE6C400BE89A7 /* hilbertprimal.cpp in Sources */,
 				0545A0162F9CD9A7008D3ADB /* bytesequence.cpp in Sources */,
 				0553FB8C2AEBE86300BE89A7 /* cone.cpp in Sources */,
+				05781B3030D41D23000FFA2E /* ostream.cpp in Sources */,
 				0553FAA52AEBE3BA00BE89A7 /* vertex4.cpp in Sources */,
 				0553FB142AEBE70800BE89A7 /* examplesnappea.cpp in Sources */,
 				0553FAEC2AEBE6CF00BE89A7 /* orb.cpp in Sources */,
@@ -10368,6 +10377,7 @@
 				0541AF4B1B8BE2F5002E166B /* cyclotomic.cpp in Sources */,
 				05C7A5C92DF7D9BA00CD4551 /* affineindex.cpp in Sources */,
 				054208841DF0D0B50018AB24 /* state.cpp in Sources */,
+				05781B2E30D41D23000FFA2E /* ostream.cpp in Sources */,
 				059802ED26683C6D002D5D57 /* xmlcallback.cpp in Sources */,
 				0530306130164D16004DEC1D /* theta.cpp in Sources */,
 				059493072920B1C300940F0D /* permgroup.cpp in Sources */,
