@@ -42,6 +42,8 @@
 
 #include <stdio.h>
 
+#include "kernel_namespace.h"
+
 typedef struct OStream OStream;
 
 void string_stream_init(OStream *stream);
@@ -61,5 +63,7 @@ struct OStream
     size_t length;
     size_t capacity;
 };
+
+#include "end_namespace.h"
 
 #endif
