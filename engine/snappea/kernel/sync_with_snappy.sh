@@ -52,7 +52,7 @@ sourcedir="$1/kernel/kernel_code"
 unixdir="$1/kernel/unix_kit"
 snappydir="$1/kernel/addl_code"
 
-unixfiles="unix_file_io.h unix_file_io.c"
+unixfiles="unix_file_io.h unix_file_io.c ostream.h ostream.c"
 snappyfiles="get_gluing_equations.c"
 snappymaster="addl_code.h"
 

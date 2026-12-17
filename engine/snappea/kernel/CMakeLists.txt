@@ -40,6 +40,7 @@ SET ( FILES
   my_malloc.cpp
   o31_matrices.cpp
   orient.cpp
+  ostream.cpp
   peripheral_curves.cpp
   positioned_tet.cpp
   precision.cpp
