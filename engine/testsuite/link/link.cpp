@@ -4730,6 +4730,9 @@ static void verifyJenkins(const Link& link, const char* name) {
 
 TEST_F(LinkTest, jenkins) {
     testManualCases(verifyJenkins);
+
+    // A case with an out-of-range crossing index:
+    EXPECT_THROW({ Link::fromJenkins("1 2 0 1 1 -1 0 1"); }, InvalidArgument);
 }
 
 static void verifyPDCode(const Link& link, const char* name) {
@@ -4869,8 +4872,8 @@ TEST_F(LinkTest, braid) {
     //      using Markov moves.
 
     // Invalid braid words.
-    EXPECT_THROW({ Link::fromBraid("3 -2 2 a"); }, regina::InvalidArgument);
-    EXPECT_THROW({ Link::fromBraid("3 -2 2 0"); }, regina::InvalidArgument);
+    EXPECT_THROW({ Link::fromBraid("3 -2 2 a"); }, InvalidArgument);
+    EXPECT_THROW({ Link::fromBraid("3 -2 2 0"); }, InvalidArgument);
 
     // Braid words for the unknot.
     // 3-, 4- and 6-strand braids generated using random Markov moves.
