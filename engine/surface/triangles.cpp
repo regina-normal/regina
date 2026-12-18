@@ -32,6 +32,7 @@
 #include "maths/matrix.h"
 #include "maths/rational.h"
 #include "triangulation/dim3.h"
+#include "utilities/fixedarray.h"
 
 namespace regina {
 
@@ -71,11 +72,10 @@ NormalEncoding NormalSurface::reconstructTriangles(
             ans[newBlock * row + 4 + i] = vector[enc.block() * row + i];
 
     // Record which edge ends we have already examined.
-    bool* used = new bool[2 * tri.countEdges()];
-    std::fill(used, used + 2 * tri.countEdges(), false);
+    FixedArray<bool> used(2 * tri.countEdges(), false);
 
     // Prepare a stack of edge ends that we are ready to examine.
-    auto* examine = new EdgeEnd[2 * tri.countEdges()];
+    FixedArray<EdgeEnd> examine(2 * tri.countEdges());
     size_t nExamine = 0;
 
     // Run through the vertices and fix the triangular coordinates
@@ -246,8 +246,6 @@ NormalEncoding NormalSurface::reconstructTriangles(
                 ans[row] -= min;
         }
     }
-
-    delete[] used;
 
     // Note that there should be no need to remove common factors since
     // the quad coordinates have not changed and in theory they already
