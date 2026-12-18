@@ -30,6 +30,7 @@
 
 #include "surface/normalsurface.h"
 #include "triangulation/dim3.h"
+#include "utilities/fixedarray.h"
 #include <set>
 
 // When indicating that a surface is *not* a link of a k-face,
@@ -629,8 +630,7 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
             // is very small.  So let's not fuss too much about this for now.
 
             size_t v = triangulation_->countVertices();
-            int* join = new int[v * v]; // 0,1,-1: no path, even path, odd path
-            std::fill(join, join + v * v, 0);
+            FixedArray<int> join(v * v, 0); // {0, 1, -1}: {no, even, odd} path
 
             for (auto e : triangulation_->edges()) {
                 LargeInteger w = mult.edgeWeight(e->index());
@@ -640,8 +640,7 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
                     if (a != b) {
                         if (join[a * v + b] == -1) {
                             // We have an odd cycle (a-b-a).
-                            mult *= 2;
-                            goto noMoreScaling;
+                            return std::move(mult) * 2;
                         } else {
                             join[a * v + b] = join[b * v + a] = 1;
                         }
@@ -649,13 +648,11 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
                 } else if (w == 1) {
                     if (a == b) {
                         // We have an odd cycle (a-a).
-                        mult *= 2;
-                        goto noMoreScaling;
+                        return std::move(mult) * 2;
                     } else {
                         if (join[a * v + b] == 1) {
                             // We have an odd cycle (a-b-a).
-                            mult *= 2;
-                            goto noMoreScaling;
+                            return std::move(mult) * 2;
                         } else {
                             join[a * v + b] = join[b * v + a] = -1;
                         }
@@ -663,7 +660,7 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
                 } else if (w == 2) {
                     // This could be a face link, but it is not a case
                     // where we need to double.
-                    goto noMoreScaling;
+                    return std::move(mult);
                 } else {
                     // This can never be a face link.
                     return std::nullopt;
@@ -682,17 +679,13 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
                                 else if (join[a * v + b] !=
                                         join[a * v + via] * join[b * v + via]) {
                                     // We have an odd cycle (a-via-b-a).
-                                    mult *= 2;
-                                    goto noMoreScaling;
+                                    return std::move(mult) * 2;
                                 }
                             }
                         }
                     }
                 }
             }
-
-    noMoreScaling:
-            delete[] join;
         } else {
             // All non-zero edge weights were k, but the scaling factor
             // was not k.  In this case the edge weights should have been
@@ -704,7 +697,7 @@ std::optional<NormalSurface> NormalSurface::couldLinkFace() const {
         }
     }
 
-    return mult;
+    return std::move(mult);
 }
 
 } // namespace regina
