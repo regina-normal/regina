@@ -195,6 +195,10 @@ Link Link::fromJenkins(Iterator begin, Iterator end) {
             int endStrand =
                 (compInput[c][i == compLen[c]-1 ? 0 : i+1].second > 0 ? 1 : 0);
 
+            if (startCross >= nCross || endCross >= nCross)
+                throw InvalidArgument(
+                    "fromJenkins(): crossing index out of range");
+
             if (ans.crossings_[startCross]->next_[startStrand]) {
                 for (i = 0; i < nComp; ++i)
                     delete[] compInput[i];
