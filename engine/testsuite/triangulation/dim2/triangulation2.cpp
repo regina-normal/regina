@@ -315,6 +315,11 @@ TEST_F(Dim2Test, isomorphismSignature) {
 
     EXPECT_NO_THROW({ Triangulation<2>::fromSig("a"); });
     EXPECT_THROW({ Triangulation<2>::fromSig("aa"); }, regina::InvalidArgument);
+
+    // Verify that invalid trits are caught correctly (see the bug report #111,
+    // which involves invalid trits and which I am unable to reproduce).
+    EXPECT_THROW({ Triangulation<2>::fromSig("ctPbbaa"); },
+        regina::InvalidArgument);
 }
 TEST_F(Dim2Test, lockPropagation) {
     testManualCases(TriangulationTest<2>::verifyLockPropagation);
