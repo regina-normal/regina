@@ -947,6 +947,13 @@ void TriangulationBase<dim>::fillComponentFromSig1(
                     throw InvalidArgument(
                         "fromSig(): invalid gluing destination");
                 }
+                auto dir = (pos <=> joinDest[joinPos]);
+                if (dir > 0 || (dir == 0 && gluing[j] < j)) {
+                    // We are gluing either to the same face or to an earlier
+                    // face that was already declared to be boundary.
+                    throw InvalidArgument(
+                        "fromSig(): self or reverse gluing found");
+                }
                 simplices[pos]->join(j, simplices[joinDest[joinPos]], gluing);
                 ++joinPos;
             }
@@ -1033,7 +1040,8 @@ void TriangulationBase<dim>::fillComponentFromSig2(
     size_t nextUnused = 1;
     auto destPos = adjSimplex.begin();
     auto gluingPos = adjGluing.begin();
-    for (auto s : simplices)
+    for (size_t curr = 0; curr < simplices.size(); ++curr) {
+        auto s = simplices[curr];
         for (int f = 0; f <= dim; ++f) {
             // Already glued from the other side:
             if (s->adjacentSimplex(f))
@@ -1056,6 +1064,13 @@ void TriangulationBase<dim>::fillComponentFromSig2(
                         throw InvalidArgument(
                             "fromSig(): invalid gluing destination");
                     }
+                    auto dir = (curr <=> dest);
+                    if (dir > 0 || (dir == 0 && gluing[f] < f)) {
+                        // We are gluing either to the same face or to a prior
+                        // face that was already declared to be boundary.
+                        throw InvalidArgument(
+                            "fromSig(): self or reverse gluing found");
+                    }
                     s->join(f, simplices[dest], gluing);
                 }
             } else {
@@ -1066,6 +1081,7 @@ void TriangulationBase<dim>::fillComponentFromSig2(
                 s->join(f, simplices[nextUnused++], { 0, 1 });
             }
         }
+    }
 
     decoder.flushChar();
     char next = decoder.peek();
@@ -1242,7 +1258,8 @@ Triangulation<dim> TriangulationBase<dim>::fromSig(const ByteSequence& sig) {
             size_t nextUnused = 1;
             auto destPos = adjSimplex.begin();
             auto gluingPos = adjGluing.begin();
-            for (auto s : simp)
+            for (size_t curr = 0; curr < simp.size(); ++curr) {
+                auto s = simp[curr];
                 for (int f = 0; f <= dim; ++f) {
                     // Already glued from the other side:
                     if (s->adjacentSimplex(f))
@@ -1265,6 +1282,13 @@ Triangulation<dim> TriangulationBase<dim>::fromSig(const ByteSequence& sig) {
                                 throw InvalidArgument(
                                     "fromSig(): invalid gluing destination");
                             }
+                            auto dir = (curr <=> dest);
+                            if (dir > 0 || (dir == 0 && gluing[f] < f)) {
+                                // We are gluing to the same face or to a prior
+                                // face that was already declared boundary.
+                                throw InvalidArgument(
+                                    "fromSig(): self or reverse gluing found");
+                            }
                             s->join(f, simp[dest], gluing);
                         }
                     } else {
@@ -1275,6 +1299,7 @@ Triangulation<dim> TriangulationBase<dim>::fromSig(const ByteSequence& sig) {
                         s->join(f, simp[nextUnused++], { 0, 1 });
                     }
                 }
+            }
 
             if (hasLocks) {
                 // We set lock masks directly instead of using lock() functions;
