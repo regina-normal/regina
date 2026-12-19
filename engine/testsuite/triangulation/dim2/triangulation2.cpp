@@ -309,6 +309,11 @@ TEST_F(Dim2Test, makeCanonical) {
 }
 TEST_F(Dim2Test, isomorphismSignature) {
     testManualCases(TriangulationTest<2>::verifyIsomorphismSignature);
+
+    // We don't test isosigs over a census in 2-D: there are too many
+    // triangulations and the running time cost is too great.
+    // We already have census tests in 3-D and 4-D, which should be enough.
+
     verifyIsomorphismSignatureWithLocks(torus2.tri, torus2.name);
     verifyIsomorphismSignatureWithLocks(s2Oct.tri, s2Oct.name);
     verifyIsomorphismSignatureWithLocks(rp2.tri, rp2.name);
