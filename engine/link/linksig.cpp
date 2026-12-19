@@ -597,9 +597,18 @@ void Link::fillDiagramComponentFromSig1(size_t size, int intWidth,
         crossing[i] = decoder.template decodeInt<size_t>(intWidth);
         if (crossing[i] < size)
             ++i;
-        else if (crossing[i] == size /* sentinel for new link component */)
-            compStart[++comp] = i;
-        else
+        else if (crossing[i] == size /* sentinel for new link component */) {
+            if (comp == size) {
+                // We are already at our maximum theoretical limit for the
+                // number of components.  The diagram will be disconnected.
+                throw InvalidArgument(
+                    "fromSig(): disconnected diagram component");
+            } else if (compStart[comp] == i) {
+                throw InvalidArgument(
+                    "fromSig(): unexpected empty link component");
+            } else
+                compStart[++comp] = i;
+        } else
             throw InvalidArgument("fromSig(): invalid destination crossing");
     }
     compStart[++comp] = 2 * size;

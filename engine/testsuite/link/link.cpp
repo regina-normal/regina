@@ -274,13 +274,19 @@ class LinkTest : public testing::Test {
         TestCase gpv { ExampleLink::gpv(),
             "Goussarov-Polyak-Viro virtual knot" };
 
-        // Virtual multiple-component links:
+        // Virtual multiple-component links (these have ambiguous PD codes,
+        // but we choose crossing signs in such a way that the links are
+        // reconstructed correctly from their PD codes):
         TestCase virtualLink2 {
             Link::fromData({ +1 }, { 1 }, { -1 }),
             "1-crossing, 2-component virtual link" };
         TestCase virtualLink3 {
             Link::fromData({ +1, +1 }, { 1 }, { -2 }, { -1, 2 }),
             "2-crossing, 3-component virtual link" };
+        TestCase virtualLink6 {
+            Link::fromData({ +1, -1, -1, +1, +1 },
+                { 1 }, { -2 }, { -3 }, { 4 }, { 5 }, { -1, 2, 3, -4, -5 }),
+            "5-crossing, 6-component virtual link" };
         TestCase virtualTrefoilx2 { ExampleLink::virtualTrefoil().parallel(2),
             "Parallel virtual trefoils" };
 
@@ -341,6 +347,7 @@ class LinkTest : public testing::Test {
                 f(gpv.link, gpv.name);
                 f(virtualLink2.link, virtualLink2.name);
                 f(virtualLink3.link, virtualLink3.name);
+                f(virtualLink6.link, virtualLink6.name);
                 f(virtualTrefoilx2.link, virtualTrefoilx2.name);
                 f(virtualDisconnected.link, virtualDisconnected.name);
             }
@@ -418,6 +425,8 @@ TEST_F(LinkTest, connected) {
     EXPECT_TRUE(virtualLink2.link.graph().isConnected());
     EXPECT_TRUE(virtualLink3.link.isConnected());
     EXPECT_TRUE(virtualLink3.link.graph().isConnected());
+    EXPECT_TRUE(virtualLink6.link.isConnected());
+    EXPECT_TRUE(virtualLink6.link.graph().isConnected());
     EXPECT_TRUE(virtualTrefoilx2.link.isConnected());
     EXPECT_TRUE(virtualTrefoilx2.link.graph().isConnected());
     EXPECT_FALSE(virtualDisconnected.link.isConnected());
@@ -472,6 +481,7 @@ TEST_F(LinkTest, components) {
     EXPECT_EQ(gpv.link.countComponents(), 1);
     EXPECT_EQ(virtualLink2.link.countComponents(), 2);
     EXPECT_EQ(virtualLink3.link.countComponents(), 3);
+    EXPECT_EQ(virtualLink6.link.countComponents(), 6);
     EXPECT_EQ(virtualTrefoilx2.link.countComponents(), 2);
     EXPECT_EQ(virtualDisconnected.link.countComponents(), 6);
 }
@@ -526,6 +536,7 @@ TEST_F(LinkTest, virtualGenus) {
     verifyVirtualGenus(gpv, 1);
     verifyVirtualGenus(virtualLink2, 1);
     verifyVirtualGenus(virtualLink3, 1);
+    verifyVirtualGenus(virtualLink6, 1);
     verifyVirtualGenus(virtualTrefoilx2, 1);
     verifyVirtualGenus(virtualDisconnected, 2);
 }
@@ -598,6 +609,9 @@ TEST_F(LinkTest, diagramComponents) {
     verifyDiagramComponents(virtualLink3.link, virtualLink3.name,
         { "++ ( ^0 ) ( _1 ) ( _0 ^1 )" },
         { 0, 0 });
+    verifyDiagramComponents(virtualLink6.link, virtualLink6.name,
+        { "+--++ ( ^0 ) ( _1 ) ( _2 ) ( ^3 ) ( ^4 ) ( _0 ^1 ^2 _3 _4 )" },
+        { 0, 0, 0, 0, 0 });
     verifyDiagramComponents(virtualDisconnected.link, virtualLink3.name,
         { "++ ( ^0 ) ( _1 ) ( _0 ^1 )",
           "++ ( ^0 _1 _0 ^1 )",
@@ -657,6 +671,7 @@ TEST_F(LinkTest, isAlternating) {
     EXPECT_FALSE(gpv.link.isAlternating());
     EXPECT_FALSE(virtualLink2.link.isAlternating());
     EXPECT_FALSE(virtualLink3.link.isAlternating());
+    EXPECT_FALSE(virtualLink6.link.isAlternating());
     EXPECT_FALSE(virtualTrefoilx2.link.isAlternating());
     EXPECT_FALSE(virtualDisconnected.link.isAlternating());
 }
@@ -725,6 +740,7 @@ TEST_F(LinkTest, makeAlternating) {
     verifyMakeAlternating(gpv, false);
     verifyMakeAlternating(virtualLink2, false);
     verifyMakeAlternating(virtualLink3, false);
+    verifyMakeAlternating(virtualLink6, false);
     verifyMakeAlternating(virtualTrefoilx2, true);
     verifyMakeAlternating(virtualDisconnected, false);
 }
@@ -781,6 +797,7 @@ TEST_F(LinkTest, linking) {
     verifyLinking(gpv, 0);
     verifyOnlyLinking2(virtualLink2, 1);
     verifyLinking(virtualLink3, 1);
+    verifyOnlyLinking2(virtualLink6, 1);
     verifyLinking(virtualTrefoilx2, 0);
     verifyLinking(virtualDisconnected, 2);
 }
@@ -844,6 +861,7 @@ TEST_F(LinkTest, writhe) {
     verifyWrithe(gpv, -4, {-4});
     verifyWrithe(virtualLink2, 1, {0,0});
     verifyWrithe(virtualLink3, 2, {0,0,0});
+    verifyWrithe(virtualLink6, 1, {0,0,0,0,0,0});
     verifyWrithe(virtualTrefoilx2, 4, {2, 2});
     verifyWrithe(virtualDisconnected, 6, {0,0,0,2,0,0});
 }
@@ -892,6 +910,7 @@ TEST_F(LinkTest, oddWrithe) {
 
     EXPECT_THROW({ virtualLink2.link.oddWrithe(); }, FailedPrecondition);
     EXPECT_THROW({ virtualLink3.link.oddWrithe(); }, FailedPrecondition);
+    EXPECT_THROW({ virtualLink6.link.oddWrithe(); }, FailedPrecondition);
     EXPECT_THROW({ virtualTrefoilx2.link.oddWrithe(); }, FailedPrecondition);
     EXPECT_THROW({ virtualDisconnected.link.oddWrithe(); }, FailedPrecondition);
 }
@@ -1415,6 +1434,8 @@ TEST_F(LinkTest, homfly) {
     EXPECT_THROW({ virtualLink2.link.homflyLM(); }, FailedPrecondition);
     EXPECT_THROW({ virtualLink3.link.homflyAZ(); }, FailedPrecondition);
     EXPECT_THROW({ virtualLink3.link.homflyLM(); }, FailedPrecondition);
+    EXPECT_THROW({ virtualLink6.link.homflyAZ(); }, FailedPrecondition);
+    EXPECT_THROW({ virtualLink6.link.homflyLM(); }, FailedPrecondition);
     EXPECT_THROW({ virtualTrefoilx2.link.homflyAZ(); }, FailedPrecondition);
     EXPECT_THROW({ virtualTrefoilx2.link.homflyLM(); }, FailedPrecondition);
     EXPECT_THROW({ virtualDisconnected.link.homflyAZ(); }, FailedPrecondition);
@@ -1782,6 +1803,7 @@ TEST_F(LinkTest, affineIndex) {
 
     EXPECT_THROW({ virtualLink2.link.affineIndex(); }, FailedPrecondition);
     EXPECT_THROW({ virtualLink3.link.affineIndex(); }, FailedPrecondition);
+    EXPECT_THROW({ virtualLink6.link.affineIndex(); }, FailedPrecondition);
     EXPECT_THROW({ virtualTrefoilx2.link.affineIndex(); }, FailedPrecondition);
     EXPECT_THROW({ virtualDisconnected.link.affineIndex(); },
         FailedPrecondition);
@@ -1924,6 +1946,7 @@ TEST_F(LinkTest, theta) {
 
     EXPECT_THROW({ virtualLink2.link.theta(); }, FailedPrecondition);
     EXPECT_THROW({ virtualLink3.link.theta(); }, FailedPrecondition);
+    EXPECT_THROW({ virtualLink6.link.theta(); }, FailedPrecondition);
     EXPECT_THROW({ virtualTrefoilx2.link.theta(); }, FailedPrecondition);
     EXPECT_THROW({ virtualDisconnected.link.theta(); }, FailedPrecondition);
 }
@@ -2382,6 +2405,7 @@ TEST_F(LinkTest, r3Count) {
     verifyR3Count(gpv, 0);
     verifyR3Count(virtualLink2, 0);
     verifyR3Count(virtualLink3, 0);
+    verifyR3Count(virtualLink6, 0);
     verifyR3Count(virtualTrefoilx2, 2);
     verifyR3Count(virtualDisconnected, 0);
 }
@@ -3909,7 +3933,17 @@ static void verifySig(const Link& link, bool reflect, bool reverse,
     EXPECT_EQ(recon.size(), link.size());
     EXPECT_EQ(recon.countComponents(), link.countComponents());
     EXPECT_EQ(recon.virtualGenus(), link.virtualGenus());
-    EXPECT_EQ(recon.linking2(), link.linking2());
+    if (link.countComponents() <= 1) {
+        EXPECT_EQ(recon.linking2(), 0);
+    } else if (reverse && link.countComponents() > 2) {
+        // Reversing some but not all components could affect the signs of
+        // inter-component crossings in different ways.  Do not try to predict
+        // what will happen to the linking number in this case.
+    } else if (reflect || reverse) {
+        EXPECT_EQ(std::abs(recon.linking2()), std::abs(link.linking2()));
+    } else {
+        EXPECT_EQ(recon.linking2(), link.linking2());
+    }
     if (recon.countComponents() == 1 && link.countComponents() == 1) {
         if (reflect)
             EXPECT_EQ(std::abs(recon.oddWrithe()), std::abs(link.oddWrithe()));
@@ -3922,7 +3956,7 @@ static void verifySig(const Link& link, bool reflect, bool reverse,
         if (reverse && link.countComponents() > 1) {
             // We could reverse some but not all components, which will do
             // unusual things to the Jones polynomial.  At least we can
-            // still span of exponents.
+            // still verify the span of exponents.
             auto reconJones = recon.jones();
             auto linkJones = link.jones();
             EXPECT_EQ(reconJones.maxExp() - reconJones.minExp(),
@@ -3960,6 +3994,10 @@ static void verifySig(const Link& link, const char* name) {
         EXPECT_EQ(Encoding::template length<generation>(data),
             Encoding::template encode<generation>(data).size());
     }
+
+    // Test an invalid signature that would require more link components than
+    // are possible for a connected diagram:
+    EXPECT_THROW({ Link::fromSig("gabcdggaecfgbfdeLwto"); }, InvalidArgument);
 }
 
 static void verifySigAllEncodings(const Link& link, const char* name) {
