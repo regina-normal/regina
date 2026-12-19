@@ -3994,6 +3994,10 @@ static void verifySig(const Link& link, const char* name) {
         EXPECT_EQ(Encoding::template length<generation>(data),
             Encoding::template encode<generation>(data).size());
     }
+
+    // Test an invalid signature that would require more link components than
+    // are possible for a connected diagram:
+    EXPECT_THROW({ Link::fromSig("gabcdggaecfgbfdeLwto"); }, InvalidArgument);
 }
 
 static void verifySigAllEncodings(const Link& link, const char* name) {
