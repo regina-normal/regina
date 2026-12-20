@@ -2009,7 +2009,7 @@ inline Perm<7> Perm<7>::cachedPow(long exp) const {
         return Perm<7>();
     if (exp < 0)
         exp += ord;
-    return Perm<7>(powers_[code2_][exp]);
+    return Perm<7>(powers_[code2_][exp - 1]);
 }
 
 inline constexpr int Perm<7>::order() const {

@@ -761,6 +761,9 @@ TEST_F(Dim4Test, makeCanonical) {
 
 TEST_F(Dim4Test, isomorphismSignature) {
     testManualCases(TriangulationTest<4>::verifyIsomorphismSignature);
+    runCensusAllNoBdry(TriangulationTest<4>::verifyIsomorphismSignature);
+    runCensusAllBounded(TriangulationTest<4>::verifyIsomorphismSignature);
+
     verifyIsomorphismSignatureWithLocks(rp4.tri, rp4.name);
     verifyIsomorphismSignatureWithLocks(ball_layerAndFold.tri,
         ball_layerAndFold.name);

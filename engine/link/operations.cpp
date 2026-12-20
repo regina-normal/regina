@@ -532,7 +532,7 @@ void Link::graft(StrandRef first, StrandRef second) {
         if (! second) {
             // Continue to find the second zero-crossing component.
             auto next = trivial;
-            for (++next; *next && next != components_.end(); ++next)
+            for (++next; next != components_.end() && *next; ++next)
                 ;
             if (next == components_.end())
                 throw InvalidArgument("graft(): two null references were given "

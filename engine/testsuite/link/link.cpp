@@ -1268,8 +1268,9 @@ TEST_F(LinkTest, jones) {
     verifyJones(trefoil_unknot1, {1, {-1,0,-1,0,-1,0,0,0,1}});
     verifyJones(trefoil_unknot_overlap, {1, {-1,0,-1,0,-1,0,0,0,1}});
 
-    // This polynomial was computed using Regina 7.4 (and verified using
-    // both algorithms).
+    // Some polynomials below (adams6_28, virtualLink6, virtualTrefoilx2)
+    // were computed using Regina 7.4 and verified using both algorithms.
+
     verifyJones(adams6_28, {-3, {-1,0,2,0,-2,0,2,0,-3,0,1,0,-1}});
 
     verifyJones(virtualTrefoil, {2, {1,1,0,-1}});
@@ -1277,11 +1278,9 @@ TEST_F(LinkTest, jones) {
     verifyJones(gpv, {-10, {1,0,-2,-2,1,2,1}});
     verifyJones(virtualLink2, {1, {-1,-1}});
     verifyJones(virtualLink3, {2, {1,2,1}});
+    verifyJones(virtualLink6, {-1, {-1,-5,-10,-10,-5,-1}});
     verifyJones(virtualDisconnected,
         {3, {-1,-3,-5,-6,-6,-5,-4,-4,-3,-1,1,2,2,1}});
-
-    // This polynomial was computed using Regina 7.4 (and verified using
-    // both algorithms).
     verifyJones(virtualTrefoilx2, {1, {-1,0,0,0,-2,0,-1,0,1,0,1,0,1,0,-1}});
 
     // Run through a small census and ensure that both algorithms give
@@ -1573,6 +1572,13 @@ TEST_F(LinkTest, arrow) {
     verifyArrow(virtualLink3.link, virtualLink3.name,
         { {{}, {-8, {1,0,0,0,1}}},
           {{1}, {-6, {2}}} });
+    verifyArrow(virtualLink6.link, virtualLink6.name,
+        { {{}, {-2, {-1}}},
+          {{1}, {-4, {-3,0,0,0,-2}}},
+          {{0,1}, {-6, {-3,0,0,0,-6,0,0,0,-1}}},
+          {{0,0,1}, {-8, {-1,0,0,0,-6,0,0,0,-3}}},
+          {{0,0,0,1}, {-6, {-2,0,0,0,-3}}},
+          {{0,0,0,0,1}, {-4, {-1}}} });
     verifyArrow(virtualTrefoilx2.link, virtualTrefoilx2.name,
         { {{}, {-26, {1,0,0,0,-3,0,0,0,-1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,-1}}},
           {{0,2}, {-30, {-1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,-1}}},
@@ -2218,6 +2224,7 @@ TEST_F(LinkTest, r1Count) {
     verifyR1Count(gpv, 32, 0);
     verifyR1Count(virtualLink2, 8, 0);
     verifyR1Count(virtualLink3, 16, 0);
+    verifyR1Count(virtualLink6, 40, 0);
     verifyR1Count(virtualTrefoilx2, 96, 0);
     verifyR1Count(virtualDisconnected, 48, 0);
 }
@@ -2332,6 +2339,7 @@ TEST_F(LinkTest, r2Count) {
     verifyR2Count(gpv, 60, 224, 0, 0);
     verifyR2Count(virtualLink2, 8, 8, 0, 0);
     verifyR2Count(virtualLink3, 20, 48, 0, 0);
+    verifyR2Count(virtualLink6, 50, 360, 0, 0);
     verifyR2Count(virtualTrefoilx2, 262, 2208, 0, 0);
     verifyR2Count(virtualDisconnected, 20 + 28 + 8 + 8*8*6, 528, 0, 0);
 }
@@ -4348,6 +4356,7 @@ TEST_F(LinkTest, sig) {
     EXPECT_EQ(gpv.link.knotSig(), "eabacdcdbZa-d");
     EXPECT_EQ(virtualLink2.link.knotSig(), "bababd");
     EXPECT_EQ(virtualLink3.link.knotSig(), "cabcacbjp");
+    EXPECT_EQ(virtualLink6.link.knotSig(), "fabcdefafbfcfdfehm-p");
     EXPECT_EQ(virtualTrefoilx2.link.knotSig(),
         "mabcadefghcijmbkldkijlefghNI8OF4-d");
     EXPECT_EQ(virtualDisconnected.link.knotSig(), "cabcacbjpcabcabjpcababdp");
@@ -4393,6 +4402,7 @@ TEST_F(LinkTest, sig) {
     EXPECT_EQ(gpv.link.neoSig(), "eBSp0c");
     EXPECT_EQ(virtualLink2.link.neoSig(), "bD");
     EXPECT_EQ(virtualLink3.link.neoSig(), "ctR");
+    EXPECT_EQ(virtualLink6.link.neoSig(), "fFW532w");
     EXPECT_EQ(virtualTrefoilx2.link.neoSig(), "m33gaxPp8GWJI5sLD");
     EXPECT_EQ(virtualDisconnected.link.neoSig(), "ctRctBcZt");
 
@@ -5371,7 +5381,7 @@ TEST_F(LinkTest, group) {
     // In the tests below, we are currently missing group presentations for:
     // - conway, kinoshitaTerasaka, gst;
     // - whitehead, borromean, adams6_28;
-    // - virtualTrefoilx2.
+    // - virtualLink6, virtualTrefoilx2.
     // We should hunt down independent confirmations of these and then include
     // them in the test suite.
 
