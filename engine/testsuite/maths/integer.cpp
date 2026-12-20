@@ -397,6 +397,15 @@ class IntegerTest : public testing::Test {
 using IntegerTypes = ::testing::Types<regina::Integer, regina::LargeInteger>;
 TYPED_TEST_SUITE(IntegerTest, IntegerTypes);
 
+TYPED_TEST(IntegerTest, cases) {
+    // Verify that our test cases are native when we expect them to (so that
+    // we know that the _other_ tests are testing what we intend).
+    for (const auto& x : this->cases) {
+        SCOPED_TRACE_REGINA(x);
+        EXPECT_EQ(x.isNative(), x >= LONG_MIN && x <= LONG_MAX);
+    }
+}
+
 TYPED_TEST(IntegerTest, constructCopyAssignNative) {
     // Create some out-of-native-range integers using string manipulation.
     std::string sLongMaxInc = std::to_string(LONG_MAX);
