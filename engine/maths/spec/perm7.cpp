@@ -57,7 +57,7 @@ void Perm<7>::precompute() {
             Code2 pow = i;
             while (pow != 0) {
                 // INV: pow is the S7 index of S7[i]^ord.
-                powers_[i][ord] = pow;
+                powers_[i][ord - 1] = pow;
                 pow = products_[i][pow];
                 ++ord;
             }
