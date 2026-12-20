@@ -351,9 +351,11 @@ static void verifyCopyAssignInfinite(const LargeInteger& x) {
 template <ArbitraryPrecisionInteger IntegerType>
 class IntegerTest : public testing::Test {
     protected:
-        // TODO: Perhaps make these non-static?
         // A set of test cases that we can work through, in increasing order.
-        inline static const std::array<IntegerType, 49> cases {
+        // These are non-static, so that they are reconstructed for every test
+        // (in case for some reason they change internal representation from
+        // native to large during one or more tests).
+        const std::array<IntegerType, 49> cases {
             // Too low for a native long:
             "-" ENORMOUS_INTEGER,
             "-" HUGE_INTEGER "2",
@@ -2890,6 +2892,18 @@ TYPED_TEST(IntegerTest, divisionAlg) {
 }
 
 TYPED_TEST(IntegerTest, gcdLcm) {
+    // In older versions of regina, gcdWithCoeffs() had the side-effect of
+    // pushing its arguments into a GMP representation even when the integers
+    // were small (which was fine for correctness, but which slowed things
+    // down for future computations with the same variables).
+    //
+    // To verify that this does not happen any more, we check for native
+    // representations both before and after the gcd/lcm tests.
+    for (const auto& x : this->cases) {
+        SCOPED_TRACE_REGINA(x);
+        EXPECT_EQ(x.isNative(), x >= LONG_MIN && x <= LONG_MAX);
+    }
+
     // The list of cases includes cases at the overflow points.
     // Just run through all pairs.
     for (const auto& x : this->cases) {
@@ -2988,6 +3002,14 @@ TYPED_TEST(IntegerTest, gcdLcm) {
             EXPECT_EQ(std::get<1>(result), x.sign());
             EXPECT_EQ(std::get<2>(result), 0);
         }
+    }
+
+    // Verify that none of our test integers have been pushed into a GMP
+    // representation.  See the comments at the beginning of this test
+    // function for details.
+    for (const auto& x : this->cases) {
+        SCOPED_TRACE_REGINA(x);
+        EXPECT_EQ(x.isNative(), x >= LONG_MIN && x <= LONG_MAX);
     }
 
 #ifdef INT128_AVAILABLE
