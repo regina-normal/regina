@@ -1758,7 +1758,7 @@ class IntegerBase {
          * - `-abs(this)/d < v⋅sign(other) ≤ 0`; and
          * - `1 ≤ u⋅sign(this) ≤ abs(other)/d`.
          *
-         * These equations are not satisfied when either of \a this or
+         * The inequalities above are not satisfied when either of \a this or
          * \a other are zero, but in this case \a u and \a v will both be
          * 0, 1 or -1, using as many zeros as possible.
          *
@@ -1795,7 +1795,7 @@ class IntegerBase {
          * - `-abs(this)/d < v⋅sign(other) ≤ 0`; and
          * - `1 ≤ u⋅sign(this) ≤ abs(other)/d`.
          *
-         * These equations are not satisfied when either of \a this or
+         * The inequalities above are not satisfied when either of \a this or
          * \a other are zero, but in this case \a u and \a v will both be
          * 0, 1 or -1, using as many zeros as possible.
          *
