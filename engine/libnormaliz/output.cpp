@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -175,14 +175,15 @@ void Output<Number>::write_renf(ostream& os) const {
 }
 
 template <typename Number>
-void Output<Number>::set_renf(const renf_class_shared renf, bool is_int_hull) {
+void Output<Number>::set_renf(const renf_class_ptr renf, bool is_int_hull) {
 }
 
 #ifdef ENFNORMALIZ
 template <>
 void Output<renf_elem_class>::write_renf(ostream& os) const {
     if (print_renf) {
-        auto polyemb = Cone<renf_elem_class>::getRenfData(&*Renf);
+        // auto polyemb = Cone<renf_elem_class>::getRenfData(&*Renf);
+        auto polyemb = Result->getRenfData();
         os << "Real embedded number field:" << std::endl
            << "min_poly (" << polyemb[0] << ") embedding " << polyemb[1] << std::endl
            << std::endl;
@@ -190,7 +191,7 @@ void Output<renf_elem_class>::write_renf(ostream& os) const {
 }
 
 template <>
-void Output<renf_elem_class>::set_renf(const renf_class_shared renf, bool is_int_hull) {
+void Output<renf_elem_class>::set_renf(const renf_class_ptr renf, bool is_int_hull) {
     Renf = renf;
     print_renf = !is_int_hull;
 }
@@ -432,7 +433,7 @@ void Output<Integer>::write_perms_and_orbits(ofstream& out,
     out << Perms.size() << " permutations of " << nr_objects << " " << type_string << endl << endl;
     size_t nr_items = Perms.size();
     for (size_t i = 0; i < nr_items; ++i) {
-        out << "Perm " << i + 1 << ":";
+        out << "perm " << i + 1 << ":";
         for (unsigned int j : Perms[i])
             out << " " << j + 1;
         out << endl;
@@ -444,7 +445,7 @@ void Output<Integer>::write_perms_and_orbits(ofstream& out,
 
     for (size_t i = 0; i < nr_items; ++i) {
         vector<vector<libnormaliz::key_t> > dec = cycle_decomposition(Perms[i]);
-        out << "Perm " << i + 1 << ": ";
+        out << "perm " << i + 1 << ": ";
         pretty_print_cycle_dec(dec, out);
     }
     out << endl;
@@ -811,17 +812,17 @@ void Output<Integer>::write_inv_file() const {
             inv << "integer number_vertices_polyhedron = " << Result->getNrVerticesOfPolyhedron() << endl;
         }
         if (Result->isComputed(ConeProperty::MarkovBasis)) {
-            inv << "integer number_markov_basis_elemrnts = " << Result->getNrMarkovBasis() << endl;
+            inv << "integer number_markov_basis_elements = " << Result->getNrMarkovBasis() << endl;
         }
         if (Result->isComputed(ConeProperty::GroebnerBasis)) {
-            inv << "integer number_groebner_basis_elemrnts = " << Result->getNrGroebnerBasis() << endl;
+            inv << "integer number_groebner_basis_elements = " << Result->getNrGroebnerBasis() << endl;
         }
         if (Result->isComputed(ConeProperty::Representations)) {
             inv << "integer number_representations = " << Result->getNrRepresentations() << endl;
             vector<key_t> KeyForOutput = Result-> getHilbertBasisKey();
             for(size_t i = 0; i < KeyForOutput.size(); ++i)
                 KeyForOutput[i]++;
-            inv << "vector " << KeyForOutput.size() << "hilbert_basis_key = "
+            inv << "vector " << KeyForOutput.size() << " hilbert_basis_key = "
             << KeyForOutput << endl;
         }
         if (Result->isComputed(ConeProperty::ExtremeRays)) {
@@ -908,13 +909,11 @@ void Output<Integer>::write_inv_file() const {
             inv << "vector " << Result->getAxesScaling().size() << " axes_scaling " << Result->getAxesScaling();
         if (Result->isComputed(ConeProperty::Grading) == false) {
             if (Result->isComputed(ConeProperty::ExtremeRays)) {
-                inv << "boolean graded = "
-                    << "false" << endl;
+                inv << "boolean graded = " << "false" << endl;
             }
         }
         else {
-            inv << "boolean graded = "
-                << "true" << endl;
+            inv << "boolean graded = " << "true" << endl;
             if (!Result->isComputed(ConeProperty::Dehomogenization) && Result->isComputed(ConeProperty::NumberLatticePoints)) {
                 inv << "integer degree_1_elements = " << Result->getNumberLatticePoints() << endl;
             }
@@ -925,19 +924,29 @@ void Output<Integer>::write_inv_file() const {
             }
             inv << endl;
             inv << "integer grading_denom = " << Result->getGradingDenom() << endl;
-            if (Result->isComputed(ConeProperty::Multiplicity)) {
-                mpq_class mult = Result->getMultiplicity();
-                inv << "integer multiplicity = " << mult.get_num() << endl;
-                inv << "integer multiplicity_denom = " << mult.get_den() << endl;
-            }
-            if (Result->isComputed(ConeProperty::Volume) && !using_renf<Integer>()) {
-                mpq_class vol = Result->getVolume();
-                inv << "integer volume = " << vol.get_num() << endl;
-                inv << "integer volume_denom = " << vol.get_den() << endl;
-            }
-            if (Result->isComputed(ConeProperty::WeightedEhrhartSeries)) {
-                const HilbertSeries& HS = Result->getIntData().getWeightedEhrhartSeries().first;
+        }
+        if (Result->isComputed(ConeProperty::Multiplicity)) {
+            mpq_class mult = Result->getMultiplicity();
+            inv << "integer multiplicity_num = " << mult.get_num() << endl;
+            inv << "integer multiplicity_denom = " << mult.get_den() << endl;
+        }
+        if (Result->isComputed(ConeProperty::Volume) && !using_renf<Integer>()) {
+            mpq_class vol = Result->getVolume();
+            inv << "integer volume_num = " << vol.get_num() << endl;
+            inv << "integer volume_denom = " << vol.get_den() << endl;
+        }
+        if (Result->isComputed(ConeProperty::WeightedEhrhartSeries)) {
+            const HilbertSeries& HS = Result->getIntData().getWeightedEhrhartSeries().first;
 
+            vector<mpz_class> HSCyclonum = HS.getCyclotomicNum();
+            vector<denom_t> HSCyclodenom = to_vector(HS.getCyclotomicDenom());
+
+            inv << "vector " << HSCyclonum.size() << " weighted_ehrhart_series_cyclo_num = ";
+            inv << HSCyclonum;
+            inv << "vector " << HSCyclodenom.size() << " weighted_ehrhart_series_cyclo_denom = ";
+            inv << HSCyclodenom;
+
+                if(!HS.get_only_cyclotomic()){
                 inv << "vector " << HS.getNum().size() << " weighted_ehrhart_series_num = " << HS.getNum();
                 inv << "integer num_common_denom = " << Result->getIntData().getWeightedEhrhartSeries().second << endl;
                 inv << "vector " << to_vector(HS.getDenom()).size()
@@ -959,30 +968,38 @@ void Output<Integer>::write_inv_file() const {
                     inv << "integer expansion_coeff_common_denom = " << Result->getIntData().getWeightedEhrhartSeries().second
                         << endl;
                 }
-            }
+            } // cyclonomic
+        }
 
-            if (Result->isComputed(ConeProperty::VirtualMultiplicity)) {
-                mpq_class mult = Result->getVirtualMultiplicity();
-                inv << "integer virtual_multiplicity = " << mult.get_num() << endl;
-                inv << "integer virtual_multiplicity_denom = " << mult.get_den() << endl;
+        if (Result->isComputed(ConeProperty::VirtualMultiplicity)) {
+            mpq_class mult = Result->getVirtualMultiplicity();
+            inv << "integer virtual_multiplicity_num = " << mult.get_num() << endl;
+            inv << "integer virtual_multiplicity_denom = " << mult.get_den() << endl;
+        }
+        if (Result->isComputed(ConeProperty::Integral)) {
+            mpq_class mult = Result->getIntegral();
+            inv << "integer integral_num = " << mult.get_num() << endl;
+            inv << "integer integral_denom = " << mult.get_den() << endl;
+        }
+        if (Result->isComputed(ConeProperty::HilbertSeries)) {
+            const HilbertSeries& HS = Result->getHilbertSeries();
+            vector<mpz_class> HSnum;
+            vector<denom_t> HSdenom;
+            vector<mpz_class> HSCyclonum = HS.getCyclotomicNum();
+            vector<denom_t> HSCyclodenom = to_vector(HS.getCyclotomicDenom());
+            if (Result->isComputed(ConeProperty::HSOP)) {
+                HSnum = HS.getHSOPNum();
+                HSdenom = to_vector(HS.getHSOPDenom());
             }
-            if (Result->isComputed(ConeProperty::Integral)) {
-                mpq_class mult = Result->getIntegral();
-                inv << "integer integral = " << mult.get_num() << endl;
-                inv << "integer integral_denom = " << mult.get_den() << endl;
+            else {
+                HSnum = HS.getNum();
+                HSdenom = to_vector(HS.getDenom());
             }
-            if (Result->isComputed(ConeProperty::HilbertSeries)) {
-                const HilbertSeries& HS = Result->getHilbertSeries();
-                vector<mpz_class> HSnum;
-                vector<denom_t> HSdenom;
-                if (Result->isComputed(ConeProperty::HSOP)) {
-                    HSnum = HS.getHSOPNum();
-                    HSdenom = to_vector(HS.getHSOPDenom());
-                }
-                else {
-                    HSnum = HS.getNum();
-                    HSdenom = to_vector(HS.getDenom());
-                }
+            inv << "vector " << HSCyclonum.size() << " hilbert_series_cyclo_num = ";
+            inv << HSCyclonum;
+            inv << "vector " << HSCyclodenom.size() << " hilbert_series_cyclo_denom = ";
+            inv << HSCyclodenom;
+            if(!HS.get_only_cyclotomic()){
                 inv << "vector " << HSnum.size() << " hilbert_series_num = ";
                 inv << HSnum;
                 inv << "vector " << HSdenom.size() << " hilbert_series_denom = ";
@@ -1002,7 +1019,8 @@ void Output<Integer>::write_inv_file() const {
                     inv << "vector Hilbert_series_expansion " << expansion.size() << " = " << expansion;
                 }
             }
-        }
+        } // cyclotomic
+
         if (Result->isComputed(ConeProperty::IsReesPrimary)) {
             if (Result->isReesPrimary()) {
                 inv << "boolean primary = true" << endl;
@@ -1048,19 +1066,37 @@ void Output<Integer>::write_inv_file() const {
 template <typename Integer>
 void Output<Integer>::writeWeightedEhrhartSeries(ofstream& out) const {
     HilbertSeries HS = Result->getIntData().getWeightedEhrhartSeries().first;
-    out << "Weighted Ehrhart series:" << endl;
-    vector<mpz_class> num(HS.getNum());
-    for (const auto& i : num)
-        out << i << " ";
-    out << endl << "Common denominator of coefficients: ";
-    out << Result->getIntData().getWeightedEhrhartSeries().second << endl;
-    map<long, long> HS_Denom = HS.getDenom();
-    long nr_factors = 0;
-    for (const auto& it : HS_Denom) {
-        nr_factors += it.second;
+
+    // vector<mpz_class> HS_Num;
+    map<long, long> HS_Denom;
+    bool only_cyclotomic = HS.get_only_cyclotomic();
+    bool no_quasipol = !HS.get_quasipol_allowed();
+    long period = HS.getPeriod();
+
+    bool write_series = !only_cyclotomic;
+    bool write_cyclo = only_cyclotomic;
+    bool write_polynomial = !only_cyclotomic && period == 1 && (HS_Denom.size() == 0 || HS_Denom.begin()->first == (long)HS_Denom.size());
+    bool write_quasi_pol = !write_polynomial;
+    write_polynomial &= !no_quasipol;
+    write_cyclo = write_cyclo || !write_polynomial;
+    write_polynomial &= !no_quasipol;
+    write_quasi_pol &= !no_quasipol;
+
+    if(write_series){
+        out << "Weighted Ehrhart series:" << endl;
+        vector<mpz_class> num(HS.getNum());
+        for (const auto& i : num)
+            out << i << " ";
+        out << endl << "Common denominator of coefficients: ";
+        out << Result->getIntData().getWeightedEhrhartSeries().second << endl;
+        map<long, long> HS_Denom = HS.getDenom();
+        long nr_factors = 0;
+        for (const auto& it : HS_Denom) {
+            nr_factors += it.second;
+        }
+        out << "Series denominator with " << nr_factors << " factors:" << endl;
+        out << HS.getDenom();
     }
-    out << "Series denominator with " << nr_factors << " factors:" << endl;
-    out << HS.getDenom();
     if (HS.getShift() != 0) {
         out << "shift = " << HS.getShift() << endl << endl;
     }
@@ -1076,19 +1112,26 @@ void Output<Integer>::writeWeightedEhrhartSeries(ofstream& out) const {
         out << endl;
     }
 
-    long period = HS.getPeriod();
-    if (period == 1) {
-        out << "Weighted Ehrhart polynomial:" << endl;
-        for (const auto& i : HS.getHilbertQuasiPolynomial()[0])
-            out << i << " ";
-        out << endl;
-        out << "with common denominator = ";
-        out << HS.getHilbertQuasiPolynomialDenom() * Result->getIntData().getNumeratorCommonDenom();
+    if(write_polynomial){
+        if (period == 1) {
+            out << "Weighted Ehrhart polynomial:" << endl;
+            for (const auto& i : HS.getHilbertQuasiPolynomial()[0])
+                out << i << " ";
+            out << endl;
+            out << "with common denominator = ";
+            out << HS.getHilbertQuasiPolynomialDenom() * Result->getIntData().getNumeratorCommonDenom() << endl << endl;
+
+            long deg = HS.getHilbertQuasiPolynomial()[0].size() - 1;
+            out << "Degree of (quasi)polynomial: " << deg << endl;
+
+            long virtDeg = Result->getRank() + Result->getIntData().getDegreeOfPolynomial() - 1;
+            out << endl << "Expected degree = " << virtDeg << endl;
+        }
     }
-    else {
+    if(write_cyclo) {
         // output cyclonomic representation
         out << "Weighted Ehrhart series with cyclotomic denominator:" << endl;
-        num = HS.getCyclotomicNum();
+        vector<mpz_class> num = HS.getCyclotomicNum();
         for (const auto& i : num)
             out << i << " ";
         out << endl << "Common denominator of coefficients = ";
@@ -1096,6 +1139,8 @@ void Output<Integer>::writeWeightedEhrhartSeries(ofstream& out) const {
         out << "Series cyclotomic denominator:" << endl;
         out << HS.getCyclotomicDenom();
         out << endl;
+    }
+    if(write_quasi_pol){
         // Weighted Ehrhart quasi-polynomial
         // vector< vector<mpz_class> > hilbert_quasi_poly = HS.getHilbertQuasiPolynomial();
         if (HS.isHilbertQuasiPolynomialComputed()) {
@@ -1106,21 +1151,19 @@ void Output<Integer>::writeWeightedEhrhartSeries(ofstream& out) const {
             }
             Matrix<mpz_class> HQP(HS.getHilbertQuasiPolynomial());
             HQP.pretty_print(out, true);
-            out << "with common denominator: " << Result->getIntData().getWeightedEhrhartQuasiPolynomialDenom() << endl;
+            out << "with common denominator: " << Result->getIntData().getWeightedEhrhartQuasiPolynomialDenom() << endl << endl;
+
+            long deg = HS.getHilbertQuasiPolynomial()[0].size() - 1;
+            out << "Degree of (quasi)polynomial: " << deg << endl;
+
+            long virtDeg = Result->getRank() + Result->getIntData().getDegreeOfPolynomial() - 1;
+            out << endl << "Expected degree = " << virtDeg << endl;
         }
-        else {
-            out << "Weighted Ehrhart quasi-polynomial has period " << period << endl;
+        else{
+                out << "Weighted Ehrhart quasi-polynomial has period " << period << endl;
         }
-    }
 
-    out << endl << endl;
-
-    if (HS.isHilbertQuasiPolynomialComputed()) {
-        long deg = HS.getHilbertQuasiPolynomial()[0].size() - 1;
-        out << "Degree of (quasi)polynomial: " << deg << endl;
-
-        long virtDeg = Result->getRank() + Result->getIntData().getDegreeOfPolynomial() - 1;
-        out << endl << "Expected degree = " << virtDeg << endl;
+        out << endl;
     }
 
     if (Result->isComputed(ConeProperty::VirtualMultiplicity)) {
@@ -1128,7 +1171,7 @@ void Output<Integer>::writeWeightedEhrhartSeries(ofstream& out) const {
         if (Result->isComputed(ConeProperty::FixedPrecision))
             virtual_mult_string += " (fixed precision)";
         virtual_mult_string += " = ";
-        out << endl << virtual_mult_string;
+        out <<endl << virtual_mult_string;
         out << Result->getIntData().getVirtualMultiplicity() << endl;
         if (Result->getIntData().getVirtualMultiplicity().get_den() != 1)
             out << "Virtual multiplicity (float) = " << std::setprecision(12)
@@ -1143,57 +1186,76 @@ template <typename Integer>
 void Output<Integer>::writeSeries(ofstream& out, const HilbertSeries& HS, string HilbertOrEhrhart) const {
     vector<mpz_class> HS_Num;
     map<long, long> HS_Denom;
-    if (Result->isComputed(ConeProperty::HSOP)) {
-        HS_Denom = HS.getHSOPDenom();
-        HS_Num = HS.getHSOPNum();
-        string HSOP;
-        if (!HS_Denom.empty())  // we disable the HSOP attribute if the series is a polynomial
-            HSOP = " (HSOP)";
-        out << HilbertOrEhrhart << "series" << HSOP << ":" << endl << HS_Num;
-    }
-    else {
-        HS_Denom = HS.getDenom();
-        HS_Num = HS.getNum();
-        out << HilbertOrEhrhart + "series:" << endl << HS_Num;
-    }
-    long nr_factors = 0;
-    for (auto& it : HS_Denom) {
-        nr_factors += it.second;
-    }
-    out << "denominator with " << nr_factors << " factors:" << endl;
-    out << HS_Denom;
-    out << endl;
-    if (HS.getShift() != 0) {
-        out << "shift = " << HS.getShift() << endl << endl;
+    bool only_cyclotomic = HS.get_only_cyclotomic();
+    bool no_quasipol = !HS.get_quasipol_allowed();
+    long period = HS.getPeriod();
+
+    bool write_series = !only_cyclotomic;
+    bool write_cyclo = only_cyclotomic;
+    bool write_polynomial = !only_cyclotomic && period == 1 && (HS_Denom.size() == 0 || HS_Denom.begin()->first == (long)HS_Denom.size());
+    bool write_quasi_pol = !write_polynomial;
+    write_cyclo = write_cyclo || write_quasi_pol;
+    write_polynomial &= !no_quasipol;
+    write_quasi_pol &= !no_quasipol;
+
+    if(write_series){
+        if (Result->isComputed(ConeProperty::HSOP)) {
+            HS_Denom = HS.getHSOPDenom();
+            HS_Num = HS.getHSOPNum();
+            string HSOP;
+            if (!HS_Denom.empty())  // we disable the HSOP attribute if the series is a polynomial
+                HSOP = " (HSOP)";
+            out << HilbertOrEhrhart << "series" << HSOP << ":" << endl << HS_Num;
+        }
+        else {
+            HS_Denom = HS.getDenom();
+            HS_Num = HS.getNum();
+            out << HilbertOrEhrhart + "series:" << endl << HS_Num;
+        }
+        long nr_factors = 0;
+        for (auto& it : HS_Denom) {
+            nr_factors += it.second;
+        }
+        out << "denominator with " << nr_factors << " factors:" << endl;
+        out << HS_Denom;
+        out << endl;
+        if (HS.getShift() != 0) {
+            out << "shift = " << HS.getShift() << endl << endl;
+        }
     }
 
     out << "degree of " + HilbertOrEhrhart + "Series as rational function = " << HS.getDegreeAsRationalFunction() << endl << endl;
-    if (v_is_symmetric(HS_Num)) {
+    if(write_series && v_is_symmetric(HS_Num)) {
         out << "The numerator of the " + HilbertOrEhrhart + "series is symmetric." << endl << endl;
     }
-    if (HS.get_expansion_degree() > -1) {
+    if (write_series && HS.get_expansion_degree() > -1) {
         vector<mpz_class> expansion = HS.getExpansion();
         out << "Expansion of " + HilbertOrEhrhart + "series" << endl;
         for (size_t i = 0; i < expansion.size(); ++i)
             out << i + HS.getShift() << ": " << expansion[i] << endl;
         out << endl;
     }
-    long period = HS.getPeriod();
-    if (period == 1 && (HS_Denom.size() == 0 || HS_Denom.begin()->first == (long)HS_Denom.size())) {
+    if (write_polynomial) {
         out << HilbertOrEhrhart + "polynomial:" << endl;
+           if (HS.get_nr_coeff_quasipol() >= 0) {
+                out << "only " << HS.get_nr_coeff_quasipol() << " highest coefficients computed" << endl;
+                // out << "their common period is " << HS.getHilbertQuasiPolynomial().size() << "" << endl;
+        }
         out << HS.getHilbertQuasiPolynomial()[0];
         out << "with common denominator = ";
         out << HS.getHilbertQuasiPolynomialDenom();
         out << endl << endl;
     }
-    else {
+    if(write_cyclo) {
         // output cyclonomic representation
         out << HilbertOrEhrhart << "series with cyclotomic denominator:" << endl;
         out << HS.getCyclotomicNum();
         out << "cyclotomic denominator:" << endl;
         out << HS.getCyclotomicDenom();
         out << endl;
-        // Hilbert quasi-polynomial
+    }
+
+    if(write_quasi_pol){
         HS.computeHilbertQuasiPolynomial();
         if (HS.isHilbertQuasiPolynomialComputed()) {
             out << HilbertOrEhrhart + "quasi-polynomial of period " << period << ":" << endl;
@@ -1212,10 +1274,28 @@ void Output<Integer>::writeSeries(ofstream& out, const HilbertSeries& HS, string
     }
 }
 
+template <typename Integer>
+void Output<Integer>::write_induction_matrices() {
+
+    string name_open = name + ".ind";
+    ofstream ind_out(name_open);
+    write_vec_vec_Mat(Result->getInductionMatrices(), ind_out);
+}
+
+vector<string> RenfDataOutput;
+
 //---------------------------------------------------------------------------
 
 template <typename Integer>
 void Output<Integer>::write_files() {
+
+#ifdef ENFNORMALIZ
+    if(using_renf<Integer>())
+        RenfDataOutput = Result->getRenfData(); // for use with fusion rings
+#endif
+
+    if(Result->isComputed(ConeProperty::InductionMatrices))
+        write_induction_matrices();
 
     if(Result->isComputed(ConeProperty::SingleFusionRing)){
         write_single_fusion_file(Result->getFusionBasicCone(), name, Result->getEmbeddingDim(), Result->getSingleFusionRing(), no_matrices_output);
@@ -1229,7 +1309,7 @@ void Output<Integer>::write_files() {
                             Result->getSimpleFusionRingsMatrix(), Result->getNonsimpleFusionRingsMatrix(),
                             no_matrices_output, false);
         }
-        else{ // only soimple computed
+        else{ // only simple computed
             Matrix<Integer> Zero;
             write_fusion_files(Result->getFusionBasicCone(),name, Result->isComputed(ConeProperty::SimpleFusionRings),
                             Result->isComputed(ConeProperty::NonsimpleFusionRings), Result->getEmbeddingDim(),
@@ -1974,6 +2054,11 @@ void write_fusion_files(const FusionBasic fusion_basic, const string& name, cons
     ofstream out(file);
     if (out.fail()) {
         throw BadInputException("Cannot write to output file. Typo in directory name?");
+    }
+    if(!RenfDataOutput.empty()){
+        out << "Real embedded number field" << endl;
+        out << "min_poly (" << RenfDataOutput[0] << ") embedding " << RenfDataOutput[1] << std::endl
+           << std::endl;
     }
 
     FusionComp<Integer> fusion(fusion_basic);

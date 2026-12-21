@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -51,7 +51,7 @@ binomial_tree_node::binomial_tree_node() {
 
 /*
 binomial_tree_node::binomial_tree_node(const binomial& b) {
-    data.push_back(b);
+    data.emplace_back(b);
     sorted = true;
 }
 */
@@ -63,11 +63,11 @@ node_binomial(rhs.node_binomial) {
     for (auto child : rhs.children) {
         if (nullptr == child.second) {
             pair < pair<size_t, exponent_t>, binomial_tree_node*> n(child.first, nullptr);
-            children.push_back(n);
+            children.emplace_back(n);
         } else { // copy recursively
             binomial_tree_node* copy = new binomial_tree_node(*child.second);
             pair < pair<size_t, exponent_t>, binomial_tree_node*> n(child.first, copy);
-            children.push_back(n);
+            children.emplace_back(n);
         }
     }
 }
@@ -243,7 +243,7 @@ void binomial_tree::insert(const binomial& b) {
                 cur_node = cur_node->children[j].second; // traverse
             } else { // There is no child with first == i yet. We create one.
                 binomial_tree_node* next = new binomial_tree_node;
-                cur_node->children.push_back(std::make_pair(std::make_pair(i,b[i]), next));
+                cur_node->children.emplace_back(std::make_pair(std::make_pair(i,b[i]), next));
                 cur_node = next;
                 cur_node->has_binomial = false;
             }
@@ -255,7 +255,7 @@ void binomial_tree::insert(const binomial& b) {
         cur_node-> node_binomial = b;
     }
     else{
-        cur_node-> minimization_binomials.push_back(b);
+        cur_node-> minimization_binomials.emplace_back(b);
     }
 }
 
@@ -408,12 +408,12 @@ monomial_list monomial_list::add_monmial(const int& indet, const int& power) con
         INTERRUPT_COMPUTATION_BY_EXCEPTION
 
         if(M[indet] < power)
-            new_gen_set.push_back(M);
+            new_gen_set.emplace_back(M);
     }
 
     exponent_vec add_gen(front().size());
     add_gen[indet] = power;
-    new_gen_set.push_back(binomial(add_gen));
+    new_gen_set.emplace_back(binomial(add_gen));
     new_gen_set.appearing_at_least_twice = appearing_at_least_twice;
     return new_gen_set;
 }
@@ -445,7 +445,7 @@ monomial_list monomial_list::colon_by_monmial(const int& indet, const int& power
 
     map<int, list<list<exponent_vec>::iterator> > by_degrees;
     for(auto it = begin(); it != end(); ++it){
-        by_degrees[(*it)[indet]].push_back(it);
+        by_degrees[(*it)[indet]].emplace_back(it);
 
     }
     int previous = -1;
@@ -455,7 +455,7 @@ monomial_list monomial_list::colon_by_monmial(const int& indet, const int& power
         INTERRUPT_COMPUTATION_BY_EXCEPTION
 
         if(BD.first != previous){
-            degrees_prsent.push_back(BD.first);
+            degrees_prsent.emplace_back(BD.first);
             previous = BD.first;
         }
     }
@@ -585,7 +585,7 @@ int  monomial_list::find_pivot(int& indet) const{
 
 monomial_list::monomial_list(const binomial_list& BL){
     for(auto& B: BL){
-        push_back(B.get_exponent_pos());
+        emplace_back(B.get_exponent_pos());
     }
     if(!BL.empty())
         appearing_at_least_twice.resize(BL.get_number_indets());
@@ -683,7 +683,7 @@ binomial_list::binomial_list(const matrix_t& binomial_matrix) {
     degree_bound_set = false;
     for (size_t i = 0; i < binomial_matrix.nr_of_rows(); ++i) {
         binomial bi(binomial_matrix[i]);
-        push_back(bi);
+        emplace_back(bi);
     }
 }
 
@@ -722,9 +722,9 @@ vector<mpz_class> binomial_list::compute_HilbertSeries(const vector<long long>& 
     level_bound_for_omp++;
     // cout << "LLLLLLLLLLL " << level_bound_for_omp << endl;
 
-    omp_set_nested(1);
+    omp_set_max_active_levels(4);
     vector<mpz_class> Num = the_monomials.compute_HilbertSeries_inner(0,grading);
-    omp_set_nested(0);
+    omp_set_max_active_levels(1);
     // cout << "max level " << max_level << " branches " << nr_branches << endl;
     return Num;
 
@@ -749,7 +749,7 @@ void binomial_list::customize(binomial& b) {
 }
 
 void binomial_list::insert_back(const binomial& b) {
-    push_back(b);
+    emplace_back(b);
     customize(back());
 }
 
@@ -1137,6 +1137,12 @@ void s_poly_insert(binomial_list& G, binomial_list_by_degrees& B){
     }
 }
 
+// The two minimization routines work without degree bound presently.
+// The reson is that the grading in PandL is not handled correctly.:
+// its coordinates are not permuted correctly.
+// Therefore we always compute the full minimal Markov basis.
+// The grading used in the minimization is the lifted weight.
+
 // minimizatiom by trying to connect lead and tail in tghe graph whose edges are defined by
 // previous minimal geneartors
 binomial_list binomial_list::graph_minimize(bool& success){
@@ -1173,7 +1179,7 @@ binomial_list binomial_list::graph_minimize(bool& success){
         if(b.first > min_degree)
             break;
         b1 = b.second;
-        Vmin.push_back(b1);
+        Vmin.emplace_back(b1);
         b1.set_support_keys(sat_support);
         Min_red_tree.insert(b1);
         for(size_t i = 0; i < b1.size(); ++i)
@@ -1224,7 +1230,7 @@ binomial_list binomial_list::graph_minimize(bool& success){
             }
         }
         if(is_minimal){
-                Vmin.push_back(b1);
+                Vmin.emplace_back(b1);
             b1.set_support_keys(sat_support);
             Min_red_tree.insert(b1);
             for(size_t i = 0; i < b1.size(); ++i)
@@ -1266,8 +1272,13 @@ binomial_list binomial_list::graph_minimize(bool& success){
     G.sat_support = sat_support;
     G.grading = grading;
     G.degree_bound = degree_bound;
-    if(degree_bound >= 0)
+    G.degree_bound_set = false;
+    // The following is not used at present
+    //see comment preceding graph_minimize
+    if(degree_bound >= 0){
         G.degree_bound_set = true;
+        // cout << "RRRRRRRR " << grading;
+    }
 
     binomial_tree G_red_tree(mon_ord, sat_support);
 
@@ -1323,7 +1334,7 @@ binomial_list binomial_list::graph_minimize(bool& success){
                 continue;
             G.insert_back(b);
             G_red_tree.insert(b);
-            Vmin.push_back(b);
+            Vmin.emplace_back(b);
             s_poly_insert(G, B);
         }
     }
@@ -1339,7 +1350,7 @@ binomial_list binomial_list::graph_minimize(bool& success){
 
 binomial_list_by_degrees::binomial_list_by_degrees(const binomial_list& BL){
 
-    grading = BL.mon_ord.get_weight();  // we want bto keep the order in BL as much as possible
+    grading = BL.mon_ord.get_weight();  // we want to keep the order in BL as much as possible
     vector<long long> bounding_grad = BL.grading;
     long long degree_bound = BL.degree_bound;
 

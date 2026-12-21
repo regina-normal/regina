@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -216,6 +216,14 @@ void binomial::clear() {
 //     exponent_vec neg_vec = get_exponent_neg();
 //     return std::accumulate(neg_vec.begin(), neg_vec.end(), 0);
 // }
+
+bool binomial::operator ==(const exponent_vec& rhs) const {
+    // for (size_t i = 0; i < size(); ++i)
+    //     if ((*this)[i] != rhs[i])
+    //         return false;
+    // return true;
+    return (static_cast<exponent_vec>(*this) == rhs);
+}
 
 binomial binomial::operator -(const binomial& rhs) const {
     assert(size() == rhs.size());

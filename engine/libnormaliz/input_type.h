@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -94,6 +94,10 @@ enum InputType {
     fusion_duality,
     candidate_subring,
     fusion_type_for_partition,
+    fusion_ring_map,
+    fusion_image_type,
+    fusion_image_ring,
+    fusion_image_duality,
     //
     // precomputed data
     //
@@ -154,6 +158,7 @@ enum Param {
     gb_degree_bound,
     gb_min_degree,
     modular_grading,
+    chosen_fusion_ring,
     not_a_num_param
 };
 }  // end namespace NumParam
@@ -174,6 +179,23 @@ enum Param {
 bool isPolyParam(PolyParam::Param& polypar, const string& type_string);
 PolyParam::Param to_polypar(const string& type_string);
 string polypar_to_string(const PolyParam::Param& polypar);
+
+namespace BoolParam {
+enum Param {
+    verbose,
+    nonnegative,
+    total_degree,
+    convert_equations,
+    no_coord_transf,
+    list_polynomials,
+    no_pos_orth_def,
+    not_a_bool_param
+};
+}  // end namespace BoolParam
+
+bool isBoolParam(BoolParam::Param& boolpar, const string& type_string);
+BoolParam::Param to_boolpar(const string& type_string);
+string boolpar_to_string(const BoolParam::Param& boolpar);
 
 inline InputType to_type(const string& type_string) {
     if (type_string == "0" || type_string == "1" || type_string == "2" || type_string == "3" || type_string == "4" ||
@@ -354,6 +376,18 @@ inline InputType to_type(const string& type_string) {
     if (type_string == "candidate_subring") {
         return Type::candidate_subring;
     }
+    if (type_string == "fusion_image_type") {
+        return Type::fusion_image_type;
+    }
+    if (type_string == "fusion_image_duality") {
+        return Type::fusion_image_duality;
+    }
+    if (type_string == "fusion_image_ring") {
+        return Type::fusion_image_ring;
+    }
+    if (type_string == "fusion_ring_map") {
+        return Type::fusion_ring_map;
+    }
 
     throw BadInputException("Unknown type \"" + type_string + "\"!");
     return Type::integral_closure;
@@ -377,7 +411,8 @@ inline bool type_is_vector(InputType type) {
         type == Type::offset || type == Type::open_facets || type == Type::projection_coordinates
         || type == Type::scale || type == Type::rational_offset || type == Type::gb_weight
          || type == Type::fusion_type || type == Type::fusion_duality || type == Type::fusion_type_for_partition
-        || type == Type::candidate_subring) {
+        || type == Type::candidate_subring || type == Type::fusion_image_duality || type == Type::fusion_image_ring
+        || type == Type::fusion_image_type) {
         return true;
     }
     return false;
@@ -424,6 +459,8 @@ inline NumParam::Param to_numpar(const string& type_string) {
         return NumParam::gb_min_degree;
     if (type_string == "modular_grading")
         return NumParam::modular_grading;
+    if (type_string == "chosen_fusion_ring")
+        return NumParam::chosen_fusion_ring;
 
     return NumParam::not_a_num_param;
 }
@@ -449,6 +486,8 @@ inline string numpar_to_string(const NumParam::Param& numpar) {
         return "gb_min_degree";
     if (numpar == NumParam::modular_grading)
         return "modular_grading";
+    if (numpar == NumParam::chosen_fusion_ring)
+        return "chosen_fusion_ring";
     if (numpar == NumParam::not_a_num_param)
         return "not_a_num_param";
     assert(false);
@@ -492,6 +531,54 @@ inline bool isPolyParam(PolyParam::Param& polypar, const string& type_string) {
         return false;
     return true;
 }
+
+inline BoolParam::Param to_boolpar(const string& type_string) {
+    if (type_string == "verbose")
+        return BoolParam::verbose;
+    if (type_string == "nonnegative")
+        return BoolParam::nonnegative;
+    if (type_string == "convert_equations")
+        return BoolParam::convert_equations;
+    if (type_string == "no_coord_transf")
+        return BoolParam::no_coord_transf;
+    if (type_string == "total_degree")
+        return  BoolParam::total_degree;
+    if (type_string == "list_polynomials")
+        return  BoolParam::list_polynomials;
+    if (type_string == "no_pos_orth_def")
+        return  BoolParam::no_pos_orth_def;
+
+    return BoolParam::not_a_bool_param;
+}
+
+inline string boolpar_to_string(const BoolParam::Param& boolpar) {
+    if (boolpar == BoolParam::verbose)
+        return "verbose";
+    if (boolpar == BoolParam::nonnegative)
+        return "nonnegative";
+    if (boolpar == BoolParam::total_degree)
+        return "total_degree";
+    if (boolpar == BoolParam::convert_equations)
+        return "convert_equations";
+    if (boolpar == BoolParam::no_coord_transf)
+        return "no_coord_transf";
+    if (boolpar == BoolParam::list_polynomials)
+        return "list_polynomials";
+    if (boolpar == BoolParam::no_pos_orth_def)
+        return "list_polynomials";
+    if (boolpar == BoolParam::no_pos_orth_def)
+        return "not_a_bool_param";
+    assert(false);
+    return string();  // silence compiler warning
+}
+
+inline bool isBoolParam(BoolParam::Param& boolpar, const string& type_string) {
+    boolpar = to_boolpar(type_string);
+    if (boolpar == BoolParam::not_a_bool_param)
+        return false;
+    return true;
+}
+
 
 
 } /* end namespace libnormaliz */

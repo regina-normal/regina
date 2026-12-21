@@ -919,7 +919,6 @@ void Matrix<Integer>::remove_duplicate(const Matrix<Integer>& M) {
 
 //---------------------------------------------------------------------------
 
-/*
 template <typename Integer>
 Matrix<Integer> Matrix<Integer>::add(const Matrix<Integer>& A) const {
     assert(nr == A.nr);
@@ -934,7 +933,7 @@ Matrix<Integer> Matrix<Integer>::add(const Matrix<Integer>& A) const {
     }
     return B;
 }
-*/
+
 //---------------------------------------------------------------------------
 
 // B = (*this)*A.transpose()
@@ -1609,7 +1608,7 @@ void Matrix<Integer>::inverse_permute_columns(const vector<key_t>& perm) {
 
 template <typename Integer>
 void Matrix<Integer>::exchange_columns(const size_t& col1, const size_t& col2) {
-    if (col1 == col2)
+    if (col1 == col2 || nr == 0)
         return;
     assert(col1 < nc);
     assert(col2 < nc);
@@ -1622,6 +1621,8 @@ void Matrix<Integer>::exchange_columns(const size_t& col1, const size_t& col2) {
 
 template <typename Integer>
 void Matrix<Integer>::cyclic_shift_right(const size_t& col){
+    if(nr == 0)
+        return;
     assert(col < nc);
     Integer dummy;
     for(int i = 0; i < nr; ++i){
@@ -1870,7 +1871,7 @@ bool Matrix<renf_elem_class>::gcd_reduce_column(size_t corner, Matrix<renf_elem_
     assert(corner < nr);
     renf_elem_class d, u, w, z, v;
     for (size_t j = corner + 1; j < nc; ++j) {
-        d = elem[corner][corner], elem[corner];  // ext_gcd(elem[corner][corner],elem[corner][j],u,v);
+        d = elem[corner][corner]; // elem[corner];  // ext_gcd(elem[corner][corner],elem[corner][j],u,v);
         u = 1;
         v = 0;
         w = -elem[corner][j] / d;
@@ -4185,6 +4186,25 @@ vector<mpz_class> Matrix<mpz_class>::optimal_subdivision_point() const {
     }
 }
 
+template<typename Integer>
+size_t Matrix<Integer>::mult_of_eigenvalue(const Integer& ev){
+
+    assert(nr == nc);
+
+    Matrix<Integer> M = *this;
+    for(size_t i= 0; i < nr; ++i)
+        M[i][i] -= ev;
+    Matrix<Integer> N = M;
+    size_t mult = 0;
+    while(true){
+        size_t m = nr - N.rank();
+        if(m == mult)
+            return mult;
+        N.multiplication(M);
+        mult = m;
+    }
+}
+
 /*
  * Version with LL for every matrix --- seems to be the best choice
  */
@@ -4464,6 +4484,7 @@ Matrix<renf_elem_class> Matrix<renf_elem_class>::LLL_red(Matrix<renf_elem_class>
 
 template <typename Integer>
 Matrix<Integer> Matrix<Integer>::LLL() const {
+    // cout << "LLLLLLLLLLLLLLLLLLLLL" << endl;
     Matrix<Integer> Dummy1, Dummy2;
     return LLL_red(*this, Dummy1, Dummy2);
 }
@@ -4476,6 +4497,7 @@ Matrix<mpq_class> Matrix<mpq_class>::LLL() const {
 
 template <typename Integer>
 Matrix<Integer> Matrix<Integer>::LLL_transpose() const {
+    // cout << "TTTTTTTTTTTTTTTTTTTTTTTT" << endl;
     return transpose().LLL().transpose();
 }
 

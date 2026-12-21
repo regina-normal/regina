@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -73,7 +73,7 @@ class Output {
     bool binomials_packed;
 
 #ifdef ENFNORMALIZ
-    renf_class_shared Renf;
+    renf_class_ptr Renf;
 #endif
 
     //---------------------------------------------------------------------------
@@ -138,7 +138,7 @@ class Output {
 
     void set_lattice_ideal_input(bool lattice_odeal_input);
 
-    void set_renf(const renf_class_shared renf, bool is_int_hull = false);
+    void set_renf(const renf_class_ptr renf, bool is_int_hull = false);
     /*
     // #ifdef ENFNORMALIZ
         void set_renf(renf_class *renf,bool is_int_hull=false);
@@ -159,6 +159,8 @@ class Output {
     void write_files();
     void writeWeightedEhrhartSeries(ofstream& out) const;
     void writeSeries(ofstream& out, const HilbertSeries& HS, string HilbertOrEhrhart) const;
+
+    void write_induction_matrices();
 
     void write_perms_and_orbits(ofstream& out,
                                 const vector<vector<key_t> >& Perms,

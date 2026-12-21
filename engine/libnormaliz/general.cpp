@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -53,7 +53,6 @@ namespace libnormaliz {
 
 bool verbose = false;
 bool constructor_verbose = true;
-bool polynomial_verbose = false;
 bool talkative = false;
 bool running_input_file = false;
 
@@ -61,10 +60,10 @@ volatile sig_atomic_t nmz_interrupted = 0;
 const int default_thread_limit = 8;
 int thread_limit = default_thread_limit;
 bool parallelization_set = false;
-bool no_output_on_interrupt = false;
-bool no_lattice_data = false;
+bool output_on_interrupt = false;
 bool write_lp_file = false;
 bool save_local_solutions = false;
+bool no_empty_output= false;
 
 // bool test_arithmetic_overflow = false;
 // long overflow_test_modulus = 15401;
@@ -150,12 +149,6 @@ bool setTalkativeDefault(bool v) {
     bool old_talk = talkative;
     talkative = v;
     return old_talk;
-}
-
-bool setPolynomialVerbose(bool onoff){
-    bool old = polynomial_verbose;
-    polynomial_verbose = onoff;
-    return old;
 }
 
 void suppressNextConstructorVerbose(){
@@ -245,13 +238,14 @@ void Check_Stop(){
 }
 
 /*
-void reset_global_fusion_data(){
-    fusion_type_coinc_from_input.clear();
-    fusion_type_from_input.clear();
-    fusion_duality_from_input.clear();
-    fusion_commutative_from_input = false;
+#ifdef ENFNORMALIZ
+renf_class_ptr* GlobalRenf;
+void setGlobalRenf(const renf_class_ptr Renf){
+    GlobalRenf = &Renf;
 }
+#endif
 */
+
 
 unsigned int getVersion()
 {

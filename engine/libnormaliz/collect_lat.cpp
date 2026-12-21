@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -322,7 +322,7 @@ void analyze_lat_file(ifstream& lat_in,  const string& lat_name, bool & prelimin
         string prel;
         lat_in >> prel;
         if(prel != "preliminary_stage")
-            throw BadInputException(lat_name + "is corrupt");
+            throw BadInputException(lat_name + " is corrupt");
         preliminary = true;
         if(verbose)
             verboseOutput() << lat_name << " in preliminary stage" << endl;
@@ -386,7 +386,6 @@ string expand_project(const string& project){
     return result;
 }
 
-#if 0
 void collect_lat(const string& project, const long given_nr_subsplits) {
 
     string name;
@@ -545,10 +544,10 @@ void collect_lat(const string& project, const long given_nr_subsplits) {
     if(verbose)
         verboseOutput() << "Computation of " + global_project + " NOT complete" << endl;
     SplitData new_split_data = our_split;
-    size_t nr_sub_splits = 2; // the minimum
+    size_t nr_sub_splits = 2; // the default minimum
     if(given_nr_subsplits != -1){
-        if(given_nr_subsplits < 2)
-            throw BadInputException("Number of subsplits must be >= 2");
+        if(given_nr_subsplits < 1)
+            throw BadInputException("Number of subsplits must be >= 1");
         nr_sub_splits = given_nr_subsplits;
     }
     else{
@@ -628,6 +627,6 @@ void collect_lat(const string& project, const long given_nr_subsplits) {
     }
     new_split_data.write_data();
 }
-#endif
+
 
 }  // namespace libnormaliz

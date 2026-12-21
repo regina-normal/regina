@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -122,6 +122,7 @@ class ProjectAndLift {
     bool cong_order_patches;
     bool first_solution_printed;
     bool fusion_rings_computation;
+    bool forced_patching;
     bool stored_local_solutions;
     bool use_short_int;
     bool no_heuristic_minimization;
@@ -206,7 +207,7 @@ class ProjectAndLift {
     void find_single_point();
     void compute_latt_points();
     void compute_latt_points_float();
-    void finalize_latt_point(const vector<IntegerRet>& NewPoint, const int tn);
+    void finalize_latt_point(vector<IntegerRet> NewPoint, const int tn);
     void collect_results(list<vector<IntegerRet> >& Deg1PointsComputed);
     void splice_into_short_deg1_points(list<vector<IntegerRet> >& Deg1PointsComputed);
 
@@ -263,6 +264,7 @@ class ProjectAndLift {
     void set_short_int(bool on_off);
     void set_LLL(bool on_off);
     void set_no_relax(bool on_off);
+    void set_forced_patching(bool on_off);
     void set_primitive();
     void set_coord_weights(bool on_off);
     void set_no_weights(bool on_off);

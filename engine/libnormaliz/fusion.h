@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -33,6 +33,7 @@
 #include "libnormaliz/general.h"
 #include "libnormaliz/matrix.h"
 #include "libnormaliz/input_type.h"
+#include "libnormaliz/list_and_map_operations.h"
 
 namespace libnormaliz {
 using std::vector;
@@ -61,6 +62,8 @@ public:
     vector<key_t> duality;
     vector<key_t> subring_base_key;
 
+    vector<renf_elem_class> renf_fusion_type; // used to circumvent mising renf_class
+
     double total_FPdim;
 
     vector<vector<dynamic_bitset> > ModularGradings;
@@ -68,6 +71,13 @@ public:
     string group_type;
     vector<vector<int> > GradMultTable;
     vector<dynamic_bitset> chosen_modular_grading;
+
+    vector<key_t> fusion_image_type;
+    vector<key_t> fusion_image_duality;
+    string fusion_image_type_string;
+    vector<long long> fusion_image_ring;
+    Matrix<long long> fusion_ring_map;
+    bool fusion_image_commutative;
 
     vector<vector<shortkey_t> > type_automs; // permutations of the basis vectors
     bool type_automs_made;
@@ -97,6 +107,8 @@ public:
     bool compatible_duality(const vector<dynamic_bitset >& parts);
     void make_grad_mult_table();
     void restrict_type_automs_to_grading();
+    template <typename Integer>
+    void set_renf_fusion_type(const vector<Integer>&);
 
     void make_type_automs();
 };
@@ -123,7 +135,6 @@ public:
     bool type_automs_made;
 
     bool use_automorphisms;
-    bool select_iso_classes;
     bool write_mult_tables;
 
     size_t nr_coordinates;
@@ -132,6 +143,13 @@ public:
     vector<key_t> fusion_type; // only coincidence pattern
     string fusion_type_string;
     vector<key_t> duality;
+
+    vector<key_t> fusion_image_type;
+    vector<key_t> fusion_image_duality;
+    string fusion_image_type_string;
+    vector<Integer> fusion_image_ring;
+    Matrix<Integer> fusion_ring_map;
+    bool fusion_image_commutative;
 
     vector<dynamic_bitset> chosen_modular_grading;
     vector<vector<int> > GradMultTable;
@@ -177,9 +195,10 @@ public:
     void make_all_base_keys();
     void prepare_simplicity_check();
     Matrix<Integer> do_select_simple_inner(const Matrix<Integer>& LattPoints);
-    Matrix<Integer> do_iso_classes_inner(const Matrix<Integer>& LattPoints);
+    // Matrix<Integer> do_iso_classes_inner(const Matrix<Integer>& LattPoints);
     Matrix<Integer> do_select_simple(const Matrix<Integer>& LattPoints) const;
-    Matrix<Integer> do_iso_classes(const Matrix<Integer>& LattPoints) const;
+    // Matrix<Integer> do_iso_classes(const Matrix<Integer>& LattPoints) const;
+    vector<Integer> normal_form_of(const vector<Integer>& solution) const;
     bool simplicity_check(const vector<key_t>& subring, const vector<Integer>& sol);
     bool simplicity_check(const vector<vector<key_t> >& subrings, const vector<Integer>& sol);
     bool automs_compatible(const vector<key_t>& cand) const;
@@ -189,6 +208,7 @@ public:
     vector<Integer> norrmal_form(const vector<Integer> lattice_point);
 
     Matrix<Integer> make_linear_constraints(const vector<Integer>& d);
+    vector<Integer> make_linear_equation(const map<vector<key_t>, Integer>& components, const Integer& rhs);
     Matrix<Integer> make_linear_constraints_partition(const vector<Integer>& d,
                                             const vector<long>& card);
     pair<Integer, vector<key_t> >  term(const key_t& i, const key_t& j, const key_t& k);
@@ -201,6 +221,8 @@ public:
     void tables_for_all_rings(const Matrix<Integer>& rings);
     vector<Matrix<Integer> > make_all_data_tables(const vector<Integer>& ring);
     Matrix<Integer> data_table(const vector<Integer>& ring, const size_t i);
+
+    Matrix<Integer> make_homomorphism_constraints();
 };
 
 // helpers
@@ -224,12 +246,40 @@ void make_partition_input_from_fusion_data(const FusionBasic& FusionInput, Input
 vector<dynamic_bitset> make_all_subsets(const size_t card);
 vector<vector<shortkey_t> > make_all_permutations(size_t n);
 vector<vector<shortkey_t> > collect_coincidence_subset_keys(const vector<key_t>& type);
-vector<vector<shortkey_t> > make_all_permutations(const vector<key_t>& v, const vector<key_t>& duality);
-vector<vector<shortkey_t> > make_all_permutations(const vector<key_t>& type, const vector<key_t>& duality);
+template <typename Integer>
+vector<vector<shortkey_t> > make_all_permutations(const vector<key_t>& v, const vector<key_t>& duality,
+                                                  const  Matrix<Integer>& fusion_ring_map);
+template <typename Integer>
+vector<vector<shortkey_t> > make_all_permutations(const vector<key_t>& type, const vector<key_t>& duality,
+                                                  const  Matrix<Integer>& fusion_ring_map);
+
+template <typename Integer>
+void write_vec_vec_Mat(vector<vector<Matrix<Integer> > > AllTables, ostream& table_out);
 
 // void remove_global_fusion_data();
 
 // void post_process_fusion(const vector<string>& command_line_items);
+
+template <typename Integer>
+void string_to_type(vector<Integer>& our_type, const string& our_type_string){
+
+    istringstream type_stram(our_type_string);
+    for(size_t i = 0; i < our_type.size(); ++i){
+        type_stram >> our_type[i];
+    }
+}
+
+/*
+#ifdef ENFNORMALIZ
+inline void string_to_type(vector<renf_elem_class>& our_type, const string& our_type_string){
+
+    istringstream type_stram(our_type_string);
+    for(size_t i = 0; i < our_type.size(); ++i){
+        type_stram >> our_type[i];
+    }
+}
+#endif
+*/
 
 template <typename Integer>
 vector<key_t> fusion_coincidence_pattern(const vector<Integer>& v);
@@ -250,11 +300,22 @@ bool check_duality(vector<Integer> test_duality, const vector<Integer>& test_typ
     return true;
 }
 
+template <typename Integer>
+void FusionBasic::set_renf_fusion_type(const vector<Integer>& full_type){
+
+}
+
+template <>
+inline void FusionBasic::set_renf_fusion_type(const vector<renf_elem_class>& full_type){
+    renf_fusion_type = full_type;
+}
+
 // Note: the following routine must work for renf_elem_class
 template <typename Integer>
 void FusionBasic::read_data_from_input(InputMap<Integer>& input_data){
 
     vector<Integer> full_type = input_data[Type::fusion_type][0];
+    set_renf_fusion_type<Integer>(full_type);
     total_FPdim = 0;
     for(size_t i = 0; i< full_type.size(); ++i){
         double this_FPdim;
@@ -274,6 +335,8 @@ void FusionBasic::read_data_from_input(InputMap<Integer>& input_data){
 
     commutative = false;
     if(contains(input_data, Type::fusion_duality)){
+        if(input_data[Type::fusion_duality].nr_of_rows() == 0)
+            throw BadInputException("Empty fusion duality");
         vector<Integer> prel_duality = input_data[Type::fusion_duality][0];
         // std::cout << "PREL " << prel_duality; //" -- " << prel_duality.size() << " -- " <<  fusion_rank_from_input << endl;
         if(prel_duality.size() != fusion_rank || (prel_duality[0] != 0 && prel_duality[0] != -1 && prel_duality[0] != -2 && prel_duality[0] != -3))
@@ -289,19 +352,12 @@ void FusionBasic::read_data_from_input(InputMap<Integer>& input_data){
             use_modular_grading = true;
             prel_duality[0] = 0;
         }
-        duality.resize(fusion_rank);
-        for(key_t i = 0; i < fusion_rank; ++i){
-            bool in_range = false;
-            for(long j = 0; j < fusion_rank; ++j){  // conversion by counting
-                if(convertTo<Integer>(j) == prel_duality[i]){
-                    duality[i] = j;
-                    in_range = true;
-                    break;
-                }
-            }
-            if(!in_range)
-                throw BadInputException("Fusion duality out of range");
+        convert_vector_via_string(duality, prel_duality);
+        for(size_t i = 0; i < fusion_rank; ++i){
+            if(duality[i] > fusion_rank)
+               throw BadInputException("Fusion duality out of range");
         }
+
         if(key_to_bitset(duality, fusion_rank).count() != fusion_rank)
             throw BadInputException("Fusion duality has repeated entries");
         if(!check_duality<key_t>(duality, fusion_type))
@@ -335,6 +391,54 @@ void FusionBasic::read_data_from_input(InputMap<Integer>& input_data){
     }
 
     type_and_duality_set = true;
+
+    bool has_fusion_image = false;
+    if(contains(input_data, Type::fusion_image_ring)) {
+        if(!contains(input_data, Type::fusion_image_type)
+            || !contains(input_data, Type::fusion_ring_map) )
+            throw BadInputException("Incomplete fusion image data");
+        has_fusion_image = true;
+    }
+
+    if(!has_fusion_image)
+        return;
+
+    convert_vector_via_string(fusion_image_ring,input_data[Type::fusion_image_ring][0]);
+    convert_matrix_via_string(fusion_ring_map, input_data[Type::fusion_ring_map]);
+
+    if(!contains(input_data, Type::fusion_image_duality)){ // take the default
+        input_data[Type::fusion_image_duality].resize(1);
+        input_data[Type::fusion_image_duality][0].resize(fusion_ring_map.nr_of_columns());
+        for(long i = 0; i < fusion_ring_map.nr_of_columns(); ++i)
+            input_data[Type::fusion_image_duality][0][i] = i;
+    }
+
+    InputMap<Integer> Help;
+    Help[Type::fusion_type]= input_data[Type::fusion_image_type][0];
+    Help[Type::fusion_duality] = input_data[Type::fusion_image_duality][0];
+    FusionBasic HB;
+    HB.read_data_from_input(Help);
+    fusion_image_type = HB.fusion_type;
+    fusion_image_type_string = HB.fusion_type_string;
+    fusion_image_duality = HB.duality;
+    fusion_image_commutative = HB.commutative;
+
+    if(fusion_image_type.size() != fusion_ring_map.nr_of_columns()
+        || fusion_image_duality.size() != fusion_ring_map.nr_of_columns()
+        || fusion_type.size() != fusion_ring_map.nr_of_rows())
+        throw BadInputException("Formats of image data don't fit");
+
+    for(size_t i = 0; i < fusion_ring_map.nr_of_rows(); ++i){
+        for(size_t j =  0; j < fusion_ring_map.nr_of_columns(); ++j){
+            if(fusion_ring_map[i][fusion_image_duality[j]] != fusion_ring_map[duality[i]][j])
+                throw BadInputException("Fusion ring map not compatible with dualities:" + to_string(i) + "* = "
+                        +to_string(duality[i]) + " not allowed");
+        }
+    }
+
+    vector<Integer> test_vector = input_data[Type::fusion_ring_map].MxV(input_data[Type::fusion_image_type][0]);
+    if(test_vector != input_data[Type::fusion_type][0])
+        throw BadInputException("Fusion types do not fit fusion ring map");
 }
 
 template <typename Integer>
@@ -343,6 +447,10 @@ void make_full_input(FusionBasic& FusionInput, InputMap<Integer>& input_data) {
     FusionInput.read_data_from_input(input_data);
     FusionComp<Integer> OurFusion(FusionInput);
     vector<Integer> full_type = input_data[Type::fusion_type][0];
+    // The following condition is true if we make an integer cone for
+    // the computation of fusion rings from a renf_elem_class cone
+    if(contains(input_data, Type::inhom_inequalities))
+        return;
     Matrix<Integer> Equ = OurFusion.make_linear_constraints(full_type);
     // FusionInput.type_aiutoms_mde = OurFusion.automorphisms_mde;
     // swap(FusionInput.Automorphisms,OurFusion.Automorphisms);
@@ -358,8 +466,6 @@ void make_full_input(FusionBasic& FusionInput, InputMap<Integer>& input_data) {
     input_data.clear();
     input_data[Type::inhom_inequalities] = InEqu;
     input_data[Type::inequalities] = Matrix<Integer>(InEqu.nr_of_columns()-1);
-
-    // Polys = OurFusion.make_associativity_constraints(); now later
 
 }
 
@@ -409,7 +515,7 @@ void FusionBasic::make_gradings(const vector<Integer>& d){
     if(group_order == 3){
         group_type = "C3";
         if(duality[1] != 2)
-            throw BadInputException("Group for modular grading has wrong guality");
+            throw BadInputException("Group " + group_type + " has wrong duality");
     }
     if(group_order == 4){
         if(duality[1] == 1 && duality[2] == 2)

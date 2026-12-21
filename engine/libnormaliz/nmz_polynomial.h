@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -59,8 +59,8 @@ friend class OurPolynomial;
 public:
 
     Number coeff;
-    map<key_t, long> monomial;
-    vector<key_t> vars; // each variable repeated repetitions if expo > 1
+    map<key_t, long> monomial; // key_t is variable, long is exponent
+    vector<key_t> vars; // each variable repeated repetitions if expo > 1 --- sometimes better
     dynamic_bitset support;
 
     Number evaluate(const vector<Number>& argument) const;

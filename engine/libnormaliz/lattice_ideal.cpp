@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -91,7 +91,7 @@ Matrix<Integer> select_by_degree(const Matrix<Integer>& M,
 MarkovProjectAndLift::MarkovProjectAndLift(Matrix<Integer>& LatticeIdeal, const bool verb){
 
     verbose = verb;
-    degree_bound = -1;
+    // degree_bound = -1;
 
     // cout << "Given lattice ideal in Laurent polynomial ring" << endl;
     // LatticeIdeal.pretty_print(cout);
@@ -102,19 +102,7 @@ MarkovProjectAndLift::MarkovProjectAndLift(Matrix<Integer>& LatticeIdeal, const 
     Weights.append(vector<Integer> (LItranspose.nr_of_columns(),1));
     vector<bool> absolute(1,1);
 
-    // GCC 12 and 13 give the following warning when initialising StartPerm as
-    // a vector of bools:
-    //   warning: 'void* __builtin_memmove(void*, const void*, long unsigned
-    //   int)' writing between 9 and <very large number> bytes into a region
-    //   of size 8 overflows the destination [-Wstringop-overflow=]
-    #if defined(__GNUC__) && __GNUC__ >= 12 && __GNUC__ <= 13 && !defined(__clang__)
-    #pragma GCC diagnostic push
-    #pragma GCC diagnostic ignored "-Wstringop-overflow"
-    #endif
     StartPerm = LItranspose.perm_by_weights(Weights, absolute);
-    #if defined(__GNUC__) && __GNUC__ >= 12 && __GNUC__ <= 13 && !defined(__clang__)
-    #pragma GCC diagnostic pop
-    #endif
     LItranspose.order_rows_by_perm(StartPerm);
     if(verbose){
         verboseOutput() << "---------------------------------------------------" << endl;
@@ -352,49 +340,18 @@ bool MarkovProjectAndLift::lift_next_not_yet_lifted(bool allow_revlex){
     binomial_list gr(CurrentMarkov);
     gr.set_verbose(verbose);
     bool graph_success;
-    if(degree_bound >= 0){
-        gr.set_grading(grading);
-        gr.set_degree_bound(degree_bound);
-    }
-    else{
+    // if(degree_bound >= 0){
+        // gr.set_grading(grading);
+        // gr.set_degree_bound(degree_bound); // only by selection now
+    // }
+    // else{
         gr.set_grading(LiftedWeight);
-    }
+    // }
     binomial_list min_markov = gr.graph_minimize(graph_success);
     if(!graph_success){
         min_markov = gr.bb_and_minimize(LiftedWeight);
     }
     MinimalMarkov = min_markov.to_matrix();
-
-    /*binomial_list min_markovGB = gr.bb_and_minimizeGB(LiftedWeight);
-    Matrix<long long> MinimalMarkovGB(0, LiftedWeight.size());
-    MinimalMarkovGB = min_markovGB.to_matrix();
-    cout << "CCCCCCCCCCCC " << min_markov.size() << " GGGGGGGGGG " << min_markovGB.size() << endl;
-
-    vector<long long> OurDegrees;
-    for(size_t i = 0; i< MinimalMarkov.nr_of_rows(); ++i){
-        OurDegrees.push_back(pos_degree(MinimalMarkov[i], LiftedWeight));
-    }
-    map<long long, size_t> DegMap = count_in_map<long long, size_t>(OurDegrees);
-    cout << "Grading " << LiftedWeight;
-    cout << "CCCCCC " << DegMap;
-    cout << endl;
-
-    vector<long long> OurDegreesGB;
-    for(size_t i = 0; i< MinimalMarkovGB.nr_of_rows(); ++i){
-        OurDegreesGB.push_back(pos_degree(MinimalMarkovGB[i], LiftedWeight));
-    };
-    map<long long, size_t> DegMapGB = count_in_map<long long, size_t>(OurDegreesGB);
-    cout << "GGGGGG  " <<  DegMapGB;
-    cout << endl;
-
-    cout << endl << "CCCCCC " << DegMap.size() << " GGGGGG " << DegMapGB.size() << endl;
-
-    for(auto& D: DegMap){
-        if(D.second != DegMapGB[D.first])
-            cout << D.first << " " << D.second << "  ------  " << DegMapGB[D.first] << endl;
-    }
-
-    cout << endl << "=========================================================" << endl;*/
 
     if(verbose)
         verboseOutput() << "Size of minimal Markov basis " << MinimalMarkov.nr_of_rows() << endl;
@@ -590,14 +547,17 @@ void MarkovProjectAndLift::compute(Matrix<long long>& Mark, Matrix<long long>& M
     swap(MinimalMarkov, MinMark);
 }
 
+/*
 void MarkovProjectAndLift::set_degree_bound(const long deg_bound) {
     assert(grading.size() > 0);
     degree_bound = deg_bound;
 }
 
+
 void MarkovProjectAndLift::set_grading(const vector<long long>& grad) {
     grading = grad;
 }
+*/
 
 //---------------------------------------------------------------
 // lattice ideal
@@ -646,17 +606,23 @@ void LatticeIdeal::setComputed(ConeProperty::Enum prop, bool value) {
 Matrix<Integer>  LatticeIdeal::getMarkovBasis(){
     if(!isComputed(ConeProperty::MarkovBasis))
         compute(ConeProperty::MarkovBasis);
-    /* vector<long long> OurDegrees;
+    vector<long long> OurDegrees;
     for(size_t i = 0; i< MinimalMarkov.nr_of_rows(); ++i){
         OurDegrees.push_back(pos_degree(MinimalMarkov[i], Grading));
     }
-    map<long long, size_t> DegMap;
-    cout << "Grading " << Grading;
-    cout << "GGGG " << count_in_map<long long, size_t>(OurDegrees);
-    */
+    if(verbose){
+        map<long long, size_t> DegMap = count_in_map<long long, size_t>(OurDegrees);
+        verboseOutput() << "Grading " << Grading;
+        verboseOutput() << "Degrees in minimal Markovbasis " << DegMap;
+        verboseOutput() << "---------------------------------------------------" << endl;
+    }
+
     if(MinimalMarkov.nr_of_rows() >0 ){
         if(degree_bound >= 0 || min_degree >= 0){
             sort_by_pos_degree(MinimalMarkov, Grading);
+            if(verbose){
+                verboseOutput() << "Selecting max deg " << degree_bound << " min deg " << min_degree << endl;
+            }
             return select_by_degree(MinimalMarkov, Grading, degree_bound, min_degree);
         }
         else
@@ -670,6 +636,7 @@ Matrix<Integer>  LatticeIdeal::getGroebnerBasis(){
     if(!isComputed(ConeProperty::GroebnerBasis))
         compute(ConeProperty::GroebnerBasis);
     if(degree_bound >= 0  || min_degree >= 0){
+        // cout << "GGGGGGGGGGGGGGGGG " << Grading << endl;
         sort_by_pos_degree(Groebner, Grading);
         return select_by_degree(Groebner, Grading, degree_bound, min_degree);
     }
@@ -685,11 +652,15 @@ HilbertSeries  LatticeIdeal::getHilbertSeries(){
 
 void LatticeIdeal::computeMarkov(){
 
+    // cout << "IIIIIIIIIIIIIIII " << OurInput.nr_of_rows() << endl;
+    // OurInput.debug_print();
+
     MarkovProjectAndLift PandL(OurInput, verbose);
-    if(Grading.size() > 0 && degree_bound != -1){
-        PandL.set_grading(Grading);
-        PandL.set_degree_bound(degree_bound);
-    }
+    // if(Grading.size() > 0 && degree_bound != -1){
+        // PandL.set_grading(Grading);
+        // cout << "BBBBBBBBBBBBB " << degree_bound << endl;
+        //PandL.set_degree_bound(degree_bound);
+    // }
     PandL.compute(Markov, MinimalMarkov);
     if(MinimalMarkov.nr_of_rows() > 0){
         is_positively_graded = true;
@@ -752,7 +723,7 @@ void LatticeIdeal::computeGroebner(ConeProperties ToCompute){
         verboseOutput()<<"---------------------------------------------------" << endl;
 }
 
-void LatticeIdeal::computeHilbertSeries(){
+void LatticeIdeal::computeHilbertSeries(const ConeProperties& ToCompute){
 
     assert(degree_bound == -1);
     assert(Grading.size() > 0);
@@ -763,7 +734,18 @@ void LatticeIdeal::computeHilbertSeries(){
     vector<mpz_class> numerator = bl_HilbertSeries.compute_HilbertSeries(Grading);
     vector<long> Grading_long;
     convert(Grading_long, Grading);
+    long save_nr_coeff_quasipol = HilbSer.get_nr_coeff_quasipol();
+    long save_expansion_degree = HilbSer.get_expansion_degree();
     HilbSer = HilbertSeries(numerator, Grading_long);
+    HilbSer.set_expansion_degree(save_expansion_degree);
+    HilbSer.set_nr_coeff_quasipol(save_nr_coeff_quasipol);
+    if(ToCompute.test(ConeProperty::OnlyCyclotomicHilbSer)){
+        HilbSer.set_only_cyclotomic(true);
+        HilbSer.forbid_quasipol(true);
+    }
+    if(ToCompute.test(ConeProperty::NoQuasiPolynomial)){
+        HilbSer.forbid_quasipol(true);
+    }
     HilbSer.simplify();
     /* if(verbose){
         verboseOutput() << "Hilbert series numerator  " << HilbSer.getNum();
@@ -804,7 +786,7 @@ ConeProperties LatticeIdeal::compute(ConeProperties ToCompute){
     }
 
     if(ToCompute.test(ConeProperty::HilbertSeries)){
-        computeHilbertSeries();
+        computeHilbertSeries(ToCompute);
         setComputed(ConeProperty::HilbertSeries);
         ToCompute.reset(is_Computed);
     }

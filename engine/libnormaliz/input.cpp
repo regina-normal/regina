@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -33,26 +33,8 @@
 namespace libnormaliz {
 
 //---------------------------------------------------------------------------
-//                     Number input
+//                     Number input (also see input.h)
 //---------------------------------------------------------------------------
-
-
-#ifdef ENFNORMALIZ
-
-static int xalloc = std::ios_base::xalloc();
-
-// Normaliz implementation of deprecated e-antic functions
-std::istream & nmz_set_pword(boost::intrusive_ptr<const renf_class> our_renf, std::istream & is)
-{
-    is.pword(xalloc) = const_cast<void*>(reinterpret_cast<const void*>(&*our_renf));
-    return is;
-}
-boost::intrusive_ptr<const renf_class> nmz_get_pword(std::istream& is) {
-    return reinterpret_cast<renf_class*>(is.pword(xalloc));
-}
-#endif
-//---------------------------------------------------------
-
 
 // To be used in input.cpp
 inline void string2coeff(mpq_class& coeff, istream& in, const string& s) {  // in here superfluous parameter
@@ -82,54 +64,6 @@ inline void read_number(istream& in, mpz_class& number) {
     in >> number;
 }
 
-#ifdef ENFNORMALIZ
-
-inline void string2coeff(renf_elem_class& coeff, istream& in, const string& s) {  // we need in to access the renf
-
-    try {
-        coeff = renf_elem_class(*nmz_get_pword(in), s);
-    } catch (const std::exception& e) {
-        cerr << e.what() << endl;
-        throw BadInputException("Illegal number string " + s + " in input, Exiting.");
-    }
-}
-
-inline void read_number(istream& in, renf_elem_class& number) {
-    // in >> number;
-
-    char c;
-
-    in >> ws;
-    c = in.peek();
-    if (c != '(' && c != '\'' && c != '\"') {  // rational number
-        mpq_class rat = mpq_read(in);
-        number = renf_elem_class(rat);
-        return;
-    }
-
-    // now we have a proper field element
-
-    in >> c;  // read (
-
-    string num_string;
-    bool skip = false;
-    while (in.good()) {
-        c = in.peek();
-        if (c == ')' || c == '\'' || c == '\"') {
-            in >> c;
-            break;
-        }
-        if (c == '~' || c == '=' || c == '[')  // skip the approximation
-            skip = true;
-        in.get(c);
-        if (in.fail())
-            throw BadInputException("Error in reading number: field element not terminated");
-        if (!skip)
-            num_string += c;
-    }
-    string2coeff(number, in, num_string);
-}
-#endif
 
 // matrix input
 
@@ -835,7 +769,7 @@ void read_number_field_strings(istream& in, string& mp_string, string& indet, st
 }
 
 #ifdef ENFNORMALIZ
-renf_class_shared read_number_field(istream& in) {
+renf_class_ptr read_number_field(istream& in) {
     string mp_string, indet, emb_string;
     read_number_field_strings(in, mp_string, indet, emb_string);
 
@@ -857,48 +791,12 @@ void read_num_param(istream& in, map<NumParam::Param, long>& num_param_input,
 }
 
 template <typename Number>
-void convert_equ_to_inequ(InputMap<Number>& Input, const InputType& equ, const InputType inequ){
-
-    Number MinusOne = -1;
-
-    if(Input.find(equ) != Input.end() && Input[equ].nr_of_rows() > 0){
-        if(Input.find(inequ) == Input.end())
-            Input[inequ] = Matrix<Number>(0, Input[equ][0].size());
-        for(size_t i =0; i< Input[equ].nr_of_rows(); ++i){
-            Input[inequ].append(Input[equ][i]);
-            Input[inequ].append(Input[equ][i]);
-            v_scalar_multiplication<Number>(Input[inequ][Input[inequ].nr_of_rows()-1], MinusOne);
-        }
-        Input[equ].resize(0, Input[equ][0].size());
-    }
-
-}
-
-template <typename Number>
-void convert_equ_to_inequ(InputMap<Number>& Input,  const long dim){
-
-    bool exists_default_breaker = false;
-    for(auto& T: Input){
-        if(is_inequalities(T.first) || is_generators(T.first)){
-            exists_default_breaker = true;
-            break;
-        }
-    }
-
-    convert_equ_to_inequ<Number>(Input, Type::equations, Type::inequalities);
-    convert_equ_to_inequ<Number>(Input, Type::inhom_equations, Type::inhom_inequalities);
-    if(exists_default_breaker)
-        return;
-    Matrix<Number> unit_mat(dim); // must add unit_mat of inequalities to imitate default befavior
-    save_matrix(Input, Type::inequalities, unit_mat); // if no inequalities in input
-}
-
-template <typename Number>
 InputMap<Number> readNormalizInput(istream& in,
                                             OptionsHandler& options,
                                             map<NumParam::Param, long>& num_param_input,
+                                            map<BoolParam::Param, bool>& bool_param_input,
                                             map<PolyParam::Param, vector<string> >& poly_param_input,
-                                            renf_class_shared& number_field) {
+                                            renf_class_ptr& number_field) {
     string type_string;
     long i, j;
     long nr_rows, nr_columns, nr_rows_or_columns;
@@ -906,11 +804,11 @@ InputMap<Number> readNormalizInput(istream& in,
     Number number;
     ConeProperty::Enum cp;
     NumParam::Param numpar;
+    BoolParam::Param boolpar;
     PolyParam::Param polypar;
     set<NumParam::Param> num_par_already_set;
+    set<BoolParam::Param> bool_par_already_set;
     bool we_have_a_polynomial = false;
-    bool convert_equations = false;
-    no_lattice_data = false; // in general.h and cpp
 
     write_lp_file = false; // in general.h and cpp
     size_t length_weight = 0;
@@ -927,6 +825,7 @@ InputMap<Number> readNormalizInput(istream& in,
     bool new_input_syntax = !std::isdigit(c);
 
     long dim;
+    bool dim_known = false;
 
     if (new_input_syntax) {
         while (in.peek() == '/') {
@@ -937,7 +836,6 @@ InputMap<Number> readNormalizInput(istream& in,
         if (!in.good() || type_string != "amb_space") {
             throw BadInputException("First entry must be \"amb_space\"!");
         }
-        bool dim_known = false;
         in >> std::ws;
         c = in.peek();
         if (c == 'a') {
@@ -984,6 +882,14 @@ InputMap<Number> readNormalizInput(istream& in,
                     num_par_already_set.insert(numpar);
                     continue;
                 }
+                if (isBoolParam(boolpar, type_string)) {
+                    auto ns = bool_par_already_set.find(boolpar);
+                    if (ns != bool_par_already_set.end())
+                        throw BadInputException("Boolean parameter " + type_string + " set twice");
+                    bool_param_input[boolpar] = true;
+                    bool_par_already_set.insert(boolpar);
+                    continue;
+                }
                if (isPolyParam(polypar, type_string)) {
                         if(type_string == "polynomial"){
                         if (we_have_a_polynomial)
@@ -1024,8 +930,8 @@ InputMap<Number> readNormalizInput(istream& in,
                     options.activateNoMatricesOutput();
                     continue;
                 }
-                if (type_string == "NoOutputOnInterrupt") {
-                    options.activateNoOutputOnInterrupt();
+                if (type_string == "OutputOnInterrupt") {
+                    options.activateOutputOnInterrupt();
                     continue;
                 }
                 if (type_string == "NoSuppHypsOutput") {
@@ -1045,25 +951,6 @@ InputMap<Number> readNormalizInput(istream& in,
 #endif
                     continue;
                 }
-                if (type_string == "total_degree") {
-                    if (!dim_known) {
-                        throw BadInputException("Ambient space must be known for " + type_string + "!");
-                    }
-                    input_type = Type::grading;
-                    vector<Number> TotDeg(dim + type_nr_columns_correction(input_type),1);
-                    Matrix<Number> TotDegMat(TotDeg);
-                    save_matrix(input_map, input_type, TotDegMat);
-                    continue;
-                }
-                if (type_string == "nonnegative") {
-                    if (!dim_known) {
-                        throw BadInputException("Ambient space must be known for " + type_string + "!");
-                    }
-                    input_type = Type::signs;
-                    Matrix<Number> SignMat(vector<Number>(dim + type_nr_columns_correction(input_type), 1));
-                    save_matrix(input_map, input_type, SignMat);
-                    continue;
-                }
                 if (type_string == "constraints") {
                     if (!dim_known) {
                         throw BadInputException("Ambient space must be known for " + type_string + "!");
@@ -1078,20 +965,8 @@ InputMap<Number> readNormalizInput(istream& in,
                     read_constraints(in, dim, input_map, true);
                     continue;
                 }
-                if (type_string == "convert_equations") {
-                    convert_equations = true;
-                    continue;
-                }
-                if (type_string == "no_lattice_data") {
-                    no_lattice_data = true;
-                    continue;
-                }
                 if (type_string == "write_lp_file") {
                     write_lp_file = true;
-                    continue;
-                }
-                if (type_string == "list_polynomials") {
-                    polynomial_verbose = true;
                     continue;
                 }
                 if(type_string == "parallel_threads"){
@@ -1103,8 +978,35 @@ InputMap<Number> readNormalizInput(istream& in,
                     set_thread_limit(nr_threads);
                     continue;
                 }
-
+                
                 input_type = to_type(type_string);
+                
+                if(type_string == "fusion_image_type" || type_string == "fusion_image_duality"
+                    || type_string == "fusion_image_ring"){
+                    
+                    in >> std::ws;  // eat up any leading white spaces
+                    c = in.peek();
+                    if(c != '[')
+                        throw BadInputException("Fusion image data must be formatted vectors");
+                    vector<Number> input_vec;
+                    read_formatted_vector(in, input_vec);
+                    save_matrix(input_map, input_type, Matrix<Number>(input_vec));
+                    continue;
+                }
+                
+                if(type_string == "fusion_ring_map"){
+                    
+                    in >> std::ws;  // eat up any leading white spaces
+                    c = in.peek();
+                    if(c != '[')
+                        throw BadInputException("Fusion ring map must be formatted matrix");
+                
+                    Matrix<Number> input_mat;
+                    read_formatted_matrix(in, input_mat, false);
+                    save_matrix(input_map, input_type, input_mat);
+                    continue;
+                }
+
 
                 if(type_string == "monoid")
                     monoid_read = true;
@@ -1154,8 +1056,8 @@ InputMap<Number> readNormalizInput(istream& in,
 
                         Matrix<Number> e_i = Matrix<Number>(vector<Number>(nr_columns, 0));
                         if (pos < 1 || pos > static_cast<long>(e_i[0].size())) {
-                            throw BadInputException("Error while reading " + type_string + " as a unit_vector " + toString(pos) +
-                                                    "!");
+                            throw BadInputException("Error while reading " + type_string + " as a unit_vector " + toString(pos)
+                             +    "!");
                         }
                         pos--;  // in input file counting starts from 1
                         e_i[0].at(pos) = 1;
@@ -1345,24 +1247,30 @@ InputMap<Number> readNormalizInput(istream& in,
             save_matrix(input_map, input_type, M);
         }
     }
-    if(convert_equations){
-            convert_equ_to_inequ(input_map, dim);
+
+    if(!dim_known && new_input_syntax)
+        throw BadInputException("Input file does not define dimension");
+
+    if(input_map.empty() || input_map.begin()->first >= Type::add_cone){ // can happen if only nonnegative is asked for
+        input_map[Type::inequalities] = Matrix<Number>(1,dim); // used to transfer dimension
     }
     return input_map;
 }
 
 template InputMap<mpq_class> readNormalizInput(istream& in,
-                                                                             OptionsHandler& options,
-                                                                             map<NumParam::Param, long>& num_param_input,
-                                                                             map<PolyParam::Param, vector<string> >& poly_param_input,
-                                                                             renf_class_shared& number_field);
+                                                    OptionsHandler& options,
+                                                    map<NumParam::Param, long>& num_param_input,
+                                                    map<BoolParam::Param, bool>& bool_param_input,
+                                                    map<PolyParam::Param, vector<string> >& poly_param_input,
+                                                    renf_class_ptr& number_field);
 
 #ifdef ENFNORMALIZ
 template InputMap<renf_elem_class> readNormalizInput(istream& in,
-                                                                                   OptionsHandler& options,
-                                                                                   map<NumParam::Param, long>& num_param_input,
-                                                                                   map<PolyParam::Param, vector<string> >& poly_param_input,
-                                                                                   renf_class_shared& number_field);
+                                                     OptionsHandler& options,
+                                                     map<NumParam::Param, long>& num_param_input,
+                                                     map<BoolParam::Param, bool>& bool_param_input,
+                                                     map<PolyParam::Param, vector<string> >& poly_param_input,
+                                                     renf_class_ptr& number_field);
 #endif
 
 #ifndef NMZ_MIC_OFFLOAD  // offload with long is not supported

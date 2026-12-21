@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -158,9 +158,17 @@ class HilbertSeries {
     void set_period_bounded(bool on_off) const;
     bool get_period_bounded() const;
 
+    void set_only_cyclotomic(bool on_off) const;
+    bool get_only_cyclotomic() const;
+
+    void forbid_quasipol(bool on_off) const;
+    bool get_quasipol_allowed() const;
+
     vector<mpz_class> getExpansion() const;
     long get_expansion_degree() const;
     void set_expansion_degree(long degree);
+
+    void get_variants(const HilbertSeries& mother);
 
    private:
     void initialize();
@@ -189,7 +197,7 @@ class HilbertSeries {
 
     // contains the expansion up to the given degree
     mutable vector<mpz_class> expansion;
-    long expansion_degree;
+    mutable long expansion_degree;
 
     mutable bool is_simplified;
     mutable long dim;
@@ -202,6 +210,9 @@ class HilbertSeries {
     mutable mpz_class quasi_denom;
     mutable long nr_coeff_quasipol;  // limits the computation of coefficients of the computeHilbertQuasiPolynomial
                                      // <0: all coeff, =0: no coeff
+
+    mutable bool only_cyclotomic;
+    mutable bool allow_quasipoly;
 
     bool verbose;
 
@@ -299,10 +310,10 @@ class IntegrationData {
     bool polynomial_is_homogeneous;
     mpq_class integral, virtual_multiplicity;
     nmz_float euclidean_integral;
+  public:
     mutable pair<HilbertSeries, mpz_class> weighted_Ehrhart_series;  // the second component holds the common
                                                                      // denominator of the coefficients in the numerator
-   public:
-    void setIntegral(const mpq_class I);
+     void setIntegral(const mpq_class I);
     void setEuclideanIntegral(const nmz_float I);
     void setVirtualMultiplicity(const mpq_class I);
     void setWeightedEhrhartSeries(const pair<HilbertSeries, mpz_class>& E);

@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -213,6 +213,7 @@ enum Enum {
     //
     ModularGradings,
     FusionData,
+    InductionMatrices,
     END_ENUM_RANGE(LAST_COMPLEX_STRUCTURE),
 
     //
@@ -238,6 +239,8 @@ enum Enum {
     NoNestedTri,  // synonym for NoSubdivision
     KeepOrder,
     HSOP,
+    OnlyCyclotomicHilbSer,
+    NoQuasiPolynomial,
     NoPeriodBound,
     NoLLL,
     NoRelax,
@@ -253,8 +256,9 @@ enum Enum {
     FixedPrecision,
     DistributedComp,
     NoPatching,
+    Patching,
     NoCoarseProjection,
-    MaxDegRepresentations,
+    MaxDegRepresentations,  // npot implemented yet
     UseWeightsPatching,
     NoWeights,
     LinearOrderPatches,
@@ -299,6 +303,8 @@ enum Enum {
     TestLinearAlgebraGMP,
     TestSimplexParallel,
     TestLibNormaliz,
+    //
+    NoEmptyOutput,
     END_ENUM_RANGE(LAST_INTERNAL),
 
     EnumSize  // this has to be the last entry, to get the number of entries in the enum
@@ -355,9 +361,11 @@ class ConeProperties {
     void set_fusion_default(const bool has_candidate);
     void set_fusion_partition_default();
 
+    void preconditions_and_check_series_goals();
+
     void check_conflicting_variants();
     void check_conflicting_fusion_variants();
-    void check_Q_permissible(bool after_implications);
+    void check_Q_permissible(bool after_implications) const;
     void check_monoid_goals() const;
     void check_lattice_ideal_goals() const;
     void check_fusion_ring_props() const;
@@ -379,7 +387,9 @@ std::ostream& operator<<(std::ostream&, const ConeProperties&);
 OutputType::Enum output_type(ConeProperty::Enum);
 
 ConeProperties all_options();                                // returns cps with the options set
-ConeProperties all_goals();                                  // returns cps with the options set
+ConeProperties all_goals();
+ConeProperties all_Q_permissible();
+// returns cps with the options set
 ConeProperties all_full_cone_goals(bool renf);               // returns the goals controlling compute_full_cone()
 ConeProperties all_goals_using_grading(bool inhomogeneous);  // returns the goals which depend on grading
 ConeProperties only_homogeneous_props();

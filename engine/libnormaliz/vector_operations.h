@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -131,6 +131,15 @@ Integer v_scalar_product_vectors_unequal_lungth(const vector<Integer>& a, const 
     trunc_a.resize(n);
     trunc_b.resize(n);
     return v_scalar_product(trunc_a, trunc_b);
+}
+
+template <typename Integer, typename Number>
+Number v_scalar_product_vectors_unequal_lungth_mixed(const vector<Integer>& a, const vector<Number>& b) {
+    size_t n = std::min(a.size(), b.size());
+    Number ret = 0;
+    for(size_t i = 0; i < n; ++i)
+        ret += a[i] * b[i];
+    return ret;
 }
 
 // v = v * scalar
@@ -812,15 +821,17 @@ inline renf_elem_class v_scalar_product(const vector<renf_elem_class>& av, const
 
     renf_elem_class ans = 0;
     size_t n = av.size();
-    renf_elem_class help;
+    // renf_elem_class help;
 
     for (size_t i = 0; i < n; ++i) {
-        if (av[i] != 0 && bv[i] != 0) {
-            ans += av[i] * bv[i];
-            /* help = av[i];
-            help *= bv[i]; // does not seem to help
-            ans += help;*/
-        }
+        // if(ans.is_rational()){
+            //help = av[i];
+            // help  *= bv[i];
+            ans += av[i]*bv[i];
+            //ans += help;
+        /*}
+        else
+            ans.iaddmul(av[i],bv[i]);*/
     }
     return ans;
 }
@@ -1447,15 +1458,6 @@ void v_cyclic_shift_right( T& vec, size_t col){
     vec[0] = dummy;
 }
 
-// GCC 11+ gives the following warning when setting vec[i] = vec[i+1]:
-//   warning: 'void* __builtin_memmove(void*, const void*, long unsigned int)'
-//   reading <very large number> or more bytes from a region of size
-//   <very large number minus two> [-Wstringop-overread]
-// Here T = std::vector<short unsigned int>.
-#if defined(__GNUC__) && (__GNUC__ >= 11) && !defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wstringop-overread"
-#endif
 template <typename T>
 void v_cyclic_shift_left( T& vec, size_t col){
     if(vec.size() == 0)
@@ -1466,9 +1468,6 @@ void v_cyclic_shift_left( T& vec, size_t col){
         vec[i] = vec[i+1];
     vec[col] = dummy;
 }
-#if defined(__GNUC__) && (__GNUC__ >= 11) && !defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 template <typename T>
 T v_permute_coordinates(const T& vec, const vector<key_t>& perm){
@@ -1501,6 +1500,20 @@ inline vector<string> to_string_vector(int argc, char* argv[]){
     for(int i = 0; i < argc; ++i)
         ret.push_back(string(argv[i]));
      return ret;
+}
+
+// It is not possible to use the following function qwith ret = renf_elem_class
+template<typename Val, typename Ret>
+void convert_vector_via_string(vector<Ret>& V, const vector<Val>& W){
+
+    if(using_renf<Ret>())
+        assert(false);
+
+    stringstream bridge;
+    bridge << W;
+    V.resize(W.size());
+    for(size_t i = 0; i < W.size(); ++i)
+        bridge >> V[i];
 }
 
 

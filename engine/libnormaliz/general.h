@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -85,13 +85,13 @@ typedef struct timeval {
 namespace libnormaliz {
 using eantic::renf_class;
 using eantic::renf_elem_class;
-typedef boost::intrusive_ptr<const renf_class> renf_class_shared;
+typedef boost::intrusive_ptr<const renf_class> renf_class_ptr;
 }  // namespace libnormaliz
 #else
 namespace libnormaliz {
 typedef long renf_elem_class;
 struct renf_class {};
-typedef renf_class* renf_class_shared;
+typedef renf_class* renf_class_ptr;
 }  // namespace libnormaliz
 #endif
 
@@ -109,7 +109,6 @@ typedef unsigned short shortkey_t;
 NORMALIZ_DLL_EXPORT extern bool verbose;
 NORMALIZ_DLL_EXPORT extern bool running_input_file;
 NORMALIZ_DLL_EXPORT extern bool constructor_verbose;
-NORMALIZ_DLL_EXPORT extern bool polynomial_verbose;
 NORMALIZ_DLL_EXPORT extern bool talkative;
 NORMALIZ_DLL_EXPORT extern size_t GMP_mat, GMP_hyp, GMP_scal_prod;
 NORMALIZ_DLL_EXPORT extern size_t TotDet;
@@ -118,9 +117,9 @@ NORMALIZ_DLL_EXPORT extern bool int_max_value_dual_long_computed;
 NORMALIZ_DLL_EXPORT extern bool int_max_value_dual_long_long_computed;
 NORMALIZ_DLL_EXPORT extern bool int_max_value_primary_long_computed;
 NORMALIZ_DLL_EXPORT extern bool int_max_value_primary_long_long_computed;
-NORMALIZ_DLL_EXPORT extern bool no_output_on_interrupt;
-NORMALIZ_DLL_EXPORT extern bool no_lattice_data;
+NORMALIZ_DLL_EXPORT extern bool output_on_interrupt;
 NORMALIZ_DLL_EXPORT extern bool write_lp_file;
+NORMALIZ_DLL_EXPORT extern bool no_empty_output;
 
 #ifdef NMZ_EXTENDED_TESTS
 NORMALIZ_DLL_EXPORT extern bool test_arith_overflow_full_cone, test_arith_overflow_dual_mode;
@@ -159,7 +158,6 @@ NORMALIZ_DLL_EXPORT extern long full_cone_recursion_level;
 /* set the verbose default value */
 bool setVerboseDefault(bool v);
 void suppressNextConstructorVerbose();
-bool setPolynomialVerbose(bool onoff);
 bool setTalkativeDefault(bool v);
 /* methods to set and use the output streams */
 void setVerboseOutput(std::ostream&);
@@ -178,6 +176,7 @@ void MeasureTime(bool verbose, const std::string& step);
 double TimeSinceStart();
 void MeasureGlobalTime(bool verbose);
 void PrintTime(const struct timeval var_TIME_begin, bool verbose, const std::string& step);
+void noCoordTransf(bool onoff);
 
 void Check_Stop();
 
@@ -201,24 +200,14 @@ NORMALIZ_DLL_EXPORT extern size_t verb_length; // helps in verrbose output
 NORMALIZ_DLL_EXPORT extern std::string global_project;
 NORMALIZ_DLL_EXPORT extern std::string lat_file_name;
 
-// The following hold data read from the input file, used inside fusion.cp
-/*
-NORMALIZ_DLL_EXPORT extern std::vector<key_t> fusion_type_coinc_from_input;
-NORMALIZ_DLL_EXPORT extern std::string fusion_type_from_input;
-NORMALIZ_DLL_EXPORT extern std::vector<key_t> fusion_duality_from_input;
-NORMALIZ_DLL_EXPORT extern std::vector<key_t> candidate_subring_from_input;
-NORMALIZ_DLL_EXPORT extern std::vector<key_t> fusion_type_for_partition_from_input;
-NORMALIZ_DLL_EXPORT extern bool fusion_commutative_from_input;
-*/
 NORMALIZ_DLL_EXPORT extern bool write_fusion_mult_tables_from_input;
-// void set_global_fusion_data();
-// void reset_global_fusion_data();
-/*
-NORMALIZ_DLL_EXPORT extern bool write_fusion_mult_tables_from_input;
-void set_global_fusion_data();
-void reset_global_fusion_data();
-*/
 
+/*
+#ifdef  ENFNORMALIZ
+void setGlobalRenf(const renf_class_ptr* Renf);
+NORMALIZ_DLL_EXPORT extern renf_class_ptr* GlobalRenf;
+#endif
+*/
 
 } /* end namespace libnormaliz */
 

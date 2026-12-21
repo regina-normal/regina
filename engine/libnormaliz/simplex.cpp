@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -54,7 +54,7 @@ using namespace std;
 // Subdivision of large simplices
 //---------------------------------------------------------------------------
 
-long SubDivBound = 1000000;
+long SubDivBound = 1000000; //10000000000;
 
 template <typename Integer>
 bool bottom_points_inner(Matrix<Integer>& gens,
@@ -933,6 +933,26 @@ long SimplexParallelEvaluationBound = 100000000;  // simplices larger than this 
 
 //---------------------------------------------------------------------------
 
+// Simplices can be treated in three ways:
+//
+// (1)  Complete evaluation in regard to all data in a single thread by
+//      evaluate(SHORTSIMPLEX<Integer>& s),
+//      provided volume < SimplexParallelEvaluationBound.
+//      This finction returns true in case of the evaluation, else false.
+//      As a consequence of false, the simplex is included in LargeSinmplicesBuffer
+//      in FullCone.cpp.
+//
+// (2)  By Simplex_parallel_evaluation, called from evaluate_large_simplices_inner
+//      in full_cone.cpp.The returned simplices are made pyramids of level 1.
+// (3)  As (2), but evaluating the simplex in parallel threads, if a subdivision is
+//      not possible or forbidden.
+//   See the functions evaluate or Simplex_parallel_evaluation for more details.
+//
+// The goal of this scheme is the efficient use of parallelization by OpenMP.
+//
+// A good demonstration file is Jupiter.in in example.
+//
+
 /* evaluates a simplex in regard to all data in a single thread*/
 template <typename Integer>
 bool SimplexEvaluator<Integer>::evaluate(SHORTSIMPLEX<Integer>& s) {
@@ -946,8 +966,8 @@ bool SimplexEvaluator<Integer>::evaluate(SHORTSIMPLEX<Integer>& s) {
     // large simplicies to be postponed for parallel evaluation
     if (volume > SimplexParallelEvaluationBound / 10
         // || (volume > SimplexParallelEvaluationBound/10 && C_ptr->do_Hilbert_basis) )
-        && !C_ptr->do_Stanley_dec) {  //&& omp_get_max_threads()>1)
-        return false;
+        && !C_ptr->do_Stanley_dec){
+            return false;
     }
     if (C_ptr->stop_after_cone_dec)
         return true;
@@ -967,7 +987,7 @@ const size_t LocalReductionBound = 10000;  // number of candidates in a thread s
 const size_t SuperBlockLength = 1000000;   // number of blocks in a super block
 
 //---------------------------------------------------------------------------
-// The following routiner organizes the evaluation of a single large simplex in parallel trhreads.
+// The following routine organizes the evaluation of a single large simplex in parallel trhreads.
 // This evaluation can be split into "superblocks" whose blocks are then run in parallel.
 // The reason or the existence of superblocks is the joint local reduction of the common results of
 // the individual blocks. Each block gets its parallel thread, and is done sequentially by this thread.
@@ -1159,9 +1179,10 @@ void SimplexEvaluator<Integer>::Simplex_parallel_evaluation() {
         verboseOutput() << "simplex volume " << volume << endl;
     }
 
-    if (C_ptr->use_bottom_points &&
-        (volume >= SimplexParallelEvaluationBound || (volume > SimplexParallelEvaluationBound / 10 && C_ptr->do_Hilbert_basis)) &&
-        (!C_ptr->deg1_triangulation || !C_ptr->isComputed(ConeProperty::Grading))) {  // try subdivision
+    if (C_ptr->allow_simplex_dec &&
+        (volume >= SimplexParallelEvaluationBound||
+        (volume > SimplexParallelEvaluationBound / 10 && C_ptr->do_Hilbert_basis))
+        &&   (!C_ptr->deg1_triangulation || !C_ptr->isComputed(ConeProperty::Grading))) {  // try subdivision
 
         Full_Cone<Integer>& C = *C_ptr;
 
@@ -1174,6 +1195,8 @@ void SimplexEvaluator<Integer>::Simplex_parallel_evaluation() {
 
         for (size_t i = 0; i < dim; ++i)
             Generators[i] = C.Generators[key[i]];
+
+        // Generators.debug_print('G');
 
         list<vector<Integer> > new_points;
         time_t start, end;
@@ -1205,14 +1228,14 @@ void SimplexEvaluator<Integer>::Simplex_parallel_evaluation() {
             addMult(-volume, C.Results[0]);
             // delete this large simplex
             C.totalNrSimplices--;
-            if (C.keep_triangulation) {
+            /*if (C.keep_triangulation) {
                 for (auto it = C.Triangulation.begin(); it != C.Triangulation.end(); ++it) {
                     if (it->key == key) {
                         C.Triangulation.erase(it);
                         break;
                     }
                 }
-            }
+            }*/
 
             // create generators for bottom decomposition
             // we start with the extreme rays of the recession cone

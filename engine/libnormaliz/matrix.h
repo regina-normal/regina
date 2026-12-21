@@ -31,6 +31,7 @@
 #include <iostream>
 #include <string>
 #include <cmath>
+#include <cassert>
 
 #include <libnormaliz/general.h>
 #include <libnormaliz/integer.h>
@@ -287,6 +288,8 @@ class Matrix {
     void set_nr(size_t rows) {
         nc = rows;
     }
+
+    size_t mult_of_eigenvalue(const Integer& ev);
 
     //  convert the remaining matrix to nmz_float
     Matrix<nmz_float> nmz_float_without_first_column() const;
@@ -655,7 +658,9 @@ Matrix<Number> LLL_red(const Matrix<Number>& U, Matrix<Integer>& T, Matrix<Integ
     size_t dim = U.nr_of_columns();
     size_t n = U.nr_of_rows();
     // pretty_print(cout);
-    assert(U.rank() == n);
+    if(U.rank() != n){
+        throw ArithmeticException();
+    }
     if (n <= 1)
         return Lred;
 
@@ -777,6 +782,14 @@ void convert(Matrix<ToType>& to_mat, const Matrix<FromType>& from_mat) {
     for (size_t i = 0; i < nrows; ++i)
         for (size_t j = 0; j < ncols; ++j)
             convert(to_mat[i][j], from_mat[i][j]);
+}
+
+template<typename Val, typename Ret>
+void convert_matrix_via_string(Matrix<Ret>& V, const Matrix<Val>& W){
+
+    V.resize(W.nr_of_rows(), W.nr_of_columns());
+    for(size_t i = 0; i < W.nr_of_rows(); ++i)
+        convert_vector_via_string(V[i], W[i]);
 }
 
 //---------------------------------------------------------------------------

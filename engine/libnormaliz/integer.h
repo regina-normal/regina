@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -677,6 +677,14 @@ inline renf_elem_class lcm<renf_elem_class>(const renf_elem_class& a, const renf
     return 1;
 }
 #endif
+
+template<typename Val, typename Ret>
+void convert_via_string(Ret& V, const Val& W){
+
+    stringstream bridge;
+    bridge << W;
+    bridge >> V;
+}
 
 //---------------------------------------------------------------------------
 

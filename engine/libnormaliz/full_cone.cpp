@@ -256,7 +256,7 @@ void Full_Cone<Integer>::check_facet(const FACETDATA<Integer>& Fac, const size_t
     for (size_t jj = 0; jj < nr_gen; ++jj) {
         if (in_triang[jj] || jj == new_generator) {
             if (Fac.GenInHyp[jj])
-                FacetKey.push_back(jj);
+                FacetKey.emplace_back(jj);
         }
         else {
             if (Fac.GenInHyp[jj]) {
@@ -313,7 +313,7 @@ chrono::nanoseconds Full_Cone<Integer>::rank_time() {
         for (size_t i = 0; i < nr_tests; ++i) {
             vector<key_t> test_key;
             for (size_t j = 0; j < nr_selected; ++j)
-                test_key.push_back(rand() % nr_gen);
+                test_key.emplace_back(rand() % nr_gen);
             Test.rank_submatrix(Generators, test_key);
         }
     }
@@ -336,7 +336,7 @@ chrono::nanoseconds Full_Cone<Integer>::cmp_time() {
     for (size_t i = 0; i < old_nr_supp_hyps; ++i, ++Fac) {
         if (Fac->simplicial)
             continue;
-        Facets_0_1[0].push_back(Fac->GenInHyp);
+        Facets_0_1[0].emplace_back(Fac->GenInHyp);
     }
     for (int i = 1; i < omp_get_max_threads(); ++i)
         Facets_0_1[i] = Facets_0_1[0];
@@ -367,6 +367,7 @@ chrono::nanoseconds Full_Cone<Integer>::cmp_time() {
 
 template <typename Integer>
 void Full_Cone<Integer>::set_zero_cone() {
+
     assert(dim == 0);
 
     if (verbose) {
@@ -386,7 +387,9 @@ void Full_Cone<Integer>::set_zero_cone() {
     SHORTSIMPLEX<Integer> empty_simpl;
     empty_simpl.key = vector<key_t>();
     empty_simpl.vol = 1;
-    Triangulation.push_back(empty_simpl);
+    empty_simpl.height = 0;
+    empty_simpl.mult = 1;
+    Triangulation.emplace_back(empty_simpl);
     setComputed(ConeProperty::Triangulation);
     setComputed(ConeProperty::StanleyDec);
     multiplicity = 1;
@@ -458,7 +461,7 @@ void Full_Cone<renf_elem_class>::set_zero_cone() {
     SHORTSIMPLEX<renf_elem_class> empty_simpl;
     empty_simpl.key = vector<key_t>();
     empty_simpl.vol = 1;
-    Triangulation.push_back(empty_simpl);
+    Triangulation.emplace_back(empty_simpl);
     setComputed(ConeProperty::Triangulation);
 
     pointed = true;
@@ -479,7 +482,6 @@ void Full_Cone<renf_elem_class>::set_zero_cone() {
     if (do_automorphisms)
         setComputed(ConeProperty::Automorphisms);
 }
-
 //===========================================================
 
 /* debuggin
@@ -560,7 +562,6 @@ bool Full_Cone<Integer>::is_hyperplane_included(FACETDATA<Integer>& hyp) {
 }
 
 //---------------------------------------------------------------------------
-/* not used, but kept
 // produces the linear combination needed for a Fourier-Motzkin step
 template <typename Integer>
 vector<Integer> Full_Cone<Integer>::FM_comb(
@@ -596,7 +597,6 @@ vector<Integer> Full_Cone<Integer>::FM_comb(
 
     return NewFacet;
 }
-*/
 
 //---------------------------------------------------------------------------
 
@@ -606,16 +606,16 @@ void Full_Cone<Integer>::make_pyramid_for_last_generator(const FACETDATA<Integer
         return;
 
     vector<key_t> Pyramid_key;
-    Pyramid_key.push_back(static_cast<key_t>(Top_Cone->top_last_to_be_inserted));
+    Pyramid_key.emplace_back(static_cast<key_t>(Top_Cone->top_last_to_be_inserted));
     for (size_t i = 0; i < Top_Cone->nr_gen; i++) {
         if (v_scalar_product(Fac.Hyp, Top_Cone->Generators[i]) == 0) {
-            Pyramid_key.push_back(static_cast<key_t>(i));
+            Pyramid_key.emplace_back(static_cast<key_t>(i));
         }
     }
 
 #pragma omp critical(STOREPYRAMIDS)
     {
-        Top_Cone->Pyramids[0].push_back(Pyramid_key);
+        Top_Cone->Pyramids[0].emplace_back(Pyramid_key);
         Top_Cone->nrPyramids[0]++;
     }
 }
@@ -737,7 +737,7 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
     vector<key_t> Gen_BothSides_key;
     for (i = 0; i < nr_gen; ++i) {
         if (Gen_BothSides[i])
-            Gen_BothSides_key.push_back(static_cast<key_t>(i));
+            Gen_BothSides_key.emplace_back(static_cast<key_t>(i));
     }
 
     for (auto& facet : Facets) {
@@ -747,10 +747,10 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
             facet.GenInHyp.set(new_generator);  // Must be set explicitly !!
             facet.simplicial = false;           // simpliciality definitely gone with the new generator
             if (simplex) {
-                Neutral_Simp.push_back(&facet);  // simplicial without the new generator
+                Neutral_Simp.emplace_back(&facet);  // simplicial without the new generator
             }
             else {
-                Neutral_Non_Simp.push_back(&facet);  // nonsimplicial already without the new generator
+                Neutral_Non_Simp.emplace_back(&facet);  // nonsimplicial already without the new generator
             }
             continue;
         }
@@ -767,18 +767,18 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
 
         if (facet.positive) {
             if (simplex) {
-                Pos_Simp.push_back(&facet);
+                Pos_Simp.emplace_back(&facet);
             }
             else {
-                Pos_Non_Simp.push_back(&facet);
+                Pos_Non_Simp.emplace_back(&facet);
             }
         }
         else if (facet.negative) {
             if (simplex) {
-                Neg_Simp.push_back(&facet);
+                Neg_Simp.emplace_back(&facet);
             }
             else {
-                Neg_Non_Simp.push_back(&facet);
+                Neg_Non_Simp.emplace_back(&facet);
             }
         }
     }
@@ -825,14 +825,14 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
             }
 
             if (nr_RelGen_NegHyp == subfacet_dim)  // only one subfacet to build
-                Neg_Subfacet_Multi[omp_get_thread_num()].push_back(pair<dynamic_bitset, int>(RelGen_NegHyp, i));
+                Neg_Subfacet_Multi[omp_get_thread_num()].emplace_back(pair<dynamic_bitset, int>(RelGen_NegHyp, i));
 
             if (nr_RelGen_NegHyp == facet_dim) {
                 for (size_t k = 0; k < nr_gen; k++) {
                     if (RelGen_NegHyp.test(k)) {
                         subfacet = RelGen_NegHyp;
                         subfacet.reset(k);  // remove k-th element from facet to obtain subfacet
-                        Neg_Subfacet_Multi[omp_get_thread_num()].push_back(pair<dynamic_bitset, int>(subfacet, i));
+                        Neg_Subfacet_Multi[omp_get_thread_num()].emplace_back(pair<dynamic_bitset, int>(subfacet, i));
                     }
                 }
             }
@@ -1072,11 +1072,11 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
 
             list<dynamic_bitset> Facets_0_1_thread;
             for (i = 0; i < nr_PosNonSimp; ++i)
-                Facets_0_1_thread.push_back(Pos_Non_Simp[i]->GenInHyp);
+                Facets_0_1_thread.emplace_back(Pos_Non_Simp[i]->GenInHyp);
             for (i = 0; i < nr_NegNonSimp; ++i)
-                Facets_0_1_thread.push_back(Neg_Non_Simp[i]->GenInHyp);
+                Facets_0_1_thread.emplace_back(Neg_Non_Simp[i]->GenInHyp);
             for (i = 0; i < nr_NeuNonSimp; ++i)
-                Facets_0_1_thread.push_back(Neutral_Non_Simp[i]->GenInHyp);
+                Facets_0_1_thread.emplace_back(Neutral_Non_Simp[i]->GenInHyp);
             size_t nr_NonSimp = nr_PosNonSimp + nr_NegNonSimp + nr_NeuNonSimp;
 
             bool ranktest;
@@ -1184,7 +1184,7 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
                                 }
                                 else {
                                     extended = true;  // in this case they have a common vertex added after their common existence
-                                    common_key.push_back(key[k]);
+                                    common_key.emplace_back(key[k]);
                                     nr_CommonGens++;
                                 }
                             }
@@ -1202,7 +1202,7 @@ void Full_Cone<Integer>::find_new_facets(const size_t& new_generator) {
                                 }
                             }
                             else {
-                                common_key.push_back(key[k]);
+                                common_key.emplace_back(key[k]);
                                 nr_CommonGens++;
                             }
                         }
@@ -1357,7 +1357,7 @@ void Full_Cone<Integer>::update_pulling_triangulation(const size_t& new_generato
     listsize = 0;
     for (auto i = Facets.begin(); i != Facets.end(); ++i) {
         if (i->positive) {  // invisible facet
-            invisible.push_back(i);
+            invisible.emplace_back(i);
             listsize++;
         }
     }
@@ -1482,7 +1482,7 @@ void Full_Cone<Integer>::extend_triangulation(const size_t& new_generator) {
     listsize = 0;
     for (auto i = Facets.begin(); i != Facets.end(); ++i) {
         if (i->negative) {  // visible facet
-            visible.push_back(i);
+            visible.emplace_back(i);
             listsize++;
         }
     }
@@ -1597,9 +1597,9 @@ void Full_Cone<Integer>::extend_triangulation(const size_t& new_generator) {
     if (!(tmp_exception == 0))
         std::rethrow_exception(tmp_exception);
 
-    // GensInCone.push_back(new_generator); // now in extend_cone
-    TriSectionFirst.push_back(++oldTriBack);
-    TriSectionLast.push_back(--TriangulationBuffer.end());
+    // GensInCone.emplace_back(new_generator); // now in extend_cone
+    TriSectionFirst.emplace_back(++oldTriBack);
+    TriSectionLast.emplace_back(--TriangulationBuffer.end());
 }
 
 //---------------------------------------------------------------------------
@@ -1638,7 +1638,7 @@ void Full_Cone<Integer>::store_key(const vector<key_t>& key,
         for (size_t i = 0; i < dim; i++)  // and needs the key in TopCone numbers
             newsimplex.key[i] = Top_Key[newsimplex.key[i]];
 
-        if (keep_triangulation)
+        if (export_triangulation)
             sort(newsimplex.key.begin(), newsimplex.key.end());
         Top_Cone->SimplexEval[tn].evaluate(newsimplex);
         // restore the local generator numbering, needed in extend_triangulation
@@ -1647,8 +1647,8 @@ void Full_Cone<Integer>::store_key(const vector<key_t>& key,
     if (height == 0)
         Top_Cone->triangulation_is_partial = true;
 
-    if (keep_triangulation) {
-        Triangulation.push_back(newsimplex);
+    if (export_triangulation) {
+        Triangulation.emplace_back(newsimplex);
         return;
     }
 
@@ -1687,7 +1687,7 @@ void Full_Cone<Integer>::store_key(const vector<key_t>& key,
         Triangulation.back() = newsimplex;
     }
     else {
-        Triangulation.push_back(newsimplex);
+        Triangulation.emplace_back(newsimplex);
     }
 }
 
@@ -1721,8 +1721,8 @@ void Full_Cone<renf_elem_class>::store_key(const vector<key_t>& key,
     if (height == 0)
         Top_Cone->triangulation_is_partial = true;
 
-    if (keep_triangulation) {
-        Triangulation.push_back(newsimplex);
+    if (export_triangulation) {
+        Triangulation.emplace_back(newsimplex);
         return;
     }
 
@@ -1761,7 +1761,7 @@ void Full_Cone<renf_elem_class>::store_key(const vector<key_t>& key,
         Triangulation.back() = newsimplex;
     }
     else {
-        Triangulation.push_back(newsimplex);
+        Triangulation.emplace_back(newsimplex);
     }
 }
 #endif
@@ -1804,10 +1804,10 @@ void Full_Cone<Integer>::small_vs_large(const size_t new_generator) {
             continue;
 
         Pyramid_key.clear();  // make data of new pyramid
-        Pyramid_key.push_back(static_cast<key_t>(new_generator));
+        Pyramid_key.emplace_back(static_cast<key_t>(new_generator));
         for (size_t i = 0; i < nr_gen; i++) {
             if (in_triang[i] && hyp->GenInHyp.test(i)) {
-                Pyramid_key.push_back(static_cast<key_t>(i));
+                Pyramid_key.emplace_back(static_cast<key_t>(i));
             }
         }
 
@@ -1826,7 +1826,7 @@ void Full_Cone<Integer>::small_vs_large(const size_t new_generator) {
         time_of_small_pyr[Pyramid_key.size()] += cl1 - cl0;
         nr_pyrs_timed[Pyramid_key.size()]++;
         // now as large pyramid
-        LargeRecPyrs.push_back(*hyp);
+        LargeRecPyrs.emplace_back(*hyp);
     }
 
     take_time_of_large_pyr = true;
@@ -1872,7 +1872,7 @@ void Full_Cone<Integer>::process_pyramids(const size_t new_generator, const bool
 
     Whether "this" is of type (i) or (ii) is indicated by do_all_hyperplanes.
 
-    The creation of (sub)pyramids of type (i) can be blocked by setting recursion_allowed=false.
+    The creation of (sub)pyramids of type (i) can be blocked by setting subpyramids_allowed=false.
     (Not done in this version.)
 
     is_pyramid==false for the top_cone and ==true else.
@@ -1892,7 +1892,7 @@ void Full_Cone<Integer>::process_pyramids(const size_t new_generator, const bool
 
     (b) If "this" is processed in a parallelized loop calling process_pyramids, then
     the loop in process_pyramids cannot be interrupted for the evaluation of simplices. As a
-    consequence an extremely long lst of simplices could arise if many small subpyramids of "this"
+    consequence an extremely long list of simplices could arise if many small subpyramids of "this"
     are created in process_pyramids. In order to prevent this dangeous effect, small recursive
     subpyramids are stored for later triangulation if the simplex buffer has reached its
     size bound.
@@ -2031,10 +2031,10 @@ void Full_Cone<Integer>::process_pyramids(const size_t new_generator, const bool
                 }
 
                 Pyramid_key.clear();  // make data of new pyramid
-                Pyramid_key.push_back(static_cast<key_t>(new_generator));
+                Pyramid_key.emplace_back(static_cast<key_t>(new_generator));
                 for (size_t i = 0; i < nr_gen; i++) {
                     if (in_triang[i] && hyp->GenInHyp.test(i)) {
-                        Pyramid_key.push_back(static_cast<key_t>(i));
+                        Pyramid_key.emplace_back(static_cast<key_t>(i));
                     }
                 }
 
@@ -2144,7 +2144,7 @@ void Full_Cone<Integer>::process_pyramid(const vector<key_t>& Pyramid_key,
                 NewFacet.simplicial = true;
                 // NewFacet.is_positive_on_all_original_gens = false;
                 // NewFacet.is_negative_on_some_original_gen = false;
-                NewFacets.push_back(NewFacet);
+                NewFacets.emplace_back(NewFacet);
             }
             vector<bool> Pyr_in_triang(dim, true);
             select_supphyps_from(NewFacets, new_generator, Pyramid_key,
@@ -2204,7 +2204,7 @@ void Full_Cone<Integer>::process_pyramid(const vector<key_t>& Pyramid_key,
 #pragma omp critical(STOREPYRAMIDS)
             {
                 //      cout << "store_level " << store_level << " large " << large << " pyr level " << pyr_level << endl;
-                Top_Cone->Pyramids[store_level].push_back(key_wrt_top);
+                Top_Cone->Pyramids[store_level].emplace_back(key_wrt_top);
                 Top_Cone->nrPyramids[store_level]++;
             }                // critical
             if (!recursive)  // in this case we need only store for future triangulation, and that has been done
@@ -2214,10 +2214,10 @@ void Full_Cone<Integer>::process_pyramid(const vector<key_t>& Pyramid_key,
         if (large) {  // large recursive pyramid
             if (multithreaded_pyramid) {
 #pragma omp critical(LARGERECPYRS)
-                LargeRecPyrs.push_back(*hyp);  // LargeRecPyrs are kept and evaluated locally
+                LargeRecPyrs.emplace_back(*hyp);  // LargeRecPyrs are kept and evaluated locally
             }
             else
-                LargeRecPyrs.push_back(*hyp);
+                LargeRecPyrs.emplace_back(*hyp);
             return;  // done with the large recursive pyramids
         }
 
@@ -2248,7 +2248,7 @@ void Full_Cone<Integer>::process_pyramid(const vector<key_t>& Pyramid_key,
                 key_wrt_top[i] = Top_Key[Pyramid_key[i]];
 #pragma omp critical(STOREPYRAMIDS)
             {
-                Top_Cone->Pyramids[store_level].push_back(key_wrt_top);
+                Top_Cone->Pyramids[store_level].emplace_back(key_wrt_top);
                 Top_Cone->nrPyramids[store_level]++;
             }  // critical
             // Now we must suppress immediate triangulation
@@ -2310,7 +2310,7 @@ void Full_Cone<Integer>::find_and_evaluate_start_simplex() {
 
     for (i = 0; i < dim; i++) {
         in_triang[key[i]] = true;
-        GensInCone.push_back(key[i]);
+        GensInCone.emplace_back(key[i]);
         if (deg1_triangulation && isComputed(ConeProperty::Grading))
             deg1_triangulation = (gen_degrees[key[i]] == 1);
     }
@@ -2331,7 +2331,7 @@ void Full_Cone<Integer>::find_and_evaluate_start_simplex() {
             nrTotalComparisons*=(renf_time_factor/4)*ticks_quot;
     }*/
 
-    Comparisons.push_back(nrTotalComparisons);
+    Comparisons.emplace_back(nrTotalComparisons);
 
     for (i = 0; i < dim; i++) {
         FACETDATA<Integer> NewFacet;
@@ -2374,9 +2374,9 @@ void Full_Cone<Integer>::find_and_evaluate_start_simplex() {
 
     if (do_triangulation) {  // we must prepare the sections of the triangulation
         for (i = 0; i < dim; i++) {
-            // GensInCone.push_back(key[i]); // now done in first loop since always needed
-            TriSectionFirst.push_back(TriangulationBuffer.begin());
-            TriSectionLast.push_back(TriangulationBuffer.begin());
+            // GensInCone.emplace_back(key[i]); // now done in first loop since always needed
+            TriSectionFirst.emplace_back(TriangulationBuffer.begin());
+            TriSectionLast.emplace_back(TriangulationBuffer.begin());
         }
     }
 
@@ -2450,10 +2450,10 @@ void Full_Cone<Integer>::select_supphyps_from(list<FACETDATA<Integer>>& NewFacet
             if (!pyramids_for_last_built_directly) {
                 if (multithreaded_pyramid) {
 #pragma omp critical(GIVEBACKHYPS)
-                    Facets.push_back(NewFacet);
+                    Facets.emplace_back(NewFacet);
                 }
                 else {
-                    Facets.push_back(NewFacet);
+                    Facets.emplace_back(NewFacet);
                 }
             }
             else
@@ -2550,7 +2550,7 @@ void Full_Cone<Integer>::match_neg_hyp_with_pos_hyps(const FACETDATA<Integer>& N
                 }
                 else {
                     extended = true;
-                    common_key.push_back(key[k]);
+                    common_key.emplace_back(key[k]);
                     common_gens.set(key[k]);
                     nr_common_gens++;
                 }
@@ -2569,7 +2569,7 @@ void Full_Cone<Integer>::match_neg_hyp_with_pos_hyps(const FACETDATA<Integer>& N
                 }
             }
             else {
-                common_key.push_back(key[k]);
+                common_key.emplace_back(key[k]);
                 common_gens.set(key[k]);
                 nr_common_gens++;
             }
@@ -2665,7 +2665,7 @@ void Full_Cone<Integer>::collect_pos_supphyps(vector<FACETDATA<Integer>*>& PosHy
     for (size_t ij = 0; ij < old_nr_supp_hyps; ++ij, ++ii)
         if (ii->ValNewGen > 0) {
             GenIn_PosHyp |= ii->GenInHyp;
-            PosHyps.push_back(&(*ii));
+            PosHyps.emplace_back(&(*ii));
             nr_pos++;
         }
 }
@@ -2686,7 +2686,7 @@ void Full_Cone<Integer>::evaluate_large_rec_pyramids(size_t new_generator) {
         for (size_t i = 0; i < old_nr_supp_hyps; ++i, ++Fac) {
             if (Fac->simplicial)
                 continue;
-            Facets_0_1[0].push_back(Fac->GenInHyp);
+            Facets_0_1[0].emplace_back(Fac->GenInHyp);
             nr_non_simplicial++;
         }
         for (int j = 1; j < omp_get_max_threads(); ++j)
@@ -2909,7 +2909,7 @@ void Full_Cone<Integer>::evaluate_stored_pyramids(const size_t level) {
                 INTERRUPT_COMPUTATION_BY_EXCEPTION
 
                 Full_Cone<Integer> Pyramid(*this, *p);
-                // Pyramid.recursion_allowed=false;
+                // Pyramid.subpyramids_allowed=false;
                 Pyramid.do_all_hyperplanes = false;
                 if (level >= 2 && do_partial_triangulation) {  // limits the descent of do_partial_triangulation
                     Pyramid.do_triangulation = true;
@@ -3066,7 +3066,7 @@ void Full_Cone<Integer>::build_cone() {
     // endl;
 
     if (is_pyramid && pyramids_for_last_built_directly)  // no higher level pyramids in this case
-        recursion_allowed = false;
+        subpyramids_allowed = false;
 
     bool is_new_generator;
 
@@ -3162,7 +3162,7 @@ void Full_Cone<Integer>::build_cone() {
            endl; */
 
         // First we test whether to go to recursive pyramids because of too many supphyps
-        if ((do_all_hyperplanes || (i != last_to_be_inserted)) && recursion_allowed &&
+        if ((do_all_hyperplanes || (i != last_to_be_inserted)) && subpyramids_allowed &&
             ((nr_neg * nr_pos - (nr_neg_simp * nr_pos_simp) >= (long)RecBoundSuppHyp)
 #ifdef NMZ_EXTENDED_TESTS
              || test_small_pyramids
@@ -3184,7 +3184,7 @@ void Full_Cone<Integer>::build_cone() {
         else {  // now we check whether to go to pyramids because of the size of triangulation
                 // once we have done so, we must stay with it
 
-            if (recursion_allowed &&
+            if (subpyramids_allowed &&
                 (tri_recursion || (do_triangulation && (nr_neg * TriangulationBufferSize > RecBoundTriang ||
                                                         3 * omp_get_max_threads() * TriangulationBufferSize >
                                                             EvalBoundTriang)))) {  // go to pyramids because of triangulation
@@ -3254,10 +3254,10 @@ void Full_Cone<Integer>::build_cone() {
             }
         }
 
-        GensInCone.push_back(static_cast<key_t>(i));
+        GensInCone.emplace_back(static_cast<key_t>(i));
         nrGensInCone++;
 
-        Comparisons.push_back(nrTotalComparisons);
+        Comparisons.emplace_back(nrTotalComparisons);
 
         in_triang[i] = true;
 
@@ -3377,7 +3377,7 @@ void Full_Cone<Integer>::find_bottom_facets() {
     vector<key_t> BottomExtRays;
     for (size_t i = 0; i < nr_gen; ++i)
         if (BottomPolyhedron.Extreme_Rays_Ind[i + nr_gen])
-            BottomExtRays.push_back(static_cast<key_t>(i));
+            BottomExtRays.emplace_back(static_cast<key_t>(i));
     /* vector<key_t> BottomExtRays; // can be used if the bool vector should not exist anymore
     size_t start_search=0;
     for(size_t i=0;i<ExtStrahl.nr_of_rows();++i){
@@ -3386,7 +3386,7 @@ void Full_Cone<Integer>::find_bottom_facets() {
             for(size_t j=0;j<nr_gen;++j){
                 size_t k=(j+start_search) % nr_gen;
                 if(BottomPolyhedron.ExtStrahl[i]==Generators[k]){
-                    BottomExtRays.push_back(k);
+                    BottomExtRays.emplace_back(k);
                     start_search++;
                 }
             }
@@ -3414,7 +3414,7 @@ void Full_Cone<Integer>::find_bottom_facets() {
         }
         if (test < 0) {
             BottomFacets.append(help);
-            BottomDegs.push_back(-test);
+            BottomDegs.emplace_back(-test);
         }
     }
 
@@ -3430,8 +3430,8 @@ void Full_Cone<Integer>::find_bottom_facets() {
         facet.clear();
         for (unsigned int& BottomExtRay : BottomExtRays)
             if (v_scalar_product(Generators[BottomExtRay], BottomFacets[i]) == BottomDegs[i])
-                facet.push_back(BottomExtRay);
-        Pyramids[0].push_back(facet);
+                facet.emplace_back(BottomExtRay);
+        Pyramids[0].emplace_back(facet);
         nrPyramids[0]++;
     }
     if (verbose)
@@ -3445,7 +3445,7 @@ void Full_Cone<Integer>::start_message() {
         verboseOutput() << "starting full cone computation" << endl;
     }
 }
-
+//
 template <typename Integer>
 void Full_Cone<Integer>::end_message() {
     if (verbose) {
@@ -3551,7 +3551,7 @@ void Full_Cone<Integer>::build_cone_dynamic() {
         vector<key_t> selection;
         for (size_t i = 0; i < OriGens.nr_of_rows(); ++i) {
             if (not_contained[i])
-                selection.push_back(static_cast<key_t>(i));
+                selection.emplace_back(static_cast<key_t>(i));
         }
 
         OriGens = OriGens.submatrix(selection);
@@ -3571,7 +3571,7 @@ void Full_Cone<Integer>::compute_multiplicity_or_integral_by_signed_dec() {
     // assert(isComputed(ConeProperty::Triangulation));
 
     // for(auto& T: Triangulation)
-    //    Triangulation_ind.push_back(key_to_bitset(T.key, nr_gen));
+    //    Triangulation_ind.emplace_back(key_to_bitset(T.key, nr_gen));
 
     MeasureTime(verbose, "Triangulation");
 
@@ -3693,7 +3693,6 @@ void Full_Cone<Integer>::compute_multiplicity_or_integral_by_signed_dec() {
 
     MeasureTime(verbose, "Generic");
 
-#if 0 // regina does not use distributed computation
     if (block_size_hollow_tri > 0) {
         string file_name = project_name + ".basic.data";
         ofstream out(file_name.c_str());
@@ -3776,7 +3775,6 @@ void Full_Cone<Integer>::compute_multiplicity_or_integral_by_signed_dec() {
 
         throw InterruptException("");
     }
-#endif // regina does not use distributed computation
 
     if (do_integral_by_signed_dec || do_virtual_multiplicity_by_signed_dec) {
         SignedDec<mpz_class> SDInt(Triangulation_ind, Generators_mpz, GradingOnPrimal_mpz, omp_start_level);
@@ -3887,14 +3885,14 @@ void Full_Cone<Integer>::build_top_cone() {
         level0_order.reserve(nrPyramids[0]);
         auto p = Pyramids[0].begin();
         for (size_t k = 0; k < nrPyramids[0]; ++k, ++p) {
-            level0_order.push_back(p);
+            level0_order.emplace_back(p);
         }
         for (size_t k = 0; k < 5 * nrPyramids[0]; ++k) {
             swap(level0_order[rand() % nrPyramids[0]], level0_order[rand() % nrPyramids[0]]);
         }
         list<vector<key_t>> new_order;
         for (size_t k = 0; k < nrPyramids[0]; ++k) {
-            new_order.push_back(*level0_order[k]);
+            new_order.emplace_back(*level0_order[k]);
         }
         Pyramids[0].clear();
         Pyramids[0].splice(Pyramids[0].begin(), new_order);
@@ -3924,7 +3922,7 @@ bool Full_Cone<Integer>::check_evaluation_buffer() {
 
 template <typename Integer>
 bool Full_Cone<Integer>::check_evaluation_buffer_size() {
-    return (!Top_Cone->keep_triangulation && Top_Cone->TriangulationBufferSize > EvalBoundTriang);
+    return (!Top_Cone->export_triangulation && Top_Cone->TriangulationBufferSize > EvalBoundTriang);
 }
 
 //---------------------------------------------------------------------------
@@ -4004,7 +4002,7 @@ void Full_Cone<Integer>::get_supphyps_from_copy(bool from_scratch, bool with_ext
         typename list<FACETDATA<Integer>>::const_iterator l = Facets.begin();
 
         for (size_t i = 0; i < old_nr_supp_hyps; ++i) {
-            copy.Facets.push_back(*l);
+            copy.Facets.emplace_back(*l);
             ++l;
         }
     }
@@ -4089,12 +4087,12 @@ void Full_Cone<Integer>::prepare_old_candidates_and_support_hyperplanes() {
     for (size_t i = 0; i < nr_gen; i++) {
         // cout << gen_levels[i] << " ** " << Generators[i];
         if (!inhomogeneous || gen_levels[i] == 0 || (!save_do_module_gens_intcl && gen_levels[i] <= 1)) {
-            OldCandidates.Candidates.push_back(Candidate<Integer>(Generators[i], *this));
+            OldCandidates.Candidates.emplace_back(Candidate<Integer>(Generators[i], *this));
             OldCandidates.Candidates.back().original_generator = true;
         }
     }
     for (size_t i = 0; i < HilbertBasisRecCone.nr_of_rows(); ++i) {
-        HBRC.Candidates.push_back(Candidate<Integer>(HilbertBasisRecCone[i], *this));
+        HBRC.Candidates.emplace_back(Candidate<Integer>(HilbertBasisRecCone[i], *this));
     }
     do_module_gens_intcl = save_do_module_gens_intcl;  // restore
     if (HilbertBasisRecCone.nr_of_rows() > 0) {        // early enough to avoid multiplictaion of sort_deg by 2 for the elements
@@ -4110,6 +4108,7 @@ void Full_Cone<Integer>::prepare_old_candidates_and_support_hyperplanes() {
 
 //---------------------------------------------------------------------------
 
+// see simplex.cpp for remarks on evaluation
 template <typename Integer>
 void Full_Cone<Integer>::evaluate_triangulation() {
     // prepare reduction
@@ -4135,7 +4134,7 @@ void Full_Cone<Integer>::evaluate_triangulation() {
 
     totalNrSimplices += TriangulationBufferSize;
 
-    if (do_Stanley_dec || keep_triangulation) {  // in these cases sorting is necessary
+    if (do_Stanley_dec || store_simplices) {  // in these cases sorting is necessary
         for (auto& simp : TriangulationBuffer)
             sort(simp.key.begin(), simp.key.end());
     }
@@ -4173,12 +4172,11 @@ void Full_Cone<Integer>::evaluate_triangulation() {
 
                         done[spos] = true;
 
-                        /* if(keep_triangulation || do_Stanley_dec)  -- now done above
-                            sort(s->key.begin(),s->key.end()); */
                         if (!SimplexEval[tn].evaluate(*s)) {
 #pragma omp critical(LARGESIMPLEX)
-                            LargeSimplices.push_back(SimplexEval[tn]);
+                                LargeSimplicesBuffer.emplace_back(SimplexEval[tn]);
                         }
+
                         if (verbose) {
 #pragma omp critical(VERBOSE)
                             while ((long)(i * VERBOSE_STEPS) >= step_x_size) {
@@ -4225,10 +4223,10 @@ void Full_Cone<Integer>::evaluate_triangulation() {
 
     if (keep_triangulation_bitsets) {
         for (auto& T : TriangulationBuffer)
-            Triangulation_ind.push_back(make_pair(key_to_bitset(T.key, nr_gen), dynamic_bitset()));
+            Triangulation_ind.emplace_back(make_pair(key_to_bitset(T.key, nr_gen), dynamic_bitset()));
     }
 
-    if (keep_triangulation) {
+    if (store_simplices) { // is false when large simplices are evaluated
         Triangulation.splice(Triangulation.end(), TriangulationBuffer);
     }
     else {
@@ -4237,7 +4235,7 @@ void Full_Cone<Integer>::evaluate_triangulation() {
     }
     TriangulationBufferSize = 0;
 
-    if (verbose && use_bottom_points) {
+    if (verbose && allow_simplex_dec) {
         size_t lss = LargeSimplices.size();
         if (lss > 0)
             verboseOutput() << lss << " large simplices stored" << endl;
@@ -4342,7 +4340,7 @@ void Full_Cone<renf_elem_class>::evaluate_triangulation() {
         }
     }
 
-    if (keep_triangulation) {
+    if (store_simplices) {
         Triangulation.splice(Triangulation.end(), TriangulationBuffer);
     }
     else {
@@ -4356,15 +4354,19 @@ void Full_Cone<renf_elem_class>::evaluate_triangulation() {
 //---------------------------------------------------------------------------
 
 template <typename Integer>
-void Full_Cone<Integer>::evaluate_large_simplices() {
+void Full_Cone<Integer>::evaluate_large_simplices_inner(long round) {
     size_t lss = LargeSimplices.size();
     if (lss == 0)
         return;
 
     assert(omp_get_level() == omp_start_level);
 
+    store_simplices = false; // simplex is already stored, and subsimplices will not be stored
+
+    string simplex_class = " large ";
+
     if (verbose) {
-        verboseOutput() << "Evaluating " << lss << " large simplices" << endl;
+        verboseOutput() << "Evaluating " << lss << simplex_class << "simplices, round " << round << endl;
     }
     size_t j;
     for (j = 0; j < lss; ++j) {
@@ -4378,7 +4380,7 @@ void Full_Cone<Integer>::evaluate_large_simplices() {
 
     // also new large simplices are possible
     /* if (!LargeSimplices.empty()) {
-        use_bottom_points = false;
+        allow_simplex_dec = false;
         lss += LargeSimplices.size();
         if (verbose) {
             verboseOutput() << "Continue evaluation of " << lss << " large simplices without new decompositions of simplicial
@@ -4393,6 +4395,7 @@ void Full_Cone<Integer>::evaluate_large_simplices() {
     }*/
     assert(LargeSimplices.empty());
 
+
     for (size_t i = 0; i < Results.size(); ++i)
         Results[i].transfer_candidates();  // any remaining ones
 
@@ -4404,7 +4407,7 @@ void Full_Cone<Integer>::evaluate_large_simplices() {
 template <typename Integer>
 void Full_Cone<Integer>::evaluate_large_simplex(size_t j, size_t lss) {
     if (verbose) {
-        verboseOutput() << "Large simplex " << j + 1 << " / " << lss << endl;
+        verboseOutput() << "Simplex " << j + 1 << " / " << lss << endl;
     }
 
     if (do_deg1_elements && !do_h_vector && !do_Stanley_dec && !deg1_triangulation) {
@@ -4496,7 +4499,7 @@ void Full_Cone<Integer>::compute_deg1_elements_via_projection_simplicial(const v
             if (E == Gens[i])
                 break;
         if (i == dim) {
-            Results[0].Deg1_Elements.push_back(E);
+            Results[0].Deg1_Elements.emplace_back(E);
             Results[0].collected_elements_size++;
         }
     }
@@ -4547,7 +4550,7 @@ void Full_Cone<Integer>::primal_algorithm() {
     // primal_algorithm_initialize();
 
     /***** Main Work is done in build_top_cone() *****/
-    build_top_cone();  // evaluates if keep_triangulation==false
+    build_top_cone();  // evaluates if export_triangulation==false
     /***** Main Work is done in build_top_cone() *****/
 
     check_pointed();
@@ -4567,8 +4570,7 @@ void Full_Cone<Integer>::set_primal_algorithm_control_variables() {
     do_partial_triangulation = false;
     // stop_after_cone_dec = false;
     do_evaluation = false;
-    // do_only_multiplicity = false;
-    use_bottom_points = true;
+
     triangulation_is_nested = false;
     triangulation_is_partial = false;
 
@@ -4603,15 +4605,19 @@ void Full_Cone<Integer>::set_primal_algorithm_control_variables() {
         do_evaluation = true;
 
     if (pulling_triangulation) {
-        recursion_allowed = false;
+        no_subdivision = true;  // see below
         do_triangulation = true;
         do_only_multiplicity = false;
-        // do_evaluation = false; // determinants will be computed separately
     }
 
     // deactivate
     if (do_triangulation)
         do_partial_triangulation = false;
+
+    // no_subdision blocks simplex decomposaition
+    if(no_subdivision){
+        allow_simplex_dec = false;
+    }
 
     assert(!(do_evaluation && do_pure_triang));
 
@@ -4648,10 +4654,11 @@ void Full_Cone<Integer>::primal_algorithm_initialize() {
 
 template <typename Integer>
 void Full_Cone<Integer>::primal_algorithm_finalize() {
+
     if (isComputed(ConeProperty::Grading) && !deg1_generated) {
         deg1_triangulation = false;
     }
-    if (keep_triangulation) {
+    if (export_triangulation) {
         setComputed(ConeProperty::Triangulation);
         if (pulling_triangulation)
             setComputed(ConeProperty::PullingTriangulation);
@@ -4662,10 +4669,7 @@ void Full_Cone<Integer>::primal_algorithm_finalize() {
 
     evaluate_triangulation();
     assert(nrPyramids[0] == 0);
-    evaluate_large_simplices();   // can produce level 0 pyramids
-    use_bottom_points = false;    // block new attempts for subdivision
-    evaluate_stored_pyramids(0);  // in case subdivision took place
-    evaluate_triangulation();
+    evaluate_large_simplices();
     FreeSimpl.clear();
 
     // collect accumulated data from the SimplexEvaluators
@@ -4699,6 +4703,26 @@ void Full_Cone<Integer>::primal_algorithm_finalize() {
     }
 }
 
+
+//---------------------------------------------------------------------------
+
+template <typename Integer>
+void Full_Cone<Integer>::evaluate_large_simplices() {
+
+    long round = 0;
+
+    while(!LargeSimplicesBuffer.empty()){
+        round++;
+        assert(LargeSimplices.empty());
+        assert(nrPyramids[0] == 0);
+        swap(LargeSimplices, LargeSimplicesBuffer);
+        evaluate_large_simplices_inner(round);   // can produce level 0 pyramids
+        evaluate_stored_pyramids(0);  // in case subdivision took place
+        evaluate_triangulation();
+        allow_simplex_dec = false; // at only one round of subdivisdions
+    }
+}
+
 //---------------------------------------------------------------------------
 
 template <typename Integer>
@@ -4717,7 +4741,7 @@ void Full_Cone<Integer>::make_module_gens() {
     CandidateList<Integer> Level1OriGens;
     for (size_t i = 0; i < nr_gen; ++i) {
         if (gen_levels[i] == 1) {
-            Level1OriGens.push_back(Candidate<Integer>(Generators[i], *this));
+            Level1OriGens.emplace_back(Candidate<Integer>(Generators[i], *this));
         }
     }
     CandidateList<Integer> Level1Generators = Level1OriGens;
@@ -4744,7 +4768,7 @@ void Full_Cone<Integer>::make_module_gens() {
 
     for (size_t i = 0; i < nr_gen; i++) {  // the level 1 input generators have not yet ben inserted into OldCandidates
         if (gen_levels[i] == 1) {          // but they are needed for the truncated Hilbert basis com?putation
-            NewCandidates.Candidates.push_back(Candidate<Integer>(Generators[i], *this));
+            NewCandidates.Candidates.emplace_back(Candidate<Integer>(Generators[i], *this));
             NewCandidates.Candidates.back().original_generator = true;
         }
     }
@@ -4768,6 +4792,7 @@ void Full_Cone<Integer>::reset_degrees_and_merge_new_candidates() {
 template <typename Integer>
 void Full_Cone<Integer>::finish_Hilbert_series() {
     if (do_h_vector) {
+
         Hilbert_Series.setShift(convertToLong(shift));
         Hilbert_Series.adjustShift();
         // now the shift in the HilbertSeries may change and we would have to adjust
@@ -4793,7 +4818,6 @@ void Full_Cone<Integer>::primal_algorithm_set_computed() {
     if (!pointed) {
         throw NonpointedException();
     }
-
     if (do_triangulation || do_partial_triangulation) {
         setComputed(ConeProperty::TriangulationSize, true);
         if (do_evaluation) {
@@ -4823,7 +4847,8 @@ void Full_Cone<Integer>::primal_algorithm_set_computed() {
         setComputed(ConeProperty::HilbertBasis, true);
     }
 
-    if (isComputed(ConeProperty::Grading) && isComputed(ConeProperty::HilbertBasis)) {
+    if (isComputed(ConeProperty::Grading) && isComputed(ConeProperty::HilbertBasis)
+                            && !isComputed(ConeProperty::Deg1Elements)) {
         select_deg1_elements();
         check_deg1_hilbert_basis();
     }
@@ -4947,19 +4972,21 @@ void Full_Cone<Integer>::set_preconditions() {
     if (do_module_gens_intcl)
         do_Hilbert_basis = true;
     if (do_module_gens_intcl)
-        use_bottom_points = false;  // extra bottom points change the originalmonoid
+        allow_simplex_dec = false;  // extra bottom points change the originalmonoid
     if (do_Stanley_dec)
-        keep_triangulation = true;
+        export_triangulation = true;
     if (do_pure_triang)
-        keep_triangulation = true;
+        export_triangulation = true;
     if (pulling_triangulation) {
-        keep_triangulation = true;
+        export_triangulation = true;
         keep_order = true;
     }
     if (do_cone_dec)
-        keep_triangulation = true;
-    if (keep_triangulation)
+        export_triangulation = true;
+    if (export_triangulation){
         do_determinants = true;
+        store_simplices = true;
+    }
 
     do_signed_dec = do_multiplicity_by_signed_dec || do_integral_by_signed_dec || do_virtual_multiplicity_by_signed_dec;
 
@@ -4987,7 +5014,7 @@ void Full_Cone<Integer>::set_preconditions() {
         suppress_bottom_dec = true;
 
     // to exclude descent to facets in the exploitation of automorphism groups: we must use the primal algorithm directly
-    no_descent_to_facets = do_h_vector || do_module_gens_intcl || keep_triangulation || do_triangulation_size || do_Stanley_dec ||
+    no_descent_to_facets = do_h_vector || do_module_gens_intcl || export_triangulation || do_triangulation_size || do_Stanley_dec ||
                            do_cone_dec || do_determinants || do_excluded_faces || do_bottom_dec;
 
     do_only_supp_hyps_and_aux =
@@ -5019,8 +5046,10 @@ void Full_Cone<Integer>::deactivate_completed_tasks() {
         do_Stanley_dec = false;
     if (isComputed(ConeProperty::ConeDecomposition))
         do_cone_dec = false;
-    if (isComputed(ConeProperty::Triangulation))
-        keep_triangulation = false;
+    if (isComputed(ConeProperty::Triangulation)){
+        export_triangulation = false;
+        store_simplices = false;
+    }
     if (isComputed(ConeProperty::TriangulationDetSum))
         do_determinants = false;
 
@@ -5033,9 +5062,9 @@ void Full_Cone<Integer>::deactivate_completed_tasks() {
 
 //---------------------------------------------------------------------------
 
-/* deactivated at present
 
 // do computations using automorphisms
+// Niote: exploit_automs_mult is ALWAYS false at present. Done via descent and ExploitIsosMult
 template <typename Integer>
 void Full_Cone<Integer>::compute_by_automorphisms() {
     if ((!exploit_automs_mult && !exploit_automs_vectors) || no_descent_to_facets)
@@ -5049,10 +5078,10 @@ void Full_Cone<Integer>::compute_by_automorphisms() {
 
         if (autom_codim_vectors < 0)  // set default values if not set by Cone
             autom_codim_vectors = 1;
-        if (autom_codim_mult < 0)
-            autom_codim_mult = min((int)dim / 4, 6);
+        /* if (autom_codim_mult < 0)
+            autom_codim_mult = min((int)dim / 4, 6);*/
     }
-
+    /*
     if (exploit_automs_mult && do_multiplicity) {
         if (descent_level < autom_codim_mult && nr_gen >= dim + 4) {  // otherwise direct computation
             if (inhomogeneous)
@@ -5063,9 +5092,10 @@ void Full_Cone<Integer>::compute_by_automorphisms() {
         setComputed(ConeProperty::ExploitIsosMult);
     }
     deactivate_completed_tasks();
+    */
 
     if (exploit_automs_vectors && do_Hilbert_basis) {
-        if (descent_level < autom_codim_vectors && nr_gen >= dim + 4) {  // otherwise direct computation
+        if (descent_level < autom_codim_vectors){ //  && nr_gen >= dim + 4) {  // otherwise direct computation
             compute_HB_via_automs();
         }
         setComputed(ConeProperty::ExploitAutomsVectors);
@@ -5073,7 +5103,7 @@ void Full_Cone<Integer>::compute_by_automorphisms() {
     deactivate_completed_tasks();
 
     if (exploit_automs_vectors && do_deg1_elements) {
-        if (descent_level < God_Father->autom_codim_mult && nr_gen >= dim + 4) {  // otherwise direct computation
+        if (descent_level < God_Father->autom_codim_vectors){ // && nr_gen >= dim + 4) {  // otherwise direct computation
             compute_Deg1_via_automs();
         }
         setComputed(ConeProperty::ExploitAutomsVectors);
@@ -5081,11 +5111,12 @@ void Full_Cone<Integer>::compute_by_automorphisms() {
     deactivate_completed_tasks();
 }
 
-size_t nr_revlex_simpl = 0;
 
-*/
 
 /* deactivated at present
+ *
+
+ size_t nr_revlex_simpl = 0;
 
 //---------------------------------------------------------------------------
 template <typename Integer>
@@ -5131,8 +5162,8 @@ void Full_Cone<Integer>::recursive_revlex_triangulation(
         // cout << "NR " << nr_intersection << endl;
         if (nr_intersection < dim - 1 || nr_intersection == face_key.size())  // too small or everything
             continue;
-        facet_candidates.push_back(intersection);
-        candidates_iterators.push_back(F);
+        facet_candidates.emplace_back(intersection);
+        candidates_iterators.emplace_back(F);
     }
 
     vector<bool> the_facets(facet_candidates.size(), true);
@@ -5141,14 +5172,14 @@ void Full_Cone<Integer>::recursive_revlex_triangulation(
     vector<typename list<FACETDATA<Integer>>::const_iterator> facets_of_this_face;
     for (size_t i = 0; i < the_facets.size(); ++i)
         if (the_facets[i])
-            facets_of_this_face.push_back(candidates_iterators[i]);
+            facets_of_this_face.emplace_back(candidates_iterators[i]);
 
     // now we have the facets of our face via support hyperplanes of the top cone
 
     // Next we go over those facets that are opposite to next_vert
 
     key_t next_vert = face_key[0];
-    simplex_so_far.push_back(next_vert);
+    simplex_so_far.emplace_back(next_vert);
 
     for (size_t i = 0; i < facets_of_this_face.size(); ++i) {
         auto F = facets_of_this_face[i];
@@ -5158,7 +5189,7 @@ void Full_Cone<Integer>::recursive_revlex_triangulation(
         vector<key_t> intersection;
         for (unsigned int j : face_key) {
             if (F->GenInHyp[j])
-                intersection.push_back(j);
+                intersection.emplace_back(j);
         }
 
         recursive_revlex_triangulation(simplex_so_far, intersection, facets_of_this_face, dim - 1);
@@ -5179,7 +5210,7 @@ void Full_Cone<Integer>::make_facets() {
             if (v_scalar_product(Support_Hyperplanes[i], Generators[j]) == 0)
                 NewFacet.GenInHyp[j] = true;
         NewFacet.Hyp = Support_Hyperplanes[i];
-        Facets.push_back(NewFacet);
+        Facets.emplace_back(NewFacet);
     }
 }
 
@@ -5193,13 +5224,13 @@ void Full_Cone<Integer>::revlex_triangulation() {
     vector<key_t> Extreme_Rays_Key;
     for (size_t i = 0; i < nr_gen; ++i)
         if (Extreme_Rays_Ind[i])
-            Extreme_Rays_Key.push_back(i);
+            Extreme_Rays_Key.emplace_back(i);
 
     vector<typename list<FACETDATA<Integer>>::const_iterator> mother_facets;
 
     typename list<FACETDATA<Integer>>::const_iterator F;
     for (F = Facets.begin(); F != Facets.end(); ++F)
-        mother_facets.push_back(F);
+        mother_facets.emplace_back(F);
 
     recursive_revlex_triangulation(simplex_so_far, Extreme_Rays_Key, mother_facets, dim);
 
@@ -5216,6 +5247,7 @@ void Full_Cone<Integer>::revlex_triangulation() {
 template <typename Integer>
 void Full_Cone<Integer>::compute() {
     InputGenerators = Generators;  // purified input -- in case we get an exception
+    // Generators.debug_print('I');
 
     // Safeguard against the removal of input generators despite that extreme rays
     // had been computed in the cone.
@@ -5253,7 +5285,8 @@ void Full_Cone<Integer>::compute() {
         return;
     }
 
-    if (!do_Hilbert_basis && !do_h_vector && !do_multiplicity && !do_deg1_elements && !do_Stanley_dec && !keep_triangulation &&
+    // the condition Generators.max_rank_submatrix_lex().size() == dim is most often tested at other places
+    if (!do_Hilbert_basis && !do_h_vector && !do_multiplicity && !do_deg1_elements && !do_Stanley_dec && !export_triangulation &&
         !do_determinants)
         assert(Generators.max_rank_submatrix_lex().size() == dim);
 
@@ -5315,12 +5348,12 @@ void Full_Cone<Integer>::compute() {
                 break;
             }
     }
-    if (polyhedron_is_polytope && (do_Hilbert_basis || do_h_vector)) {  // inthis situation we must just find the
+    if (polyhedron_is_polytope && ((do_Hilbert_basis && !do_module_gens_intcl) || do_h_vector)) {  // inthis situation we must just find the
         convert_polyhedron_to_polytope();                               // degree 1 points
         deactivate_completed_tasks();
     }
 
-    // compute_by_automorphisms();
+    compute_by_automorphisms();
     deactivate_completed_tasks();
 
     primal_algorithm();  // here plays the music
@@ -5390,7 +5423,7 @@ Matrix<Integer> Full_Cone<Integer>::copy_basic_data_from(const Full_Cone<Integer
 }
 */
 
-/* deactivated at present
+
 //---------------------------------------------------------------------------
 template <typename Integer>
 Matrix<Integer> Full_Cone<Integer>::push_supphyps_to_cone_over_facet(const vector<Integer>& fixed_point, const key_t facet_nr) {
@@ -5522,6 +5555,8 @@ void Full_Cone<Integer>::get_cone_over_facet_vectors(const vector<Integer>& fixe
 //---------------------------------------------------------------------------
 template <typename Integer>
 void Full_Cone<Integer>::compute_Deg1_via_automs() {
+    do_automorphisms = true;
+    quality_of_automorphisms =  AutomParam::integral;
     compute_automorphisms(descent_level);
 
     if (!do_deg1_elements || isComputed(ConeProperty::Deg1Elements) || !isComputed(ConeProperty::Automorphisms) ||
@@ -5561,6 +5596,8 @@ void Full_Cone<Integer>::compute_Deg1_via_automs() {
 //---------------------------------------------------------------------------
 template <typename Integer>
 void Full_Cone<Integer>::compute_HB_via_automs() {
+    do_automorphisms = true;
+    quality_of_automorphisms =  AutomParam::integral;
     compute_automorphisms(descent_level);
 
     if (!do_Hilbert_basis || isComputed(ConeProperty::HilbertBasis) || !isComputed(ConeProperty::Automorphisms) ||
@@ -5599,9 +5636,10 @@ void Full_Cone<Integer>::compute_HB_via_automs() {
                 union_of_facets.insert(cc);
         }
     }
-    cout << "Union unique size " << union_of_facets.size() << endl;
+    if(verbose)
+        verboseOutput() << "Union unique size " << union_of_facets.size() << endl;
     for (const auto& v : union_of_facets)
-        NewCandidates.push_back(Candidate<Integer>(v, *this));
+        NewCandidates.emplace_back(Candidate<Integer>(v, *this));
     update_reducers(true);  // we always want reduction
     OldCandidates.extract(Hilbert_Basis);
     Hilbert_Basis.sort();
@@ -5655,15 +5693,17 @@ vector<vector<key_t>> Full_Cone<Integer>::get_facet_keys_for_orbits(const vector
         vector<key_t> facet_gens;
         for (size_t i = 0; i < nr_gen; ++i) {
             if (Extreme_Rays_Ind[i] && v_scalar_product(Generators[i], Support_Hyperplanes[facet_nr]) == 0)
-                facet_gens.push_back(i);
+                facet_gens.emplace_back(i);
         }
-        facet_keys.push_back(facet_gens);
+        facet_keys.emplace_back(facet_gens);
         if (with_orbit_sizes)
-            facet_keys.back().push_back(Automs.LinFormOrbits[k].size());
-        facet_keys.back().push_back(facet_nr);
+            facet_keys.back().emplace_back(Automs.LinFormOrbits[k].size());
+        facet_keys.back().emplace_back(facet_nr);
     }
     return facet_keys;
 }
+
+/*
 //---------------------------------------------------------------------------
 template <typename Integer>
 void Full_Cone<Integer>::compute_multiplicity_via_automs() {
@@ -5712,18 +5752,17 @@ void Full_Cone<Integer>::compute_multiplicity_via_recession_cone() {
     RecCone.do_multiplicity = true;
     RecCone.verbose = verbose;
     RecCone.copy_autom_params(*this);
-    if (quality_of_automorphisms == AutomParam::ambient) {
+    if (quality_of_automorphisms == AutomParam::ambient_gen) {
         RecCone.Embedding = Level0Sub.getEmbeddingMatrix().multiplication(Embedding);
     }
     RecCone.compute();
     multiplicity = RecCone.multiplicity;
     setComputed(ConeProperty::Multiplicity);
 }
-*/
 
 //---------------------------------------------------------------------------
 
-/* deactivated at present
+
 template <typename Integer>
 mpq_class Full_Cone<Integer>::facet_multiplicity(const vector<key_t>& facet_key) {
     Matrix<Integer> Facet_Gens = Generators.submatrix(facet_key);
@@ -5748,7 +5787,7 @@ mpq_class Full_Cone<Integer>::facet_multiplicity(const vector<key_t>& facet_key)
     Facet.Mother = &(*this);
     Facet.God_Father = God_Father;
     Facet.copy_autom_params(*this);
-    if (quality_of_automorphisms == AutomParam::ambient) {
+    if (quality_of_automorphisms == AutomParam::ambient_gen) {
         Facet.Embedding = Facet_Sub.getEmbeddingMatrix().multiplication(Embedding);
     }
     Facet.inhomogeneous = inhomogeneous;
@@ -5827,7 +5866,7 @@ void Full_Cone<Integer>::compute_hsop() {
         Matrix<Integer> ER = Generators.submatrix(choice);
         Matrix<Integer> SH = getSupportHyperplanes();
         if (inhomogeneous) {
-            Sublattice_Representation<Integer> recession_lattice(ER, true);
+            Sublattice_Representation<Integer> recession_lattice(ER, true,false);
             Matrix<Integer> SH_raw = recession_lattice.to_sublattice_dual(SH);
             Matrix<Integer> ER_embedded = recession_lattice.to_sublattice(ER);
             Full_Cone<Integer> recession_cone(ER_embedded);
@@ -5857,11 +5896,11 @@ void Full_Cone<Integer>::compute_hsop() {
                         new_facet[new_facet.size() - 1 - j] = 1;
                     }
                     else {
-                        key.push_back(static_cast<key_t>(j));
+                        key.emplace_back(static_cast<key_t>(j));
                     }
                 }
-                facet_list.push_back(make_pair(new_facet, d - 1));
-                facet_keys.push_back(key);
+                facet_list.emplace_back(make_pair(new_facet, d - 1));
+                facet_keys.emplace_back(key);
             }
             facet_list.sort();  // should be sorted lex
             //~ cout << "FACETS:" << endl;
@@ -5946,7 +5985,7 @@ void Full_Cone<Integer>::heights(list<vector<key_t>>& facet_keys,
                         face_key.resize(0);
                         for (size_t i = 0; i < not_faces_it->first.size(); ++i) {
                             if (not_faces_it->first.test(i)) {
-                                face_key.push_back(static_cast<key_t>(ER.nr_of_rows() - 1 - i));
+                                face_key.emplace_back(static_cast<key_t>(ER.nr_of_rows() - 1 - i));
                             }
                         }
                         not_faces_it->second = Test.rank_submatrix(ER, face_key);
@@ -6061,7 +6100,7 @@ void Full_Cone<Integer>::heights(list<vector<key_t>>& facet_keys,
                                 break;
                         }
                         if (not_faces_it == not_faces.end())
-                            new_faces.push_back(make_pair(intersection, 0));
+                            new_faces.emplace_back(make_pair(intersection, 0));
                     }
                 }
             }
@@ -6078,7 +6117,7 @@ void Full_Cone<Integer>::heights(list<vector<key_t>>& facet_keys,
             vector<key_t> face_not_key;
             for (size_t i = 0; i < outer_it->first.size(); i++) {
                 if (!outer_it->first.test(i)) {
-                    face_not_key.push_back(static_cast<key_t>(i));
+                    face_not_key.emplace_back(static_cast<key_t>(i));
                 }
             }
             inner_it = new_faces.begin();
@@ -6526,7 +6565,7 @@ void Full_Cone<Integer>::sort_gens_by_degree(bool triangulate) {
     if (triangulate) {
         if (isComputed(ConeProperty::Grading)) {
             Weights.append(Grading);
-            absolute.push_back(false);
+            absolute.emplace_back(false);
         }
     }
 
@@ -6777,13 +6816,13 @@ void Full_Cone<Integer>::compute_extreme_rays_rank(bool use_facets) {
             typename list<FACETDATA<Integer>>::const_iterator IHV = Facets.begin();
             for (size_t j = 0; j < Support_Hyperplanes.nr_of_rows(); ++j, ++IHV) {
                 if (IHV->GenInHyp.test(i))
-                    gen_in_hyperplanes.push_back(static_cast<key_t>(j));
+                    gen_in_hyperplanes.emplace_back(static_cast<key_t>(j));
             }
         }
         else {
             for (size_t j = 0; j < Support_Hyperplanes.nr_of_rows(); ++j) {
                 if (v_scalar_product(Generators[i], Support_Hyperplanes[j]) == 0)
-                    gen_in_hyperplanes.push_back(static_cast<key_t>(j));
+                    gen_in_hyperplanes.emplace_back(static_cast<key_t>(j));
             }
         }
         if (gen_in_hyperplanes.size() < dim - 1)
@@ -6871,10 +6910,10 @@ void Full_Cone<Integer>::compute_class_group() {  // from the support hyperplane
     Matrix<Integer> Trans = Support_Hyperplanes;  // .transpose();
     size_t rk;
     Trans.SmithNormalForm(rk);
-    ClassGroup.push_back(static_cast<unsigned long>(Support_Hyperplanes.nr_of_rows() - rk));
+    ClassGroup.emplace_back(static_cast<unsigned long>(Support_Hyperplanes.nr_of_rows() - rk));
     for (size_t i = 0; i < rk; ++i)
         if (Trans[i][i] != 1)
-            ClassGroup.push_back(Trans[i][i]);
+            ClassGroup.emplace_back(Trans[i][i]);
     setComputed(ConeProperty::ClassGroup);
 }
 
@@ -6887,7 +6926,7 @@ void Full_Cone<Integer>::select_deg1_elements() {  // from the Hilbert basis
         return;
     for (const auto& h : Hilbert_Basis) {
         if (v_scalar_product(Grading, h) == 1)
-            Deg1_Elements.push_back(h);
+            Deg1_Elements.emplace_back(h);
     }
     setComputed(ConeProperty::Deg1Elements, true);
 }
@@ -6939,7 +6978,7 @@ void Full_Cone<Integer>::select_deg1_elements(const Full_Cone& C) {  // from vec
     assert(C.isComputed(ConeProperty::Deg1Elements));
     for (const auto& h : C.Deg1_Elements) {
         if (contains(h))
-            Deg1_Elements.push_back(h);
+            Deg1_Elements.emplace_back(h);
     }
     setComputed(ConeProperty::Deg1Elements, true);
 }
@@ -6957,7 +6996,7 @@ void Full_Cone<Integer>::select_Hilbert_Basis(const Full_Cone& C) {  // from vec
     typename list<vector<Integer> >::const_iterator h = C.Hilbert_Basis.begin();
     for(;h!=C.Hilbert_Basis.end();++h){
         if(contains(*h))
-            // Deg1_Elements.push_back(*h);
+            // Deg1_Elements.emplace_back(*h);
             cout << *h;
     }
     exit(0);
@@ -7218,7 +7257,7 @@ void Full_Cone<Integer>::prepare_inclusion_exclusion() {
         for (size_t i = 0; i < essential.size(); ++i)
             if (essential[i]) {
                 Help.append(ExcludedFaces[i]);
-                HelpGensInExcl.push_back(GensInExcl[i]);
+                HelpGensInExcl.emplace_back(GensInExcl[i]);
             }
         ExcludedFaces = Help;
         GensInExcl = HelpGensInExcl;
@@ -7233,12 +7272,12 @@ void Full_Cone<Integer>::prepare_inclusion_exclusion() {
     dynamic_bitset all_gens(nr_gen);                // inclusion-exclusion scheme
     all_gens.set();                                 // by forming all intersections of
                                                     // excluded faces
-    InExScheme.push_back(pair<dynamic_bitset, long>(all_gens, 1));
+    InExScheme.emplace_back(pair<dynamic_bitset, long>(all_gens, 1));
     size_t old_size = 1;
 
     for (size_t i = 0; i < ExcludedFaces.nr_of_rows(); ++i) {
         for (size_t j = 0; j < old_size; ++j)
-            InExScheme.push_back(pair<dynamic_bitset, long>(InExScheme[j].first & GensInExcl[i], -InExScheme[j].second));
+            InExScheme.emplace_back(pair<dynamic_bitset, long>(InExScheme[j].first & GensInExcl[i], -InExScheme[j].second));
         old_size *= 2;
     }
 
@@ -7371,7 +7410,8 @@ void Full_Cone<Integer>::reset_tasks() {
     do_integrally_closed = false;
     do_Hilbert_basis = false;
     do_deg1_elements = false;
-    keep_triangulation = false;
+    export_triangulation = false;
+    store_simplices = false;
     pulling_triangulation = false;
     keep_triangulation_bitsets = false;
     do_Stanley_dec = false;
@@ -7388,10 +7428,13 @@ void Full_Cone<Integer>::reset_tasks() {
     do_pointed = false;
     do_all_hyperplanes = true;
     do_supphyps_dynamic = false;
+    no_subdivision = false;
+    allow_simplex_dec = true;
 
     check_semiopen_empty = false;
 
     do_bottom_dec = false;
+    suppress_bottom_dec = false;
     keep_order = false;
 
     nrSimplicialPyr = 0;
@@ -7510,7 +7553,7 @@ Full_Cone<Integer>::Full_Cone(const Matrix<Integer>& M, bool do_make_prime) {  /
     pyr_level = -1;
     descent_level = 0;
     Top_Cone = this;
-    // God_Father = this;
+    God_Father = this;
     Top_Key.resize(nr_gen);
     for (size_t i = 0; i < nr_gen; i++)
         Top_Key[i] = static_cast<key_t>(i);
@@ -7528,7 +7571,7 @@ Full_Cone<Integer>::Full_Cone(const Matrix<Integer>& M, bool do_make_prime) {  /
     nrPyramids.resize(20, 0);
     Pyramids_scrambled.resize(20, false);
 
-    recursion_allowed = true;
+    subpyramids_allowed = true;
 
     // nextGen=0;
     store_level = 0;
@@ -7554,10 +7597,6 @@ Full_Cone<Integer>::Full_Cone(const Matrix<Integer>& M, bool do_make_prime) {  /
     UnitMat = Matrix<Integer>(dim);
     WorkMat = vector<Matrix<Integer>>(omp_get_max_threads(), Matrix<Integer>(dim, 2 * dim));
 
-    do_bottom_dec = false;
-    suppress_bottom_dec = false;
-    keep_order = false;
-
     is_global_approximation = false;
 
     PermGens.resize(nr_gen);
@@ -7569,7 +7608,7 @@ Full_Cone<Integer>::Full_Cone(const Matrix<Integer>& M, bool do_make_prime) {  /
     don_t_add_hyperplanes = false;
     take_time_of_large_pyr = false;
 
-    renf_degree = 2;  // default value to prevent desasters
+    renf_degree = 2;  // default value to prevent disasters
 }
 
 //---------------------------------------------------------------------------
@@ -7812,13 +7851,13 @@ Full_Cone<Integer>::Full_Cone(Full_Cone<Integer>& C, const vector<key_t>& Key) {
 
     // now the computation goals
     do_extreme_rays = false;
-    do_triangulation_size = C.do_triangulation;
+    do_triangulation_size = C.do_triangulation_size;
     do_determinants = C.do_determinants;
     do_multiplicity = C.do_multiplicity;
     do_deg1_elements = C.do_deg1_elements;
     do_h_vector = C.do_h_vector;
     do_Hilbert_basis = C.do_Hilbert_basis;
-    keep_triangulation = C.keep_triangulation;
+    export_triangulation = C.export_triangulation;
     keep_triangulation_bitsets = C.keep_triangulation_bitsets;
     do_pure_triang = C.do_pure_triang;
     do_evaluation = C.do_evaluation;
@@ -7829,6 +7868,8 @@ Full_Cone<Integer>::Full_Cone(Full_Cone<Integer>& C, const vector<key_t>& Key) {
     use_existing_facets = false;
     do_supphyps_dynamic = false;
     pulling_triangulation = false;
+    no_subdivision = C.no_subdivision;
+    allow_simplex_dec = C.allow_simplex_dec;
 
     pyramids_for_last_built_directly = false;
 
@@ -7871,7 +7912,7 @@ Full_Cone<Integer>::Full_Cone(Full_Cone<Integer>& C, const vector<key_t>& Key) {
     TriangulationBufferSize = 0;  // not used in pyramids
     CandidatesSize = 0;           // ditto
 
-    recursion_allowed = C.recursion_allowed;  // must be reset if necessary
+    subpyramids_allowed = C.subpyramids_allowed;  // must be reset if necessary
     // multithreaded_pyramid=false; // SEE ABOVE
 
     Comparisons.reserve(nr_gen);
@@ -7984,8 +8025,15 @@ size_t Full_Cone<Integer>::getModuleRank() const {
 //---------------------------------------------------------------------------
 
 template <typename Integer>
-const Matrix<Integer>& Full_Cone<Integer>::getGenerators() const {
+const Matrix<Integer>& Full_Cone<Integer>::getInputGenerators() const {
     return InputGenerators;
+}
+
+//---------------------------------------------------------------------------
+
+template <typename Integer>
+const Matrix<Integer>& Full_Cone<Integer>::getAllGenerators() const {
+    return Generators;
 }
 
 //---------------------------------------------------------------------------
@@ -8200,7 +8248,7 @@ void Full_Cone<Integer>::import_HB_from(const IsoType<Integer>& copy){
 
     assert(Hilbert_Basis.empty());
     for(size_t i=0;i<nr_gen;++i)
-        Hilbert_Basis.push_back(Generators[i]);
+        Hilbert_Basis.emplace_back(Generators[i]);
 
     vector<key_t> CanBasisKey=Generators.max_rank_submatrix_lex(Automs.CanLabellingGens);
     Matrix<Integer> Transform=copy.getCanTransform().multiplication(Generators.submatrix(CanBasisKey));
@@ -8209,7 +8257,7 @@ void Full_Cone<Integer>::import_HB_from(const IsoType<Integer>& copy){
         return;
     Transform.scalar_division(D);
     for(size_t i=0;i<N;++i){
-        Hilbert_Basis.push_back(Transform.VxM(copy.getHilbertBasis()[i]));
+        Hilbert_Basis.emplace_back(Transform.VxM(copy.getHilbertBasis()[i]));
     }
 
     setComputed(ConeProperty::HilbertBasis);

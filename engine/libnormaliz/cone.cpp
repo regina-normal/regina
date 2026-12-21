@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -41,6 +41,7 @@
 #include "libnormaliz/input.h"
 #include "libnormaliz/lattice_ideal.h"
 #include "libnormaliz/project_and_lift.h"
+#include "libnormaliz/induction.h"
 
 namespace libnormaliz {
 using namespace std;
@@ -55,15 +56,17 @@ template class FACETDATA<renf_elem_class>;
 */
 
 template <typename Number>
-void Cone<Number>::setRenf(const renf_class_shared renf) {
+void Cone<Number>::setRenf(const renf_class_ptr renf) {
+    // this is intended to avoid checking for ENFNORMALIZ
 }
 
 #ifdef ENFNORMALIZ
 template <>
-void Cone<renf_elem_class>::setRenf(const renf_class_shared renf) {
+void Cone<renf_elem_class>::setRenf(const renf_class_ptr renf) {
     Renf = &*renf;
     renf_degree = fmpq_poly_degree(renf->renf_t()->nf->pol);
-    RenfSharedPtr = renf;
+    // setGlobalRenf(renf);
+    // RenfSharedPtr = renf;
 }
 #endif
 
@@ -72,7 +75,8 @@ Cone<Integer>::Cone(const string project) {
     OptionsHandler options;
     map<PolyParam::Param, vector<string> > poly_param_input;
     map<NumParam::Param, long> num_param_input;
-    renf_class_shared number_field_ref;
+    map<BoolParam::Param, bool> bool_param_input;
+    renf_class_ptr number_field_ref;
 
     string name_in = project + ".in";
     const char* file_in = name_in.c_str();
@@ -97,13 +101,15 @@ Cone<Integer>::Cone(const string project) {
 
     in.open(file_in, ifstream::in);
     map<Type::InputType, Matrix<mpq_class> > input;
-    input = readNormalizInput<mpq_class>(in, options, num_param_input, poly_param_input, number_field_ref);
+    input = readNormalizInput<mpq_class>(in, options, num_param_input, bool_param_input, poly_param_input, number_field_ref);
 
-    const renf_class_shared number_field = number_field_ref;
+    // const renf_class_ptr number_field = number_field_ref;
     process_multi_input(input);
-    setRenf(number_field);
+    // setRenf(number_field);
     setProjectName(project);
     setPolyParams(poly_param_input);
+    setBoolParams(bool_param_input);
+    setNumericalParams(num_param_input);
 }
 
 #ifdef ENFNORMALIZ
@@ -111,8 +117,9 @@ template <>
 Cone<renf_elem_class>::Cone(const string project) {
     OptionsHandler options;
     map<NumParam::Param, long> num_param_input;
+    map<BoolParam::Param, bool> bool_param_input;
     map<PolyParam::Param, vector<string> > poly_param_input;
-    renf_class_shared number_field_ref;
+    renf_class_ptr number_field_ref;
 
     string name_in = project + ".in";
     const char* file_in = name_in.c_str();
@@ -138,13 +145,15 @@ Cone<renf_elem_class>::Cone(const string project) {
 
     in.open(file_in, ifstream::in);
     map<Type::InputType, Matrix<renf_elem_class> > renf_input;
-    renf_input = readNormalizInput<renf_elem_class>(in, options, num_param_input, poly_param_input, number_field_ref);
-    const renf_class_shared number_field = number_field_ref.get();
+    renf_input = readNormalizInput<renf_elem_class>(in, options, num_param_input, bool_param_input, poly_param_input, number_field_ref);
+    const renf_class_ptr number_field = number_field_ref.get();
 
     process_multi_input(renf_input);
     setRenf(number_field);
     setProjectName(project);
     setPolyParams(poly_param_input);
+    setBoolParams(bool_param_input);
+    setNumericalParams(num_param_input);
 }
 #endif
 
@@ -280,6 +289,10 @@ bool denominator_allowed(InputType input_type) {
         case Type::monoid:
         case Type::fusion_type:
         case Type::fusion_duality:
+        case Type::fusion_image_duality:
+        case Type:: fusion_image_type:
+        case Type::fusion_image_ring:
+        case Type::fusion_ring_map:
             return false;
             break;
         default:
@@ -456,7 +469,7 @@ InputMap<Integer> Cone<Integer>::mpqclass_input_to_integer(
     // special treatment of polytope. We convert it o cone
     // and define the grading
     if (contains(multi_input_data, Type::polytope)) {
-        size_t dim;
+        size_t dim = 0; // value to mke g++ happy
         if (multi_input_data[Type::polytope].nr_of_rows() > 0) {
             dim = multi_input_data[Type::polytope][0].size() + 1;
             Matrix<Integer> grading(0,dim);
@@ -735,8 +748,9 @@ Cone<Integer>::~Cone() {
 template <typename Integer>
 void Cone<Integer>::process_multi_input(const InputMap<mpq_class>& multi_input_data_const) {
     initialize();
-    InputMap<Integer> multi_input_data_ZZ = mpqclass_input_to_integer(multi_input_data_const);
-    process_multi_input_inner(multi_input_data_ZZ);
+    Standard_Input = mpqclass_input_to_integer(multi_input_data_const);
+    standard_input_done = false;
+    process_standard_input();
 }
 
 template <typename Integer>
@@ -768,21 +782,26 @@ void check_types_precomputed(InputMap<Integer>& multi_input_data) {
 template <typename Integer>
 void Cone<Integer>::process_multi_input(const InputMap<Integer>& multi_input_data_const) {
     initialize();
-    InputMap<Integer> multi_input_data(multi_input_data_const);
-    if (contains(multi_input_data, Type::scale)) {
+    // InputMap<Integer> multi_input_data(multi_input_data_const);
+    Standard_Input = multi_input_data_const;
+    if (contains(Standard_Input, Type::scale)) {
         if (using_renf<Integer>()) {
-            apply_cale(multi_input_data);
+            apply_cale(Standard_Input);
         }
         else
             throw BadInputException("Explicit input type scale only allowed for field coefficients");
     }
-    process_multi_input_inner(multi_input_data);
+    standard_input_done = false;
+    process_standard_input();
 }
 
 
-
 template <typename Integer>
-void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_data) {
+void Cone<Integer>::process_standard_input() {
+
+    if(standard_input_done) // Part of the construction. Can only be run once.
+        return;
+
     StartTime();
 
     // cout << "Cone reached" << endl;
@@ -795,44 +814,47 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     nr_latt_gen = 0, nr_cone_gen = 0;
     inhom_input = false;
 
-    auto it = multi_input_data.begin();
+    auto it = Standard_Input.begin();
     if (using_renf<Integer>()) {
-        for (; it != multi_input_data.end(); ++it) {
+        for (; it != Standard_Input.end(); ++it) {
             if (!renf_allowed(it->first))
                 throw BadInputException("Some input type not allowed for field coefficients");
         }
     }
 
-    if (!using_renf<Integer>() && contains(multi_input_data, Type::scale)) {
-        AxesScaling = multi_input_data[Type::scale][0];  // only possible with rational_lattice
+    if (!using_renf<Integer>() && contains(Standard_Input, Type::scale)) {
+        AxesScaling = Standard_Input[Type::scale][0];  // only possible with rational_lattice
         setComputed(ConeProperty::AxesScaling);
         rational_lattice_in_input = true;
     }
 
-    if(contains(multi_input_data, Type::candidate_subring)) {
+    if(contains(Standard_Input, Type::candidate_subring)) {
         is_fusion_candidate_subring = true;
     }
 
-    if(contains(multi_input_data, Type::fusion_type)) {
-        set<map<vector<key_t>, Integer> > Polys;
-        fusion_type_input =multi_input_data[Type::fusion_type][0];
-        make_full_input(FusionBasicCone, multi_input_data);
+    if(contains(Standard_Input, Type::fusion_type)) {
+        if(Standard_Input[Type::fusion_type].nr_of_rows() == 0)
+            throw BadInputException("Empty fusion type");
+        fusion_type_input =Standard_Input[Type::fusion_type][0];
+        make_full_input(FusionBasicCone, Standard_Input);
         // only linear equations done here, associativity later
         is_fusion = true;
         polynomially_constrained = true;
     }
-    if(contains(multi_input_data, Type::fusion_type_for_partition)){
-        if(contains(multi_input_data, Type::fusion_type) || contains(multi_input_data, Type::fusion_duality)
-            || contains(multi_input_data, Type::candidate_subring))
+    if(contains(Standard_Input, Type::fusion_type_for_partition)){
+        if(contains(Standard_Input, Type::fusion_type) || contains(Standard_Input, Type::fusion_duality)
+            || contains(Standard_Input, Type::candidate_subring))
             throw BadInputException("Illegal combination of input types in connection with fusion");
-        make_full_input_partition(multi_input_data);
+        if(Standard_Input[Type::fusion_type_for_partition].nr_of_rows() == 0)
+            throw BadInputException("Empty fusion type for partition");
+        make_full_input_partition(Standard_Input);
 
         is_fusion_partition = true;
     }
 
     // NEW: Empty matrices have syntactical influence
-    it = multi_input_data.begin();
-    for (; it != multi_input_data.end(); ++it) {
+    it = Standard_Input.begin();
+    for (; it != Standard_Input.end(); ++it) {
         switch (it->first) {
             case Type::inhom_inequalities:
             case Type::strict_inequalities:
@@ -899,18 +921,18 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     if (nr_cone_gen > 2)
         gen_error = true;
 
-    precomputed_extreme_rays = contains(multi_input_data, Type::extreme_rays);
-    precomputed_support_hyperplanes = contains(multi_input_data, Type::support_hyperplanes);
+    precomputed_extreme_rays = contains(Standard_Input, Type::extreme_rays);
+    precomputed_support_hyperplanes = contains(Standard_Input, Type::support_hyperplanes);
     if (precomputed_extreme_rays != precomputed_support_hyperplanes)
         throw BadInputException("Precomputed extreme rays and support hyperplanes can only be used together");
 
     if (precomputed_extreme_rays)
-        check_types_precomputed(multi_input_data);
+        check_types_precomputed(Standard_Input);
 
     if (!precomputed_extreme_rays && nr_cone_gen == 2 &&
-        (!contains(multi_input_data, Type::subspace) ||
-         !((contains(multi_input_data, Type::cone) && !polytope_in_input) || contains(multi_input_data, Type::cone_and_lattice) ||
-           contains(multi_input_data, Type::integral_closure) || contains(multi_input_data, Type::normalization))))
+        (!contains(Standard_Input, Type::subspace) ||
+         !((contains(Standard_Input, Type::cone) && !polytope_in_input) || contains(Standard_Input, Type::cone_and_lattice) ||
+           contains(Standard_Input, Type::integral_closure) || contains(Standard_Input, Type::normalization))))
         gen_error = true;
 
     if (gen_error) {
@@ -924,28 +946,28 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     if (lattice_ideal_input || monoid_input) {
         size_t max_nr_types = 3;
         bool normal_tor_id = false;
-        if(lattice_ideal_input && contains(multi_input_data, Type::normal_toric_ideal)){
+        if(lattice_ideal_input && contains(Standard_Input, Type::normal_toric_ideal)){
             max_nr_types = 2;
             normal_tor_id = true;
         }
-        if (multi_input_data.size() > max_nr_types){
+        if (Standard_Input.size() > max_nr_types){
             throw BadInputException("Not all input types llowed with mononid or binomial ideal!");
         }
-        if (normal_tor_id && multi_input_data.size() == 2 && !contains(multi_input_data, Type::grading)){
+        if (normal_tor_id && Standard_Input.size() == 2 && !contains(Standard_Input, Type::grading)){
             throw BadInputException("Only grading allowed as an additional input type for (normal_)toric_ideal");
         }
-        if (multi_input_data.size() == 2 && !(contains(multi_input_data, Type::grading) || contains(multi_input_data, Type::gb_weight))){
+        if (Standard_Input.size() == 2 && !(contains(Standard_Input, Type::grading) || contains(Standard_Input, Type::gb_weight))){
             throw BadInputException("Only grading and gb_weight as additional input types for monoid or binomial ideal");
         }
-        if (multi_input_data.size() == 3 && !(contains(multi_input_data, Type::grading) && contains(multi_input_data, Type::gb_weight))){
+        if (Standard_Input.size() == 3 && !(contains(Standard_Input, Type::grading) && contains(Standard_Input, Type::gb_weight))){
             throw BadInputException("Only grading and gb_weight as additional input types for monoid or binomial ideal");
         }
     }
 
-    if (contains(multi_input_data, Type::open_facets)) {
+    if (contains(Standard_Input, Type::open_facets)) {
         size_t allowed = 0;
-        auto it = multi_input_data.begin();
-        for (; it != multi_input_data.end(); ++it) {
+        auto it = Standard_Input.begin();
+        for (; it != Standard_Input.end(); ++it) {
             switch (it->first) {
                 case Type::open_facets:
                 case Type::cone:
@@ -957,74 +979,82 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
                     break;
             }
         }
-        if (allowed != multi_input_data.size())
+        if (allowed != Standard_Input.size())
             throw BadInputException("Illegal combination of input types with open_facets!");
-        if (contains(multi_input_data, Type::vertices)) {
-            if (multi_input_data[Type::vertices].nr_of_rows() > 1)
+        if (contains(Standard_Input, Type::vertices)) {
+            if (Standard_Input[Type::vertices].nr_of_rows() > 1)
                 throw BadInputException("At most one vertex allowed with open_facets!");
         }
     }
 
     /* if (inhom_input) { // checked in homogenize_input
-        if (contains(multi_input_data, Type::dehomogenization) || contains(multi_input_data, Type::support_hyperplanes) ||
-            contains(multi_input_data, Type::extreme_rays)) {
+        if (contains(Standard_Input, Type::dehomogenization) || contains(Standard_Input, Type::support_hyperplanes) ||
+            contains(Standard_Input, Type::extreme_rays)) {
             throw BadInputException("Some types not allowed in combination with inhomogeneous input!");
         }
     }*/
 
     if (!inhom_input) {
-        if (contains(multi_input_data, Type::hilbert_basis_rec_cone))
+        if (contains(Standard_Input, Type::hilbert_basis_rec_cone))
             throw BadInputException("Type hilbert_basis_rec_cone only allowed with inhomogeneous input!");
     }
 
-    if (inhom_input || contains(multi_input_data, Type::dehomogenization)) {
-        if (contains(multi_input_data, Type::rees_algebra) || contains(multi_input_data, Type::polytope) || polytope_in_input) {
+    if (inhom_input || contains(Standard_Input, Type::dehomogenization)) {
+        if (contains(Standard_Input, Type::rees_algebra) || contains(Standard_Input, Type::polytope) || polytope_in_input) {
             throw BadInputException("Types polytope and rees_algebra not allowed with inhomogeneous input or dehomogenization!");
         }
-        // if (contains(multi_input_data, Type::excluded_faces)) {
+        // if (contains(Standard_Input, Type::excluded_faces)) {
         //    throw BadInputException("Type excluded_faces not allowed with inhomogeneous input or dehomogenization!");
         // }
     }
-    /*if(contains(multi_input_data,Type::grading) && contains(multi_input_data,Type::polytope)){ // now superfluous
+    /*if(contains(Standard_Input,Type::grading) && contains(Standard_Input,Type::polytope)){ // now superfluous
            throw BadInputException("No explicit grading allowed with polytope!");
     }*/
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     // remove empty matrices
-    it = multi_input_data.begin();
-    for (; it != multi_input_data.end();) {
+    it = Standard_Input.begin();
+    for (; it != Standard_Input.end();) {
         if (it->second.nr_of_rows() == 0)
-            multi_input_data.erase(it++);
+            Standard_Input.erase(it++);
         else
             ++it;
     }
 
-    if (multi_input_data.size() == 0) {
+    if (Standard_Input.size() == 0) {
         throw BadInputException("All matrices empty. Cannot find dimension!");
     }
 
     // determine dimension
-    it = multi_input_data.begin();
+    it = Standard_Input.begin();
     size_t inhom_corr = 0;  // correction in the inhom_input case
     if (inhom_input)
         inhom_corr = 1;
-    if (it->second[0].size() == 0)
+    if (it->second.nr_of_columns() == 0)
         throw BadInputException("Ambient space of dimension 0 not allowed");
-    dim = it->second[0].size() - type_nr_columns_correction(it->first) + inhom_corr;
+    dim = it->second.nr_of_columns() - type_nr_columns_correction(it->first) + inhom_corr;
+
+    // remove tautological inequality if it is the only input matrix
+    if(Standard_Input.size() == 1){
+        if (contains(Standard_Input, Type::inequalities)) {
+            if(Standard_Input[Type::inequalities].equal(Matrix<Integer>(1,dim)) )
+                Standard_Input.erase(Type::inequalities);
+        }
+    }
 
     // We now process input types that are independent of generators, constraints, lattice_ideal
     // check for excluded faces
 
-    ExcludedFaces = find_input_matrix(multi_input_data, Type::excluded_faces);
+    ExcludedFaces = find_input_matrix(Standard_Input, Type::excluded_faces);
     if (ExcludedFaces.nr_of_rows() == 0)
         ExcludedFaces = Matrix<Integer>(0, dim);  // we may need the correct number of columns
-    Matrix<Integer> InhomExcludedFaces = find_input_matrix(multi_input_data, Type::inhom_excluded_faces);
+    Matrix<Integer> InhomExcludedFaces = find_input_matrix(Standard_Input, Type::inhom_excluded_faces);
     if (InhomExcludedFaces.nr_of_rows() != 0)
         ExcludedFaces.append(InhomExcludedFaces);
 
     // check for a grading
-    Matrix<Integer> lf = find_input_matrix(multi_input_data, Type::grading);
+    Matrix<Integer> lf = find_input_matrix(Standard_Input, Type::grading);
     if (lf.nr_of_rows() > 1) {
         throw BadInputException("Bad grading, has " + toString(lf.nr_of_rows()) + " rows (should be 1)!");
     }
@@ -1034,7 +1064,7 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
         setGrading(lf[0]);       // will eventually be set in full_cone.cpp
     }
 
-    Matrix<Integer> lw = find_input_matrix(multi_input_data, Type::gb_weight);
+    Matrix<Integer> lw = find_input_matrix(Standard_Input, Type::gb_weight);
     if (lw.nr_of_rows() > 1) {
         throw BadInputException("Bad gb_weight, has " + toString(lw.nr_of_rows()) + " rows (should be 1)!");
     }
@@ -1045,22 +1075,22 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
 
     // cout << "Dim " << dim <<endl;
 
-    check_consistency_of_dimension(multi_input_data);
+    check_consistency_of_dimension(Standard_Input);
 
-    check_length_of_vectors_in_input(multi_input_data, dim - inhom_corr);
+    check_length_of_vectors_in_input(Standard_Input, dim - inhom_corr);
 
     if (inhom_input)
-        homogenize_input(multi_input_data);
+        homogenize_input(Standard_Input);
 
-    if (contains(multi_input_data, Type::projection_coordinates)) {
+    if (contains(Standard_Input, Type::projection_coordinates)) {
         projection_coord_indicator.resize(dim);
         for (size_t i = 0; i < dim; ++i)
-            if (multi_input_data[Type::projection_coordinates][0][i] != 0)
+            if (Standard_Input[Type::projection_coordinates][0][i] != 0)
                 projection_coord_indicator[i] = true;
     }
 
     // check for dehomogenization
-    lf = find_input_matrix(multi_input_data, Type::dehomogenization);
+    lf = find_input_matrix(Standard_Input, Type::dehomogenization);
     if (lf.nr_of_rows() > 1) {
         throw BadInputException("Bad dehomogenization, has " + toString(lf.nr_of_rows()) + " rows (should be 1)!");
     }
@@ -1079,46 +1109,84 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     if (isComputed(ConeProperty::Dehomogenization))
         inhomogeneous = true;
 
+}
+
+template <typename Integer>
+void Cone<Integer>::finish_standard_input(const ConeProperties& ToCompute){
+
+    if(standard_input_done)
+        return;
+
+    standard_input_done = true;
+
+    if(no_pos_orth_def){
+        if(make_nonnegative)
+            throw BadInputException("conficting options nonnegative and no_pos_orth_def");
+        inequalities_in_input = true;
+        if(Standard_Input.find(Type::inequalities) == Standard_Input.end() )
+            Standard_Input[Type::inequalities] = Matrix<Integer> (0,dim);
+    }
+    if(make_nonnegative){
+        if(Standard_Input.find(Type::inequalities) != Standard_Input.end() ){
+            Matrix<Integer> Help = Standard_Input[Type::inequalities];
+            Standard_Input[Type::inequalities] = Matrix<Integer>(dim); // sign inequalities first
+            Standard_Input[Type::inequalities].append(Help);
+        }
+        else
+            Standard_Input[Type::inequalities] = Matrix<Integer>(dim);
+    }
+    if(set_total_degree){
+        if(Grading.size() >0)
+            throw BadInputException("Total degree not available if grading has been set.");
+        if(inhomogeneous){
+            vector<Integer> lf(dim-1,1);
+            lf.push_back(0);
+            setGrading(lf);
+        }
+        else
+            setGrading(vector<Integer>(dim,1));
+    }
+
     if (lattice_ideal_input) {
-        prepare_input_lattice_ideal(multi_input_data);
+        prepare_input_lattice_ideal(Standard_Input);
     }
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     Matrix<Integer> LatticeGenerators(0, dim);
-    prepare_input_generators(multi_input_data, LatticeGenerators);
+    prepare_input_generators(Standard_Input, LatticeGenerators);
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     if (!precomputed_extreme_rays)
-        prepare_input_constraints(multi_input_data);  // sets Equations,Congruences,Inequalities
+        prepare_input_constraints(Standard_Input);  // sets Equations,Congruences,Inequalities
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     // set default values if necessary
-    if (inhom_input && LatticeGenerators.nr_of_rows() != 0 && !contains(multi_input_data, Type::offset)) {
+    if (inhom_input && LatticeGenerators.nr_of_rows() != 0 && !contains(Standard_Input, Type::offset)) {
         vector<Integer> offset(dim);
         offset[dim - 1] = 1;
         LatticeGenerators.append(offset);
     }
-    if (inhom_input && Generators.nr_of_rows() != 0 && !contains(multi_input_data, Type::vertices) &&
-        !contains(multi_input_data, Type::polyhedron)) {
+    if (inhom_input && Generators.nr_of_rows() != 0 && !contains(Standard_Input, Type::vertices) &&
+        !contains(Standard_Input, Type::polyhedron)) {
         vector<Integer> vertex(dim);
         vertex[dim - 1] = 1;
         Generators.append(vertex);
     }
 
     if (Generators.nr_of_rows() > 0 && LatticeGenerators.nr_of_rows() > 0 &&
-        !(contains(multi_input_data, Type::cone_and_lattice) || contains(multi_input_data, Type::normalization)))
+        !(contains(Standard_Input, Type::cone_and_lattice) || contains(Standard_Input, Type::normalization)))
         convert_lattice_generators_to_constraints(
             LatticeGenerators);  // necessary in order that we can perform the intersection
                                  // of the cone with the subspace generated by LatticeGenerators
     // cout << "Ineq " << Inequalities.nr_of_rows() << endl;
 
     if (precomputed_extreme_rays)
-        LatticeGenerators = find_input_matrix(multi_input_data, Type::generated_lattice, dim);
+        LatticeGenerators = find_input_matrix(Standard_Input, Type::generated_lattice, dim);
 
-    process_lattice_data(LatticeGenerators, Congruences, Equations);
+    process_lattice_data(LatticeGenerators, Congruences, Equations, ToCompute);
 
     // At this point BasisChange has absorbed all input of inequalities coming from cone,
     // the sublattice defined by lattice generators,
@@ -1176,7 +1244,7 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
         dual_original_generators = true;
     }
 
-    if (contains(multi_input_data, Type::open_facets)) {
+    if (contains(Standard_Input, Type::open_facets)) {
         // read manual for the computation that follows
         if (!isComputed(ConeProperty::OriginalMonoidGenerators))  // practically impossible, but better to check
             throw BadInputException("Error in connection with open_facets");
@@ -1192,9 +1260,9 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
         Matrix<Integer> NewSupps = BasisChange.from_sublattice_dual(TransformedSupps);
         NewSupps.remove_row(NewSupps.nr_of_rows() - 1);  // must remove the inequality for the homogenizing variable
         for (size_t j = 0; j < NewSupps.nr_of_rows(); ++j) {
-            if (!(multi_input_data[Type::open_facets][0][j] == 0 || multi_input_data[Type::open_facets][0][j] == 1))
+            if (!(Standard_Input[Type::open_facets][0][j] == 0 || Standard_Input[Type::open_facets][0][j] == 1))
                 throw BadInputException("Illegal entry in open_facets");
-            NewSupps[j][dim - 1] -= multi_input_data[Type::open_facets][0][j];
+            NewSupps[j][dim - 1] -= Standard_Input[Type::open_facets][0][j];
         }
         NewSupps.append(BasisChange.getEquationsMatrix());
         Matrix<Integer> Ker = NewSupps.kernel(false);  // gives the new vertex
@@ -1344,12 +1412,12 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     // read precomputed data
     if (precomputed_extreme_rays) {
         Generators = Matrix<Integer>(0, dim);
-        Generators = find_input_matrix(multi_input_data, Type::extreme_rays,dim);
+        Generators = find_input_matrix(Standard_Input, Type::extreme_rays,dim);
         setComputed(ConeProperty::Generators);
         addition_generators_allowed = true;
         // ExtremeRays.sort_by_weights(WeightsGrad, GradAbs); -- disabled to allow KeepOrder
         set_extreme_rays(vector<bool>(Generators.nr_of_rows(), true));
-        BasisMaxSubspace = find_input_matrix(multi_input_data, Type::maximal_subspace, dim);
+        BasisMaxSubspace = find_input_matrix(Standard_Input, Type::maximal_subspace, dim);
         if (BasisMaxSubspace.nr_of_rows() > 0) {
             Matrix<Integer> Help = BasisMaxSubspace;  // for protection
             Matrix<Integer> Dummy(0, dim);
@@ -1359,7 +1427,7 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
         setComputed(ConeProperty::IsPointed);
         setComputed(ConeProperty::MaximalSubspace);
         setComputed(ConeProperty::Sublattice);
-        SupportHyperplanes = find_input_matrix(multi_input_data, Type::support_hyperplanes, dim);
+        SupportHyperplanes = find_input_matrix(Standard_Input, Type::support_hyperplanes, dim);
         SupportHyperplanes.sort_lex();
         setComputed(ConeProperty::SupportHyperplanes);
         Inequalities = SupportHyperplanes;
@@ -1379,8 +1447,8 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     // for integer hull cones the maximal subspace is known since it is the same
     // as for the original cone
     if (is_inthull_cone) {
-        if (contains(multi_input_data, Type::subspace)) {
-            BasisMaxSubspace = find_input_matrix(multi_input_data, Type::subspace);
+        if (contains(Standard_Input, Type::subspace)) {
+            BasisMaxSubspace = find_input_matrix(Standard_Input, Type::subspace);
             setComputed(ConeProperty::MaximalSubspace);
             if (BasisMaxSubspace.nr_of_rows() > 0) {
                 Matrix<Integer> Help = BasisMaxSubspace;  // for protection
@@ -1390,7 +1458,7 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
         }
     }
 
-    HilbertBasisRecCone = find_input_matrix(multi_input_data, Type::hilbert_basis_rec_cone);
+    HilbertBasisRecCone = find_input_matrix(Standard_Input, Type::hilbert_basis_rec_cone);
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
@@ -1444,7 +1512,7 @@ void Cone<Integer>::process_multi_input_inner(InputMap<Integer>& multi_input_dat
     BasisChange.get_B().pretty_print(cout);
     cout <<"-----------------------" << endl;
     */
-}
+}   // end of finish_standard_input
 
 //---------------------------------------------------------------------------
 template <typename Integer>
@@ -1604,6 +1672,14 @@ void Cone<Integer>::prepare_input_constraints(const InputMap<Integer>& multi_inp
     Inequalities = Help;
 
     insert_default_inequalities(Inequalities);
+    if(convert_equations){
+        Integer MinusOne = -1;
+        Inequalities.append(Equations);
+        Matrix<Integer> Help(0,dim);
+        swap(Equations,Help);
+        Help.scalar_multiplication(MinusOne);
+        Inequalities.append(Help);
+    }
 
     find_lower_and_upper_bounds();
 }
@@ -1845,7 +1921,7 @@ void Cone<Integer>::prepare_input_generators(InputMap<Integer>& multi_input_data
 //---------------------------------------------------------------------------
 template <typename Integer>
 void Cone<Integer>::convert_lattice_generators_to_constraints(Matrix<Integer>& LatticeGenerators) {
-    Sublattice_Representation<Integer> GenSublattice(LatticeGenerators, false);
+    Sublattice_Representation<Integer> GenSublattice(LatticeGenerators, false,allow_lll);
     Congruences.append(GenSublattice.getCongruencesMatrix());
     Equations.append(GenSublattice.getEquationsMatrix());
     LatticeGenerators.resize(0);
@@ -1876,22 +1952,26 @@ void Cone<Integer>::convert_equations_to_inequalties(){
 template <typename Integer>
 void Cone<Integer>::process_lattice_data(const Matrix<Integer>& LatticeGenerators,
                                          Matrix<Integer>& Congruences,
-                                         Matrix<Integer>& Equations) {
+                                         Matrix<Integer>& Equations, const ConeProperties& ToCompute) {
     if (!BC_set)
         compose_basis_change(Sublattice_Representation<Integer>(dim));
 
-    if(no_lattice_data)
-        return;
+    if(no_coord_transf && (Generators.nr_of_rows() != 0 || LatticeGenerators.nr_of_rows() != 0 ) )
+        throw BadInputException("Coordinate transformation cannot be blocked if generators in input");
+
 
     bool no_constraints = (Congruences.nr_of_rows() == 0) && (Equations.nr_of_rows() == 0);
     bool only_cone_gen = (Generators.nr_of_rows() != 0) && no_constraints && (LatticeGenerators.nr_of_rows() == 0);
 
-    bool allow_lll = (dim < 20);
+
+    bool allow_lll_here = (dim < 20);
+    if(ToCompute.test(ConeProperty::NoLLL))
+        allow_lll_here = false;
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     if (only_cone_gen) {
-        Sublattice_Representation<Integer> Basis_Change(Generators, true, allow_lll);
+        Sublattice_Representation<Integer> Basis_Change(Generators, true, allow_lll_here);
         compose_basis_change(Basis_Change);
         return;
     }
@@ -1899,17 +1979,17 @@ void Cone<Integer>::process_lattice_data(const Matrix<Integer>& LatticeGenerator
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     if (normalization && no_constraints && !inhomogeneous) {
-        Sublattice_Representation<Integer> Basis_Change(Generators, false, allow_lll);
+        Sublattice_Representation<Integer> Basis_Change(Generators, false, allow_lll_here);
         compose_basis_change(Basis_Change);
         return;
     }
 
     if (Generators.nr_of_rows() != 0) {
-        Equations.append(Generators.kernel(!using_renf<Integer>()));
+        Equations.append(Generators.kernel(!using_renf<Integer>() && allow_lll_here));
     }
 
     if (LatticeGenerators.nr_of_rows() != 0) {
-        Sublattice_Representation<Integer> GenSublattice(LatticeGenerators, false, allow_lll);
+        Sublattice_Representation<Integer> GenSublattice(LatticeGenerators, false, allow_lll_here);
         if ((Equations.nr_of_rows() == 0) && (Congruences.nr_of_rows() == 0)) {
             compose_basis_change(GenSublattice);
             return;
@@ -1920,21 +2000,21 @@ void Cone<Integer>::process_lattice_data(const Matrix<Integer>& LatticeGenerator
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
-    if (Congruences.nr_of_rows() > 0) {
+    if (Congruences.nr_of_rows() > 0 && !no_coord_transf) {
         bool zero_modulus;
         Matrix<Integer> Ker_Basis = Congruences.solve_congruences(zero_modulus);
         if (zero_modulus) {
             throw BadInputException("Modulus 0 in congruence!");
         }
-        Sublattice_Representation<Integer> Basis_Change(Ker_Basis, false, allow_lll);
+        Sublattice_Representation<Integer> Basis_Change(Ker_Basis, false, allow_lll_here);
         compose_basis_change(Basis_Change);
     }
 
     INTERRUPT_COMPUTATION_BY_EXCEPTION
 
     if (Equations.nr_of_rows() > 0) {
-        Matrix<Integer> Ker_Basis = BasisChange.to_sublattice_dual(Equations).kernel(allow_lll && !using_renf<Integer>());
-        Sublattice_Representation<Integer> Basis_Change(Ker_Basis, false, allow_lll); // kernel is saturated
+        Matrix<Integer> Ker_Basis = BasisChange.to_sublattice_dual(Equations).kernel(allow_lll_here && !using_renf<Integer>());
+        Sublattice_Representation<Integer> Basis_Change(Ker_Basis, false, allow_lll_here); // kernel is saturated
         compose_basis_change(Basis_Change);
     }
 }
@@ -1945,7 +2025,7 @@ template <typename Integer>
 void Cone<Integer>::insert_default_inequalities(Matrix<Integer>& Inequalities) {
     if (Generators.nr_of_rows() == 0 && Inequalities.nr_of_rows() == 0 && !inequalities_in_input) {
         if (verbose) {
-            verboseOutput() << "No inequalities specified in constraint mode, using non-negative orthant." << endl;
+            verboseOutput() << "No inequalities specified in constraint mode, using positive orthant." << endl;
         }
         if (inhomogeneous) {
             vector<Integer> test(dim);
@@ -2131,7 +2211,7 @@ void Cone<Integer>::prepare_input_lattice_ideal(InputMap<Integer>& multi_input_d
     // for toric_ideal the dafualt value will be set in monoid computation
     if(Grading.size() == 0 && positive_emebbding && make_normal_monoid){
         if(verbose)
-            verboseOutput() << "Implicit standard grading for oric_ideal" << endl;
+            verboseOutput() << "Implicit standard grading for monoid ring modulo oric_ideal" << endl;
         Grading = vector<Integer>(dim, 1);
         // setComputed(ConeProperty::Grading);
     }
@@ -2167,6 +2247,13 @@ void Cone<Integer>::initialize() {
     else {
         change_integer_type = false;
     }
+    make_nonnegative = false;;
+    set_total_degree = false;
+    no_pos_orth_def = false; // sweitchwes off the defaut addition of the pos orth without inequ in input
+    convert_equations = false; // converts equations to pairs of inequalities with the aim to suppress
+                            // coordinate transformations
+    no_coord_transf = false;
+    polynomial_verbose = false; // list input polynomials when processed
 
     IntHullCone = NULL;
     SymmCone = NULL;
@@ -2180,6 +2267,8 @@ void Cone<Integer>::initialize() {
     polytope_in_input = false;
     inequalities_in_input = false;
     rational_lattice_in_input = false;
+
+    allow_lll = true;
 
     is_fusion = false;
     is_fusion_partition = false;
@@ -2201,6 +2290,7 @@ void Cone<Integer>::initialize() {
     gb_degree_bound = -1;
     gb_min_degree = -1,
     modular_grading = -1;
+    chosen_fusion_ring = -1;
 
     keep_convex_hull_data = false;
     conversion_done = false;
@@ -2428,6 +2518,8 @@ Cone<Integer>& Cone<Integer>::getProjectCone() const {
 
 template <typename Integer>
 Cone<Integer>& Cone<Integer>::getSymmetrizedCone() const {
+    if(!isComputed(ConeProperty::Symmetrize))
+        throw BadInputException("Symmetrized cone not yet computed");
     return *SymmCone;
 }
 
@@ -2957,6 +3049,12 @@ const vector<vector<Matrix<Integer> > >& Cone<Integer>::getFusionDataMatrix(){
     return FusionTables;
 }
 
+template <typename Integer>
+const vector<vector<Matrix<Integer> > >& Cone<Integer>::getInductionMatrices(){
+    compute(ConeProperty::InductionMatrices);
+    return InductionMatrices;
+}
+
 // Nonsimple fusion rings cannot be computed separately
 template <typename Integer>
 const Matrix<Integer>& Cone<Integer>::getNonsimpleFusionRingsMatrix() {
@@ -3041,11 +3139,13 @@ const vector<vector<Integer> >& Cone<Integer>::getLatticePoints() {
     compute(ConeProperty::LatticePoints);
     return getLatticePointsMatrix().get_elements();
 }
+/*
 template <typename Integer>
 size_t Cone<Integer>::getNrLatticePoints() {
     compute(ConeProperty::LatticePoints);
     return getLatticePointsMatrix().nr_of_rows();
 }
+*/
 
 template <typename Integer>
 const vector<Integer>& Cone<Integer>::getSingleLatticePoint(){
@@ -3076,6 +3176,8 @@ vector<Integer> Cone<Integer>::getGrading() {
 
 template <typename Integer>
 Integer Cone<Integer>::getGradingDenom() {
+    if(isComputed(ConeProperty::GradingDenom))
+        return GradingDenom;
     compute(ConeProperty::Grading);
     return GradingDenom;
 }
@@ -3110,7 +3212,7 @@ renf_elem_class Cone<Integer>::getRenfVolume() {
 }
 
 template <typename Integer>
-vector<string> Cone<Integer>::getRenfData() {
+vector<string> Cone<Integer>::getRenfData(){
     throw NotComputableException("Renf data only available for Cone<renf_elem_class>");
 }
 
@@ -3120,12 +3222,12 @@ string Cone<Integer>::getRenfGenerator() {
 }
 
 template <typename Integer>
-string Cone<Integer>::getRenfGenerator(const renf_class*) {
+string Cone<Integer>::getRenfGenerator(const renf_class_ptr) {
     return "";
 }
 
 template <typename Integer>
-vector<string> Cone<Integer>::getRenfData(const renf_class* renf) {
+vector<string> Cone<Integer>::getRenfData(const renf_class_ptr renf) {
     throw NotComputableException("Renf data only available for Cone<renf_elem_class>");
 }
 
@@ -3133,14 +3235,15 @@ template <typename Integer>
 const renf_class* Cone<Integer>::getRenf() {
     throw NotComputableException("Renf only available for Cone<renf_elem_class>");
 }
-
+/*
 template <typename Integer>
-renf_class_shared Cone<Integer>::getRenfSharedPtr() {
-    if (using_renf<Integer>())
+renf_class_ptr Cone<Integer>::getRenfSharedPtr() {
+    if (!using_renf<Integer>())
         throw NotComputableException("RenfSharedPtr only available for Cone<renf_elem_class>");
     else
         return RenfSharedPtr;
 }
+*/
 
 #ifdef ENFNORMALIZ
 template <>
@@ -3155,7 +3258,7 @@ renf_elem_class Cone<renf_elem_class>::getRenfVolume() {
 }
 
 template <>
-vector<string> Cone<renf_elem_class>::getRenfData(const renf_class* renf) {
+vector<string> Cone<renf_elem_class>::getRenfData(const renf_class_ptr renf) {
     std::string s = renf->to_string();
 
     static const char* prefix = "NumberField(";
@@ -3182,7 +3285,7 @@ vector<string> Cone<renf_elem_class>::getRenfData() {
 }
 
 template <>
-string Cone<renf_elem_class>::getRenfGenerator(const renf_class* renf) {
+string Cone<renf_elem_class>::getRenfGenerator(const renf_class_ptr renf) {
     string GenName;
     vector<string> RenfData = Cone<renf_elem_class>::getRenfData(renf);
     string min_poly = RenfData[0];
@@ -3541,7 +3644,7 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
 
     if (ToCompute.test(ConeProperty::HilbertSeries)) {
         FC.do_h_vector = true;
-        FC.Hilbert_Series.set_period_bounded(HSeries.get_period_bounded());
+        FC.Hilbert_Series.get_variants(HSeries);
     }
     if (ToCompute.test(ConeProperty::HilbertBasis)) {
         FC.do_Hilbert_basis = true;
@@ -3555,7 +3658,7 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
     }
 
     if (ToCompute.test(ConeProperty::BasicTriangulation)) {
-        FC.keep_triangulation = true;
+        FC.export_triangulation = true;
     }
 
     if (ToCompute.test(ConeProperty::PullingTriangulationInternal)) {
@@ -3576,7 +3679,7 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
         FC.do_triangulation_size = true;
     }
     if (ToCompute.test(ConeProperty::NoSubdivision)) {
-        FC.use_bottom_points = false;
+        FC.no_subdivision = true;
     }
     if (ToCompute.test(ConeProperty::Deg1Elements) && !using_renf<Integer>()) {
         FC.do_deg1_elements = true;
@@ -3663,16 +3766,15 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
         FC.quality_of_automorphisms = AutomParam::rational;
     }
 
-    /*
-        // if (ToCompute.test(ConeProperty::ExploitIsosMult)) { DONE VIA DESCENT
-        //    FC.exploit_automs_mult = true;
-        // }
-        if (ToCompute.test(ConeProperty::ExploitAutomsVectors)) {
-            FC.exploit_automs_vectors = true;
-        }
+
+    // if (ToCompute.test(ConeProperty::ExploitIsosMult)) { DONE VIA DESCENT
+    //    FC.exploit_automs_mult = true;
+    // FC.autom_codim_mult = autom_codim_mult;
+    // }
+    if (ToCompute.test(ConeProperty::ExploitAutomsVectors)) {
+        FC.exploit_automs_vectors = true;
         FC.autom_codim_vectors = autom_codim_vectors;
-        FC.autom_codim_mult = autom_codim_mult;
-    }*/
+    }
 
     if (Inequalities.nr_of_rows() != 0 && !isComputed(ConeProperty::SupportHyperplanes)) {
         BasisChangePointed.convert_to_sublattice_dual(FC.Support_Hyperplanes, Inequalities);
@@ -3688,7 +3790,7 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
 
     bool must_triangulate = FC.do_h_vector || FC.do_Hilbert_basis || FC.do_multiplicity || FC.do_Stanley_dec ||
                             FC.do_module_rank || FC.do_module_gens_intcl || FC.do_bottom_dec || FC.do_hsop ||
-                            FC.do_integrally_closed || FC.keep_triangulation || FC.do_integrally_closed || FC.do_cone_dec ||
+                            FC.do_integrally_closed || FC.export_triangulation || FC.do_integrally_closed || FC.do_cone_dec ||
                             FC.do_determinants || FC.do_triangulation_size || FC.do_deg1_elements || FC.do_default_mode;
 
     // Do we really need the Full_Cone? ALREADY CHECKED
@@ -3735,6 +3837,59 @@ void Cone<Integer>::compute_full_cone_inner(ConeProperties& ToCompute) {
 }
 
 //---------------------------------------------------------------------------
+template<typename Integer>
+void Cone<Integer>::compute_integer_hull_renf(const ConeProperties& IntHullCompute) {
+    assert(false);
+}
+//---------------------------------------------------------------------------
+
+#ifdef ENFNORMALIZ
+
+// We compute the integer hull for renf_elem_class by passing to a come mpz_class.
+// This keeps the computatioon of purely integer data on the integer side.
+// The conversion back to renf requiares some work
+template<>
+void Cone<renf_elem_class>::compute_integer_hull_renf(const ConeProperties& IntHullCompute) {
+
+    // transform to mpz_class
+    // generators
+    Matrix<renf_elem_class> gen_renf= Standard_Input[Type::cone];
+    Matrix<mpz_class> Gen_mpz;
+    convert(Gen_mpz, gen_renf);
+    // dehomogenization
+    vector<mpz_class> dehom_mpz ;
+    convert(dehom_mpz, Dehomogenization);
+    Cone<mpz_class> HelperCone(Type::cone, Gen_mpz, Type::dehomogenization, Matrix<mpz_class>(dehom_mpz));
+
+    HelperCone.compute(IntHullCompute);
+
+    // convert to renf_elem_class
+    // SupportHyperplanes
+    convert(SupportHyperplanes, HelperCone.getSupportHyperplanesMatrix());
+    setComputed(ConeProperty::SupportHyperplanes);
+    // extreme rays
+    convert(Generators, HelperCone.getVerticesOfPolyhedronMatrix());
+    setWeights();
+    set_extreme_rays(vector<bool>(Generators.nr_of_rows(), true));
+    // coordinate transformation
+    Matrix<mpz_class> Emb_mpz = HelperCone.getSublattice().getEmbedding();
+    Matrix<mpz_class> Proj_mpz = HelperCone.getSublattice().getProjection();
+    renf_elem_class One = 1;
+    Matrix<renf_elem_class> Emb_renf;
+    Matrix<renf_elem_class> Proj_renf;
+    convert(Emb_renf, Emb_mpz);
+    convert(Proj_renf, Proj_mpz);
+    BasisChange = Sublattice_Representation<renf_elem_class>(Emb_renf, Proj_renf,One);
+    BasisChangePointed = BasisChange;
+    setComputed(ConeProperty::Sublattice);
+    // affine dim
+    affine_dim = HelperCone.getAffineDim();
+    setComputed(ConeProperty::AffineDim);
+    // rwcwaaion rnk = 0 inb this case
+    recession_rank = 0;
+    setComputed(ConeProperty::RecessionRank);
+}
+#endif
 
 template <typename Integer>
 void Cone<Integer>::compute_integer_hull() {
@@ -3746,6 +3901,12 @@ void Cone<Integer>::compute_integer_hull() {
     }
 
     compute(ConeProperty::SupportHyperplanes, ConeProperty::MaximalSubspace);
+
+    if(using_renf<Integer>()){
+        if(BasisMaxSubspace.nr_of_rows() > 0){
+            throw NotComputableException("for cone<renf_elem_class integer hull only compiutable if cone is pointed");
+        }
+    }
 
     Matrix<Integer> IntHullGen;
     vector<Integer> IntHullDehom;
@@ -3827,31 +3988,31 @@ void Cone<Integer>::compute_integer_hull() {
 
     if (!using_renf<Integer>())
         IntHullCone = new Cone<Integer>(InputType::cone_and_lattice, IntHullGen, Type::subspace, BasisMaxSubspace);
-    else
-        IntHullCone = new Cone<Integer>(InputType::cone, IntHullGen, Type::subspace, BasisMaxSubspace);
-    /* if (nr_extr != 0)  // we suppress the ordering in full_cone only if we have found few extreme rays
-        IntHullCompute.set(ConeProperty::KeepOrder);*/
-
-    IntHullCone->setRenf(RenfSharedPtr);
+#ifdef ENFNORMALIZ
+    else{
+        IntHullCone = new Cone<Integer>(InputType::cone, IntHullGen);
+        IntHullCone->setRenf(Renf);
+    }
+#endif
 
     IntHullCone->inhomogeneous = true;  // inhomogeneous;
     IntHullCone->is_inthull_cone = true;
-    // IntHullCone->HilbertBasis = HilbertBasis;
     IntHullCone->IntHullNorm = IntHullNorm;
-    // IntHullCone->ModuleGenerators = ModuleGenerators;
     if(!using_renf<Integer>())
         IntHullCone->RationalExtremeRays = RationalExtremeRays_Integral;
     IntHullCone->RationalBasisMaxSubspace = BasisMaxSubspace;
-    // IntHullCone->setComputed(ConeProperty::HilbertBasis);
-    // IntHullCone->setComputed(ConeProperty::ModuleGenerators);
     if (inhomogeneous)
         IntHullCone->Dehomogenization = Dehomogenization;
     else
         IntHullCone->Dehomogenization = Grading;
     IntHullCone->verbose = verbose;
     IntHullCompute.set(ConeProperty::FullConeDynamic);
+
     try {
-        IntHullCone->compute(IntHullCompute);
+        if(using_renf<Integer>())
+            IntHullCone->compute_integer_hull_renf(IntHullCompute);
+        else
+            IntHullCone->compute(IntHullCompute);
         if (IntHullCone->isComputed(ConeProperty::SupportHyperplanes))
             setComputed(ConeProperty::IntegerHull);
         if (verbose) {
@@ -3970,7 +4131,7 @@ void Cone<Integer>::set_extended_tests(ConeProperties& ToCompute) {
     }
     if (ToCompute.test(ConeProperty::TestSimplexParallel)) {
         test_simplex_parallel = true;
-        ToCompute.set(ConeProperty::NoSubdivision);
+        // ToCompute.set(ConeProperty::NoSubdivision);
         SimplexParallelEvaluationBound = 0;
     }
 
@@ -4156,6 +4317,12 @@ ConeProperties Cone<Integer>::monoid_compute(ConeProperties ToCompute) {
     }
     ToCompute.check_monoid_goals();
 
+    ToCompute.preconditions_and_check_series_goals();
+
+    if(ToCompute.test(ConeProperty::NoQuasiPolynomial)){ // necessary because of monoid
+        HSeries.forbid_quasipol(true);
+    }
+
     size_t nr_autos = 0;
     if(ToCompute.test(ConeProperty::InputAutomorphisms))
         nr_autos++;
@@ -4166,9 +4333,6 @@ ConeProperties Cone<Integer>::monoid_compute(ConeProperties ToCompute) {
 
     if(nr_autos > 1)
         throw BadInputException("Oly one type of automorphism group can be computed in one run");
-
-    if(ToCompute.test(ConeProperty::HilbertQuasiPolynomial))
-        ToCompute.set(ConeProperty::HilbertSeries);
 
     Matrix<long long> InputGensLL;
     convert(InputGensLL,InputGenerators);
@@ -4185,19 +4349,32 @@ ConeProperties Cone<Integer>::monoid_compute(ConeProperties ToCompute) {
     if(ToCompute.test(ConeProperty::HilbertSeries) && integrally_closed){
         if(verbose)
             verboseOutput() << "Cimputing Hilbert series via triangulation" << endl;
-        Cone<Integer> HSCompute(Type::cone_and_lattice, HilbertBasis);
+        Cone<Integer> HSCompute(Type::cone_and_lattice, HilbertBasis, Type::grading,Matrix<Integer>(Grading));
         // HSCompute.setVerbose(false);
-        HSCompute.setGrading(Grading);
+        // HSCompute.setGrading(Grading);
+        HSCompute.HSeries.get_variants(HSeries);
+        ConeProperties HSProp;
+        HSProp.set(ConeProperty::HilbertSeries);
         if(ToCompute.test(ConeProperty::NoGradingDenom))
-            HSCompute.compute(ConeProperty::HilbertSeries, ConeProperty::NoGradingDenom);
-        else
-            HSCompute.compute(ConeProperty::HilbertSeries);
+            HSProp.set(ConeProperty::NoGradingDenom);
+        if(ToCompute.test(ConeProperty::OnlyCyclotomicHilbSer))
+            HSProp.set(ConeProperty::OnlyCyclotomicHilbSer);
+        if(ToCompute.test(ConeProperty::NoQuasiPolynomial))
+            HSProp.set(ConeProperty::NoQuasiPolynomial);
+        if(ToCompute.test(ConeProperty::HSOP))
+            HSProp.set(ConeProperty::HSOP);
+        //*****************************************
+        HSCompute.compute(HSProp);
+        //*****************************************
         HSeries = HSCompute.getHilbertSeries();
         multiplicity = HSCompute.getMultiplicity();
         setComputed(ConeProperty::Multiplicity);
         if(ToCompute.test(ConeProperty::HilbertQuasiPolynomial)){
             HSeries.computeHilbertQuasiPolynomial();
             setComputed(ConeProperty::HilbertQuasiPolynomial);
+        }
+        if(ToCompute.test(ConeProperty::HSOP)){
+            setComputed(ConeProperty::HSOP);
         }
         setComputed(ConeProperty::HilbertSeries);
     }
@@ -4210,7 +4387,7 @@ ConeProperties Cone<Integer>::monoid_compute(ConeProperties ToCompute) {
     // the condition HilbertBasis.nr_of_rows() < InputGenerators.nr_of_rows()
     // prevents us from running into an infinite loop!
     // TODO work directly with lattice ideal here or implement variant below.
-    // TODO Take care of degree bound if Hilbert series musr be computed.
+    // TODO Take care of degree bound if Hilbert series must be computed.
     if(ToCompute.test(ConeProperty::HilbertSeries) && HilbertBasis.nr_of_rows() < InputGenerators.nr_of_rows()
         && !ToCompute.test(ConeProperty::MarkovBasis) && !ToCompute.test(ConeProperty::GroebnerBasis) ){
 
@@ -4357,7 +4534,12 @@ ConeProperties Cone<Integer>::lattice_ideal_compute_inner(ConeProperties ToCompu
         }
     }
 
+    // We use HilbSer to forward the values
+    LattId.HilbSer.get_variants(HSeries);
+
+    //**********************************************
     LattId.compute(ToCompute);
+    //**********************************************
     if(LattId.isComputed(ConeProperty::GroebnerBasis)){
         convert(GroebnerBasis,LattId.getGroebnerBasis());
         setComputed(ConeProperty::GroebnerBasis);
@@ -4371,17 +4553,26 @@ ConeProperties Cone<Integer>::lattice_ideal_compute_inner(ConeProperties ToCompu
     }
     if(LattId.isComputed(ConeProperty::HilbertSeries)){
         HSeries = LattId.getHilbertSeries();
-        setComputed(ConeProperty::HilbertSeries);
+;       setComputed(ConeProperty::HilbertSeries);
     }
+
+    // complete_HilbertSeries_comp(ToCompute);
 
     ToCompute.reset(is_Computed);
     return ToCompute;
 }
 
-
 template <typename Integer>
 ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
 
+    if(ToCompute.test(ConeProperty::NoLLL)){
+        allow_lll = false;
+    }
+    if(!allow_lll){
+        ToCompute.set(ConeProperty::NoLLL);
+    }
+
+    finish_standard_input(ToCompute); // Conclude construction
 
 #ifdef NMZ_DEBUG
     if(verbose){
@@ -4400,7 +4591,6 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
                 ToCompute.test(ConeProperty::IsIntegrallyClosed)){
         possibly_interrupted = true;
     }
-
 
     handle_dynamic(ToCompute);
 
@@ -4433,6 +4623,16 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
 
     if(monoid_input){
         LEAVE_CONE  return monoid_compute(ToCompute);
+    }
+
+    // For monoid input done in monoid_compute
+    if(ToCompute.test(ConeProperty::NoQuasiPolynomial)){ // necessary because of monoid
+        HSeries.forbid_quasipol(true);
+    }
+    // ditto
+    if(ToCompute.test(ConeProperty::OnlyCyclotomicHilbSer)){
+        HSeries.forbid_quasipol(true);
+        HSeries.set_only_cyclotomic(true);
     }
 
     // We want to make sure that the exckuded faces are shown in the output/can be  returned
@@ -4547,8 +4747,9 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
         ToCompute.set(ConeProperty::NakedDual);
     }
 
-    if (using_renf<Integer>())
+    if (using_renf<Integer>()){
         ToCompute.check_Q_permissible(false);  // before implications!
+    }
 
     ToCompute.check_conflicting_variants();
 
@@ -4655,9 +4856,9 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
         LEAVE_CONE return ConeProperties();
     }
 
-    if (conversion_done)
+    if (conversion_done){
         compute_generators(ToCompute);
-
+    }
     ToCompute.reset(is_Computed);
     if (ToCompute.none()) {       // IMPORTANT: do not use goals() at this point because it would prevent
         LEAVE_CONE return ConeProperties();  // HSOP if HSOP is applied to an already computed Hilbert series
@@ -4729,6 +4930,16 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
         prepare_volume_computation(ToCompute);
 #endif
 
+    try_approximation_or_projection(ToCompute);
+
+    make_fusion_data(ToCompute);
+    make_induction_matrices(ToCompute);
+
+    ToCompute.reset(is_Computed);
+    if (ToCompute.goals().none()) {
+        LEAVE_CONE return ConeProperties();
+    }
+
     treat_polytope_as_being_hom_defined(ToCompute);  // if necessary
 
     ToCompute.reset(is_Computed);  // already computed
@@ -4736,15 +4947,6 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
     complete_HilbertSeries_comp(ToCompute);
 
     complete_sublattice_comp(ToCompute);
-    if (ToCompute.goals().none()) {
-        LEAVE_CONE return ConeProperties();
-    }
-
-    try_approximation_or_projection(ToCompute);
-
-    make_fusion_data(ToCompute);
-
-    ToCompute.reset(is_Computed);
     if (ToCompute.goals().none()) {
         LEAVE_CONE return ConeProperties();
     }
@@ -4764,6 +4966,7 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
     ToCompute.reset(is_Computed);
     complete_HilbertSeries_comp(ToCompute);
     complete_sublattice_comp(ToCompute);
+
     if (ToCompute.goals().none()) {
         LEAVE_CONE return ConeProperties();
     }
@@ -4882,7 +5085,7 @@ ConeProperties Cone<Integer>::compute(ConeProperties ToCompute) {
             throw BadInputException("Binomial relations for cones only allowed if cone is pointed");
         Matrix<long long> HB_LL;
         convert(HB_LL, HilbertBasis);
-        Matrix<long long> LatticeId = HB_LL.transpose().kernel();
+        Matrix<long long> LatticeId = HB_LL.transpose().kernel(!ToCompute.test(ConeProperty::NoLLL));
         vector<long long> ValuesGrading;
         if(isComputed(ConeProperty::Grading) && Grading.size() > 0){
             ValuesGrading.resize(HB_LL.nr_of_rows());
@@ -4927,7 +5130,7 @@ void Cone<Integer>::check_vanishing_of_grading_and_dehom() {
     if (Dehomogenization.size() > 0) {
         vector<Integer> test = BasisMaxSubspace.MxV(Dehomogenization);
         if (test != vector<Integer>(test.size())) {
-            assert(false);
+            // assert(false);
             throw BadInputException("Dehomogenization does not vanish on maximal subspace.");
         }
     }
@@ -4938,6 +5141,9 @@ void Cone<Integer>::check_vanishing_of_grading_and_dehom() {
 template <typename Integer>
 void Cone<Integer>::compute_generators(ConeProperties& ToCompute) {
     // create Generators from Inequalities
+
+
+    // cout << "GGGGGGGGGGGGGGGGGGG " << ToCompute << endl;
 
     if (!isComputed(ConeProperty::Generators) && (Inequalities.nr_of_rows() != 0 || inhomogeneous)) {
         if (verbose) {
@@ -5001,6 +5207,8 @@ void Cone<Integer>::compute_generators_inner(ConeProperties& ToCompute) {
         throw ArithmeticException(0);
 #endif
 
+    // cout << "IIIIIIIIIIIIIIIIIIIIi " << ToCompute << endl;
+
     pass_to_pointed_quotient();
 
     // restrict the supphyps to efficient sublattice and push to quotient mod subspace
@@ -5038,6 +5246,9 @@ void Cone<Integer>::compute_generators_inner(ConeProperties& ToCompute) {
 template <typename Integer>
 template <typename IntegerFC>
 void Cone<Integer>::extract_data_dual(Full_Cone<IntegerFC>& Dual_Cone, ConeProperties& ToCompute) {
+
+    // cout << "DDDDDDDDDDDDDDDDDDD " << ToCompute << endl;
+
     if (Dual_Cone.isComputed(ConeProperty::SupportHyperplanes)) {
         if (keep_convex_hull_data) {
             extract_convex_hull_data(Dual_Cone, false);  // false means: dual
@@ -5051,11 +5262,11 @@ void Cone<Integer>::extract_data_dual(Full_Cone<IntegerFC>& Dual_Cone, ConePrope
 
         // get minimal set of support_hyperplanes if possible
         if (Dual_Cone.isComputed(ConeProperty::ExtremeRays)) {
-            Matrix<IntegerFC> Supp_Hyp = Dual_Cone.getGenerators().submatrix(Dual_Cone.getExtremeRays());
+            Matrix<IntegerFC> Supp_Hyp = Dual_Cone.getInputGenerators().submatrix(Dual_Cone.getExtremeRays());
             BasisChangePointed.convert_from_sublattice_dual(SupportHyperplanes, Supp_Hyp);
             if (using_renf<Integer>())
                 SupportHyperplanes.standardize_rows();
-            norm_dehomogenization(BasisChangePointed.getRank());
+            take_inequailities_if_posible(BasisChangePointed.getRank());
             SupportHyperplanes.sort_lex();
             setComputed(ConeProperty::SupportHyperplanes);
             Inequalities = SupportHyperplanes;
@@ -5069,7 +5280,7 @@ void Cone<Integer>::extract_data_dual(Full_Cone<IntegerFC>& Dual_Cone, ConePrope
             // first to full-dimensional pointed
             Matrix<Integer> Help;
             Help = BasisChangePointed.to_sublattice(Generators);  // sublattice of the primal space
-            Sublattice_Representation<Integer> PointedHelp(Help, true);
+            Sublattice_Representation<Integer> PointedHelp(Help, true, !ToCompute.test(ConeProperty::NoLLL));
             BasisChangePointed.compose(PointedHelp);
             // second to efficient sublattice
             if (BasisMaxSubspace.nr_of_rows() == 0) {  // primal cone is pointed and we can copy
@@ -5078,7 +5289,7 @@ void Cone<Integer>::extract_data_dual(Full_Cone<IntegerFC>& Dual_Cone, ConePrope
             else {
                 Help = BasisChange.to_sublattice(Generators);
                 Help.append(BasisChange.to_sublattice(BasisMaxSubspace));
-                Sublattice_Representation<Integer> EmbHelp(Help, true);  // sublattice of the primal space
+                Sublattice_Representation<Integer> EmbHelp(Help, true,!ToCompute.test(ConeProperty::NoLLL));  // sublattice of the primal space
                 compose_basis_change(EmbHelp);
             }
         }
@@ -5161,16 +5372,16 @@ void Cone<Integer>::compute_dual(ConeProperties& ToCompute) {
 //---------------------------------------------------------------------------
 
 template <typename Integer>
-vector<Sublattice_Representation<Integer> > MakeSubAndQuot(const Matrix<Integer>& Gen, const Matrix<Integer>& Ker) {
+vector<Sublattice_Representation<Integer> > MakeSubAndQuot(const Matrix<Integer>& Gen, const Matrix<Integer>& Ker, const bool allow_lll_here) {
     vector<Sublattice_Representation<Integer> > Result;
     Matrix<Integer> Help = Gen;
     Help.append(Ker);
-    Sublattice_Representation<Integer> Sub(Help, true);
+    Sublattice_Representation<Integer> Sub(Help, true, allow_lll_here);
     Sublattice_Representation<Integer> Quot = Sub;
     if (Ker.nr_of_rows() > 0) {
         Matrix<Integer> HelpQuot = Sub.to_sublattice(Ker).kernel(false);  // kernel here to be interpreted as subspace of the dual
                                                                           // namely the linear forms vanishing on Ker
-        Sublattice_Representation<Integer> SubToQuot(HelpQuot, true);     // sublattice of the dual
+        Sublattice_Representation<Integer> SubToQuot(HelpQuot, true, allow_lll_here);     // sublattice of the dual
         Quot.compose_dual(SubToQuot);
     }
     Result.push_back(Sub);
@@ -5271,7 +5482,7 @@ void Cone<Integer>::compute_dual_inner(ConeProperties& ToCompute) {
             // At this point we still have BasisChange==BasisChangePointed
             // now we can pass to a pointed full-dimensional cone
 
-            vector<Sublattice_Representation<IntegerFC> > BothRepFC = MakeSubAndQuot(ConeDM.Generators, ConeDM.BasisMaxSubspace);
+            vector<Sublattice_Representation<IntegerFC> > BothRepFC = MakeSubAndQuot(ConeDM.Generators, ConeDM.BasisMaxSubspace, allow_lll);
             if (!BothRepFC[0].IsIdentity())
                 BasisChange.compose(Sublattice_Representation<Integer>(BothRepFC[0]));
             setComputed(ConeProperty::Sublattice);
@@ -5457,9 +5668,9 @@ void Cone<Integer>::extract_convex_hull_data(Full_Cone<IntegerFC>& FC, bool prim
         if (FC.Extreme_Rays_Ind[i]) {
             vector<Integer> v;
             if (primal)
-                BasisChangePointed.convert_from_sublattice(v, FC.getGenerators()[i]);
+                BasisChangePointed.convert_from_sublattice(v, FC.getInputGenerators()[i]);
             else
-                BasisChangePointed.convert_from_sublattice_dual(v, FC.getGenerators()[i]);
+                BasisChangePointed.convert_from_sublattice_dual(v, FC.getInputGenerators()[i]);
             ConvHullData.Generators.append(v);
         }
     }
@@ -5500,7 +5711,7 @@ void Cone<Integer>::extract_convex_hull_data(Full_Cone<IntegerFC>& FC, bool prim
         ConvHullData.Facets.push_back(Ret);
     }
 
-    /* FC.getGenerators().pretty_print(cout);
+    /* FC.getInputGenerators().pretty_print(cout);
     cout << "-----------" << endl;
     ConvHullData.Generators.pretty_print(cout);
     cout << "-----------" << endl;*/
@@ -5560,7 +5771,7 @@ void Cone<Integer>::extract_data(Full_Cone<IntegerFC>& FC, ConeProperties& ToCom
     // the generators with which the full cone was constructed. Since the order
     // can change, ExtremeRays is reset. Will be set again below.
     if (FC.isComputed(ConeProperty::Generators)) {
-        BasisChangePointed.convert_from_sublattice(Generators, FC.getGenerators());
+        BasisChangePointed.convert_from_sublattice(Generators, FC.getInputGenerators());
         setComputed(ConeProperty::Generators);
         ExtremeRaysIndicator.resize(0);
         is_Computed.reset(ConeProperty::ExtremeRays);
@@ -5644,7 +5855,7 @@ void Cone<Integer>::extract_data(Full_Cone<IntegerFC>& FC, ConeProperties& ToCom
         extract_supphyps(FC, SupportHyperplanes);
         if (using_renf<Integer>())
             SupportHyperplanes.standardize_rows();
-        norm_dehomogenization(FC.dim);
+        take_inequailities_if_posible(FC.dim);
         SupportHyperplanes.sort_lex();
         Inequalities = SupportHyperplanes;
         setComputed(ConeProperty::SupportHyperplanes);
@@ -5669,7 +5880,8 @@ void Cone<Integer>::extract_data(Full_Cone<IntegerFC>& FC, ConeProperties& ToCom
         is_Computed.reset(ConeProperty::UnimodularTriangulation);  // is recomputed
         Triangulation.first.clear();
 
-        BasisChangePointed.convert_from_sublattice(BasicTriangulation.second, FC.getGenerators());
+        BasisChangePointed.convert_from_sublattice(BasicTriangulation.second, FC.getAllGenerators());
+        // BasicTriangulation.second.debug_print('B');
 
         size_t tri_size = FC.Triangulation.size();
         FC.Triangulation.sort(compareKeys<IntegerFC>);  // necessary to make triangulation unique
@@ -5702,7 +5914,7 @@ void Cone<Integer>::extract_data(Full_Cone<IntegerFC>& FC, ConeProperties& ToCom
         BasicStanleyDec.first.clear();
         BasicStanleyDec.first.splice(BasicStanleyDec.first.begin(), FC.StanleyDec);
         setComputed(ConeProperty::BasicStanleyDec);
-        BasisChangePointed.convert_from_sublattice(BasicStanleyDec.second, FC.getGenerators());
+        BasisChangePointed.convert_from_sublattice(BasicStanleyDec.second, FC.getAllGenerators());
     }
 
     if (FC.isComputed(ConeProperty::InclusionExclusionData)) {
@@ -6008,6 +6220,26 @@ void Cone<Integer>::extract_supphyps(Full_Cone<Integer>& FC, Matrix<Integer>& re
 }
 
 template <typename Integer>
+void Cone<Integer>::take_inequailities_if_posible(size_t FC_dim) {
+    if(FC_dim >= dim)
+        return;
+    norm_dehomogenization(FC_dim);
+    if(Inequalities.nr_of_rows() == 0)
+        return;
+    map<vector<Integer>, size_t> restrictions;
+    for(size_t i = 0; i <Inequalities.nr_of_rows(); ++i ){
+        restrictions[BasisChangePointed.to_sublattice_dual(Inequalities[i])] = i;
+    }
+    for(size_t j = 0; j < SupportHyperplanes.nr_of_rows(); ++j){
+        vector<Integer> test = BasisChangePointed.to_sublattice_dual(SupportHyperplanes[j]);
+        if(restrictions.find(test) != restrictions.end()){
+            SupportHyperplanes[j] = Inequalities[restrictions[test]];
+            v_make_prime(SupportHyperplanes[j]);
+        }
+    }
+}
+
+template <typename Integer>
 void Cone<Integer>::norm_dehomogenization(size_t FC_dim) {
     if (inhomogeneous && FC_dim < dim) {  // make inequality for the inhomogeneous variable appear as dehomogenization
         vector<Integer> dehom_restricted = BasisChangePointed.to_sublattice_dual(Dehomogenization);
@@ -6220,7 +6452,7 @@ void Cone<Integer>::compute_unit_group_index() {
     compute(ConeProperty::SupportHyperplanes);
     // we want to compute in the maximal linear subspace
     // BasisMaxSubspace generates a saturated lattice in the relevant lattice
-    Sublattice_Representation<Integer> Sub(BasisMaxSubspace, false);
+    Sublattice_Representation<Integer> Sub(BasisMaxSubspace, false, allow_lll);
     Matrix<Integer> origens_in_subspace(0, dim);
 
     // we must collect all original generators that lie in the maximal subspace
@@ -6302,32 +6534,46 @@ void Cone<Integer>::set_original_monoid_generators(const Matrix<Integer>& Input)
 
 template <typename Integer>
 void Cone<Integer>::set_extreme_rays(const vector<bool>& ext) {
+
     assert(ext.size() == Generators.nr_of_rows());
     ExtremeRaysIndicator = ext;
 
     if (isComputed(ConeProperty::ExtremeRays))
         return;
 
-    ExtremeRays = Generators.submatrix(ext);  // extreme rays of the homogenized cone
-    vector<bool> choice = ext;
+    ExtremeRays = Generators.submatrix(ext);  // extreme rays of the homogenized con
+
+    // if module gens over ori monoid have been computed, there may be non-coprime vectors
+    // among the generators and duplicates when made coprime
+    if (isComputed(ConeProperty::ModuleGeneratorsOverOriginalMonoid)) {
+        Matrix<Integer> ExteEmbedded = BasisChangePointed.to_sublattice(ExtremeRays);
+        for (size_t i = 0; i < ExteEmbedded.nr_of_rows(); ++i)
+            v_make_prime(ExteEmbedded[i]);
+        ExteEmbedded.remove_duplicate_and_zero_rows();
+        ExtremeRays = BasisChangePointed.from_sublattice(ExteEmbedded);
+    }
+    // ExtremeRays.debug_print('R');
+
+    vector<bool> choice(ExtremeRays.nr_of_rows(),true);
     if (inhomogeneous) {
         // separate extreme rays to rays of the level 0 cone
         // and the vertices of the polyhedron, which are in level >=1
-        size_t nr_gen = Generators.nr_of_rows();
+        size_t nr_gen = ExtremeRays.nr_of_rows();
         vector<bool> VOP(nr_gen);
         for (size_t i = 0; i < nr_gen; i++) {
-            if (ext[i] && v_scalar_product(Generators[i], Dehomogenization) != 0) {
+            if (v_scalar_product(ExtremeRays[i], Dehomogenization) != 0) {
                 VOP[i] = true;
                 choice[i] = false;
             }
         }
-        VerticesOfPolyhedron = Generators.submatrix(VOP);
+        VerticesOfPolyhedron = ExtremeRays.submatrix(VOP);
         if (using_renf<Integer>())
             VerticesOfPolyhedron.standardize_rows(Norm);
         VerticesOfPolyhedron.sort_by_weights(WeightsGrad, GradAbs);
         setComputed(ConeProperty::VerticesOfPolyhedron);
     }
-    ExtremeRaysRecCone = Generators.submatrix(choice);
+    ExtremeRaysRecCone = ExtremeRays.submatrix(choice);
+    // ExtremeRaysRecCone.debug_print('R');
 
     if (inhomogeneous && !isComputed(ConeProperty::AffineDim) && isComputed(ConeProperty::MaximalSubspace)) {
         size_t level0_dim = ExtremeRaysRecCone.max_rank_submatrix_lex().size();
@@ -6340,13 +6586,6 @@ void Cone<Integer>::set_extreme_rays(const vector<bool>& ext) {
             affine_dim = static_cast<int>(get_rank_internal() - 1);
         }
         setComputed(ConeProperty::AffineDim);
-    }
-    if (isComputed(ConeProperty::ModuleGeneratorsOverOriginalMonoid)) {
-        Matrix<Integer> ExteEmbedded = BasisChangePointed.to_sublattice(ExtremeRaysRecCone);  // done to extract gcd
-        for (size_t i = 0; i < ExteEmbedded.nr_of_rows(); ++i)  // not always done for original monoid generators
-            v_make_prime(ExteEmbedded[i]);                      // Moreover, several generators can give the same extreme ray
-        ExteEmbedded.remove_duplicate_and_zero_rows();
-        ExtremeRaysRecCone = BasisChangePointed.from_sublattice(ExteEmbedded);
     }
 
     if (using_renf<Integer>()) {
@@ -6448,10 +6687,12 @@ template <typename Integer>
 void Cone<Integer>::complete_HilbertSeries_comp(ConeProperties& ToCompute) {
     if (!isComputed(ConeProperty::HilbertSeries) && !isComputed(ConeProperty::EhrhartSeries))
         return;
-    if (ToCompute.test(ConeProperty::HilbertQuasiPolynomial) || ToCompute.test(ConeProperty::EhrhartQuasiPolynomial))
+    if (ToCompute.test(ConeProperty::HilbertQuasiPolynomial)){
         HSeries.computeHilbertQuasiPolynomial();
-    if (HSeries.isHilbertQuasiPolynomialComputed()) {
         setComputed(ConeProperty::HilbertQuasiPolynomial);
+    }
+    if(ToCompute.test(ConeProperty::EhrhartQuasiPolynomial)){
+        EhrSeries.computeHilbertQuasiPolynomial();
         setComputed(ConeProperty::EhrhartQuasiPolynomial);
     }
 
@@ -6469,7 +6710,7 @@ void Cone<Integer>::complete_HilbertSeries_comp(ConeProperties& ToCompute) {
         setComputed(ConeProperty::NumberLatticePoints);
     }
 
-    // we want to be able to convert HS ohr EhrS to hsop denom if
+    // we want to be able to convert HS or EhrS to HSOP denom if
     // they have been computed without
 
     if (!(ToCompute.test(ConeProperty::HSOP) && !isComputed(ConeProperty::HSOP) &&
@@ -6553,7 +6794,172 @@ void Cone<Integer>::setNumericalParams(const map<NumParam::Param, long>& num_par
     np = num_params.find(NumParam::modular_grading);
     if (np != num_params.end())
         setModularGraing(np->second);
+    np = num_params.find(NumParam::chosen_fusion_ring);
+    if (np != num_params.end())
+        setChosenFusionRing(np->second);
 }
+
+template <typename Integer>
+void Cone<Integer>::setNrCoeffQuasiPol(long nr_coeff) {
+    HSeries.resetHilbertQuasiPolynomial();
+    IntData.set_nr_coeff_quasipol(nr_coeff);
+    is_Computed.reset(ConeProperty::WeightedEhrhartQuasiPolynomial);
+    IntData.resetHilbertQuasiPolynomial();
+    HSeries.set_nr_coeff_quasipol(nr_coeff);
+    is_Computed.reset(ConeProperty::HilbertQuasiPolynomial);
+}
+
+template <typename Integer>
+void Cone<Integer>::setExpansionDegree(long degree) {
+    IntData.set_expansion_degree(degree);
+    HSeries.set_expansion_degree(degree);
+    EhrSeries.set_expansion_degree(degree);
+}
+
+template <typename Integer>
+void Cone<Integer>::setModularGraing(long mod_gr) {
+    modular_grading = mod_gr;
+    if(FusionBasicCone.use_modular_grading)
+        throw BadInputException("Once chosen, the modular grading can't be changed");
+    is_Computed.reset(ConeProperty::FusionRings);
+    is_Computed.reset(ConeProperty::SimpleFusionRings);
+    is_Computed.reset(ConeProperty::NonsimpleFusionRings);
+    is_Computed.reset(ConeProperty::SingleFusionRing);
+    FusionRings.resize(0);
+    SimpleFusionRings.resize(0);
+    NonsimpleFusionRings.resize(0);
+    SingleFusionRing.resize(0);
+}
+
+template <typename Integer>
+void Cone<Integer>::setChosenFusionRing(long fus_r) {
+    if(fus_r != chosen_fusion_ring)
+        is_Computed.reset(ConeProperty::InductionMatrices);
+    chosen_fusion_ring = fus_r;
+}
+
+template <typename Integer>
+void Cone<Integer>::setFaceCodimBound(long bound) {
+    face_codim_bound = bound;
+    is_Computed.reset(ConeProperty::FaceLattice);
+    is_Computed.reset(ConeProperty::FVector);
+    is_Computed.reset(ConeProperty::DualFaceLattice);
+    is_Computed.reset(ConeProperty::DualFVector);
+    is_Computed.reset(ConeProperty::FaceLatticeOrbits);
+    is_Computed.reset(ConeProperty::FVectorOrbits);
+    is_Computed.reset(ConeProperty::DualFaceLatticeOrbits);
+    is_Computed.reset(ConeProperty::DualFVectorOrbits);
+    FaceLat.clear();
+    DualFaceLat.clear();
+    dual_f_vector.clear();
+    f_vector.clear();
+    FaceLatOrbits.clear();
+    DualFaceLatOrbits.clear();
+    dual_f_vector_orbits.clear();
+    f_vector_orbits.clear();
+}
+
+template <typename Integer>
+void Cone<Integer>::setGBDegreeBound(const long degree_bound) {
+    gb_degree_bound = degree_bound;
+    is_Computed.reset(ConeProperty::MarkovBasis);
+    is_Computed.reset(ConeProperty::GroebnerBasis);
+    MarkovBasis.resize(0);
+    GroebnerBasis.resize(0);
+}
+
+template <typename Integer>
+void Cone<Integer>::setGBMinDegree(const long min_degree) {
+    gb_min_degree = min_degree;
+}
+
+/* <Out of use
+template <typename Integer>
+void Cone<Integer>::setAutomCodimBoundMult(long bound) {
+    autom_codim_mult = bound;
+}
+*/
+
+template <typename Integer>
+void Cone<Integer>::setAutomCodimBoundVectors(long bound) {
+    autom_codim_vectors = bound;
+}
+
+template <typename Integer>
+void Cone<Integer>::setDecimalDigits(long digits) {
+    decimal_digits = digits;
+}
+
+template <typename Integer>
+void Cone<Integer>::setBlocksizeHollowTri(long block_size) {
+    block_size_hollow_tri = block_size;
+}
+
+// end numerical parameters
+
+template <typename Integer>
+void Cone<Integer>::setBoolParams(const map<BoolParam::Param, bool>& bool_params) {
+    /*for(auto& pp: bool_params){
+        cout << boolpar_to_string(pp.first) << endl;
+    }*/
+    auto bp = bool_params.find(BoolParam::verbose);
+    if(bp != bool_params.end())
+        setVerbose(bp->second);
+    bp = bool_params.find(BoolParam::nonnegative);
+    if(bp != bool_params.end())
+        setNonnegative(bp->second);
+    bp = bool_params.find(BoolParam::total_degree);
+    if(bp != bool_params.end())
+        setTotalDegree(bp->second);
+    bp = bool_params.find(BoolParam::convert_equations);
+    if(bp != bool_params.end())
+        setConvertEquations(bp->second);
+    bp = bool_params.find(BoolParam::no_coord_transf);
+    if(bp != bool_params.end())
+        setNoCoordTransf(bp->second);
+    bp = bool_params.find(BoolParam::list_polynomials);
+    if(bp != bool_params.end())
+        setListPolynomials(bp->second);
+    bp = bool_params.find(BoolParam::no_pos_orth_def);
+    if(bp != bool_params.end())
+        setNoPosOrthDef(bp->second);
+}
+
+template <typename Integer>
+void Cone<Integer>::setNonnegative(bool onoff) {
+    make_nonnegative = onoff;
+}
+
+template <typename Integer>
+void Cone<Integer>::setTotalDegree(bool onoff) {
+    set_total_degree = onoff;
+}
+
+template <typename Integer>
+void Cone<Integer>::setNoPosOrthDef(bool onoff) {
+    no_pos_orth_def = onoff;
+}
+
+template <typename Integer>
+void Cone<Integer>::setConvertEquations(bool onoff) {
+    convert_equations = onoff;
+    if(!onoff)
+        no_coord_transf = onoff;
+}
+
+template <typename Integer>
+void Cone<Integer>::setNoCoordTransf(bool onoff) {
+    no_coord_transf = onoff;
+    if(onoff)
+        convert_equations = onoff;
+}
+
+template <typename Integer>
+void Cone<Integer>::setListPolynomials(bool onoff) {
+    polynomial_verbose = onoff;
+}
+
+// end boolean parameters
 
 template <typename Integer>
 void Cone<Integer>::setPolyParams(const map<PolyParam::Param, vector<string>>& poly_params) {
@@ -6619,95 +7025,6 @@ void Cone<Integer>::setPolynomialInequalities(const vector<string>& poly_inequs)
 #else
     throw BadInputException("Polynomials only allowed with CoCoALib");
 #endif
-}
-
-template <typename Integer>
-void Cone<Integer>::setNrCoeffQuasiPol(long nr_coeff) {
-    HSeries.resetHilbertQuasiPolynomial();
-    IntData.set_nr_coeff_quasipol(nr_coeff);
-    is_Computed.reset(ConeProperty::WeightedEhrhartQuasiPolynomial);
-    IntData.resetHilbertQuasiPolynomial();
-    HSeries.set_nr_coeff_quasipol(nr_coeff);
-    is_Computed.reset(ConeProperty::HilbertQuasiPolynomial);
-}
-
-template <typename Integer>
-void Cone<Integer>::setExpansionDegree(long degree) {
-    IntData.set_expansion_degree(degree);
-    HSeries.set_expansion_degree(degree);
-    EhrSeries.set_expansion_degree(degree);
-}
-
-template <typename Integer>
-void Cone<Integer>::setModularGraing(long mod_gr) {
-    modular_grading = mod_gr;
-    if(FusionBasicCone.use_modular_grading)
-        throw BadInputException("Once chosen, the modular grading can't be changed");
-    is_Computed.reset(ConeProperty::FusionRings);
-    is_Computed.reset(ConeProperty::SimpleFusionRings);
-    is_Computed.reset(ConeProperty::NonsimpleFusionRings);
-    is_Computed.reset(ConeProperty::SingleFusionRing);
-    FusionRings.resize(0);
-    SimpleFusionRings.resize(0);
-    NonsimpleFusionRings.resize(0);
-    SingleFusionRing.resize(0);
-}
-
-template <typename Integer>
-void Cone<Integer>::setFaceCodimBound(long bound) {
-    face_codim_bound = bound;
-    is_Computed.reset(ConeProperty::FaceLattice);
-    is_Computed.reset(ConeProperty::FVector);
-    is_Computed.reset(ConeProperty::DualFaceLattice);
-    is_Computed.reset(ConeProperty::DualFVector);
-    is_Computed.reset(ConeProperty::FaceLatticeOrbits);
-    is_Computed.reset(ConeProperty::FVectorOrbits);
-    is_Computed.reset(ConeProperty::DualFaceLatticeOrbits);
-    is_Computed.reset(ConeProperty::DualFVectorOrbits);
-    FaceLat.clear();
-    DualFaceLat.clear();
-    dual_f_vector.clear();
-    f_vector.clear();
-    FaceLatOrbits.clear();
-    DualFaceLatOrbits.clear();
-    dual_f_vector_orbits.clear();
-    f_vector_orbits.clear();
-}
-
-template <typename Integer>
-void Cone<Integer>::setGBDegreeBound(const long degree_bound) {
-    gb_degree_bound = degree_bound;
-    is_Computed.reset(ConeProperty::MarkovBasis);
-    is_Computed.reset(ConeProperty::GroebnerBasis);
-    MarkovBasis.resize(0);
-    GroebnerBasis.resize(0);
-}
-
-template <typename Integer>
-void Cone<Integer>::setGBMinDegree(const long min_degree) {
-    gb_min_degree = min_degree;
-}
-
-/* <Out of use
-template <typename Integer>
-void Cone<Integer>::setAutomCodimBoundMult(long bound) {
-    autom_codim_mult = bound;
-}
-*/
-
-template <typename Integer>
-void Cone<Integer>::setAutomCodimBoundVectors(long bound) {
-    autom_codim_vectors = bound;
-}
-
-template <typename Integer>
-void Cone<Integer>::setDecimalDigits(long digits) {
-    decimal_digits = digits;
-}
-
-template <typename Integer>
-void Cone<Integer>::setBlocksizeHollowTri(long block_size) {
-    block_size_hollow_tri = block_size;
 }
 
 template <typename Integer>
@@ -6884,8 +7201,7 @@ void Cone<Integer>::try_symmetrization(ConeProperties& ToCompute) {
     SymmCone = new Cone<Integer>(SymmInput);
     SymmCone->setPolynomial(polynomial);
     SymmCone->setDecimalDigits(decimal_digits);
-    SymmCone->setNrCoeffQuasiPol(HSeries.get_nr_coeff_quasipol());
-    SymmCone->HSeries.set_period_bounded(HSeries.get_period_bounded());
+    SymmCone->HSeries.get_variants(HSeries);
     SymmCone->setVerbose(verbose);
     ConeProperties SymmToCompute;
     SymmToCompute.set(ConeProperty::SupportHyperplanes);
@@ -6897,10 +7213,16 @@ void Cone<Integer>::try_symmetrization(ConeProperties& ToCompute) {
     SymmToCompute.set(ConeProperty::NoSignedDec, ToCompute.test(ConeProperty::NoSignedDec));
     SymmToCompute.set(ConeProperty::GradingIsPositive, ToCompute.test(ConeProperty::GradingIsPositive));
     SymmToCompute.set(ConeProperty::FixedPrecision, ToCompute.test(ConeProperty::FixedPrecision));
+    SymmToCompute.set(ConeProperty::OnlyCyclotomicHilbSer, ToCompute.test(ConeProperty::OnlyCyclotomicHilbSer));
+    SymmToCompute.set(ConeProperty::NoQuasiPolynomial, ToCompute.test(ConeProperty::NoQuasiPolynomial));
+    //***************************************
     SymmCone->compute(SymmToCompute);
+    //***************************************
     if (SymmCone->isComputed(ConeProperty::WeightedEhrhartSeries)) {
         long save_expansion_degree = HSeries.get_expansion_degree();  // not given to the symmetrization
         HSeries = SymmCone->getWeightedEhrhartSeries().first;
+        // cout << "Wau wau " << HSeries.getHilbertQuasiPolynomialDenom() << endl;
+        // cout << "Miau " << HSeries.getHilbertQuasiPolynomial();
         HSeries.set_expansion_degree(save_expansion_degree);
         setComputed(ConeProperty::HilbertSeries);
         // setComputed(ConeProperty::ExplicitHilbertSeries);
@@ -6974,6 +7296,7 @@ void Cone<Integer>::compute_weighted_Ehrhart(ConeProperties& ToCompute) {
         throw BadInputException("Polynomial weight missing");
         /* if(get_rank_internal()==0)
             throw NotComputableException("WeightedEhrhartSeries not computed in dimension 0");*/
+    IntData.weighted_Ehrhart_series.first.get_variants(HSeries);
 #ifdef NMZ_COCOA
     generalizedEhrhartSeries(*this);
     setComputed(ConeProperty::WeightedEhrhartSeries);
@@ -7118,6 +7441,7 @@ void Cone<Integer>::make_fusion_data(ConeProperties& ToCompute){
     // we make the FusionData here only if in library mode
     // if normaliz is run, write_fusion_mult_tables_from_input = true
     // and we make the tables in output
+    // Reason: HPC
     if(write_fusion_mult_tables_from_input){
         setComputed(ConeProperty::FusionData);
         return;
@@ -7127,6 +7451,82 @@ void Cone<Integer>::make_fusion_data(ConeProperties& ToCompute){
     our_fusion.tables_for_all_rings(ModuleGenerators);
     swap(FusionTables, our_fusion.AllTables);
     setComputed(ConeProperty::FusionData);
+}
+
+//---------------------------------------------------------------------------
+template <typename Integer>
+vector<Integer> get_fusion_type(const FusionBasic& FusBas){
+        vector<Integer> ret(FusBas.duality.size());
+        string_to_type(ret, FusBas.fusion_type_string);
+        return ret;
+}
+
+template <>
+vector<renf_elem_class> get_fusion_type(const FusionBasic& FusBas){
+        return FusBas.renf_fusion_type;
+}
+
+//---------------------------------------------------------------------------
+template <typename Integer>
+void Cone<Integer>::make_induction_matrices(ConeProperties& ToCompute){
+
+    if(!ToCompute.test(ConeProperty::InductionMatrices) || isComputed(ConeProperty::InductionMatrices))
+        return;
+
+    Matrix<Integer> ChosenFusionRings(0,FusionRings.nr_of_columns());
+
+    if(chosen_fusion_ring > 0){
+        if(chosen_fusion_ring > FusionRings.nr_of_rows())
+            throw BadInputException("Chosen fusion ring index too large");
+        ChosenFusionRings.append(FusionRings[chosen_fusion_ring -1]);
+    }
+    else
+        ChosenFusionRings = FusionRings;
+
+    vector<key_t> our_dual = FusionBasicCone.duality;
+    vector<Integer> our_type = get_fusion_type<Integer>(FusionBasicCone);
+    InductionMatrices.resize(ChosenFusionRings.nr_of_rows());
+
+    if(change_integer_type){
+        try{
+            vector<MachineInteger> our_type_MI;
+            convert(our_type_MI, our_type);
+
+            for(size_t i = 0; i < ChosenFusionRings.nr_of_rows(); ++i){
+
+                vector<MachineInteger> Chosen_FR_MI;
+                convert(Chosen_FR_MI, ChosenFusionRings[i]);
+
+                Induction<MachineInteger> Indu(our_type_MI, our_dual, Chosen_FR_MI, verbose);
+                Indu.compute();
+
+                Matrix<Integer> Transfer;
+                for(auto& M: Indu.InductionMatrices){
+                    convert(Transfer, M);
+                    InductionMatrices[i].push_back(Transfer);
+                }
+                // Transfer  = Matrix<Integer>(ChosenFusionRings[i]);
+                // InductionMatrices[i].push_back(Transfer);
+            }
+        } catch (const ArithmeticException& e) {
+            if (verbose) {
+                verboseOutput() << e.what() << endl;
+                verboseOutput() << "Restarting with a bigger type." << endl;
+            }
+            change_integer_type = false;
+        }
+    }
+
+    if(!change_integer_type){
+
+        for(size_t i = 0; i < ChosenFusionRings.nr_of_rows(); ++i){
+            Induction<Integer> Indu(our_type, our_dual, ChosenFusionRings[i], verbose);
+            Indu.compute();
+            swap(InductionMatrices[i], Indu.InductionMatrices);
+        }
+    }
+
+    setComputed(ConeProperty::InductionMatrices);
 }
 
 //---------------------------------------------------------------------------
@@ -7153,10 +7553,13 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
     if(!inhomogeneous && (ToCompute.test(ConeProperty::HilbertBasis) || ToCompute.test(ConeProperty::HilbertSeries)) )
         return;
 
+    if(ToCompute.test(ConeProperty::EhrhartSeries))
+        return;
+
     if (inhomogeneous && (!ToCompute.test(ConeProperty::ModuleGenerators) && !ToCompute.test(ConeProperty::HilbertBasis) &&
                           !ToCompute.test(ConeProperty::NumberLatticePoints)&& !ToCompute.test(ConeProperty::SingleLatticePoint) &&
                           !ToCompute.test(ConeProperty::FusionRings) &&!ToCompute.test(ConeProperty::SimpleFusionRings) &&
-                          !ToCompute.test(ConeProperty::SingleFusionRing) ) )
+                          !ToCompute.test(ConeProperty::SingleFusionRing)) )
         return;
 
     bool primitive = false;
@@ -7220,6 +7623,7 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
         NeededHere.set(ConeProperty::Sublattice);
         NeededHere.set(ConeProperty::MaximalSubspace);
         NeededHere.set(ConeProperty::KeepOrder, ToCompute.test(ConeProperty::KeepOrder));
+        NeededHere.set(ConeProperty::NoLLL, ToCompute.test(ConeProperty::NoLLL));
         if (inhomogeneous)
             NeededHere.set(ConeProperty::AffineDim);
         if (!inhomogeneous) {
@@ -7294,7 +7698,8 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
     }
 
     if (inhomogeneous) {  // exclude that dehomogenization has a gcd > 1
-        vector<Integer> test_dehom = BasisChange.to_sublattice_dual_no_div(Dehomogenization);
+        vector<Integer> test_dehom = Dehomogenization;
+        // cout << "DDDDDDDDDDD " << test_dehom;
         if (v_make_prime(test_dehom) != 1)
             return;
     }
@@ -7380,7 +7785,7 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
 
     // Support hyperplanes etc. prepared now
     Matrix<Integer> CongOri;
-    if(no_lattice_data)
+    if(BasisChange.IsIdentity())
         CongOri = Congruences;
     else
         CongOri = BasisChange.getCongruencesMatrix();
@@ -7454,7 +7859,6 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
         Supps.append(Equs);  // we must add the equations as pairs of inequalities
         Equs.scalar_multiplication(-1);
         Supps.append(Equs);
-        // Supps.debug_print('&');
         project_and_lift<Integer>(*this, ToCompute, Raw, GradGen, Supps, Congs, GradingOnPolytope, primitive, PolyEqus, PolyInequs);
     }
 
@@ -7559,7 +7963,7 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
         }
     }
     else{ // now the non-split case
-        // special treatment of fusion rings if fully compouted
+        // special treatment of fusion rings if fully computed
         if(ToCompute.test(ConeProperty::FusionRings) || ToCompute.test(ConeProperty::SimpleFusionRings)){
             ToCompute.reset(ConeProperty::LatticePoints);
             is_Computed.reset(ConeProperty::LatticePoints);
@@ -7575,6 +7979,8 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
         }  // Now we have 3 cases FusionRings, SimpleFusionRings, SingleFusionRing
         if(ToCompute.test(ConeProperty::FusionRings)){
             FusionRings = ModuleGenerators;
+            // for(size_t kk = 0; kk < FusionRings.nr_of_rows() ; ++kk)
+            //     cout << CHECK.MxV(FusionRings[kk]);
             split_into_simple_and_nonsimple(FusionBasicCone,SimpleFusionRings,  NonsimpleFusionRings, FusionRings, verbose);
             setComputed(ConeProperty::FusionRings);
             setComputed(ConeProperty::SimpleFusionRings);
@@ -7614,6 +8020,15 @@ void Cone<Integer>::try_approximation_or_projection(ConeProperties& ToCompute) {
     // single first
 
     if(ToCompute.test(ConeProperty::SingleLatticePoint)){
+
+        if(ToCompute.test(ConeProperty::NoEmptyOutput)){
+            if(ModuleGenerators.nr_of_rows() >0){
+                ofstream Lop(global_project + ".out");
+                Lop << "1 lat point" << endl;
+                Lop.close();
+            }
+            throw NoComputationException("No empty output");
+        }
         if(inhomogeneous && ModuleGenerators.nr_of_rows() >0){
             SingleLatticePoint = ModuleGenerators[0];
             ModuleGenerators.resize(0,dim);
@@ -7860,7 +8275,8 @@ void Cone<Integer>::compute_volume(ConeProperties& ToCompute) {
             throw NotComputableException("Volume not computable for polyhedra containing an affine space of dim > 0");
         volume = multiplicity;
         setComputed(ConeProperty::Volume);
-        euclidean_volume = mpq_to_nmz_float(volume) * euclidean_corr_factor();
+        double eucl_corr = euclidean_corr_factor();
+        euclidean_volume = mpq_to_nmz_float(volume) * eucl_corr;
         setComputed(ConeProperty::EuclideanVolume);
         return;
     }
@@ -7939,6 +8355,7 @@ nmz_float Cone<Integer>::euclidean_corr_factor() {
     // First we find a simplex in our space as quickly as possible
 
     Matrix<Integer> Simplex = BasisChangePointed.getEmbeddingMatrix();
+    Simplex.row_echelon_reduce();
     // Matrix<Integer> Simplex=Generators.submatrix(Generators.max_rank_submatrix_lex()); -- numerically bad !!!!
     size_t n = Simplex.nr_of_rows();
     vector<Integer> raw_degrees = Simplex.MxV(Grad);
@@ -8653,6 +9070,8 @@ void Cone<Integer>::treat_polytope_as_being_hom_defined(ConeProperties ToCompute
     if (!inhomogeneous)
         return;
 
+    // cout << "TTTTTTTTTTTTTTTTTTTTT " << ToCompute << endl;
+
     if (using_renf<Integer>())
         return;
 
@@ -8664,6 +9083,7 @@ void Cone<Integer>::treat_polytope_as_being_hom_defined(ConeProperties ToCompute
     ToComputeFirst.set(ConeProperty::SupportHyperplanes);
     ToComputeFirst.set(ConeProperty::ExtremeRays);
     ToComputeFirst.set(ConeProperty::KeepOrder, ToCompute.test(ConeProperty::KeepOrder));
+    ToComputeFirst.set(ConeProperty::NoLLL, ToCompute.test(ConeProperty::NoLLL));
     compute(ToComputeFirst);
     ToCompute.reset(is_Computed);
 
@@ -8708,6 +9128,8 @@ void Cone<Integer>::treat_polytope_as_being_hom_defined(ConeProperties ToCompute
     HomToCompute.reset(ConeProperty::ModuleGenerators);                    //
     HomToCompute.reset(ConeProperty::ModuleGeneratorsOverOriginalMonoid);  //
     HomToCompute.reset(ConeProperty::HilbertBasis);                        // we definitely don't want this
+    HomToCompute.reset(ConeProperty::HilbertSeries);                       // Here we want the EhrhartSeries, dishuised as Hilbert series
+    Hom.is_Computed.reset(ConeProperty::HilbertSeries);                    // for thze same reason
 
     if (ToCompute.test(ConeProperty::HilbertBasis) || ToCompute.test(ConeProperty::ModuleRank) ||
         ToCompute.test(ConeProperty::ModuleGeneratorsOverOriginalMonoid))
@@ -9298,13 +9720,17 @@ template <typename Integer>
 void Cone<Integer>::compute_ambient_automorphisms(const ConeProperties& ToCompute) {
     if (!ToCompute.test(ConeProperty::AmbientAutomorphisms) || isComputed(ConeProperty::AmbientAutomorphisms))
         return;
+    if(Congruences.nr_of_rows() > 0)
+        throw BadInputException("Ambient automorphisms not computable if congruences in input");
+
     if (Generators.nr_of_rows() > 0)
         compute_ambient_automorphisms_gen(ToCompute);
     if (Generators.nr_of_rows() == 0 && Inequalities.nr_of_rows() > 0) {
         if (BasisChange.IsIdentity())
             compute_ambient_automorphisms_ineq(ToCompute);
-        else
-            throw BadInputException("Ambient automorphisms not computable from input automorphisms");
+        else{
+            throw BadInputException("Ambient automorphisms not computable if equations in input. Add convert_equations to input and try again.");
+        }
     }
     setComputed(ConeProperty::AmbientAutomorphisms);
 
@@ -9748,6 +10174,23 @@ void Cone<Integer>::add_fusion_ass_and_grading_constraints(ConeProperties& ToCom
     Polys = OurFusion.make_associativity_constraints();
     PolynomialEquations = OurPolynomialSystem<Integer>(Polys,getEmbeddingDim());
     PolynomialEquations.shift_coordinates(-1); // now we have cone coordinates
+
+    if(OurFusion.fusion_image_type.size() > 0){
+        Matrix<Integer> Whow = OurFusion.make_homomorphism_constraints();
+        if(verbose)
+            verboseOutput() << Whow.nr_of_rows()/2 <<" equations for checking ring homomorphism made" << endl;
+
+        //CHECK = Whow;
+        Inequalities.append(Whow);
+    }
+
+    // cout << "IIIIIIIIIII " << Inequalities.nr_of_rows() << endl;
+
+    Inequalities.remove_duplicate_and_zero_rows();
+    // Test.remove_duplicate_and_zero_rows();
+    // cout << "TTTTTTTTTTT " << Test.nr_of_rows() << endl;
+
+    // Zyklisch tauschen "" ????????
 }
 
 //---------------------------------------------------------------------------
@@ -10136,7 +10579,7 @@ void run_additional_tests_libnormaliz() {
 
     C.getLatticePoints();
 
-    C.getNrLatticePoints();
+    C.getNumberLatticePoints();
 
     C.isPointed();
 

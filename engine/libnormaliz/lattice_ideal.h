@@ -1,6 +1,6 @@
 /*
  * Normaliz
- * Copyright (C) 2007-2022  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
+ * Copyright (C) 2007-2025  W. Bruns, B. Ichim, Ch. Soeger, U. v. d. Ohe
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -48,8 +48,18 @@ public:
 
     MarkovProjectAndLift(Matrix<Integer>& LatticeIdeal, const bool verb);
     void compute(Matrix<long long>& Mark, Matrix<long long>& MinMark);
-    void set_degree_bound(const long deg_bound);
-    void set_grading(const vector<long long>& grad);
+
+    // The grading and the degree bound were introduced for tze minimization of
+    // Markov bases. This is at present disabled in favor of selecting
+    // tte elements that satisfy the bound from the full minimal
+    // Markov basis in lattice_ideal.cpp.
+    // Reason: the components of the grading would have to be
+    // permuted along with the components of the binomials. This
+    // had been forgotten and has not been implemented now. There is
+    // no essentail loss as many examples show.
+
+    // void set_degree_bound(const long deg_bound);
+    // void set_grading(const vector<long long>& grad);
 
 private:
     bool verbose;
@@ -57,8 +67,8 @@ private:
     size_t rank;
     size_t nr_vars;
 
-    long degree_bound;
-    vector<long long> grading;
+    // long degree_bound;
+    // vector<long long> grading;
 
     Matrix<Integer> LattiiceIdealInput; // the original argument from the constructor (witout any reordering)
     Matrix<Integer> LatticeBasis;  // as computed by row echelon reduce
@@ -75,7 +85,6 @@ private:
     Matrix<Integer> MinimalMarkov;
     vector<Integer> CurrentWeight; // used for Buchberger
     vector<Integer> LiftedWeight; // same as CurrentWeight, but with last coordinate
-    vector<Integer> PreComputedFinalGrading; // to check positively graded a priori
     libnormaliz::dynamic_bitset CurrentSatturationSupport; // for tail criterion
     bool CurrentOrder; // true for revles, false for kex
 
@@ -120,11 +129,11 @@ public:
     void set_min_degree(const long deg);
     void set_gb_weight(const vector<long long>& given_weight);
 
+    libnormaliz::HilbertSeries HilbSer;
 
 private:
 
     ConeProperties is_Computed;
-    libnormaliz::HilbertSeries HilbSer;
     Matrix<long long> OurInput;
     vector<long long> Grading;
     Matrix<long long> Markov; // the full MarkovBasis which is a GB for some monomial order
@@ -133,7 +142,7 @@ private:
 
     void computeMarkov();
     void computeGroebner(ConeProperties ToCompute);
-    void computeHilbertSeries();
+    void computeHilbertSeries(const ConeProperties& ToCompute);
     bool is_positively_graded;
     bool verbose;
 

@@ -19,6 +19,7 @@ SET ( FILES
   fusion.cpp
   full_cone.cpp
   general.cpp
+  induction.cpp
   input.cpp
   lattice_ideal.cpp
   matrix.cpp
