@@ -39,6 +39,31 @@ using regina::Integer;
 using regina::Polynomial;
 using regina::Rational;
 
+namespace {
+    const std::array<const Polynomial<Integer>, 17> integerCases {
+        Polynomial<Integer>{} /* sets the type for the initialiser list */,
+        {1}, {2}, {-1}, {0, 1}, {0, 0, 1},
+        {-3, 2}, {4, 3, 6},
+        {1, -1, 1}, {0, 1, -1, 1}, {0, 0, 1, -1, 1}, {1, -1, 1, -1, 1},
+        {-1, 0, 0, 0, 1}, {-2, 0, 0, 0, 3}, {0, 2, 4, -2, 2},
+        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+        {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+    };
+
+    const std::array<const Polynomial<Rational>, 22> rationalCases {
+        Polynomial<Rational>{} /* sets the type for the initialiser list */,
+        {1}, {2}, {{2,3}}, {-1}, {{-3,2}}, {0, 1}, {0, 0, 1},
+        {-3, 2}, {4, 3, 6},
+        {1, -1, 1}, {0, 1, -1, 1}, {0, 0, 1, -1, 1}, {1, -1, 1, -1, 1},
+        {-1, 0, 0, 0, 1}, {-2, 0, 0, 0, 3}, {0, 2, 4, -2, 2},
+        {{7,2}, {-3,5}, {4,3}},
+        {0, {7,2}, {-3,5}, {4,3}},
+        {0, 0, {7,2}, {-3,5}, {4,3}},
+        {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+        {-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+    };
+}
+
 class PolynomialTest : public testing::Test {
     protected:
         Polynomial<Integer> zero {};
@@ -261,19 +286,6 @@ class PolynomialTest : public testing::Test {
                 verifyEqual(z /= (y + zero), coeffs);
             }
         }
-
-        static void verifyDivisionAlg(const Polynomial<Rational>& x,
-                const Polynomial<Rational>& divisor) {
-            SCOPED_TRACE_REGINA(x);
-            SCOPED_TRACE_REGINA(divisor);
-
-            auto [q, r] = x.divisionAlg(divisor);
-
-            verifyEqual(x, q * divisor + r);
-            if (! r.isZero())
-                EXPECT_LT(r.degree(), divisor.degree());
-}
-
 };
 
 TEST_F(PolynomialTest, set) {
@@ -371,26 +383,78 @@ TEST_F(PolynomialTest, arithmetic) {
     }
 }
 
+namespace {
+    template <regina::CoefficientDomain T>
+    void verifyDivisionAlg(const Polynomial<T>& x,
+            const Polynomial<T>& divisor) {
+        auto [q, r] = x.divisionAlg(divisor);
+
+        EXPECT_EQ(x, q * divisor + r);
+        if (! r.isZero())
+            EXPECT_LT(r.degree(), divisor.degree());
+    }
+}
+
 TEST_F(PolynomialTest, divisionAlg) {
-    verifyDivisionAlg({}, {2});
-    verifyDivisionAlg({5}, {2});
-    verifyDivisionAlg({1, 3}, {2});
-    verifyDivisionAlg({-1, 1, -1}, {2});
+    for (const auto& x : rationalCases) {
+        SCOPED_TRACE_REGINA(x);
+        for (const auto& y : rationalCases) {
+            if (y.isZero())
+                continue;
+            SCOPED_TRACE_REGINA(y);
+            verifyDivisionAlg(x, y);
+        }
+        verifyDivisionAlg(x, x);
+    }
 
-    verifyDivisionAlg({}, {-3, 2});
-    verifyDivisionAlg({5}, {-3, 2});
-    verifyDivisionAlg({1, 3}, {-3, 2});
-    verifyDivisionAlg({-1, 1, -1}, {-3, 2});
+    for (const auto& x : integerCases) {
+        SCOPED_TRACE_REGINA(x);
+        // TODO: Test cases where the quotient [x/y] exists over the integers.
+        #if 0
+        for (const auto& y : integerCases) {
+            if (y.isZero())
+                continue;
+            SCOPED_TRACE_REGINA(y);
+            verifyDivisionAlg(x, y);
+        }
+        #endif
+        verifyDivisionAlg(x, x);
+    }
+}
 
-    verifyDivisionAlg({}, {4, 3, 6});
-    verifyDivisionAlg({5}, {4, 3, 6});
-    verifyDivisionAlg({1, 3}, {4, 3, 6});
-    verifyDivisionAlg({-1, 1, -1}, {4, 3, 6});
+namespace {
+    template <regina::Field T>
+    void verifyGcd(const Polynomial<T>& x, const Polynomial<T>& y) {
+        auto [d, u, v] = x.gcdWithCoeffs(y);
 
-    verifyDivisionAlg({1, 0, 0, 0, 1}, {0, 1});
-    verifyDivisionAlg({0, 0, 0, 0, 1}, {0, 1});
+        if (x.isZero() && y.isZero()) {
+            EXPECT_TRUE(d.isZero());
+            EXPECT_TRUE(u.isZero());
+            EXPECT_TRUE(v.isZero());
+            return;
+        }
 
-    // Test the case where x and divisor are the same C++ object.
-    Polynomial<Integer> p {1, 3, 2};
-    verifyDivisionAlg(p, p);
+        ASSERT_FALSE(d.isZero());
+        EXPECT_TRUE(d.isMonic());
+
+        auto [qx, rx] = x.divisionAlg(d);
+        auto [qy, ry] = y.divisionAlg(d);
+
+        EXPECT_TRUE(rx.isZero());
+        EXPECT_TRUE(ry.isZero());
+        EXPECT_EQ(qx * d, x);
+        EXPECT_EQ(qy * d, y);
+        EXPECT_EQ(u * x + v * y, d);
+    }
+}
+
+TEST_F(PolynomialTest, gcd) {
+    for (const auto& x : rationalCases) {
+        SCOPED_TRACE_REGINA(x);
+        for (const auto& y : rationalCases) {
+            SCOPED_TRACE_REGINA(y);
+            verifyGcd(x, y);
+        }
+        verifyGcd(x, x);
+    }
 }
