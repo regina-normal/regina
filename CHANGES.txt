@@ -17,6 +17,13 @@ Version 8.1  [ TODO ]
               now insists on finding a _geometric_ subdivision of any
               non-tetrahedral cells of the canonical cell decomposition, and
               will throw an exception if it cannot do this.
+        Function gcdWithCoeffs(long, long):
+            - This now throws an exception in the case where the gcd that is
+              returned should be |LONG_MIN| (which cannot fit into a C++ long).
+            - For other extreme cases where one of the arguments is LONG_MIN,
+              this now goes to greater lengths to avoid overflows in signed
+              arithmetic instead of relying on two's complement wraparound
+              (thus behaving correctly even under flags like -ftrapv).
 
 Version 8.0  [ 17 December, 2026 ]
 

@@ -639,48 +639,64 @@ void IntegerBase<withInfinity>::lcmWith(const IntegerBase& other) {
 template <bool withInfinity>
 IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
         const IntegerBase& other, IntegerBase& u, IntegerBase& v) const {
-    // TODO: Implement properly for native types.
-    const_cast<IntegerBase&>(*this).makeLarge();
-    const_cast<IntegerBase&>(other).makeLarge();
-    u.makeLarge();
-    v.makeLarge();
+    // Precondition: Both integers are finite.
 
-    // TODO: Fix for natives:
-    // regina::gcdWithCoeffs(d_.native_, other.d_.native_,
-    //     u.d_.native_, v.d_.native_);
-    // TODO: Escalate to GMP if anyone is equal to MINLONG.
-    // Otherwise smalls are fine, but check gmpWithCoeffs() for overflow.
+    if (! (rep_ || other.rep_)) {
+        // Both integers are native.  We can almost always do this without GMP.
+        long a = d_.native_;
+        long b = other.d_.native_;
 
-    // Check for zero arguments.
+        if (a == LONG_MIN) {
+            if (b == LONG_MIN || b == 0) {
+                // gcd(a,b) = |LONG_MIN|.  We need GMP to hold the result.
+                u = -1;
+                v = 0;
+                return detail::absLongMin;
+            }
+        } else if (b == LONG_MIN && a == 0) {
+            // gcd(a,b) = |LONG_MIN|.  We need GMP to hold the result.
+            u = 0;
+            v = -1;
+            return detail::absLongMin;
+        }
+
+        // We can do everything with longs and there will be no overflows.
+        auto [g, x, y] = regina::gcdWithCoeffs(a, b);
+        u = x;
+        v = y;
+        return g;
+    }
+
+    // At least one of the argument uses GMP, so we will use GMP to do the
+    // entire computation.
+
     if (isZero()) {
         u = 0L;
-        int otherSign = other.sign();
-        if (otherSign == 0) {
-            v = 0L;
-            return {}; // zero
-        } else if (otherSign > 0) {
-            v = 1;
-            return other;
-        } else {
-            v = -1;
-            return -other;
-        }
+        v = other.sign();
+        return other.abs();
     }
     if (other.isZero()) {
         v = 0L;
-        if (sign() > 0) {
-            u = 1;
-            return *this;
-        } else {
-            u = -1;
-            return -(*this);
-        }
+        u = sign();
+        return abs();
     }
 
-    // Neither argument is zero.
-    // Run the gcd algorithm.
     IntegerBase ans(detail::GMPTag{});
-    mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, d_.gmp_, other.d_.gmp_);
+    u.makeLarge();
+    v.makeLarge();
+    if (! rep_) {
+        mpz_t thisGMP;
+        mpz_init_set_si(thisGMP, d_.native_);
+        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, thisGMP, other.d_.gmp_);
+        mpz_clear(thisGMP);
+    } else if (! other.rep_) {
+        mpz_t otherGMP;
+        mpz_init_set_si(otherGMP, other.d_.native_);
+        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, d_.gmp_, otherGMP);
+        mpz_clear(otherGMP);
+    } else {
+        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, d_.gmp_, other.d_.gmp_);
+    }
 
     // Ensure the gcd is positive.
     if (ans < 0) {
@@ -729,10 +745,10 @@ IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
             copies.negate();
         }
     }
-    addToU *= copies;
-    addToV *= copies;
-    u += addToU;
-    v += addToV;
+    u.addProduct(addToU, copies);
+    v.addProduct(addToV, copies);
+    u.tryReduce();
+    v.tryReduce();
     return ans;
 }
 

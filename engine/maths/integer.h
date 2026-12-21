@@ -1604,7 +1604,7 @@ class IntegerBase {
          * and the given integer.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \pre Neither this integer nor \a other is infinite.
          *
@@ -1617,7 +1617,7 @@ class IntegerBase {
          * integer.  This integer is not changed.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \pre Neither this integer nor \a other is infinite.
          *
@@ -1632,7 +1632,7 @@ class IntegerBase {
          * integer.  This integer is not changed.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \pre Neither this integer nor \a other is infinite.
          *
@@ -1647,7 +1647,7 @@ class IntegerBase {
          * integer.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \pre Neither this integer nor \a other is infinite.
          *
@@ -1662,7 +1662,7 @@ class IntegerBase {
          * integer.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \pre Neither this integer nor \a other is infinite.
          *
@@ -1748,9 +1748,10 @@ class IntegerBase {
          *
          * Note that the given integers need not be non-negative.
          * However, the gcd returned is guaranteed to be non-negative.
+         * As a special case, `gcd(0,0)` is considered to be zero.
          *
          * If \a d is the gcd of \a this and \a other, then this routine
-         * returns the tuple (\a d, \a u, \a v), where \a u and \a v are
+         * returns the tuple `(d,u,v)`, where \a u and \a v are
          * coefficients for which:
          *
          * - `u⋅this + v⋅other = d`;
@@ -1785,6 +1786,7 @@ class IntegerBase {
          *
          * Note that the given integers need not be non-negative.
          * However, the gcd returned is guaranteed to be non-negative.
+         * As a special case, `gcd(0,0)` is considered to be zero.
          *
          * If \a d is the gcd of \a this and \a other, the values placed
          * into \a u and \a v will be coefficients for which:
@@ -2886,7 +2888,7 @@ class NativeInteger {
          * and the given integer.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \param other the integer whose greatest common divisor with
          * this will be found.
@@ -2897,7 +2899,7 @@ class NativeInteger {
          * integer.  This integer is not changed.
          *
          * The result is guaranteed to be non-negative.  As a
-         * special case, gcd(0,0) is considered to be zero.
+         * special case, `gcd(0,0)` is considered to be zero.
          *
          * \param other the integer whose greatest common divisor with
          * this will be found.

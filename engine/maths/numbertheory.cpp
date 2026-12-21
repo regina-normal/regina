@@ -50,93 +50,245 @@ long reducedMod(long k, long modBase) {
 }
 
 namespace {
-    long gcdWithCoeffsInternal(long a, long b, long& u, long& v) {
-        // PRE: a and b are non-negative.
+    /**
+     * Implements gcdWithLongCoeffs(x, LONG_MIN) if first is `true`, or
+     * gcdWithLongCoeffs(LONG_MIN, x) if first is `false`.
+     *
+     * \pre `x ≠ LONG_MIN` and `x ≠ 0`.
+     */
+    template <bool first>
+    std::tuple<long, long, long> gcdWithLongMin(long x) {
+        static constexpr long HALF_MIN = LONG_MIN >> 1;
+        if constexpr (first) {
+            if (! (x & 1)) {
+                // x is even, so we can just halve everything and compute gcd
+                // without overflow.
+                auto ans = gcdWithCoeffs(x >> 1, HALF_MIN);
+                std::get<0>(ans) <<= 1;
+                return ans;
+            }
 
-        // First get the trivial cases out of the way.
-        if (b == 0 || a == b) {
-            u = 1; v = 0;
-            return a;
-        }
-        if (a == 0) {
-            u = 0; v = 1;
-            return b;
-        }
-
-        u = 1;
-        v = 0;
-        long uu = 0;
-        long vv = 1;
-        while (b != 0) {
-            // At each stage:
-            //   a != b and a != 0;
-            //   u*(a_orig) + v*(b_orig) = a;
-            //   uu*(a_orig) + vv*(b_orig) = b;
-            //   u*vv - uu*v = ±1;
-            //   (u,v), (uu,vv), (u,uu), (v,vv) are all coprime pairs with
-            //       opposite signs (we treat 0 as negative for this purpose).
+            // x is odd, which means we know gcd == 1.
             //
-            // Moreover, if we treat magnitude as distance from 1/2 (so that
-            // ... > |-1| > |0| == |1| < |2| < ...), then at every stage
-            // we have |u| ≤ |uu| and |v| ≤ |vv|.
-            long q = a / b;
+            // Compute gcd(x, HALF_MIN) and try to repair the result.
 
-            // (u,uu) <- (uu, u - q*uu)
-            long tmp = u;
-            u = uu;
-            uu = tmp - (q * uu);
+            auto small = gcdWithCoeffs(x, HALF_MIN);
 
-            // (v,vv) <- (vv, v - q*vv)
-            tmp = v;
-            v = vv;
-            vv = tmp - (q * vv);
+            // Now we have (remembering a == x and b == LONG_MIN):
+            //   u⋅a + v⋅b/2 = 1  (*)
+            //   -|LONG_MIN| < -|a| < v⋅sign(b) ≤ 0
+            //   0 < u⋅sign(a) ≤ |b|/2 = |HALF_MIN|
+            //
+            // To repair the equation (*), we need to keep v in this range;
+            // however, the upper bound for |u| will double.
+            //
+            // Note: once we obtain (*), then one of the two range inequalities
+            // holds iff the other holds.
 
-            // (a,b) <- (b, a % b)
-            tmp = a;
-            a = b;
-            b = tmp % b;
+            if (! (std::get<2>(small) & 1)) {
+                // v is even, so we can repair (*) simply by halving v.
+                // This keeps both u,v within their required ranges.
+                std::get<2>(small) >>= 1;
+            } else {
+                // v is odd.  We can modify (u,v) -> (u,v) ± (-HALF_MIN,x)
+                // to get a new solution where v is even.
+                if (x > 0) {
+                    // Currently |HALF_MIN| ≥ u > 0 and |x| > v ≥ 0.
+                    // Adding (-HALF_MIN,x) will put u in its final range.
+                    // Once we halve v, this will put v in its final range
+                    // also; however, we have to operate on v in a way that
+                    // avoids overflow before the halving.
+                    std::get<1>(small) -= HALF_MIN;
+                    std::get<2>(small) = static_cast<long>(
+                        (static_cast<unsigned long>(std::get<2>(small)) +
+                         static_cast<unsigned long>(x)) >> 1);
+                } else {
+                    // Currently -|HALF_MIN| ≤ u < 0 and |x| > v ≥ 0.
+                    // Adding (HALF_MIN,-x) will put u in its final range.
+                    // Once we halve v, this will put v in its final range
+                    // also; however, we have to operate on v in a way that
+                    // avoids overflow before the halving.
+                    std::get<1>(small) += HALF_MIN;
+                    std::get<2>(small) = static_cast<long>(
+                        (static_cast<unsigned long>(std::get<2>(small)) +
+                         static_cast<unsigned long>(-x)) >> 1);
+                }
+            }
+            return small;
+        } else {
+            if (! (x & 1)) {
+                // x is even, so we can just halve everything and compute gcd
+                // without overflow.
+                auto ans = gcdWithCoeffs(HALF_MIN, x >> 1);
+                std::get<0>(ans) <<= 1;
+                return ans;
+            }
+
+            // x is odd, which means we know gcd == 1.
+            //
+            // Compute gcd(HALF_MIN, x) and try to repair the result.
+
+            auto small = gcdWithCoeffs(HALF_MIN, x);
+
+            // Now we have (remembering a == LONG_MIN and b == x):
+            //   u⋅a/2 + v⋅b = 1  (*)
+            //   -|HALF_MIN| = -|a|/2 < v⋅sign(b) ≤ 0
+            //   0 < u⋅sign(a) ≤ |b| < |LONG_MIN|
+            //
+            // To repair the equation (*), we need to keep u in this range;
+            // however, the lower bound for |v| will double.
+            //
+            // Note: once we obtain (*), then one of the two range inequalities
+            // holds iff the other holds.
+
+            if (! (std::get<1>(small) & 1)) {
+                // u is even, so we can repair (*) simply by halving u.
+                // This keeps both u,v within their required ranges.
+                std::get<1>(small) >>= 1;
+            } else {
+                // u is odd.  We can modify (u,v) -> (u,v) ± (x,-HALF_MIN)
+                // to get a new solution where u is even.
+                if (x > 0) {
+                    // Currently -|x| ≤ u < 0 and -|HALF_MIN| < v ≤ 0.
+                    // Adding (-x,HALF_MIN) will put v in its final range.
+                    // Once we halve u, this will put u in its final range
+                    // also; however, we have to operate on u in a way that
+                    // avoids overflow before the halving.
+                    std::get<2>(small) += HALF_MIN;
+                    std::get<1>(small) = -static_cast<long>(
+                        (static_cast<unsigned long>(-std::get<1>(small)) +
+                         static_cast<unsigned long>(x)) >> 1);
+                } else {
+                    // Currently -|x| ≤ u < 0 and |HALF_MIN| > v ≥ 0.
+                    // Adding (x,-HALF_MIN) will put v in its final range.
+                    // Once we halve u, this will put u in its final range
+                    // also; however, we have to operate on u in a way that
+                    // avoids overflow before the halving.
+                    std::get<2>(small) -= HALF_MIN;
+                    std::get<1>(small) = -static_cast<long>(
+                        (static_cast<unsigned long>(-std::get<1>(small)) +
+                         static_cast<unsigned long>(-x)) >> 1);
+                }
+            }
+            return small;
         }
-
-        // At this point:
-        //   a = gcd = u*(a_orig) + v*(b_orig);
-        //   (uu, vv) = ±(b_orig, -a_orig)/gcd.
-        //
-        // This means we have one of the following two scenarios:
-        //
-        // 1: (uu, vv) = (-b_orig, a_orig)/gcd.
-        //    The magnitude result above then gives
-        //    -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd + 1,
-        //    and the relation u*a_orig + v*b_orig = gcd then forces
-        //    -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd.
-        //
-        // 2: (uu, vv) = (b_orig, -a_orig)/gcd.
-        //    The magnitude result above then gives
-        //    -b_orig/gcd < u ≤ 0 < v ≤ a_orig/gcd + 1,
-        //    and the relation u*a_orig + v*b_orig = gcd then forces
-        //    -b_orig/gcd < u ≤ 0 < v ≤ a_orig/gcd.
-        //
-        // Our final aim is -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd, which
-        // is easy from here:
-
-        if (u <= 0) {
-            u += uu; // adds (b_orig / gcd)
-            v += vv; // subtracts (a_orig / gcd)
-        }
-
-        return a;
     }
 }
 
 std::tuple<long, long, long> gcdWithCoeffs(long a, long b) {
-    long signA = (a > 0 ? 1 : a == 0 ? 0 : -1);
-    long signB = (b > 0 ? 1 : b == 0 ? 0 : -1);
+    if (a == 0) {
+        if (b > 0)
+            return { b, 0, 1 };
+        else if (b == 0)
+            return { 0, 0, 0 };
+        else if (b == LONG_MIN)
+            throw IntegerOverflow();
+        else
+            return { -b, 0, -1 };
+    } else if (b == 0) {
+        if (a > 0)
+            return { a, 1, 0 };
+        else if (a == LONG_MIN)
+            throw IntegerOverflow();
+        else
+            return { -a, -1, 0 };
+    } else if (a == LONG_MIN) {
+        if (b == LONG_MIN)
+            throw IntegerOverflow();
+        else
+            return gcdWithLongMin<false>(b);
+    } else if (b == LONG_MIN) {
+        return gcdWithLongMin<true>(a);
+    }
 
-    std::tuple<long, long, long> ans;
-    std::get<0>(ans) = gcdWithCoeffsInternal(a >= 0 ? a : -a,
-        b >= 0 ? b : -b, std::get<1>(ans), std::get<2>(ans));
-    std::get<1>(ans) *= signA;
-    std::get<2>(ans) *= signB;
-    return ans;
+    // From here, a and b are both non-zero and not LONG_MIN, which means we
+    // can safely negate a and/or b; moreover, none of the intermediate
+    // integers in the computation will ever overflow since their absolute
+    // values are bounded above by abs(a) and abs(b).
+
+    bool negA, negB;
+    if (a < 0) {
+        negA = true;
+        a = -a;
+    } else
+        negA = false;
+    if (b < 0) {
+        negB = true;
+        b = -b;
+    } else
+        negB = false;
+
+    if (a == b)
+        return { a, negA ? -1 : 1, 0 };
+
+    // At this point, a and b are strictly positive and not equal.
+    // When returning, we must remember to negate u and/or v if negA and/or
+    // negB is true.
+
+    long u = 1;
+    long v = 0;
+    long uu = 0;
+    long vv = 1;
+    while (b != 0) {
+        // At each stage:
+        //   a != b and a != 0;
+        //   gcd(a, b) = gcd(a_orig, b_orig);
+        //   u*(a_orig) + v*(b_orig) = a;
+        //   uu*(a_orig) + vv*(b_orig) = b;
+        //   u*vv - uu*v = ±1;
+        //   (u,v), (uu,vv), (u,uu), (v,vv) are all coprime pairs with
+        //       opposite signs (we treat 0 as negative for this purpose).
+        //
+        // Moreover, if we treat magnitude as distance from 1/2 (so that
+        // ... > |-1| > |0| == |1| < |2| < ...), then at every stage
+        // we have |u| ≤ |uu| and |v| ≤ |vv|; futhermore, the magnitudes
+        // |u|, |uu|, |v| and |vv| are non-decreasing in each loop iteration.
+
+        long q = a / b;
+
+        // (u,uu) <- (uu, u - q*uu)
+        long tmp = u;
+        u = uu;
+        uu = tmp - (q * uu);
+
+        // (v,vv) <- (vv, v - q*vv)
+        tmp = v;
+        v = vv;
+        vv = tmp - (q * vv);
+
+        // (a,b) <- (b, a % b)
+        tmp = a;
+        a = b;
+        b = tmp % b;
+    }
+
+    // At this point:
+    //   a = gcd = u*(a_orig) + v*(b_orig);
+    //   (uu, vv) = ±(b_orig, -a_orig)/gcd.
+    //
+    // So: the equations above mean we have one of the following two scenarios:
+    //
+    // 1: (uu, vv) = (-b_orig, a_orig)/gcd.
+    //    The magnitude result above then gives
+    //    -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd + 1,
+    //    and the relation u*a_orig + v*b_orig = gcd then forces
+    //    -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd.
+    //
+    // 2: (uu, vv) = (b_orig, -a_orig)/gcd.
+    //    The magnitude result above then gives
+    //    -b_orig/gcd < u ≤ 0 < v ≤ a_orig/gcd + 1,
+    //    and the relation u*a_orig + v*b_orig = gcd then forces
+    //    -b_orig/gcd < u ≤ 0 < v ≤ a_orig/gcd.
+    //
+    // Our final aim is -a_orig/gcd < v ≤ 0 < u ≤ b_orig/gcd, which
+    // is easy from here:
+
+    if (u <= 0) {
+        u += uu; // adds (b_orig / gcd)
+        v += vv; // subtracts (a_orig / gcd)
+    }
+
+    return { a, negA ? -u : u, negB ? -v : v };
 }
 
 long modularInverse(long n, long k) {
