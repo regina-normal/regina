@@ -136,9 +136,8 @@ regina::MatrixInt torsionAutInverse(const regina::MatrixInt& input,
         size_t wCol = pivCol;
         while (wCol > 0) {
             wCol--;
-            regina::Integer g, l1, l2;
-            g = workMat(wRow, wCol).gcdWithCoeffs(
-                workMat(wRow, pivCol), l1, l2);
+            auto [g, l1, l2] = workMat(wRow, wCol).gcdWithCoeffs(
+                workMat(wRow, pivCol));
             regina::Integer u1, u2;
             u1 = workMat(wRow, wCol).divExact(g);
             u2 = workMat(wRow, pivCol).divExact(g);
@@ -157,8 +156,7 @@ regina::MatrixInt torsionAutInverse(const regina::MatrixInt& input,
         }
         // now workMat(wRow, pivCol) is a unit mod invF[pivCol],
         //  so find its inverse
-        regina::Integer g, a1, a2;
-        g= workMat( wRow, pivCol ).gcdWithCoeffs( invF[pivCol], a1, a2 );
+        auto [g, a1, a2] = workMat(wRow, pivCol).gcdWithCoeffs(invF[pivCol]);
         // a1 represents this multiplicative inverse so multiply column by it.
         for (size_t i=0; i<workMat.rows(); i++) {
             colOps( i, pivCol ) *= a1;
