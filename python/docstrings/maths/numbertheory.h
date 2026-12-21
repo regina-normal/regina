@@ -19,10 +19,10 @@ their gcd. This routine is not recursive.
 
 Note that the given integers need not be non-negative. However, the
 gcd returned is guaranteed to be non-negative. As a special case,
-gcd(0,0) is considered to be zero.
+``gcd(0,0)`` is considered to be zero.
 
 If *d* is the gcd of *a* and *b*, then this routine returns the tuple
-(*d*, *u*, *v*), where *u* and *v* are coefficients for which:
+``(d,u,v)``, where *u* and *v* are coefficients for which:
 
 * ``u⋅a + v⋅b = d``;
 
@@ -33,10 +33,21 @@ corresponding coefficient will also be zero and the other coefficient
 will be 1 or -1 so that ``u⋅a + v⋅b = d`` still holds. If both given
 integers are zero, both of the coefficients will be set to zero.
 
-.. warning::
-    This routine might give incorrect answers if a or b is precisely
-    LONG_MIN, since this value cannot be correctly negated as a
-    ``long``.
+Regarding overflow:
+
+* If one of *a* or *b* is ``LONG_MIN`` and the other is either
+  ``LONG_MIN`` or zero, then this routine cannot return the correct
+  answer since the gcd in this case is ``|LONG_MIN|`` (which is
+  outside the range of a C++ ``long``). In such a scenario, this
+  routine will throw an exception.
+
+* In all other cases, including when one of *a* or *b* is ``LONG_MIN``
+  but the other is neither ``LONG_MIN`` nor zero, this routine
+  guarantees to return the correct answers.
+
+Exception ``IntegerOverflow``:
+    The gcd that should be returned is ``|LONG_MIN|``, which is
+    outside the range of a C++ ``long``.
 
 Parameter ``a``:
     the first integer to compute the gcd of.

@@ -892,7 +892,7 @@ R"doc(Determines the greatest common divisor of this and the given integer.
 This integer is not changed.
 
 The result is guaranteed to be non-negative. As a special case,
-gcd(0,0) is considered to be zero.
+``gcd(0,0)`` is considered to be zero.
 
 Precondition:
     Neither this integer nor *other* is infinite.
@@ -909,7 +909,7 @@ R"doc(Sets this integer to be the greatest common divisor of this and the
 given integer.
 
 The result is guaranteed to be non-negative. As a special case,
-gcd(0,0) is considered to be zero.
+``gcd(0,0)`` is considered to be zero.
 
 Precondition:
     Neither this integer nor *other* is infinite.
@@ -924,10 +924,11 @@ and finds the smallest coefficients with which these integers combine
 to give their gcd.
 
 Note that the given integers need not be non-negative. However, the
-gcd returned is guaranteed to be non-negative.
+gcd returned is guaranteed to be non-negative. As a special case,
+``gcd(0,0)`` is considered to be zero.
 
 If *d* is the gcd of *this* and *other*, then this routine returns the
-tuple (*d*, *u*, *v*), where *u* and *v* are coefficients for which:
+tuple ``(d,u,v)``, where *u* and *v* are coefficients for which:
 
 * ``u⋅this + v⋅other = d``;
 
@@ -935,9 +936,9 @@ tuple (*d*, *u*, *v*), where *u* and *v* are coefficients for which:
 
 * ``1 ≤ u⋅sign(this) ≤ abs(other)/d``.
 
-These equations are not satisfied when either of *this* or *other* are
-zero, but in this case *u* and *v* will both be 0, 1 or -1, using as
-many zeros as possible.
+The inequalities above are not satisfied when either of *this* or
+*other* are zero, but in this case *u* and *v* will both be 0, 1 or
+-1, using as many zeros as possible.
 
 Precondition:
     Neither this integer nor *other* is infinite.
@@ -964,7 +965,8 @@ and finds the smallest coefficients with which these integers combine
 to give their gcd.
 
 Note that the given integers need not be non-negative. However, the
-gcd returned is guaranteed to be non-negative.
+gcd returned is guaranteed to be non-negative. As a special case,
+``gcd(0,0)`` is considered to be zero.
 
 If *d* is the gcd of *this* and *other*, the values placed into *u*
 and *v* will be coefficients for which:
@@ -975,9 +977,9 @@ and *v* will be coefficients for which:
 
 * ``1 ≤ u⋅sign(this) ≤ abs(other)/d``.
 
-These equations are not satisfied when either of *this* or *other* are
-zero, but in this case *u* and *v* will both be 0, 1 or -1, using as
-many zeros as possible.
+The inequalities above are not satisfied when either of *this* or
+*other* are zero, but in this case *u* and *v* will both be 0, 1 or
+-1, using as many zeros as possible.
 
 Precondition:
     Neither this integer nor *other* is infinite.
