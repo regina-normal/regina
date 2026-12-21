@@ -23,7 +23,7 @@ index 9f86902df..ac81876b3 100644
 +// #define NMZ_COCOA
 +// #define NORMALIZ_USE_DLL
 diff --git a/engine/libnormaliz/collection.h b/engine/libnormaliz/collection.h
-index 81dfe2ce7..e4a6ee651 100644
+index 089c76ee4..28baaf056 100644
 --- a/engine/libnormaliz/collection.h
 +++ b/engine/libnormaliz/collection.h
 @@ -62,7 +62,7 @@ class MiniCone {
@@ -36,7 +36,7 @@ index 81dfe2ce7..e4a6ee651 100644
  
  template <typename Integer>
 diff --git a/engine/libnormaliz/binomial.cpp b/engine/libnormaliz/binomial.cpp
-index b9805e210..c99297ab9 100644
+index 9977f3c57..197fbb0b0 100644
 --- a/engine/libnormaliz/binomial.cpp
 +++ b/engine/libnormaliz/binomial.cpp
 @@ -217,14 +217,6 @@ void binomial::clear() {
@@ -55,7 +55,7 @@ index b9805e210..c99297ab9 100644
      assert(size() == rhs.size());
      binomial w(size());
 diff --git a/engine/libnormaliz/binomial.h b/engine/libnormaliz/binomial.h
-index 64d651e33..8138c0e5a 100644
+index f75e1133b..cff368333 100644
 --- a/engine/libnormaliz/binomial.h
 +++ b/engine/libnormaliz/binomial.h
 @@ -132,7 +132,6 @@ public:
@@ -67,7 +67,7 @@ index 64d651e33..8138c0e5a 100644
  
      // General member functions:
 diff --git a/engine/libnormaliz/lattice_ideal.cpp b/engine/libnormaliz/lattice_ideal.cpp
-index 8446bc979..ee11f1f55 100644
+index 8d7b2c688..14eaab42c 100644
 --- a/engine/libnormaliz/lattice_ideal.cpp
 +++ b/engine/libnormaliz/lattice_ideal.cpp
 @@ -102,7 +102,19 @@ MarkovProjectAndLift::MarkovProjectAndLift(Matrix<Integer>& LatticeIdeal, const
@@ -91,10 +91,10 @@ index 8446bc979..ee11f1f55 100644
      if(verbose){
          verboseOutput() << "---------------------------------------------------" << endl;
 diff --git a/engine/libnormaliz/vector_operations.h b/engine/libnormaliz/vector_operations.h
-index 1f436109c..ed67a9292 100644
+index 8a6badf68..d51493230 100644
 --- a/engine/libnormaliz/vector_operations.h
 +++ b/engine/libnormaliz/vector_operations.h
-@@ -1447,6 +1447,15 @@ void v_cyclic_shift_right( T& vec, size_t col){
+@@ -1458,6 +1458,15 @@ void v_cyclic_shift_right( T& vec, size_t col){
      vec[0] = dummy;
  }
  
@@ -110,7 +110,7 @@ index 1f436109c..ed67a9292 100644
  template <typename T>
  void v_cyclic_shift_left( T& vec, size_t col){
      if(vec.size() == 0)
-@@ -1457,6 +1466,9 @@ void v_cyclic_shift_left( T& vec, size_t col){
+@@ -1468,6 +1477,9 @@ void v_cyclic_shift_left( T& vec, size_t col){
          vec[i] = vec[i+1];
      vec[col] = dummy;
  }
@@ -121,7 +121,7 @@ index 1f436109c..ed67a9292 100644
  template <typename T>
  T v_permute_coordinates(const T& vec, const vector<key_t>& perm){
 diff --git a/engine/libnormaliz/collect_lat.cpp b/engine/libnormaliz/collect_lat.cpp
-index 28cb6e008..4879810be 100644
+index 2992f864f..449441cb9 100644
 --- a/engine/libnormaliz/collect_lat.cpp
 +++ b/engine/libnormaliz/collect_lat.cpp
 @@ -386,6 +386,7 @@ string expand_project(const string& project){
@@ -141,7 +141,7 @@ index 28cb6e008..4879810be 100644
  
  }  // namespace libnormaliz
 diff --git a/engine/libnormaliz/full_cone.cpp b/engine/libnormaliz/full_cone.cpp
-index 074c78768..ba8368ceb 100644
+index 40b424b00..8037e96d1 100644
 --- a/engine/libnormaliz/full_cone.cpp
 +++ b/engine/libnormaliz/full_cone.cpp
 @@ -3693,6 +3693,7 @@ void Full_Cone<Integer>::compute_multiplicity_or_integral_by_signed_dec() {
