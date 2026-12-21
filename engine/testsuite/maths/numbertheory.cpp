@@ -184,7 +184,15 @@ static void verifyGcdWithCoeffsAllCombs(long a, long b, long gcd) {
 }
 
 TEST(NumberTheoryTest, gcdWithCoeffs) {
-    // All of these cases are designed so that the arguments fit within
+    // Nowadays, regina::gcdWithCoeffs() is tested thoroughly in
+    // IntegerTest::gcdLcm(), including cases involving LONG_MIN (which should
+    // throw if the gcd will overflow, and should give correct answers if not).
+
+    // The cases below are from older tests; we keep them anyway since there
+    // seems no pressing reason to remove them.  Just be aware that the testing
+    // of regina::gcdWithCoeffs() is more thorough than just what appears below.
+
+    // Note: the following cases are designed so that the arguments fit within
     // 32-bit integers.
 
     // Small cases:

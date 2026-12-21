@@ -32,6 +32,7 @@
 #include <limits>
 #include "concepts/core.h"
 #include "maths/integer.h"
+#include "maths/numbertheory.h"
 #include "utilities/stringutils.h"
 
 #include "testhelper.h"
@@ -3011,6 +3012,21 @@ TYPED_TEST(IntegerTest, gcdLcm) {
         SCOPED_TRACE_REGINA(x);
         EXPECT_EQ(x.isNative(), x >= LONG_MIN && x <= LONG_MAX);
     }
+
+    // Finally, here is a good spot to ensure that the GMP and native long
+    // variants of gcdWithCoeffs() behave identically.
+    for (long x : this->longCases)
+        for (long y : this->longCases) {
+            auto expect = TypeParam(x).gcdWithCoeffs(TypeParam(y));
+            if (-std::get<0>(expect) == LONG_MIN) {
+                EXPECT_THROW({ regina::gcdWithCoeffs(x, y); },
+                    regina::IntegerOverflow);
+            } else {
+                std::tuple<long, long, long> ans;
+                EXPECT_NO_THROW({ ans = regina::gcdWithCoeffs(x, y); });
+                EXPECT_EQ(ans, expect);
+            }
+        }
 
 #ifdef INT128_AVAILABLE
     // Long ago I ran into an issue on arm64 with 128-bit integers, where
