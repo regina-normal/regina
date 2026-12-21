@@ -299,6 +299,7 @@ long modularInverse(long n, long k) {
         return 0;
 
     // Compute (d, u, v).
+    // This should never throw, since n is neither LONG_MIN nor 0.
     auto ans = gcdWithCoeffs(n, k % n);
 
     // GCD should equal 1, so u*n + k*v = 1.

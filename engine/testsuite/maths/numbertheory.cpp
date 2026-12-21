@@ -250,7 +250,8 @@ static void verifyModularInverse(long n, long k) {
 
 static void verifyModularInverseAllCombs(long n, long k) {
     verifyModularInverse(n, k);
-    verifyModularInverse(n, -k);
+    if (k != LONG_MIN)
+        verifyModularInverse(n, -k);
 }
 
 static void verifyModularInverseExhaustive(long n) {
@@ -298,6 +299,9 @@ TEST(NumberTheoryTest, modularInverse) {
     verifyModularInverseAllCombs(2, LONG_MAX);
     verifyModularInverseAllCombs(LONG_MAX - 2, LONG_MAX);
     verifyModularInverseAllCombs(LONG_MAX / 2, LONG_MAX);
+    verifyModularInverseAllCombs(1, LONG_MIN);
+    verifyModularInverseAllCombs(3, LONG_MIN);
+    verifyModularInverseAllCombs(LONG_MAX, LONG_MIN);
 
     // Invalid cases:
     EXPECT_THROW({ regina::modularInverse(0, 0); }, regina::InvalidArgument);
@@ -309,5 +313,11 @@ TEST(NumberTheoryTest, modularInverse) {
     EXPECT_THROW({ regina::modularInverse(101 * 7, 101 * 5); },
         regina::InvalidArgument);
     EXPECT_THROW({ regina::modularInverse(101 * 5, 101 * 7); },
+        regina::InvalidArgument);
+    EXPECT_THROW({ regina::modularInverse(LONG_MIN, 0); },
+        regina::InvalidArgument);
+    EXPECT_THROW({ regina::modularInverse(LONG_MIN, 1); },
+        regina::InvalidArgument);
+    EXPECT_THROW({ regina::modularInverse(LONG_MIN, LONG_MIN); },
         regina::InvalidArgument);
 }
