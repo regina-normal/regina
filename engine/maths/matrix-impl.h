@@ -498,7 +498,7 @@ void Matrix<T>::makeSmith() requires ReginaInteger<T> {
     bool flag;
     size_t i, j;
     size_t pivotRow, pivotCol;
-    T d, u, v, a, b;
+    T a, b;
     T tmp;
     while ((currStage < nonEmptyRows) && (currStage < nonEmptyCols)) {
         loopStart:
@@ -535,7 +535,7 @@ void Matrix<T>::makeSmith() requires ReginaInteger<T> {
             // Put a zero in (currStage, i).
             a = (*this)(currStage, currStage);
             b = (*this)(currStage, i);
-            d = a.gcdWithCoeffs(b, u, v);
+            auto [d, u, v] = a.gcdWithCoeffs(b);
             a.divByExact(d);
             b.divByExact(d);
             // Do a modification to columns currStage and i.
@@ -552,7 +552,7 @@ void Matrix<T>::makeSmith() requires ReginaInteger<T> {
             flag = true;
             a = (*this)(currStage, currStage);
             b = (*this)(i, currStage);
-            d = a.gcdWithCoeffs(b, u, v);
+            auto [d, u, v] = a.gcdWithCoeffs(b);
             a.divByExact(d);
             b.divByExact(d);
             // Do a modification to rows currStage and i.
@@ -600,7 +600,7 @@ std::array<Matrix<T>, 4> Matrix<T>::makeSmithHafnerMcCurley()
     bool flag;
     size_t i, j;
     size_t pivotRow, pivotCol;
-    T d, u, v, a, b;
+    T a, b;
     T tmp;
 
     std::array<Matrix, 4> cob {
@@ -648,7 +648,7 @@ std::array<Matrix<T>, 4> Matrix<T>::makeSmithHafnerMcCurley()
             // Put a zero in (currStage, i).
             a = (*this)(currStage, currStage);
             b = (*this)(currStage, i);
-            d = a.gcdWithCoeffs(b, u, v);
+            auto [d, u, v] = a.gcdWithCoeffs(b);
             a.divByExact(d);
             b.divByExact(d);
             // Do a modification to columns currStage and i.
@@ -667,7 +667,7 @@ std::array<Matrix<T>, 4> Matrix<T>::makeSmithHafnerMcCurley()
             flag = true;
             a = (*this)(currStage, currStage);
             b = (*this)(i, currStage);
-            d = a.gcdWithCoeffs(b, u, v);
+            auto [d, u, v] = a.gcdWithCoeffs(b);
             a.divByExact(d);
             b.divByExact(d);
             // Do a modification to rows currStage and i.
@@ -898,15 +898,14 @@ std::array<Matrix<T>, 4> Matrix<T>::makeSmithMetrical()
             cob[1].swapRows(currStage, j);
             swapCols(currStage, j, currStage);
         }
-        T g, u, v;
 rowMuckerLoop:
         // we come back here if the column operations later on mess
         // up row currStage first we do the col ops, eliminating
         // entries to the right of currStage, currStage
         for (j=currStage+1; j<columns(); j++)
             if ((*this)(currStage, j) != 0) {
-                g = (*this)(currStage, currStage).gcdWithCoeffs(
-                     (*this)(currStage, j), u, v);
+                auto [g, u, v] = (*this)(currStage, currStage).gcdWithCoeffs(
+                     (*this)(currStage, j));
                 detail::metricColOp(currStage, currStage, j, *this, u,
                             -(*this)(currStage,j).divExact(g), v,
                             (*this)(currStage, currStage).divExact(g),
@@ -915,8 +914,8 @@ rowMuckerLoop:
         // then the row ops, eliminating entries below currStage, currStage
         for (i=currStage+1; i<rows(); i++)
             if ((*this)(i, currStage) != 0) {
-                g = (*this)(currStage, currStage).gcdWithCoeffs(
-                     (*this)(i, currStage), u, v);
+                auto [g, u, v] = (*this)(currStage, currStage).gcdWithCoeffs(
+                     (*this)(i, currStage));
                 detail::metricRowOp(currStage, currStage, i, *this, u, v,
                             -(*this)(i,currStage).divExact(g),
                             (*this)(currStage,currStage).divExact(g),
@@ -940,10 +939,10 @@ rowMuckerLoop:
         size_t rowT=currStage;
         T bestGCD((*this)(currStage, currStage).abs());
         for (i=currStage+1; i<rows(); i++) {
-            g = (*this)(currStage, currStage).gcd(rowGCD[i]).abs();
+            T g = (*this)(currStage, currStage).gcd(rowGCD[i]).abs();
             if ( g < bestGCD ) {
                 rowT = i;
-                bestGCD = g;
+                bestGCD = std::move(g);
             }
         }
         if ( rowT > currStage ) {

@@ -1171,22 +1171,22 @@ void HomologicalData::computeTorsionLinkingForm() {
 
         for (j=0; j<tFac.size(); j++) {
             pPrList.push_back(tFac[j]);
-            Integer fac1, fac2, fac1i, fac2i;
 
-            fac1 = tFac[j].first;
+            Integer fac1 = tFac[j].first;
             fac1.raiseToPower(tFac[j].second);
-            fac2 = tI;
+            Integer fac2 = tI;
             fac2.divByExact(fac1);
             // fac2's should be the denominators in the matrix...
-            fac2.gcdWithCoeffs( fac1, fac1i, fac2i ); // fac2i unneccessary..
+            auto [gcd, fac1i, fac2i] = fac2.gcdWithCoeffs(fac1);
             // fac1i is the inverse of fac1 mod fac2
-            ppList.push_back( fac1 ); // record the order...
+            ppList.push_back(fac1); // record the order...
             // now the corresponding vector...
             // this will have to be fac1i * vector corresponding to
             // invariantFactor(i).
             Vector<Integer> tV = dmHomology1_->torsionRep(i);
 
-            for (k=0; k<tV.size(); k++) tV[k]=fac1i*fac2*tV[k];
+            for (k=0; k<tV.size(); k++)
+                tV[k]=fac1i*fac2*tV[k];
 
             pvList.push_back(tV);
         }
