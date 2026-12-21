@@ -717,11 +717,40 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * polynomial, and finds a linear combination of these
          * polynomials that gives this gcd.
          *
+         * If \a d is the gcd of \a this and \a other, then this routine
+         * returns the tuple `(d,u,v)`, where \a d is a monic polynomial,
+         * and \a u and \a v are polynomials for which `u⋅this + v⋅other = d`.
+         *
+         * As a special case, if both this and the given polynomial are zero,
+         * then this routine will return the tuple `(0, 0, 0)`.
+         *
+         * \param other the polynomial whose greatest common divisor with this
+         * polynomial we should compute.
+         * \return a tuple containing: the greatest common divisor of
+         * \a this and \a other; the final coefficient of \a this; and
+         * the final coefficient of \a other.
+         */
+        template <CoefficientDomain U>
+        requires Field<T> && std::assignable_from<T&, U>
+        std::tuple<Polynomial, Polynomial, Polynomial> gcdWithCoeffs(
+            const Polynomial<U>& other) const;
+
+        /**
+         * Deprecated function that calculates the greatest common divisor of
+         * this and the given polynomial, finds a linear combination of these
+         * polynomials that gives this gcd, and returns its results via
+         * reference arguments.
+         *
          * The greatest common divisor will be a monic polynomial.
          * The polynomials returned in \a u and \a v will satisfy
          * `u⋅this + v⋅other = gcd`.
          *
-         * As a special case, gcd(0,0) is considered to be zero.
+         * As a special case, if both this and \a other are zero, then this
+         * routine will set `gcd = u = v = 0`.
+         *
+         * \deprecated You should use the variant of gcdWithCoeffs() that
+         * returns its results by value:
+         * `auto [gcd, u, v] = poly.gcdWithCoeffs(other)`.
          *
          * \param other the polynomial whose greatest common divisor with this
          * polynomial we should compute.
@@ -734,7 +763,7 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          */
         template <CoefficientDomain U>
         requires Field<T> && std::assignable_from<T&, U>
-        void gcdWithCoeffs(const Polynomial<U>& other,
+        [[deprecated]] void gcdWithCoeffs(const Polynomial<U>& other,
             Polynomial& gcd, Polynomial& u, Polynomial& v) const;
 
         /**
@@ -1669,34 +1698,22 @@ std::pair<Polynomial<T>, Polynomial<T>> Polynomial<T>::divisionAlg(
 template <CoefficientDomain T>
 template <CoefficientDomain U>
 requires Field<T> && std::assignable_from<T&, U>
-void Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other,
-        Polynomial<T>& gcd, Polynomial<T>& u, Polynomial<T>& v) const {
+std::tuple<Polynomial<T>, Polynomial<T>, Polynomial<T>>
+        Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other) const {
     // Special-case situations where one or both polynomials are zero.
     if (other.isZero()) {
         if (isZero()) {
             // gcd(0, 0) = 0.
-            gcd.init();
-            u.init();
-            v.init();
-            return;
+            return { {}, {}, {} };
+        } else {
+            // gcd(this, 0) = this / this.leading()
+            return { *this / leading(),
+                RingTraits<Polynomial>::one / leading(), {} };
         }
-
-        // gcd(this, 0) = this / this.leading()
-        gcd = *this;
-        gcd /= coeff_[degree_];
-        u.initExp(0); // x^0 = 1
-        u.coeff_[0] /= coeff_[degree_];
-        v.init();
-        return;
-    }
-    if (isZero()) {
+    } else if (isZero()) {
         // gcd(0, other) = other / other.leading()
-        gcd = other;
-        gcd /= other[other.degree()];
-        u.init();
-        v.initExp(0); // x^0 = 1
-        v.coeff_[0] /= other[other.degree()];
-        return;
+        return { other / other.leading(),
+            {}, RingTraits<Polynomial>::one / other.leading() };
     }
 
     // We use Euclid's algorithm to find gcd(this, other).
@@ -1717,12 +1734,12 @@ void Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other,
     // In the code below we use the given polyomial gcd to store x throughout
     // the algorithm.
 
-    gcd = *this;
-    Polynomial<T> y(other);
-    u.initExp(0); // x^0 = 1
-    v.init();
-    Polynomial<T> uu;
-    Polynomial<T> vv = RingTraits<Polynomial<T>>::one;
+    Polynomial gcd = *this;
+    Polynomial y = other;
+    Polynomial u = RingTraits<Polynomial>::one;
+    Polynomial v;
+    Polynomial uu;
+    Polynomial vv = RingTraits<Polynomial>::one;
 
     if (gcd.degree() < y.degree()) {
         gcd.swap(y);
@@ -1750,6 +1767,16 @@ void Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other,
         u /= leading;
         v /= leading;
     }
+
+    return { std::move(gcd), std::move(u), std::move(v) };
+}
+
+template <CoefficientDomain T>
+template <CoefficientDomain U>
+requires Field<T> && std::assignable_from<T&, U>
+void Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other,
+        Polynomial<T>& gcd, Polynomial<T>& u, Polynomial<T>& v) const {
+    std::tie(gcd, u, v) = gcdWithCoeffs(other);
 }
 
 template <CoefficientDomain T>

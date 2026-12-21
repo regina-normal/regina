@@ -18,6 +18,9 @@ Version 8.1  [ TODO ]
         Class LargeInteger:
             - Routine gcdWithCoeffs() now works with native integers where
               possible (just like gcd() did already).
+        Class Polynomial:
+            - Added a variant of gcdWithCoeffs() that returns by value, and
+              deprecated the variant that returns by reference arguments.
         Class SnapPeaTriangulation:
             - As part of the upgrade to the SnapPea kernel, protoCanonise()
               now insists on finding a _geometric_ subdivision of any

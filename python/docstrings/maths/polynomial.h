@@ -592,11 +592,40 @@ R"doc(Calculates the greatest common divisor of this and the given
 polynomial, and finds a linear combination of these polynomials that
 gives this gcd.
 
+If *d* is the gcd of *this* and *other*, then this routine returns the
+tuple ``(d,u,v)``, where *d* is a monic polynomial, and *u* and *v*
+are polynomials for which ``u⋅this + v⋅other = d``.
+
+As a special case, if both this and the given polynomial are zero,
+then this routine will return the tuple ``(0, 0, 0)``.
+
+Parameter ``other``:
+    the polynomial whose greatest common divisor with this polynomial
+    we should compute.
+
+Returns:
+    a tuple containing: the greatest common divisor of *this* and
+    *other*; the final coefficient of *this*; and the final
+    coefficient of *other*.)doc";
+
+// Docstring regina::python::doc::Polynomial::gcdWithCoeffs_2
+static constexpr const char gcdWithCoeffs_2[] =
+R"doc(Deprecated function that calculates the greatest common divisor of
+this and the given polynomial, finds a linear combination of these
+polynomials that gives this gcd, and returns its results via reference
+arguments.
+
 The greatest common divisor will be a monic polynomial. The
 polynomials returned in *u* and *v* will satisfy ``u⋅this + v⋅other =
 gcd``.
 
-As a special case, gcd(0,0) is considered to be zero.
+As a special case, if both this and *other* are zero, then this
+routine will set ``gcd = u = v = 0``.
+
+.. deprecated::
+    You should use the variant of gcdWithCoeffs() that returns its
+    results by value: ``auto [gcd, u, v] =
+    poly.gcdWithCoeffs(other)``.
 
 Parameter ``other``:
     the polynomial whose greatest common divisor with this polynomial

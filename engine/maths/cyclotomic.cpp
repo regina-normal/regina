@@ -57,10 +57,7 @@ std::complex<double> Cyclotomic::evaluate(size_t whichRoot) const {
 }
 
 void Cyclotomic::invert() {
-    Polynomial<Rational> self = polynomial();
-    Polynomial<Rational> gcd, u, v;
-
-    self.gcdWithCoeffs(cyclotomic(field_), gcd, u, v);
+    auto [gcd, u, v] = polynomial().gcdWithCoeffs(cyclotomic(field_));
 
     size_t i;
     for (i = 0; i < degree_ && i <= u.degree(); ++i)
@@ -70,10 +67,7 @@ void Cyclotomic::invert() {
 }
 
 Cyclotomic Cyclotomic::inverse() const {
-    Polynomial<Rational> self = polynomial();
-    Polynomial<Rational> gcd, u, v;
-
-    self.gcdWithCoeffs(cyclotomic(field_), gcd, u, v);
+    auto [gcd, u, v] = polynomial().gcdWithCoeffs(cyclotomic(field_));
 
     auto* coeff = new Rational[degree_]; // initialises to zero
     for (size_t i = 0; i < degree_ && i <= u.degree(); ++i)

@@ -114,8 +114,14 @@ void addPolynomialOver(pybind11::module_& m, const char* className) {
             rdoc::divisionAlg)
     ;
     if constexpr (regina::Field<T>) {
-        c.def("gcdWithCoeffs", &Polynomial<T>::template gcdWithCoeffs<T>,
+        c.def("gcdWithCoeffs", overload_cast<const Polynomial<T>&>(
+                &Polynomial<T>::template gcdWithCoeffs<T>, pybind11::const_),
             rdoc::gcdWithCoeffs);
+        c.def("gcdWithCoeffs", [](
+                const Polynomial<T>& x, const Polynomial<T>& y,
+                Polynomial<T>& d, Polynomial<T>& u, Polynomial<T>& v) {
+            std::tie(d, u, v) = x.gcdWithCoeffs(y);
+        }, rdoc::gcdWithCoeffs_2); // deprecated
     }
     regina::python::add_output_rich(c);
     regina::python::add_eq_operators(c, rdoc::__eq);
