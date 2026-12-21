@@ -748,9 +748,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * As a special case, if both this and \a other are zero, then this
          * routine will set `gcd = u = v = 0`.
          *
-         * \deprecated You should use the variant of gcdWithCoeffs() that
+         * \deprecated You should now use the variant of gcdWithCoeffs() that
          * returns its results by value:
-         * `auto [gcd, u, v] = poly.gcdWithCoeffs(other)`.
+         * `auto [gcd, u, v] = lhs.gcdWithCoeffs(rhs)`.
          *
          * \param other the polynomial whose greatest common divisor with this
          * polynomial we should compute.

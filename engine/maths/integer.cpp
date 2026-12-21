@@ -637,8 +637,9 @@ void IntegerBase<withInfinity>::lcmWith(const IntegerBase& other) {
 }
 
 template <bool withInfinity>
-IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
-        const IntegerBase& other, IntegerBase& u, IntegerBase& v) const {
+std::tuple<IntegerBase<withInfinity>, IntegerBase<withInfinity>,
+        IntegerBase<withInfinity>> IntegerBase<withInfinity>::gcdWithCoeffs(
+        const IntegerBase& other) const {
     // Precondition: Both integers are finite.
 
     if (! (rep_ || other.rep_)) {
@@ -649,67 +650,57 @@ IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
         if (a == LONG_MIN) {
             if (b == LONG_MIN || b == 0) {
                 // gcd(a,b) = |LONG_MIN|.  We need GMP to hold the result.
-                u = -1;
-                v = 0;
-                return detail::absLongMin;
+                return { detail::absLongMin, -1, {} };
             }
         } else if (b == LONG_MIN && a == 0) {
             // gcd(a,b) = |LONG_MIN|.  We need GMP to hold the result.
-            u = 0;
-            v = -1;
-            return detail::absLongMin;
+            return { detail::absLongMin, {}, -1 };
         }
 
         // We can do everything with longs and there will be no overflows.
-        auto [g, x, y] = regina::gcdWithCoeffs(a, b);
-        u = x;
-        v = y;
-        return g;
+        return regina::gcdWithCoeffs(a, b);
     }
 
     // At least one of the argument uses GMP, so we will use GMP to do the
     // entire computation.
 
-    if (isZero()) {
-        u = 0L;
-        v = other.sign();
-        return other.abs();
-    }
-    if (other.isZero()) {
-        v = 0L;
-        u = sign();
-        return abs();
-    }
+    if (isZero())
+        return { other.abs(), {}, other.sign() };
+    if (other.isZero())
+        return { abs(), sign(), {} };
 
-    IntegerBase ans(detail::GMPTag{});
-    u.makeLarge();
-    v.makeLarge();
+    std::tuple<IntegerBase, IntegerBase, IntegerBase> ans {
+        detail::GMPTag{}, detail::GMPTag{}, detail::GMPTag{} };
+    mpz_ptr d = std::get<0>(ans).d_.gmp_;
+    mpz_ptr u = std::get<1>(ans).d_.gmp_;
+    mpz_ptr v = std::get<2>(ans).d_.gmp_;
+
     if (! rep_) {
         mpz_t thisGMP;
         mpz_init_set_si(thisGMP, d_.native_);
-        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, thisGMP, other.d_.gmp_);
+        mpz_gcdext(d, u, v, thisGMP, other.d_.gmp_);
         mpz_clear(thisGMP);
     } else if (! other.rep_) {
         mpz_t otherGMP;
         mpz_init_set_si(otherGMP, other.d_.native_);
-        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, d_.gmp_, otherGMP);
+        mpz_gcdext(d, u, v, d_.gmp_, otherGMP);
         mpz_clear(otherGMP);
     } else {
-        mpz_gcdext(ans.d_.gmp_, u.d_.gmp_, v.d_.gmp_, d_.gmp_, other.d_.gmp_);
+        mpz_gcdext(d, u, v, d_.gmp_, other.d_.gmp_);
     }
 
     // Ensure the gcd is positive.
-    if (ans < 0) {
-        ans.negate();
-        u.negate();
-        v.negate();
+    if (mpz_sgn(d) < 0) {
+        mpz_neg(d, d);
+        mpz_neg(u, u);
+        mpz_neg(v, v);
     }
 
     // Get u and v in the correct range.
     IntegerBase addToU(other);
     IntegerBase addToV(*this);
-    addToU.divByExact(ans);
-    addToV.divByExact(ans);
+    addToU.divByExact(std::get<0>(ans) /* d */);
+    addToV.divByExact(std::get<0>(ans) /* d */);
     if (addToV < 0)
         addToV.negate();
     else
@@ -719,10 +710,12 @@ IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
     // We also know that addToV is positive.
 
     // Add enough copies to make v*sign(other) just non-positive.
-    IntegerBase copies(v);
+    // Note: our calls to mpz_sgn(v) are safe here because there is nothing in
+    // the code above that could switch v from GMP to native representation.
+    IntegerBase copies(std::get<2>(ans) /* v */);
     if (other > 0) {
-        // v must be just non-positive.
-        if (v > 0) {
+        // v needs to be just non-positive.
+        if (mpz_sgn(v) > 0) {
             copies -= 1;
             copies /= addToV;
             copies.negate();
@@ -731,10 +724,9 @@ IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
             copies /= addToV;
             copies.negate();
         }
-    }
-    else {
-        // v must be just non-negative.
-        if (v < 0) {
+    } else {
+        // v needs to be just non-negative.
+        if (mpz_sgn(v) < 0) {
             copies += 1;
             copies /= addToV;
             copies.negate();
@@ -745,10 +737,14 @@ IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
             copies.negate();
         }
     }
-    u.addProduct(addToU, copies);
-    v.addProduct(addToV, copies);
-    u.tryReduce();
-    v.tryReduce();
+
+    // Fix u:
+    std::get<1>(ans).addProduct(addToU, copies);
+    std::get<1>(ans).tryReduce();
+    // Fix v:
+    std::get<2>(ans).addProduct(addToV, copies);
+    std::get<2>(ans).tryReduce();
+
     return ans;
 }
 

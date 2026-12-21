@@ -156,9 +156,11 @@ void addIntegerBase(pybind11::module_& m, const char* className) {
         .def("gcdWithCoeffs", overload_cast<const Int&>(
             &Int::gcdWithCoeffs, pybind11::const_),
             rdoc::gcdWithCoeffs)
-        .def("gcdWithCoeffs", overload_cast<const Int&, Int&, Int&>(
-            &Int::gcdWithCoeffs, pybind11::const_),
-            rdoc::gcdWithCoeffs_2)
+        .def("gcdWithCoeffs", [](const Int& x, const Int& y, Int& u, Int& v) {
+            Int d;
+            std::tie(d, u, v) = x.gcdWithCoeffs(y);
+            return d;
+        }, rdoc::gcdWithCoeffs_2) // deprecated
         .def("legendre", &Int::legendre, rdoc::legendre)
         .def("randomBoundedByThis", &Int::randomBoundedByThis,
             rdoc::randomBoundedByThis)

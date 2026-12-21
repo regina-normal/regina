@@ -1764,12 +1764,6 @@ class IntegerBase {
          *
          * \pre Neither this integer nor \a other is infinite.
          *
-         * \note There are two variants of this routine: one returns the
-         * coefficients \a u and \a v as part of a tuple, and one returns
-         * them via reference arguments.  For now both versions remain
-         * supported, but there is a long-term plan to eventually phase out
-         * the reference argument variant (i.e., not this variant).
-         *
          * \param other the integer whose greatest common divisor with
          * this will be found.
          * \return a tuple containing: the greatest common divisor of
@@ -1780,9 +1774,10 @@ class IntegerBase {
             const IntegerBase& other) const;
 
         /**
-         * Determines the greatest common divisor of this and the given
-         * integer and finds the smallest coefficients with which these
-         * integers combine to give their gcd.
+         * Deprecated function that calcualtes the greatest common divisor of
+         * this and the given integer, finds the smallest coefficients with
+         * which these integers combine to give their gcd, and returns its
+         * results via reference arguments.
          *
          * Note that the given integers need not be non-negative.
          * However, the gcd returned is guaranteed to be non-negative.
@@ -1799,13 +1794,11 @@ class IntegerBase {
          * \a other are zero, but in this case \a u and \a v will both be
          * 0, 1 or -1, using as many zeros as possible.
          *
-         * \pre Neither this integer nor \a other is infinite.
+         * \deprecated You should now use the variant of gcdWithCoeffs() that
+         * returns its results by value:
+         * `auto [gcd, u, v] = lhs.gcdWithCoeffs(rhs)`.
          *
-         * \note There are two variants of this routine: one returns the
-         * coefficients \a u and \a v as part of a tuple, and one returns
-         * them via reference arguments.  For now both versions remain
-         * supported, but there is a long-term plan to eventually phase out
-         * the reference argument variant (i.e., this variant).
+         * \pre Neither this integer nor \a other is infinite.
          *
          * \param other the integer whose greatest common divisor with
          * this will be found.
@@ -1815,8 +1808,8 @@ class IntegerBase {
          * will be placed.  Any existing contents of \a v will be overwritten.
          * \return the greatest common divisor of \a this and \a other.
          */
-        IntegerBase gcdWithCoeffs(const IntegerBase& other, IntegerBase& u,
-            IntegerBase& v) const;
+        [[deprecated]] IntegerBase gcdWithCoeffs(const IntegerBase& other,
+            IntegerBase& u, IntegerBase& v) const;
 
         /**
          * Returns the Legendre symbol (\a a/\a p), where
@@ -4943,14 +4936,11 @@ inline IntegerBase<withInfinity> operator *(IntType lhs,
 }
 
 template <bool withInfinity>
-inline std::tuple<IntegerBase<withInfinity>, IntegerBase<withInfinity>,
-        IntegerBase<withInfinity>> IntegerBase<withInfinity>::gcdWithCoeffs(
-        const IntegerBase& other) const {
-    // In the long term, this will eventually become the preferred
-    // implementation.  For now though, just forward to the non-tuple variant.
-    std::tuple<IntegerBase, IntegerBase, IntegerBase> ans;
-    std::get<0>(ans) = gcdWithCoeffs(other, std::get<1>(ans), std::get<2>(ans));
-    return ans;
+IntegerBase<withInfinity> IntegerBase<withInfinity>::gcdWithCoeffs(
+        const IntegerBase& other, IntegerBase& u, IntegerBase& v) const {
+    IntegerBase d;
+    std::tie(d, u, v) = gcdWithCoeffs(other);
+    return d;
 }
 
 template <bool withInfinity>
