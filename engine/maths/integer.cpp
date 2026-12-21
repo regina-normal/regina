@@ -531,17 +531,21 @@ void IntegerBase<withInfinity>::raiseToPower(unsigned long exp) {
 template <bool withInfinity>
 void IntegerBase<withInfinity>::gcdWith(const IntegerBase& other) {
     // Precondition: Both integers are finite.
+    // For GMP calculations, we include tryReduce() because GCDs are often
+    // small even when the inputs are enormous.
     if (other.rep_) {
         if (! rep_)
-            makeLarge();
+            forceLarge();
         mpz_gcd(d_.gmp_, d_.gmp_, other.d_.gmp_);
         mpz_abs(d_.gmp_, d_.gmp_);
+        tryReduce();
     } else if (rep_) {
         mpz_t tmp;
         mpz_init_set_si(tmp, other.d_.native_);
         mpz_gcd(d_.gmp_, d_.gmp_, tmp);
         mpz_clear(tmp);
         mpz_abs(d_.gmp_, d_.gmp_);
+        tryReduce();
     } else {
         // Both integers are native.
         long a = d_.native_;

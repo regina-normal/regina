@@ -326,6 +326,13 @@ const Laurent<Integer, 2>& Link::theta() const {
     long shift = -(writhe() + std::reduce(rot.begin(), rot.end())) / 2;
     // The normalised Alexander polynomial is ∆ = (det * x^shift).
 
+    // Do a sweep through adj/det to reduce to native integer representations
+    // where we can.
+    det.transform([](Integer& i, long) { i.tryReduce(); });
+    for (size_t r = 0; r < adj.rows(); ++r)
+        for (size_t c = 0; c < adj.columns(); ++c)
+            adj(r, c).transform([](Integer& i, long) { i.tryReduce(); });
+
 #ifdef REGINA_TIMING_THETA
     auto stage1 = std::chrono::steady_clock::now();
     std::cerr << "Stage 1 (adj/det): "
