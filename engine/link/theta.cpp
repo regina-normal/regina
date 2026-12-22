@@ -30,6 +30,7 @@
 
 #include <numeric>
 #include "link/link.h"
+#include "maths/sparsematrix.h"
 
 /**
  * Uncomment the following definition to output timing details to stderr.
@@ -298,15 +299,26 @@ const Laurent<Integer, 2>& Link::theta() const {
 #endif
 
     // Build the matrix A whose determinant yields (after appropriate
-    // normalisation) the Alexander polynomial.
-    auto a = Matrix<Laurent<Integer>>::identity(2 * n + 1);
+    // normalisation) the Alexander polynomial.  We intend to use the
+    // sparseness of A: it contains at most three non-zero entries per row.
+    auto a = SparseMatrix<Laurent<Integer>, 3>::identity(2 * n + 1);
     for (auto c : crossings_) {
         size_t i = arcOrder[c->upper().prev().id()];
         size_t j = arcOrder[c->lower().prev().id()];
-        a(j, j + 1).set(0, a(j, j + 1)[0] - 1);
-        a(i, j + 1).set(0, a(i, j + 1)[0] - 1);
-        a(i, i + 1).set(c->sign(), a(i, i + 1)[c->sign()] - 1);
-        a(i, j + 1).set(c->sign(), a(i, j + 1)[c->sign()] + 1);
+
+        using L = Laurent<Integer>;
+
+        // These two terms will only ever be seen once, so we can assign them
+        // directly.
+        a.set(i, i + 1, -L::monomial(c->sign()));
+        a.set(j, j + 1, -L(1));
+
+        // This term will only be seen once in this loop, but it could lie on
+        // the main diagonal (if there is a trivial twist in the knot diagram).
+        if (i == j + 1)
+            a.set(i, j + 1, L::monomial(c->sign()));
+        else
+            a.set(i, j + 1, -L(1) + L::monomial(c->sign()));
     }
 
     // Now compute rotation numbers for arcs and extract the Alexander
@@ -321,7 +333,7 @@ const Laurent<Integer, 2>& Link::theta() const {
     // We use Faddeev-Leverrier for the adjugate computation because the matrix
     // A is sparse and multiplication of Laurent polynomials is expensive.
     auto rot = longRotations(breakOpen);
-    auto [adj, det] = a.adjugate(AdjugateAlgorithm::FaddeevLeverrier);
+    auto [adj, det] = a.adjugate();
 
     long shift = -(writhe() + std::reduce(rot.begin(), rot.end())) / 2;
     // The normalised Alexander polynomial is ∆ = (det * x^shift).
