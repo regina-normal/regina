@@ -663,7 +663,7 @@ class SparseMatrix : public Output<SparseMatrix<T, density>> {
                 // We could have data_ == null, so do not try to access
                 // individual rows.
                 if constexpr (! RingTraits<T>::zeroInitialised)
-                    ans.fill(RingTraits<T>::zero);
+                    std::fill(ans.begin(), ans.end(), RingTraits<T>::zero);
             } else {
                 const Row* lhsRow = data_;
                 for (auto& dest : ans) {
