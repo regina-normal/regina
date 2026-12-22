@@ -432,8 +432,10 @@ const Laurent<Integer, 2>& Link::theta() const {
         }
     }
     Laurent<Integer, 2> sum1 = u[1] * d01 * d[2] * writhe +
-        (u[1] * 2) * (d01 * sum1bits[3] +
-            (d[0] * sum1bits[0] + d[1] * sum1bits[1] + d[2] * sum1bits[2])) +
+        (u[1] * 2) * (d01 * std::move(sum1bits[3]) +
+                      (d[0] * std::move(sum1bits[0]) +
+                      d[1] * std::move(sum1bits[1]) +
+                      d[2] * std::move(sum1bits[2]))) +
         (std::move(sum1bits[4]) + std::move(sum1bits[5]).shifted(0, 1)) * 2;
 
 #ifdef REGINA_TIMING_THETA
@@ -482,8 +484,10 @@ const Laurent<Integer, 2>& Link::theta() const {
         }
     }
     Laurent<Integer, 2> sum2 =
-        u[0] * ( u[2] * sum2bits[0] + v[2] * sum2bits[1]) +
-        v[0] * ( u[2] * sum2bits[2] + v[2] * sum2bits[3]);
+        u[0] * ( u[2] * std::move(sum2bits[0]) +
+                 v[2] * std::move(sum2bits[1])) +
+        v[0] * ( u[2] * std::move(sum2bits[2]) +
+                 v[2] * std::move(sum2bits[3]));
 
 #ifdef REGINA_TIMING_THETA
     auto stage3 = std::chrono::steady_clock::now();
