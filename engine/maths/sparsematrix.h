@@ -587,6 +587,53 @@ class SparseMatrix : public Output<SparseMatrix<T, density>> {
         }
 
         /**
+         * Multiplies this matrix by the given column vector, and returns the
+         * result.
+         *
+         * \pre The length of the vector \a v is precisely the number of
+         * columns in this matrix.
+         *
+         * \exception InvalidArgument The matrix and vector dimensions are
+         * incompatible; that is, `v.size() ≠ columns()`.
+         *
+         * \param v the vector to multiply this matrix by.
+         * \return the product `this * v`, which will be a column vector with
+         * length `rows()`.
+         */
+        Vector<T> operator * (const Vector<T>& v) const {
+            if (cols_ != v.size())
+                throw InvalidArgument("Incompatible matrix/vector dimensions");
+
+            Vector<T> ans(rows_);
+
+            if (cols_ == 0) {
+                // We could have data_ == null, so do not try to access
+                // individual rows.
+                if constexpr (! RingTraits<T>::zeroInitialised)
+                    ans.fill(RingTraits<T>::zero);
+            } else {
+                const Row* lhsRow = data_;
+                for (auto& dest : ans) {
+                    if constexpr (! RingTraits<T>::zeroInitialised)
+                        dest = RingTraits<T>::zero;
+                    for (int i = 0; i < lhsRow->size; ++i) {
+                        if constexpr (HasAddProduct<T>) {
+                            dest.addProduct(lhsRow->entries[i].entry,
+                                v[lhsRow->entries[i].col]);
+                        } else {
+                            const T& val = v[lhsRow->entries[i].col];
+                            if (val != RingTraits<T>::zero)
+                                dest += (lhsRow->entries[i].entry * val);
+                        }
+                    }
+                    ++lhsRow;
+                }
+            }
+
+            return ans;
+        }
+
+        /**
          * Computes both the adjugate matrix and the determinant of this
          * matrix.  The adjugate `adj` and the determinant `det` of a square
          * matrix `M` satisfy the relation `M * adj = adj * M = det * I`,

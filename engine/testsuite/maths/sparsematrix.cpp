@@ -30,6 +30,7 @@
 
 #include "maths/integer.h"
 #include "maths/sparsematrix.h"
+#include "maths/vector.h"
 
 #include "testhelper.h"
 
@@ -547,6 +548,20 @@ namespace {
         regina::Matrix<Integer> prod = lhs * rhs;
         EXPECT_NO_THROW(prod.validate());
         EXPECT_EQ(prod, lhs.dense() * rhs);
+
+        {
+            auto ans = lhs * regina::Vector<Integer>(lhs.columns(), 0);
+            EXPECT_EQ(ans.size(), lhs.rows());
+            EXPECT_TRUE(ans.isZero());
+        }
+        for (size_t c = 0; c < rhs.columns(); ++c) {
+            auto ans = lhs * rhs.columnVector(c);
+            EXPECT_EQ(ans.size(), lhs.rows());
+            EXPECT_EQ(ans, prod.columnVector(c));
+        }
+
+        EXPECT_THROW({ lhs * regina::Vector<Integer>(lhs.columns() + 1); },
+            regina::InvalidArgument);
     }
 } // anonymous namespace
 
