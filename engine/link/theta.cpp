@@ -81,6 +81,8 @@ namespace {
     /// Performs `dest += p(x) q(y) r(xy)`.
     void addT132(Laurent<Integer, 2>& dest, const Laurent<Integer>& p,
             const Laurent<Integer>& r, Laurent<Integer>&& q) {
+        // Note: Computing T1 * T3 and then multiplying by T2 appears much
+        // worse experimentally than the other two options.
         dest.addProduct(T1T2(p, std::move(q)), T3(r));
     }
 }
