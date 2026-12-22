@@ -83,12 +83,16 @@ class SparseMatrix : public Output<SparseMatrix<T, density>> {
 
     private:
         /**
-         * A non-zero entry in some fixed row of the matrix.
+         * A non-zero entry in a fixed column of some unknown row of the matrix.
          */
         struct RowEntry {
             size_t col; /**< The column of the matrix holding this entry. */
             T entry; /**< The entry itself. */
 
+            /**
+             * Determines whether this and the given entry refer to identical
+             * values in identical columns.
+             */
             bool operator == (const RowEntry&) const = default;
         };
 
@@ -101,6 +105,7 @@ class SparseMatrix : public Output<SparseMatrix<T, density>> {
              * This must be in the range `0..density` inclusive.
              */
             int size { 0 };
+
             /**
              * All non-zero entries in this row.  These are kept in sorted
              * order by column index.  All entries beyond the first \a size
@@ -108,6 +113,54 @@ class SparseMatrix : public Output<SparseMatrix<T, density>> {
              */
             std::array<RowEntry, density> entries;
 
+            /**
+             * Creates a row filled with zeroes.
+             */
+            Row() {}
+
+            /**
+             * Creates a new deep copy of the given row.
+             */
+            Row(const Row& rhs) : size(rhs.size) {
+                std::copy(rhs.entries.begin(), rhs.entries.begin() + rhs.size,
+                    entries.begin());
+            }
+
+            /**
+             * Moves the contents of the given row into this new row.
+             */
+            Row(Row&& rhs) : size(rhs.size) {
+                std::move(rhs.entries.begin(), rhs.entries.begin() + rhs.size,
+                    entries.begin());
+            }
+
+            /**
+             * Sets this to be a deep copy of the given row.
+             */
+            Row& operator = (const Row& rhs) {
+                if (std::addressof(rhs) == this)
+                    return *this;
+
+                size = rhs.size;
+                std::copy(rhs.entries.begin(), rhs.entries.begin() + rhs.size,
+                    entries.begin());
+                return *this;
+            }
+
+            /**
+             * Moves the contents of the given row into this row.
+             */
+            Row& operator = (Row&& rhs) {
+                size = rhs.size;
+                std::move(rhs.entries.begin(), rhs.entries.begin() + rhs.size,
+                    entries.begin());
+                return *this;
+            }
+
+            /**
+             * Tests whether this and the given row hold identical entries in
+             * the same columns.
+             */
             bool operator == (const Row& rhs) const {
                 return size == rhs.size &&
                     std::equal(entries.begin(), entries.begin() + size,
