@@ -77,6 +77,12 @@ namespace {
     Laurent<Integer, 2> T1T2(Laurent<Integer>&& p, const Laurent<Integer>& q) {
         return { std::move(p), q };
     }
+
+    /// Performs `dest += p(x) q(y) r(xy)`.
+    void addT132(Laurent<Integer, 2>& dest, const Laurent<Integer>& p,
+            const Laurent<Integer>& r, Laurent<Integer>&& q) {
+        dest.addProduct(T1T2(p, std::move(q)), T3(r));
+    }
 }
 
 std::vector<long> Link::longRotations(StrandRef breakOpen) const {
@@ -450,59 +456,27 @@ const Laurent<Integer, 2>& Link::theta() const {
             if (q.isZero())
                 continue;
 
-            #if 1
             if (c0->sign() > 0) {
                 if (c1->sign() > 0) {
-                    sum2bits[0].addProduct(
-                        T1T2(p,
-                            (adj(i1, i0) - p).shifted(1) +
-                                adj(j1, j0) - adj(i1, j0)),
-                        T3(q));
-                } else {
-                    sum2bits[1].addProduct(
-                        T1T2(p,
-                            ((adj(i1, i0) - p).shifted(1)
-                                + adj(j1, j0) - adj(i1, j0)).shifted(1)),
-                        T3(q));
-                }
-            } else {
-                if (c1->sign() > 0) {
-                    sum2bits[2].addProduct(
-                        T1T2(p,
-                            (adj(i1, i0) - p).shifted(-1)
-                                + adj(j1, j0) - adj(i1, j0)),
-                        T3(q));
-                } else {
-                    sum2bits[3].addProduct(
-                        T1T2(p,
-                            (adj(j1, j0) - adj(i1, j0)).shifted(1) +
-                                adj(i1, i0) - p),
-                        T3(q));
-                }
-            }
-            #else
-            if (c0->sign() > 0) {
-                if (c1->sign() > 0) {
-                    sum2bits[0].addProduct(T1T3(p, q),
+                    addT132(sum2bits[0], p, q,
                         (adj(i1, i0) - p).shifted(1) +
                             adj(j1, j0) - adj(i1, j0));
                 } else {
-                    sum2bits[1].addProduct(T1T3(p, q),
+                    addT132(sum2bits[1], p, q,
                         ((adj(i1, i0) - p).shifted(1)
                             + adj(j1, j0) - adj(i1, j0)).shifted(1));
                 }
             } else {
                 if (c1->sign() > 0) {
-                    sum2bits[2].addProduct(T1T3(p, q),
+                    addT132(sum2bits[2], p, q,
                         (adj(i1, i0) - p).shifted(-1)
                             + adj(j1, j0) - adj(i1, j0));
                 } else {
-                    sum2bits[3].addProduct(T1T3(p, q),
+                    addT132(sum2bits[3], p, q,
                         (adj(j1, j0) - adj(i1, j0)).shifted(1) +
                             adj(i1, i0) - p);
                 }
             }
-            #endif
         }
     }
     Laurent<Integer, 2> sum2 =
