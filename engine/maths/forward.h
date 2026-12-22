@@ -35,7 +35,7 @@
 
 /*! \file maths/forward.h
  *  \brief Forward declarations for some mathematical classes, including
- *  integer, ring, vector, matrix, and polynomial types.
+ *  integer, rational, ring, vector, matrix, and polynomial types.
  */
 
 #include "concepts/core.h"
@@ -50,6 +50,8 @@ template <bool> class IntegerBase;
 using Integer = IntegerBase<false>;
 using LargeInteger = IntegerBase<true>;
 
+class Rational;
+
 template <int bytes>
 requires (supportsNativeIntegerSize(bytes))
 class NativeInteger;
@@ -63,6 +65,10 @@ class Vector;
 template <typename T>
 requires std::semiregular<T> && Writeable<T>
 class Matrix;
+
+template <Ring T, int density>
+requires Writeable<T> && (density > 0)
+class SparseMatrix;
 
 template <CoefficientDomain T, int vars = 1>
 requires (vars > 0 && vars <= 3)

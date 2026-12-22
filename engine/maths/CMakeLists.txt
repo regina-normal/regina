@@ -47,6 +47,7 @@ if (${REGINA_INSTALL_DEV})
     primes.h
     rational.h
     ring.h
+    sparsematrix.h
     vector.h
     DESTINATION "${PKGINCLUDEDIR}/maths" COMPONENT Development)
 endif (${REGINA_INSTALL_DEV})

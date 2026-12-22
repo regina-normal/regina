@@ -15,6 +15,7 @@ SET ( FILES
   polynomial.cpp
   primes.cpp
   rational.cpp
+  sparsematrix.cpp
   )
 
 # Prepend folder name

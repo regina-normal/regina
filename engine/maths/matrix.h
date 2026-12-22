@@ -55,9 +55,6 @@ ENSURE_ESSENTIAL_REGINA_HEADERS
 
 namespace regina {
 
-class Rational;
-template <Ring T> requires Writeable<T> && IntegerCompatible<T> class Vector;
-
 /**
  * Represents different algorithms for computing Smith normal forms of matrices.
  *
@@ -209,7 +206,7 @@ class Matrix : public Output<Matrix<T>> {
                  The entry at position `(r, c)` is `data_[r * cols_ + c]`.
                  For an empty matrix (where \a rows_ and/or \a cols_ is 0),
                  this _may_ be `null` (but this is not required).
-                 For a matrix that has been moved out of and as in an invalid
+                 For a matrix that has been moved out of and is in an invalid
                  (but re-assignable) state, this may also be `null` regardless
                  of the matrix dimensions; however, we still insist that if
                  \a data_ is non-null then the array it points to has capacity
@@ -345,8 +342,6 @@ class Matrix : public Output<Matrix<T>> {
          * Moves the given matrix into this new matrix.
          * This is a fast (constant time) operation.
          *
-         * The matrix that is passed (\a src) will no longer be usable.
-         *
          * \param src the matrix to move.
          */
         Matrix(Matrix&& src) noexcept :
@@ -402,8 +397,6 @@ class Matrix : public Output<Matrix<T>> {
          * It does not matter if this and the given matrix have different
          * sizes; if they do then this matrix will be resized as a result.
          *
-         * The matrix that is passed (\a src) will no longer be usable.
-         *
          * \param src the matrix to move.
          * \return a reference to this matrix.
          */
@@ -434,7 +427,7 @@ class Matrix : public Output<Matrix<T>> {
          *
          * \param other the matrix whose contents are to be swapped with this.
          */
-        inline void swap(Matrix& other) noexcept {
+        void swap(Matrix& other) noexcept {
             std::swap(rows_, other.rows_);
             std::swap(cols_, other.cols_);
             std::swap(data_, other.data_);
@@ -3044,13 +3037,17 @@ class Matrix : public Output<Matrix<T>> {
     template <Ring U, Ring V>
     friend Vector<decltype(U() * V())> operator * (
         const Vector<U>&, const Matrix<V>&) requires Ring<decltype(U() * V())>;
+
+    template <Ring U, int density>
+    requires Writeable<U> && (density > 0)
+    friend class SparseMatrix;
 };
 
 /**
  * Swaps the contents of the given matrices.
  *
- * This global routine simply calls Matrix<T>::swap(); it is provided
- * so that Matrix<T> meets the C++ Swappable requirements.
+ * This global routine simply calls `Matrix<T>::swap()`; it is provided
+ * so that `Matrix<T>` meets the C++ Swappable requirements.
  *
  * \param a the first matrix whose contents should be swapped.
  * \param b the second matrix whose contents should be swapped.

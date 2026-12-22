@@ -31,6 +31,9 @@ Version 8.1  [ TODO ]
               now insists on finding a _geometric_ subdivision of any
               non-tetrahedral cells of the canonical cell decomposition, and
               will throw an exception if it cannot do this.
+        Class SparseMatrix<T, density>:
+            - New class that optimises some matrix operations for sparse
+              matrices.
         Function gcdWithCoeffs(long, long):
             - This now throws an exception in the case where the gcd that is
               returned should be |LONG_MIN| (which cannot fit into a C++ long).

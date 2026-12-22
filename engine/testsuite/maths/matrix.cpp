@@ -1338,7 +1338,7 @@ namespace {
     template <regina::Ring T>
     void verifyProduct(const Matrix<T>& lhs, const Matrix<T>& rhs) {
         // This tests matrix-matrix and matrix-vector products.
-        // It is assumed that lhs ans rhs have compatible dimensions.
+        // It is assumed that lhs and rhs have compatible dimensions.
 
         // We already test matrix products in several places elsewhere,
         // including row/column operations, bulk row/column extraction,
