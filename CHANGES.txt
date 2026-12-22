@@ -23,7 +23,7 @@ Version 8.1  [ TODO ]
               possible (just like gcd() did already).
             - Deprecated the variant of gcdWithCoeffs() that returns its
               results via reference arguments.
-        Class Polynomial:
+        Class Polynomial<T>:
             - Added a variant of gcdWithCoeffs() that returns by value, and
               deprecated the variant that returns by reference arguments.
         Class SnapPeaTriangulation:
