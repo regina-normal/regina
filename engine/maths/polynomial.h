@@ -109,7 +109,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
         /**
          * Creates the zero polynomial.
          */
-        Polynomial();
+        Polynomial() : degree_(0), coeff_(new T[1]) {
+            // The default constructor for T initialises coeff_[0] to zero.
+        }
 
         /**
          * Creates a new copy of the given polynomial.
@@ -123,7 +125,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param value the polynomial to clone.
          */
-        Polynomial(const Polynomial& value);
+        Polynomial(const Polynomial& value) :
+                degree_(value.degree()), coeff_(new T[value.degree() + 1]) {
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] = value[i];
+        }
 
         /**
          * Creates a new copy of the given polynomial.
@@ -138,7 +144,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          */
         template <CoefficientDomain U>
         requires std::assignable_from<T&, U>
-        Polynomial(const Polynomial<U>& value);
+        Polynomial(const Polynomial<U>& value) :
+                degree_(value.degree()), coeff_(new T[value.degree() + 1]) {
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] = value[i];
+        }
 
         /**
          * Moves the contents of the given polynomial to this new polynomial.
@@ -148,7 +158,10 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param value the polynomial to move.
          */
-        Polynomial(Polynomial&& value) noexcept;
+        Polynomial(Polynomial&& value) noexcept :
+                degree_(value.degree_), coeff_(value.coeff_) {
+            value.coeff_ = nullptr;
+        }
 
         /**
          * Creates a new polynomial from the given sequence of coefficients.
@@ -172,7 +185,22 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * sequence of coefficients.
          */
         template <RandomAccessIteratorFor<T> Iterator>
-        Polynomial(Iterator begin, Iterator end);
+        Polynomial(Iterator begin, Iterator end) {
+            if (begin == end) {
+                degree_ = 0;
+                coeff_ = new T[1];
+            } else {
+                degree_ = end - begin - 1;
+                coeff_ = new T[degree_ + 1];
+
+                size_t i = 0;
+                while (begin != end)
+                    coeff_[i++] = *begin++;
+
+                // The leading coefficient(s) might be zero.
+                fixDegree();
+            }
+        }
 
         /**
          * Creates a new polynomial from a hard-coded sequence of coefficients.
@@ -188,7 +216,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param coefficients the full sequence of coefficients.
          */
-        Polynomial(std::initializer_list<T> coefficients);
+        Polynomial(std::initializer_list<T> coefficients) :
+                Polynomial(coefficients.begin(), coefficients.end()) {
+        }
 
         /**
          * Creates a new polynomial with a single constant term, equal to the
@@ -198,7 +228,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param constant the value of this new constant polynomial.
          */
-        Polynomial(const T& constant);
+        Polynomial(const T& constant) : degree_(0), coeff_(new T[1]) {
+            *coeff_ = constant; // unnecessary but harmless if constant == 0
+        }
 
         /**
          * Creates a new polynomial with a single constant term, whose
@@ -210,7 +242,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param constant the value of this new constant polynomial.
          */
-        Polynomial(T&& constant);
+        Polynomial(T&& constant) : degree_(0), coeff_(new T[1]) {
+            *coeff_ = std::move(constant); // unnecessary but harmless if zero
+        }
 
         /**
          * Creates a new polynomial with a single integer constant term.
@@ -227,17 +261,26 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param constant the value of this new polynomial.
          */
         template <CppInteger IntType>
-        Polynomial(IntType constant);
+        Polynomial(IntType constant) : degree_(0), coeff_(new T[1]) {
+            *coeff_ = constant; // unnecessary but harmless if zero
+        }
 
         /**
          * Destroys this polynomial.
          */
-        ~Polynomial();
+        ~Polynomial() {
+            delete[] coeff_;
+        }
 
         /**
          * Sets this to become the zero polynomial.
          */
-        void init();
+        void init() {
+            delete[] coeff_;
+            degree_ = 0;
+            coeff_ = new T[1];
+            // coeff_[0] is initialised to 0 automatically.
+        }
 
         /**
          * Sets this to become the polynomial `x^d` for the
@@ -245,7 +288,12 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param degree the new degree of this polynomial.
          */
-        void initExp(size_t degree);
+        void initExp(size_t degree) {
+            delete[] coeff_;
+            degree_ = degree;
+            coeff_ = new T[degree + 1];
+            coeff_[degree] = 1;
+        }
 
         /**
          * Returns the degree of this polynomial.
@@ -256,14 +304,18 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \return the degree of this polynomial.
          */
-        size_t degree() const;
+        size_t degree() const {
+            return degree_;
+        }
 
         /**
          * Returns whether this is the zero polynomial.
          *
          * \return \c true if and only if this is the zero polynomial.
          */
-        bool isZero() const;
+        bool isZero() const {
+            return (degree_ == 0 && coeff_[0] == 0);
+        }
 
         /**
          * Returns whether this polynomial is monic.  A _monic_
@@ -272,7 +324,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \return \c true if and only if this is monic.
          */
-        bool isMonic() const;
+        bool isMonic() const {
+            return (coeff_[degree_] == 1);
+        }
 
         /**
          * Returns the leading coefficient of this polynomial.
@@ -285,7 +339,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \return the leading coefficient of this polynomial.
          */
-        const T& leading() const;
+        const T& leading() const {
+            return coeff_[degree_];
+        }
 
         /**
          * Returns the given coefficient of this polynomial.
@@ -303,7 +359,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * be returned.  This must be between 0 and degree() inclusive.
          * \return the coefficient of the given term.
          */
-        const T& operator [] (size_t exp) const;
+        const T& operator [] (size_t exp) const {
+            return coeff_[exp];
+        }
 
         /**
          * Changes the given coefficient of this polynomial.
@@ -325,7 +383,30 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * be changed.
          * \param value the new value of this coefficient.
          */
-        void set(size_t exp, const T& value);
+        void set(size_t exp, const T& value) {
+            if (exp < degree_) {
+                coeff_[exp] = value;
+            } else if (exp == degree_) {
+                coeff_[exp] = value;
+                if (value == 0) {
+                    if (degree_ > 0) {
+                        --degree_;
+                        fixDegree();
+                    }
+                }
+            } else if (! (value == 0)) {
+                // The degree will increase.
+                T* newCoeff = new T[exp + 1];
+                size_t i;
+                for (i = 0; i <= degree_; ++i)
+                    newCoeff[i] = coeff_[i];
+                newCoeff[exp] = value;
+
+                delete[] coeff_;
+                coeff_ = newCoeff;
+                degree_ = exp;
+            }
+        }
 
         /**
          * Returns a C++ iterator pointing to the constant coefficient of this
@@ -344,7 +425,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \return an iterator pointing to the constant coefficient.
          */
-        iterator begin() const;
+        iterator begin() const {
+            return coeff_;
+        }
 
         /**
          * Returns a C++ iterator pointing beyond the leading coefficient of
@@ -363,7 +446,10 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \return an iterator pointing beyond the leading coefficient.
          */
-        iterator end() const;
+        iterator end() const {
+            return ((degree_ == 0 && coeff_[0] == 0) ? coeff_ :
+                coeff_ + degree_ + 1);
+        }
 
 #ifdef __APIDOCS
         /**
@@ -396,7 +482,14 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \return \c true if and only if this and the given polynomial
          * are equal.
          */
-        bool operator == (const Polynomial& rhs) const;
+        bool operator == (const Polynomial& rhs) const {
+            if (degree_ != rhs.degree_)
+                return false;
+            for (size_t i = 0; i <= degree_; ++i)
+                if (coeff_[i] != rhs.coeff_[i])
+                    return false;
+            return true;
+        }
 
         /**
          * Tests whether this polynomial is equal to the given constant.
@@ -405,7 +498,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \return \c true if and only if this polynomial is equal to the
          * given constant.
          */
-        bool operator == (const T& constant) const;
+        bool operator == (const T& constant) const {
+            return (degree_ == 0 && *coeff_ == constant);
+        }
 
         /**
          * Tests whether this polynomial is equal to the given integer constant.
@@ -421,7 +516,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * given integer constant.
          */
         template <CppInteger IntType>
-        bool operator == (IntType constant) const;
+        bool operator == (IntType constant) const {
+            return (degree_ == 0 && *coeff_ == constant);
+        }
 
         /**
          * Sets this to be a copy of the given polynomial.
@@ -439,7 +536,18 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param value the polynomial to copy.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator = (const Polynomial& value);
+        Polynomial& operator = (const Polynomial& value) {
+            // This works even if &value == this, assuming T itself can handle
+            // self-assignment, since we don't reallocate if degrees are equal.
+            if (degree_ < value.degree_) {
+                delete[] coeff_;
+                coeff_ = new T[value.degree_ + 1];
+            }
+            degree_ = value.degree_;
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] = value.coeff_[i];
+            return *this;
+        }
 
         /**
          * Sets this to be a copy of the given polynomial.
@@ -455,7 +563,18 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          */
         template <CoefficientDomain U>
         requires std::assignable_from<T&, U>
-        Polynomial& operator = (const Polynomial<U>& value);
+        Polynomial& operator = (const Polynomial<U>& value) {
+            // This works even if &value == this, since we don't reallocate if
+            // degrees are equal.
+            if (degree_ < value.degree()) {
+                delete[] coeff_;
+                coeff_ = new T[value.degree() + 1];
+            }
+            degree_ = value.degree();
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] = value[i];
+            return *this;
+        }
 
         /**
          * Moves the contents of the given polynomial to this polynomial.
@@ -470,7 +589,13 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param value the polynomial to move.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator = (Polynomial&& value) noexcept;
+        Polynomial& operator = (Polynomial&& value) noexcept {
+            degree_ = value.degree_;
+            std::swap(coeff_, value.coeff_);
+            // Let value dispose of the original coefficients in its own
+            // destructor.
+            return *this;
+        }
 
         /**
          * Sets this to the polynomial with a single constant term, equal to
@@ -481,7 +606,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param constant the value to assign to this constant polynomial.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator = (const T& constant);
+        Polynomial& operator = (const T& constant) {
+            degree_ = 0;
+            *coeff_ = constant;
+            return *this;
+        }
 
         /**
          * Sets this to the polynomial with a single constant term, whose
@@ -494,7 +623,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param constant the value to assign to this constant polynomial.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator = (T&& constant);
+        Polynomial& operator = (T&& constant) {
+            degree_ = 0;
+            *coeff_ = std::move(constant);
+            return *this;
+        }
 
         /**
          * Sets this to the polynomial with a single integer constant term,
@@ -510,7 +643,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \return a reference to this polynomial.
          */
         template <CppInteger IntType>
-        Polynomial& operator = (IntType constant);
+        Polynomial& operator = (IntType constant) {
+            degree_ = 0;
+            *coeff_ = constant;
+            return *this;
+        }
 
         /**
          * Swaps the contents of this and the given polynomial.
@@ -521,13 +658,20 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial whose contents should be swapped
          * with this.
          */
-        void swap(Polynomial& other) noexcept;
+        void swap(Polynomial& other) noexcept {
+            std::swap(degree_, other.degree_);
+            std::swap(coeff_, other.coeff_);
+        }
 
         /**
          * Negates this polynomial.
          * This polynomial is changed directly.
          */
-        void negate();
+        void negate() {
+            for (size_t i = 0; i <= degree_; ++i)
+                if (coeff_[i] != 0)
+                    coeff_[i].negate();
+        }
 
         /**
          * Multiplies this polynomial by `x^s` for some integer \a s.
@@ -539,7 +683,27 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          *
          * \param s the power of \a x to multiply by.
          */
-        void shift(long s);
+        void shift(long s) {
+            if (isZero())
+                return;
+
+            if (s > 0) {
+                T* c = new T[degree_ + s + 1]; // all initialised to zero
+                std::move(coeff_, coeff_ + degree_ + 1, c + s);
+                delete[] coeff_;
+                coeff_ = c;
+                degree_ += s;
+            } else if (s < 0) {
+                if (degree_ < static_cast<size_t>(-s)) {
+                    // The leading term does not survive.
+                    init();
+                } else {
+                    // The leading term does survive.
+                    std::move(coeff_ - s, coeff_ + degree_ + 1, coeff_);
+                    degree_ += s;
+                }
+            }
+        }
 
         /**
          * Returns the product of this polynomial with `x^s` for some integer
@@ -552,7 +716,25 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param s the power of \a x to multiply by.
          * \return the product of this with `x^s`.
          */
-        Polynomial shifted(long s) const;
+        Polynomial shifted(long s) const {
+            if (s == 0 || isZero()) {
+                return *this;
+            } else if (s > 0) {
+                T* c = new T[degree_ + s + 1]; // all initialised to zero
+                std::copy(coeff_, coeff_ + degree_ + 1, c + s);
+                return { degree_ + s, c };
+            } else /* s < 0 */ {
+                if (degree_ < static_cast<size_t>(-s)) {
+                    // The leading term does not survive.
+                    return {};
+                } else {
+                    // The leading term does survive.
+                    T* c = new T[degree_ + s + 1];
+                    std::copy(coeff_ - s, coeff_ + degree_ + 1, c);
+                    return { degree_ + s, c };
+                }
+            }
+        }
 
         /**
          * Multiplies this polynomial by the given constant.
@@ -560,7 +742,15 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param scalar the scalar factor to multiply by.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator *= (const T& scalar);
+        Polynomial& operator *= (const T& scalar) {
+            if (scalar == 0)
+                init();
+            else {
+                for (size_t i = 0; i <= degree_; ++i)
+                    coeff_[i] *= scalar;
+            }
+            return *this;
+        }
 
         /**
          * Multiplies this polynomial by the given integer constant.
@@ -575,7 +765,15 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \return a reference to this polynomial.
          */
         template <CppInteger IntType>
-        Polynomial& operator *= (IntType scalar);
+        Polynomial& operator *= (IntType scalar) {
+            if (scalar == 0)
+                init();
+            else {
+                for (size_t i = 0; i <= degree_; ++i)
+                    coeff_[i] *= scalar;
+            }
+            return *this;
+        }
 
         /**
          * Divides this polynomial by the given constant.
@@ -587,7 +785,14 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param scalar the scalar factor to divide by.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator /= (const T& scalar);
+        Polynomial& operator /= (const T& scalar) {
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] /= scalar;
+
+            // For integer division, we could have zeroed out some coefficients.
+            fixDegree();
+            return *this;
+        }
 
         /**
          * Divides this polynomial by the given integer constant.
@@ -606,7 +811,14 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \return a reference to this polynomial.
          */
         template <CppInteger IntType>
-        Polynomial& operator /= (IntType scalar);
+        Polynomial& operator /= (IntType scalar) {
+            for (size_t i = 0; i <= degree_; ++i)
+                coeff_[i] /= scalar;
+
+            // For integer division, we could have zeroed out some coefficients.
+            fixDegree();
+            return *this;
+        }
 
         /**
          * Adds the given polynomial to this.
@@ -623,7 +835,26 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial to add to this.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator += (const Polynomial& other);
+        Polynomial& operator += (const Polynomial& other) {
+            // This works even if &other == this, since we don't reallocate if
+            // the degrees are equal.
+            size_t i;
+            if (degree_ < other.degree_) {
+                T* copy = new T[other.degree_ + 1];
+                for (i = 0; i <= degree_; ++i)
+                    copy[i] = coeff_[i];
+                delete[] coeff_;
+                coeff_ = copy;
+                degree_ = other.degree_;
+            }
+            for (i = 0; i <= other.degree_; ++i)
+                coeff_[i] += other.coeff_[i];
+
+            // We might have zeroed out the leading coefficient.
+            fixDegree();
+
+            return *this;
+        }
 
         /**
          * Subtracts the given polynomial from this.
@@ -635,7 +866,26 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial to subtract from this.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator -= (const Polynomial& other);
+        Polynomial& operator -= (const Polynomial& other) {
+            // This works even if &other == this, since we don't reallocate if
+            // the degrees are equal.
+            size_t i;
+            if (degree_ < other.degree_) {
+                T* copy = new T[other.degree_ + 1];
+                for (i = 0; i <= degree_; ++i)
+                    copy[i] = coeff_[i];
+                delete[] coeff_;
+                coeff_ = copy;
+                degree_ = other.degree_;
+            }
+            for (i = 0; i <= other.degree_; ++i)
+                coeff_[i] -= other.coeff_[i];
+
+            // We might have zeroed out the leading coefficient.
+            fixDegree();
+
+            return *this;
+        }
 
         /**
          * Multiplies this by the given polynomial.
@@ -643,7 +893,35 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial to multiply this by.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator *= (const Polynomial& other);
+        Polynomial& operator *= (const Polynomial& other) {
+            if (isZero())
+                return *this;
+            if (other.isZero()) {
+                init();
+                return *this;
+            }
+
+            // The following code works even if &other == this, since we build
+            // the coefficients of the product in a separate section of memory.
+            size_t i, j;
+            T* ans = new T[degree_ + other.degree_ + 1];
+            if constexpr (HasAddProduct<T>) {
+                for (i = 0; i <= degree_; ++i)
+                    for (j = 0; j <= other.degree_; ++j)
+                        ans[i + j].addProduct(coeff_[i], other.coeff_[j]);
+            } else {
+                for (i = 0; i <= degree_; ++i)
+                    for (j = 0; j <= other.degree_; ++j)
+                        ans[i + j] += (coeff_[i] * other.coeff_[j]);
+            }
+
+            delete[] coeff_;
+            coeff_ = ans;
+            degree_ += other.degree_;
+
+            // Both leading coefficients are non-zero, so the degree is correct.
+            return *this;
+        }
 
         /**
          * Divides this by the given polynomial.
@@ -674,7 +952,43 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial to divide this by.
          * \return a reference to this polynomial.
          */
-        Polynomial& operator /= (const Polynomial& other);
+        Polynomial& operator /= (const Polynomial& other) {
+            // The code below breaks if other and *this are the same object, so
+            // treat this case specially.
+            if (&other == this) {
+                initExp(0); // x^0 = 1
+                return *this;
+            }
+
+            size_t i, j;
+            if (other.degree_ == 0) {
+                for (i = 0; i <= degree_; ++i)
+                    coeff_[i] /= other.coeff_[0];
+                return *this;
+            }
+
+            // The divisor has positive degree.
+            if (degree_ < other.degree_) {
+                // The quotient is zero.
+                init();
+                return *this;
+            }
+
+            // We now have 0 < deg(other) <= deg(this).
+            T* remainder = coeff_;
+            coeff_ = new T[degree_ - other.degree_ + 1];
+            for (i = degree_; i >= other.degree_; --i) {
+                coeff_[i - other.degree_] =
+                    remainder[i] /= other.coeff_[other.degree_];
+                for (j = 0; j <= other.degree_; ++j)
+                    remainder[j + i - other.degree_] -=
+                        (coeff_[i - other.degree_] * other.coeff_[j]);
+            }
+            delete[] remainder;
+            degree_ -= other.degree_;
+
+            return *this;
+        }
 
         /**
          * Divides this by the given divisor, and returns both the
@@ -710,7 +1024,55 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * above.
          */
         std::pair<Polynomial, Polynomial> divisionAlg(
-            const Polynomial& divisor) const;
+                const Polynomial& divisor) const {
+            // The code below breaks if divisor and *this are the same object,
+            // so treat this case specially.
+            if (&divisor == this)
+                return { {1}, {} }; // q = 1, r = 0
+
+            if (divisor.degree_ > degree_)
+                return { {}, *this }; // q = 0, r = this
+
+            if (divisor.degree_ == 0) {
+                // q = this / divisor[0], r = 0
+                std::pair<Polynomial<T>, Polynomial<T>> ans(*this, {});
+                for (size_t i = 0; i <= ans.first.degree_; ++i)
+                    ans.first.coeff_[i] /= divisor.coeff_[0];
+                return ans;
+            }
+
+            // From here we have: 0 < deg(divisor) <= deg(this).
+            // In particular, this and divisor have strictly positive degree.
+
+            // We initialise the quotient as x^k where k is the correct degree,
+            // so that the constructor correctly allocates the right number of
+            // coefficients.  We will overwrite the unwanted leading
+            // coefficient later.
+            //
+            // We initialise the remainer to be a copy of this.
+
+            std::pair<Polynomial<T>, Polynomial<T>> ans({}, *this);
+            ans.first.initExp(degree_ - divisor.degree_);
+
+            for (size_t i = degree_; i >= divisor.degree_; --i) {
+                ans.first.coeff_[i - divisor.degree_] = ans.second.coeff_[i];
+                ans.first.coeff_[i - divisor.degree_] /=
+                    divisor.coeff_[divisor.degree_];
+                for (size_t j = 0; j <= divisor.degree_; ++j)
+                    ans.second.coeff_[j + i - divisor.degree_] -=
+                        (ans.first.coeff_[i - divisor.degree_] *
+                        divisor.coeff_[j]);
+            }
+
+            // Although the degree of the quotient is correct, the remainder
+            // might have zero coefficients at any (or all) positions.
+            ans.second.degree_ = divisor.degree_ - 1;
+            while (ans.second.degree_ > 0 &&
+                    ans.second.coeff_[ans.second.degree_] == 0)
+                --ans.second.degree_;
+
+            return ans;
+        }
 
         /**
          * Calculates the greatest common divisor of this and the given
@@ -733,7 +1095,77 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
         template <CoefficientDomain U>
         requires Field<T> && std::assignable_from<T&, U>
         std::tuple<Polynomial, Polynomial, Polynomial> gcdWithCoeffs(
-            const Polynomial<U>& other) const;
+                const Polynomial<U>& other) const {
+            // Special-case situations where one or both polynomials are zero.
+            if (other.isZero()) {
+                if (isZero()) {
+                    // gcd(0, 0) = 0.
+                    return { {}, {}, {} };
+                } else {
+                    // gcd(this, 0) = this / this.leading()
+                    return { *this / leading(),
+                        RingTraits<Polynomial>::one / leading(), {} };
+                }
+            } else if (isZero()) {
+                // gcd(0, other) = other / other.leading()
+                return { other / other.leading(),
+                    {}, RingTraits<Polynomial>::one / other.leading() };
+            }
+
+            // We use Euclid's algorithm to find gcd(this, other).
+            //
+            // At each stage we maintain the invariants:
+            //
+            //   u * this + v * other = x
+            //   uu * this + vv * other = y
+            //   deg(x) >= deg(y)
+            //
+            // We begin with (x, y, u, v, uu, vv) = (this, other, 1, 0, 0, 1).
+            // The iteration step, assuming x = q * y + r, is then:
+            //
+            //   (x, y, u, v, uu, vv) -> (y, r, uu, vv, u-q*uu, v-q*vv)
+            //
+            // We finish with (x, y) = (gcd, 0).
+            //
+            // In the code below we use the polynomial gcd to store x
+            // throughout the algorithm.
+
+            Polynomial gcd = *this;
+            Polynomial y = other;
+            Polynomial u = RingTraits<Polynomial>::one;
+            Polynomial v;
+            Polynomial uu;
+            Polynomial vv = RingTraits<Polynomial>::one;
+
+            if (gcd.degree() < y.degree()) {
+                gcd.swap(y);
+                u.swap(uu);
+                v.swap(vv);
+            }
+
+            while (! y.isZero()) {
+                auto [q, r] = gcd.divisionAlg(y);
+
+                u -= (q * uu);
+                v -= (q * vv);
+
+                u.swap(uu);
+                v.swap(vv);
+                gcd.swap(y);
+                y.swap(r);
+            }
+
+            // Make the gcd monic.
+            // Note that gcd != 0 at this point, so this is indeed possible.
+            if (! gcd.isMonic()) {
+                T leading(gcd[gcd.degree_]);
+                gcd /= leading;
+                u /= leading;
+                v /= leading;
+            }
+
+            return { std::move(gcd), std::move(u), std::move(v) };
+        }
 
         /**
          * Deprecated function that calculates the greatest common divisor of
@@ -764,7 +1196,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
         template <CoefficientDomain U>
         requires Field<T> && std::assignable_from<T&, U>
         [[deprecated]] void gcdWithCoeffs(const Polynomial<U>& other,
-            Polynomial& gcd, Polynomial& u, Polynomial& v) const;
+                Polynomial& gcd, Polynomial& u, Polynomial& v) const {
+            std::tie(gcd, u, v) = gcdWithCoeffs(other);
+        }
 
         /**
          * Writes this polynomial to the given output stream, using the
@@ -784,7 +1218,70 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * variable \c x will be used.
          */
         void writeTextShort(std::ostream& out, bool utf8 = false,
-            const char* variable = nullptr) const;
+                const char* variable = nullptr) const {
+            if (degree_ == 0) {
+                out << coeff_[0];
+                return;
+            }
+
+            size_t i = degree_;
+            while (true) {
+                if (i == 0) {
+                    // This is the constant term.
+                    // If non-zero, it is not the first term being output.
+                    if (coeff_[i] < 0) {
+                        if (utf8)
+                            out << " \u2212 ";
+                        else
+                            out << " - ";
+                        out << (-coeff_[i]);
+                    } else if (coeff_[i] != 0)
+                        out << " + " << coeff_[i];
+                    break;
+                }
+                if (coeff_[i] != 0) {
+                    // This is non-zero, and not the constant term.
+                    if (i == degree_) {
+                        // This is the first term being output.
+                        if (coeff_[i] == -1) {
+                            if (utf8)
+                                out << "\u2212";
+                            else
+                                out << '-';
+                        } else if (coeff_[i] != 1)
+                            out << coeff_[i] << ' ';
+                    } else {
+                        // This is not the first term being output.
+                        if (coeff_[i] == -1) {
+                            if (utf8)
+                                out << " \u2212 ";
+                            else
+                                out << " - ";
+                        } else if (coeff_[i] < 0) {
+                            if (utf8)
+                                out << " \u2212 ";
+                            else
+                                out << " - ";
+                            out << (-coeff_[i]) << ' ';
+                        } else if (coeff_[i] == 1)
+                            out << " + ";
+                        else
+                            out << " + " << coeff_[i] << ' ';
+                    }
+                    if (variable)
+                        out << variable;
+                    else
+                        out << 'x';
+                    if (i != 1) {
+                        if (utf8)
+                            out << regina::superscript(i);
+                        else
+                            out << '^' << i;
+                    }
+                }
+                --i;
+            }
+        }
 
         /**
          * Returns this polynomial as a human-readable string, using the
@@ -798,7 +1295,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * variable \c x will be used.
          * \return this polynomial as a human-readable string.
          */
-        std::string str(const char* variable) const;
+        std::string str(const char* variable) const {
+            std::ostringstream out;
+            writeTextShort(out, false, variable);
+            return std::move(out).str();
+        }
 
         /**
          * Returns this polynomial as a human-readable string using
@@ -818,7 +1319,11 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * variable \c x will be used.
          * \return this polynomial as a unicode-enabled human-readable string.
          */
-        std::string utf8(const char* variable) const;
+        std::string utf8(const char* variable) const {
+            std::ostringstream out;
+            writeTextShort(out, true, variable);
+            return std::move(out).str();
+        }
 
     private:
         /**
@@ -828,14 +1333,19 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * values; in particular, the new object will take ownership of the
          * coefficient array.
          */
-        Polynomial(size_t degree, T* coeff);
+        Polynomial(size_t degree, T* coeff) : degree_(degree), coeff_(coeff) {
+        }
 
         /**
          * Decreases \a degree_ to ensure that the leading coefficient
          * is non-zero.  If this is the zero polynomial then \a degree_
          * will be set to zero.
          */
-        void fixDegree();
+        void fixDegree() {
+            // The leading coefficient might be zero.
+            while (degree_ > 0 && coeff_[degree_] == 0)
+                --degree_;
+        }
 
         /**
          * Replaces the contents of this polynomial with \a other - \a this.
@@ -849,7 +1359,39 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
          * \param other the polynomial to subtract this from.
          * \return a reference to this polynomial.
          */
-        Polynomial& subtractFrom(const Polynomial& other);
+        Polynomial& subtractFrom(const Polynomial& other) {
+            // This works even if &other == this, since we don't reallocate if
+            // the degrees are equal.
+            size_t i;
+            if (degree_ < other.degree_) {
+                T* copy = new T[other.degree_ + 1];
+                for (i = 0; i <= degree_; ++i)
+                    if (coeff_[i] == 0)
+                        copy[i] = other.coeff_[i];
+                    else
+                        copy[i] = other.coeff_[i] - coeff_[i];
+                for ( ; i <= other.degree_; ++i)
+                    copy[i] = other.coeff_[i];
+                delete[] coeff_;
+                coeff_ = copy;
+                degree_ = other.degree_;
+            } else {
+                // No need to reallocate.
+                for (i = 0; i <= other.degree_; ++i)
+                    if (coeff_[i] == 0)
+                        coeff_[i] = other.coeff_[i];
+                    else
+                        coeff_[i] = other.coeff_[i] - coeff_[i];
+                for ( ; i <= degree_; ++i)
+                    if (coeff_[i] != 0)
+                        coeff_[i].negate();
+            }
+
+            // We might have zeroed out the leading coefficient.
+            fixDegree();
+
+            return *this;
+        }
 
     template <CoefficientDomain U>
     friend Polynomial<U> operator +(const Polynomial<U>&, const Polynomial<U>&);
@@ -879,7 +1421,9 @@ class Polynomial : public ShortOutput<Polynomial<T>, true> {
  * \ingroup maths
  */
 template <CoefficientDomain T>
-void swap(Polynomial<T>& a, Polynomial<T>& b) noexcept;
+void swap(Polynomial<T>& a, Polynomial<T>& b) noexcept {
+    a.swap(b);
+}
 
 /**
  * Multiplies the given polynomial by the given scalar constant.
@@ -895,7 +1439,15 @@ void swap(Polynomial<T>& a, Polynomial<T>& b) noexcept;
  */
 template <CoefficientDomain T>
 Polynomial<T> operator * (Polynomial<T> poly,
-    const typename Polynomial<T>::Coefficient& scalar);
+        const typename Polynomial<T>::Coefficient& scalar) {
+    // When the argument poly is an lvalue reference, we perform a deep copy
+    // due to pass-by-value.  If scalar == 0 then we don't need this deep copy,
+    // since the argument can be ignored.  This special-case optimisation
+    // would require two different lvalue/rvalue implementations of *, and
+    // so we leave it for now.
+    poly *= scalar;
+    return poly;
+}
 
 /**
  * Multiplies the given polynomial by the given scalar constant.
@@ -913,7 +1465,11 @@ Polynomial<T> operator * (Polynomial<T> poly,
  * \ingroup maths
  */
 template <CoefficientDomain T, CppInteger IntType>
-Polynomial<T> operator * (Polynomial<T> poly, IntType scalar);
+Polynomial<T> operator * (Polynomial<T> poly, IntType scalar) {
+    // See the notes above on a possible optimisation for scalar == 0.
+    poly *= scalar;
+    return poly;
+}
 
 /**
  * Multiplies the given polynomial by the given scalar constant.
@@ -929,7 +1485,11 @@ Polynomial<T> operator * (Polynomial<T> poly, IntType scalar);
  */
 template <CoefficientDomain T>
 Polynomial<T> operator * (const typename Polynomial<T>::Coefficient& scalar,
-    Polynomial<T> poly);
+        Polynomial<T> poly) {
+    // See the notes above on a possible optimisation for scalar == 0.
+    poly *= scalar;
+    return poly;
+}
 
 /**
  * Multiplies the given polynomial by the given scalar constant.
@@ -947,7 +1507,11 @@ Polynomial<T> operator * (const typename Polynomial<T>::Coefficient& scalar,
  * \ingroup maths
  */
 template <CoefficientDomain T, CppInteger IntType>
-Polynomial<T> operator * (IntType scalar, Polynomial<T> poly);
+Polynomial<T> operator * (IntType scalar, Polynomial<T> poly) {
+    // See the notes above on a possible optimisation for scalar == 0.
+    poly *= scalar;
+    return poly;
+}
 
 /**
  * Divides the given polynomial by the given scalar constant.
@@ -967,7 +1531,10 @@ Polynomial<T> operator * (IntType scalar, Polynomial<T> poly);
  */
 template <CoefficientDomain T>
 Polynomial<T> operator / (Polynomial<T> poly,
-    const typename Polynomial<T>::Coefficient& scalar);
+        const typename Polynomial<T>::Coefficient& scalar) {
+    poly /= scalar;
+    return poly;
+}
 
 /**
  * Divides the given polynomial by the given scalar constant.
@@ -989,7 +1556,10 @@ Polynomial<T> operator / (Polynomial<T> poly,
  * \ingroup maths
  */
 template <CoefficientDomain T, CppInteger IntType>
-Polynomial<T> operator / (Polynomial<T> poly, IntType scalar);
+Polynomial<T> operator / (Polynomial<T> poly, IntType scalar) {
+    poly /= scalar;
+    return poly;
+}
 
 /**
  * Adds the two given polynomials.
@@ -1004,7 +1574,31 @@ Polynomial<T> operator / (Polynomial<T> poly, IntType scalar);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator + (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator + (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
+    if (lhs.degree_ >= rhs.degree_) {
+        T* coeff = new T[lhs.degree_ + 1];
+
+        for (size_t i = 0 ; i <= rhs.degree_; ++i)
+            coeff[i] = lhs.coeff_[i] + rhs.coeff_[i];
+        std::copy(lhs.coeff_ + rhs.degree_ + 1, lhs.coeff_ + lhs.degree_ + 1,
+            coeff + rhs.degree_ + 1);
+
+        // We might have zeroed out the leading coefficient.
+        size_t degree = lhs.degree_;
+        while (degree > 0 && coeff[degree] == 0)
+            --degree;
+        return Polynomial<T>(degree, coeff);
+    } else {
+        T* coeff = new T[rhs.degree_ + 1];
+
+        for (size_t i = 0 ; i <= lhs.degree_; ++i)
+            coeff[i] = lhs.coeff_[i] + rhs.coeff_[i];
+        std::copy(rhs.coeff_ + lhs.degree_ + 1, rhs.coeff_ + rhs.degree_ + 1,
+            coeff + lhs.degree_ + 1);
+
+        return Polynomial<T>(rhs.degree_, coeff);
+    }
+}
 
 /**
  * Adds the two given polynomials.
@@ -1019,7 +1613,10 @@ Polynomial<T> operator + (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator + (Polynomial<T>&& lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator + (Polynomial<T>&& lhs, const Polynomial<T>& rhs) {
+    // If deg(lhs) < deg(rhs) then a deep copy is unavoidable.
+    return std::move(lhs += rhs);
+}
 
 /**
  * Adds the two given polynomials.
@@ -1034,7 +1631,10 @@ Polynomial<T> operator + (Polynomial<T>&& lhs, const Polynomial<T>& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator + (const Polynomial<T>& lhs, Polynomial<T>&& rhs);
+Polynomial<T> operator + (const Polynomial<T>& lhs, Polynomial<T>&& rhs) {
+    // If deg(rhs) < deg(lhs) then a deep copy is unavoidable.
+    return std::move(rhs += lhs);
+}
 
 /**
  * Adds the two given polynomials.
@@ -1049,7 +1649,13 @@ Polynomial<T> operator + (const Polynomial<T>& lhs, Polynomial<T>&& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator + (Polynomial<T>&& lhs, Polynomial<T>&& rhs);
+Polynomial<T> operator + (Polynomial<T>&& lhs, Polynomial<T>&& rhs) {
+    // Add in whichever diretion avoids the deep copy in +=.
+    if (lhs.degree() >= rhs.degree())
+        return std::move(lhs += rhs);
+    else
+        return std::move(rhs += lhs);
+}
 
 /**
  * Returns the negative of the given polynomial.
@@ -1060,7 +1666,10 @@ Polynomial<T> operator + (Polynomial<T>&& lhs, Polynomial<T>&& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator - (Polynomial<T> arg);
+Polynomial<T> operator - (Polynomial<T> arg) {
+    arg.negate();
+    return arg;
+}
 
 /**
  * Subtracts the two given polynomials.
@@ -1075,7 +1684,39 @@ Polynomial<T> operator - (Polynomial<T> arg);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator - (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator - (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
+    if (lhs.degree_ >= rhs.degree_) {
+        T* coeff = new T[lhs.degree_ + 1];
+
+        for (size_t i = 0 ; i <= rhs.degree_; ++i)
+            if (rhs.coeff_[i] == 0)
+                coeff[i] = lhs.coeff_[i];
+            else
+                coeff[i] = lhs.coeff_[i] - rhs.coeff_[i];
+        std::copy(lhs.coeff_ + rhs.degree_ + 1, lhs.coeff_ + lhs.degree_ + 1,
+            coeff + rhs.degree_ + 1);
+
+        // We might have zeroed out the leading coefficient.
+        size_t degree = lhs.degree_;
+        while (degree > 0 && coeff[degree] == 0)
+            --degree;
+        return Polynomial<T>(degree, coeff);
+    } else {
+        T* coeff = new T[rhs.degree_ + 1];
+
+        size_t i;
+        for (i = 0 ; i <= lhs.degree_; ++i)
+            if (rhs.coeff_[i] == 0)
+                coeff[i] = lhs.coeff_[i];
+            else
+                coeff[i] = lhs.coeff_[i] - rhs.coeff_[i];
+        for ( ; i <= rhs.degree_; ++i)
+            if (rhs.coeff_[i] != 0)
+                coeff[i] = - rhs.coeff_[i];
+
+        return Polynomial<T>(rhs.degree_, coeff);
+    }
+}
 
 /**
  * Subtracts the two given polynomials.
@@ -1090,7 +1731,9 @@ Polynomial<T> operator - (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator - (Polynomial<T>&& lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator - (Polynomial<T>&& lhs, const Polynomial<T>& rhs) {
+    return std::move(lhs -= rhs);
+}
 
 /**
  * Subtracts the two given polynomials.
@@ -1105,7 +1748,9 @@ Polynomial<T> operator - (Polynomial<T>&& lhs, const Polynomial<T>& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator - (const Polynomial<T>& lhs, Polynomial<T>&& rhs);
+Polynomial<T> operator - (const Polynomial<T>& lhs, Polynomial<T>&& rhs) {
+    return std::move(rhs.subtractFrom(lhs));
+}
 
 /**
  * Subtracts the two given polynomials.
@@ -1120,7 +1765,14 @@ Polynomial<T> operator - (const Polynomial<T>& lhs, Polynomial<T>&& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator - (Polynomial<T>&& lhs, Polynomial<T>&& rhs);
+Polynomial<T> operator - (Polynomial<T>&& lhs, Polynomial<T>&& rhs) {
+    // Choose a direction for the subtraction that avoids a
+    // deep copy within -= / subtractFrom.
+    if (lhs.degree_ < rhs.degree_)
+        return std::move(rhs.subtractFrom(lhs));
+    else
+        return std::move(lhs -= rhs);
+}
 
 /**
  * Multiplies the two given polynomials.
@@ -1132,7 +1784,25 @@ Polynomial<T> operator - (Polynomial<T>&& lhs, Polynomial<T>&& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator * (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator * (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
+    if (lhs.isZero() || rhs.isZero())
+        return Polynomial<T>();
+
+    size_t i, j;
+    T* coeff = new T[lhs.degree_ + rhs.degree_ + 1];
+    if constexpr (HasAddProduct<T>) {
+        for (i = 0; i <= lhs.degree_; ++i)
+            for (j = 0; j <= rhs.degree_; ++j)
+                coeff[i + j].addProduct(lhs.coeff_[i], rhs.coeff_[j]);
+    } else {
+        for (i = 0; i <= lhs.degree_; ++i)
+            for (j = 0; j <= rhs.degree_; ++j)
+                coeff[i + j] += (lhs.coeff_[i] * rhs.coeff_[j]);
+    }
+
+    // Both leading coefficients are non-zero, so the degree is correct.
+    return Polynomial<T>(lhs.degree_ + rhs.degree_, coeff);
+}
 
 /**
  * Divides the two given polynomials.
@@ -1167,7 +1837,9 @@ Polynomial<T> operator * (const Polynomial<T>& lhs, const Polynomial<T>& rhs);
  * \ingroup maths
  */
 template <CoefficientDomain T>
-Polynomial<T> operator / (Polynomial<T> lhs, const Polynomial<T>& rhs);
+Polynomial<T> operator / (Polynomial<T> lhs, const Polynomial<T>& rhs) {
+    return std::move(lhs /= rhs);
+}
 
 #ifndef __DOXYGEN
 // Don't confuse doxygen with specialisations.
@@ -1181,926 +1853,6 @@ struct RingTraits<Polynomial<T>> {
     static constexpr bool inverses = false;
 };
 #endif // __DOXYGEN
-
-// Inline functions for Polynomial:
-
-// Doxygen struggles with inline implementations of template members of
-// template classes - it cannot match them to the original declarations.
-// Just hide all inline implementations from doxygen for now.
-#ifndef __DOXYGEN
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial() : degree_(0), coeff_(new T[1]) {
-    // The default constructor for T already initialises coeff_[0] to zero.
-}
-
-template <CoefficientDomain T>
-template <RandomAccessIteratorFor<T> Iterator>
-inline Polynomial<T>::Polynomial(Iterator begin, Iterator end) {
-    if (begin == end) {
-        degree_ = 0;
-        coeff_ = new T[1];
-    } else {
-        degree_ = end - begin - 1;
-        coeff_ = new T[degree_ + 1];
-
-        size_t i = 0;
-        while (begin != end)
-            coeff_[i++] = *begin++;
-
-        // The leading coefficient(s) might be zero.
-        fixDegree();
-    }
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(std::initializer_list<T> coefficients) :
-        Polynomial(coefficients.begin(), coefficients.end()) {
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(const Polynomial<T>& value) :
-        degree_(value.degree()), coeff_(new T[value.degree() + 1]) {
-    // std::cerr << "Polynomial: deep copy (init)" << std::endl;
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] = value[i];
-}
-
-template <CoefficientDomain T>
-template <CoefficientDomain U>
-requires std::assignable_from<T&, U>
-inline Polynomial<T>::Polynomial(const Polynomial<U>& value) :
-        degree_(value.degree()), coeff_(new T[value.degree() + 1]) {
-    // std::cerr << "Polynomial: deep copy (init)" << std::endl;
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] = value[i];
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(Polynomial<T>&& value) noexcept :
-        degree_(value.degree_), coeff_(value.coeff_) {
-    value.coeff_ = nullptr;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(const T& constant) :
-        degree_(0), coeff_(new T[1]) {
-    *coeff_ = constant; // unnecessary but harmless if constant == 0
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(T&& constant) : degree_(0), coeff_(new T[1]) {
-    *coeff_ = std::move(constant); // unnecessary but harmless if constant == 0
-}
-
-template <CoefficientDomain T>
-template <CppInteger IntType>
-inline Polynomial<T>::Polynomial(IntType constant) :
-        degree_(0), coeff_(new T[1]) {
-    *coeff_ = constant; // unnecessary but harmless if constant == 0
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::~Polynomial() {
-    delete[] coeff_;
-}
-
-template <CoefficientDomain T>
-inline void Polynomial<T>::init() {
-    delete[] coeff_;
-    degree_ = 0;
-    coeff_ = new T[1];
-    // coeff_[0] is initialised to 0 automatically.
-}
-
-template <CoefficientDomain T>
-inline void Polynomial<T>::initExp(size_t degree) {
-    delete[] coeff_;
-    degree_ = degree;
-    coeff_ = new T[degree + 1];
-    coeff_[degree] = 1;
-}
-
-template <CoefficientDomain T>
-inline size_t Polynomial<T>::degree() const {
-    return degree_;
-}
-
-template <CoefficientDomain T>
-inline bool Polynomial<T>::isZero() const {
-    return (degree_ == 0 && coeff_[0] == 0);
-}
-
-template <CoefficientDomain T>
-inline bool Polynomial<T>::isMonic() const {
-    return (coeff_[degree_] == 1);
-}
-
-template <CoefficientDomain T>
-inline const T& Polynomial<T>::leading() const {
-    return coeff_[degree_];
-}
-
-template <CoefficientDomain T>
-inline const T& Polynomial<T>::operator [] (size_t exp) const {
-    return coeff_[exp];
-}
-
-template <CoefficientDomain T>
-void Polynomial<T>::set(size_t exp, const T& value) {
-    if (exp < degree_) {
-        coeff_[exp] = value;
-    } else if (exp == degree_) {
-        coeff_[exp] = value;
-        if (value == 0) {
-            if (degree_ > 0) {
-                --degree_;
-                fixDegree();
-            }
-        }
-    } else if (! (value == 0)) {
-        // The degree will increase.
-        T* newCoeff = new T[exp + 1];
-        size_t i;
-        for (i = 0; i <= degree_; ++i)
-            newCoeff[i] = coeff_[i];
-        newCoeff[exp] = value;
-
-        delete[] coeff_;
-        coeff_ = newCoeff;
-        degree_ = exp;
-    }
-}
-
-template <CoefficientDomain T>
-inline typename Polynomial<T>::iterator Polynomial<T>::begin() const {
-    return coeff_;
-}
-
-template <CoefficientDomain T>
-inline typename Polynomial<T>::iterator Polynomial<T>::end() const {
-    return ((degree_ == 0 && coeff_[0] == 0) ? coeff_ : coeff_ + degree_ + 1);
-}
-
-template <CoefficientDomain T>
-inline bool Polynomial<T>::operator == (const Polynomial<T>& rhs) const {
-    if (degree_ != rhs.degree_)
-        return false;
-    for (size_t i = 0; i <= degree_; ++i)
-        if (coeff_[i] != rhs.coeff_[i])
-            return false;
-    return true;
-}
-
-template <CoefficientDomain T>
-inline bool Polynomial<T>::operator == (const T& constant) const {
-    return (degree_ == 0 && *coeff_ == constant);
-}
-
-template <CoefficientDomain T>
-template <CppInteger IntType>
-inline bool Polynomial<T>::operator == (IntType constant) const {
-    return (degree_ == 0 && *coeff_ == constant);
-}
-
-template <CoefficientDomain T>
-// NOLINTNEXTLINE(bugprone-unhandled-self-assignment)
-Polynomial<T>& Polynomial<T>::operator = (const Polynomial<T>& value) {
-    // This works even if &value == this, assuming T itself can handle
-    // self-assignment, since we don't reallocate if the degrees are equal.
-    if (degree_ < value.degree_) {
-        delete[] coeff_;
-        coeff_ = new T[value.degree_ + 1];
-    }
-    // std::cerr << "Polynomial: deep copy (=)" << std::endl;
-    degree_ = value.degree_;
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] = value.coeff_[i];
-    return *this;
-}
-
-template <CoefficientDomain T>
-template <CoefficientDomain U>
-requires std::assignable_from<T&, U>
-Polynomial<T>& Polynomial<T>::operator = (const Polynomial<U>& value) {
-    // This works even if &value == this, since we don't reallocate if
-    // the degrees are equal.
-    if (degree_ < value.degree()) {
-        delete[] coeff_;
-        coeff_ = new T[value.degree() + 1];
-    }
-    // std::cerr << "Polynomial: deep copy (=)" << std::endl;
-    degree_ = value.degree();
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] = value[i];
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>& Polynomial<T>::operator = (Polynomial<T>&& value)
-        noexcept {
-    degree_ = value.degree_;
-    std::swap(coeff_, value.coeff_);
-    // Let value dispose of the original coefficients in its own destructor.
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>& Polynomial<T>::operator = (const T& constant) {
-    degree_ = 0;
-    *coeff_ = constant;
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>& Polynomial<T>::operator = (T&& constant) {
-    degree_ = 0;
-    *coeff_ = std::move(constant);
-    return *this;
-}
-
-template <CoefficientDomain T>
-template <CppInteger IntType>
-inline Polynomial<T>& Polynomial<T>::operator = (IntType constant) {
-    degree_ = 0;
-    *coeff_ = constant;
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline void Polynomial<T>::swap(Polynomial<T>& other) noexcept {
-    std::swap(degree_, other.degree_);
-    std::swap(coeff_, other.coeff_);
-}
-
-template <CoefficientDomain T>
-inline void Polynomial<T>::negate() {
-    for (size_t i = 0; i <= degree_; ++i)
-        if (coeff_[i] != 0)
-            coeff_[i].negate();
-}
-
-template <CoefficientDomain T>
-void Polynomial<T>::shift(long s) {
-    if (isZero())
-        return;
-
-    if (s > 0) {
-        T* c = new T[degree_ + s + 1]; // all initialised to zero
-        std::move(coeff_, coeff_ + degree_ + 1, c + s);
-        delete[] coeff_;
-        coeff_ = c;
-        degree_ += s;
-    } else if (s < 0) {
-        if (degree_ < static_cast<size_t>(-s)) {
-            // The leading term does not survive.
-            init();
-        } else {
-            // The leading term does survive.
-            std::move(coeff_ - s, coeff_ + degree_ + 1, coeff_);
-            degree_ += s;
-        }
-    }
-}
-
-template <CoefficientDomain T>
-Polynomial<T> Polynomial<T>::shifted(long s) const {
-    if (s == 0 || isZero()) {
-        return *this;
-    } else if (s > 0) {
-        T* c = new T[degree_ + s + 1]; // all initialised to zero
-        std::copy(coeff_, coeff_ + degree_ + 1, c + s);
-        return { degree_ + s, c };
-    } else /* s < 0 */ {
-        if (degree_ < static_cast<size_t>(-s)) {
-            // The leading term does not survive.
-            return {};
-        } else {
-            // The leading term does survive.
-            T* c = new T[degree_ + s + 1];
-            std::copy(coeff_ - s, coeff_ + degree_ + 1, c);
-            return { degree_ + s, c };
-        }
-    }
-}
-
-template <CoefficientDomain T>
-Polynomial<T>& Polynomial<T>::operator *= (const T& scalar) {
-    if (scalar == 0)
-        init();
-    else {
-        for (size_t i = 0; i <= degree_; ++i)
-            coeff_[i] *= scalar;
-    }
-    return *this;
-}
-
-template <CoefficientDomain T>
-template <CppInteger IntType>
-Polynomial<T>& Polynomial<T>::operator *= (IntType scalar) {
-    if (scalar == 0)
-        init();
-    else {
-        for (size_t i = 0; i <= degree_; ++i)
-            coeff_[i] *= scalar;
-    }
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>& Polynomial<T>::operator /= (const T& scalar) {
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] /= scalar;
-
-    // For integer division, we could have zeroed out some coefficients.
-    fixDegree();
-    return *this;
-}
-
-template <CoefficientDomain T>
-template <CppInteger IntType>
-inline Polynomial<T>& Polynomial<T>::operator /= (IntType scalar) {
-    for (size_t i = 0; i <= degree_; ++i)
-        coeff_[i] /= scalar;
-
-    // For integer division, we could have zeroed out some coefficients.
-    fixDegree();
-    return *this;
-}
-
-template <CoefficientDomain T>
-Polynomial<T>& Polynomial<T>::operator += (const Polynomial<T>& other) {
-    // This works even if &other == this, since we don't reallocate if
-    // the degrees are equal.
-    size_t i;
-    if (degree_ < other.degree_) {
-        // std::cerr << "Polynomial: deep copy (+=)" << std::endl;
-        T* copy = new T[other.degree_ + 1];
-        for (i = 0; i <= degree_; ++i)
-            copy[i] = coeff_[i];
-        delete[] coeff_;
-        coeff_ = copy;
-        degree_ = other.degree_;
-    }
-    for (i = 0; i <= other.degree_; ++i)
-        coeff_[i] += other.coeff_[i];
-
-    // We might have zeroed out the leading coefficient.
-    fixDegree();
-
-    return *this;
-}
-
-template <CoefficientDomain T>
-Polynomial<T>& Polynomial<T>::operator -= (const Polynomial<T>& other) {
-    // This works even if &other == this, since we don't reallocate if
-    // the degrees are equal.
-    size_t i;
-    if (degree_ < other.degree_) {
-        // std::cerr << "Polynomial: deep copy (-=)" << std::endl;
-        T* copy = new T[other.degree_ + 1];
-        for (i = 0; i <= degree_; ++i)
-            copy[i] = coeff_[i];
-        delete[] coeff_;
-        coeff_ = copy;
-        degree_ = other.degree_;
-    }
-    for (i = 0; i <= other.degree_; ++i)
-        coeff_[i] -= other.coeff_[i];
-
-    // We might have zeroed out the leading coefficient.
-    fixDegree();
-
-    return *this;
-}
-
-template <CoefficientDomain T>
-Polynomial<T>& Polynomial<T>::operator *= (const Polynomial<T>& other) {
-    if (isZero())
-        return *this;
-    if (other.isZero()) {
-        init();
-        return *this;
-    }
-
-    // The following code works even if &other == this, since we construct the
-    // coefficients of the product in a separate section of memory.
-    // std::cerr << "Polynomial: deep copy (*=)" << std::endl;
-    size_t i, j;
-    T* ans = new T[degree_ + other.degree_ + 1];
-    if constexpr (HasAddProduct<T>) {
-        for (i = 0; i <= degree_; ++i)
-            for (j = 0; j <= other.degree_; ++j)
-                ans[i + j].addProduct(coeff_[i], other.coeff_[j]);
-    } else {
-        for (i = 0; i <= degree_; ++i)
-            for (j = 0; j <= other.degree_; ++j)
-                ans[i + j] += (coeff_[i] * other.coeff_[j]);
-    }
-
-    delete[] coeff_;
-    coeff_ = ans;
-    degree_ += other.degree_;
-
-    // Both leading coefficients are non-zero, so the degree is correct.
-    return *this;
-}
-
-template <CoefficientDomain T>
-Polynomial<T>& Polynomial<T>::operator /= (const Polynomial<T>& other) {
-    // The code below breaks if other and *this are the same object, so
-    // treat this case specially.
-    if (&other == this) {
-        initExp(0); // x^0 = 1
-        return *this;
-    }
-
-    size_t i, j;
-    if (other.degree_ == 0) {
-        for (i = 0; i <= degree_; ++i)
-            coeff_[i] /= other.coeff_[0];
-        return *this;
-    }
-
-    // The divisor has positive degree.
-    if (degree_ < other.degree_) {
-        // The quotient is zero.
-        init();
-        return *this;
-    }
-
-    // We now have 0 < deg(other) <= deg(this).
-    // std::cerr << "Polynomial: deep copy (/=)" << std::endl;
-    T* remainder = coeff_;
-    coeff_ = new T[degree_ - other.degree_ + 1];
-    for (i = degree_; i >= other.degree_; --i) {
-        coeff_[i - other.degree_] =
-            remainder[i] /= other.coeff_[other.degree_];
-        for (j = 0; j <= other.degree_; ++j)
-            remainder[j + i - other.degree_] -=
-                (coeff_[i - other.degree_] * other.coeff_[j]);
-    }
-    delete[] remainder;
-    degree_ -= other.degree_;
-
-    return *this;
-}
-
-template <CoefficientDomain T>
-std::pair<Polynomial<T>, Polynomial<T>> Polynomial<T>::divisionAlg(
-        const Polynomial<T>& divisor) const {
-    // The code below breaks if divisor and *this are the same object, so
-    // treat this case specially.
-    if (&divisor == this)
-        return { {1}, {} }; // q = 1, r = 0
-
-    if (divisor.degree_ > degree_)
-        return { {}, *this }; // q = 0, r = this
-
-    if (divisor.degree_ == 0) {
-        // q = this / divisor[0], r = 0
-        std::pair<Polynomial<T>, Polynomial<T>> ans(*this, {});
-        for (size_t i = 0; i <= ans.first.degree_; ++i)
-            ans.first.coeff_[i] /= divisor.coeff_[0];
-        return ans;
-    }
-
-    // From here we have: 0 < deg(divisor) <= deg(this).
-    // In particular, both this and divisor have strictly positive degree.
-
-    // We initialise the quotient to be x^k where k is the correct degree;
-    // this is just so the constructor corretly allocated the right number of
-    // coefficients.  We will overwrite the unwanted leading coefficient later.
-    //
-    // We initialise the remainer to be a copy of this.
-
-    std::pair<Polynomial<T>, Polynomial<T>> ans({}, *this);
-    ans.first.initExp(degree_ - divisor.degree_);
-
-    for (size_t i = degree_; i >= divisor.degree_; --i) {
-        ans.first.coeff_[i - divisor.degree_] = ans.second.coeff_[i];
-        ans.first.coeff_[i - divisor.degree_] /=
-            divisor.coeff_[divisor.degree_];
-        for (size_t j = 0; j <= divisor.degree_; ++j)
-            ans.second.coeff_[j + i - divisor.degree_] -=
-                (ans.first.coeff_[i - divisor.degree_] * divisor.coeff_[j]);
-    }
-
-    // Although the degree of the quotient is correct, the remainder
-    // might have zero coefficients at any (or all) positions.
-    ans.second.degree_ = divisor.degree_ - 1;
-    while (ans.second.degree_ > 0 && ans.second.coeff_[ans.second.degree_] == 0)
-        --ans.second.degree_;
-
-    return ans;
-}
-
-template <CoefficientDomain T>
-template <CoefficientDomain U>
-requires Field<T> && std::assignable_from<T&, U>
-std::tuple<Polynomial<T>, Polynomial<T>, Polynomial<T>>
-        Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other) const {
-    // Special-case situations where one or both polynomials are zero.
-    if (other.isZero()) {
-        if (isZero()) {
-            // gcd(0, 0) = 0.
-            return { {}, {}, {} };
-        } else {
-            // gcd(this, 0) = this / this.leading()
-            return { *this / leading(),
-                RingTraits<Polynomial>::one / leading(), {} };
-        }
-    } else if (isZero()) {
-        // gcd(0, other) = other / other.leading()
-        return { other / other.leading(),
-            {}, RingTraits<Polynomial>::one / other.leading() };
-    }
-
-    // We use Euclid's algorithm to find gcd(this, other).
-    //
-    // At each stage we maintain the invariants:
-    //
-    //   u * this + v * other = x
-    //   uu * this + vv * other = y
-    //   deg(x) >= deg(y)
-    //
-    // We begin with (x, y, u, v, uu, vv) = (this, other, 1, 0, 0, 1).
-    // The iteration step, assuming x = q * y + r, is then:
-    //
-    //   (x, y, u, v, uu, vv) -> (y, r, uu, vv, u-q*uu, v-q*vv)
-    //
-    // We finish with (x, y) = (gcd, 0).
-    //
-    // In the code below we use the given polyomial gcd to store x throughout
-    // the algorithm.
-
-    Polynomial gcd = *this;
-    Polynomial y = other;
-    Polynomial u = RingTraits<Polynomial>::one;
-    Polynomial v;
-    Polynomial uu;
-    Polynomial vv = RingTraits<Polynomial>::one;
-
-    if (gcd.degree() < y.degree()) {
-        gcd.swap(y);
-        u.swap(uu);
-        v.swap(vv);
-    }
-
-    while (! y.isZero()) {
-        auto [q, r] = gcd.divisionAlg(y);
-
-        u -= (q * uu);
-        v -= (q * vv);
-
-        u.swap(uu);
-        v.swap(vv);
-        gcd.swap(y);
-        y.swap(r);
-    }
-
-    // Make the gcd monic.
-    // Note that gcd != 0 at this point, so this is indeed possible.
-    if (! gcd.isMonic()) {
-        T leading(gcd[gcd.degree_]);
-        gcd /= leading;
-        u /= leading;
-        v /= leading;
-    }
-
-    return { std::move(gcd), std::move(u), std::move(v) };
-}
-
-template <CoefficientDomain T>
-template <CoefficientDomain U>
-requires Field<T> && std::assignable_from<T&, U>
-void Polynomial<T>::gcdWithCoeffs(const Polynomial<U>& other,
-        Polynomial<T>& gcd, Polynomial<T>& u, Polynomial<T>& v) const {
-    std::tie(gcd, u, v) = gcdWithCoeffs(other);
-}
-
-template <CoefficientDomain T>
-void Polynomial<T>::writeTextShort(std::ostream& out, bool utf8,
-        const char* variable) const {
-    if (degree_ == 0) {
-        out << coeff_[0];
-        return;
-    }
-
-    size_t i = degree_;
-    while (true) {
-        if (i == 0) {
-            // This is the constant term.
-            // If non-zero, it is not the first term being output.
-            if (coeff_[i] < 0) {
-                if (utf8)
-                    out << " \u2212 ";
-                else
-                    out << " - ";
-                out << (-coeff_[i]);
-            } else if (coeff_[i] != 0)
-                out << " + " << coeff_[i];
-            break;
-        }
-        if (coeff_[i] != 0) {
-            // This is non-zero, and not the constant term.
-            if (i == degree_) {
-                // This is the first term being output.
-                if (coeff_[i] == -1) {
-                    if (utf8)
-                        out << "\u2212";
-                    else
-                        out << '-';
-                } else if (coeff_[i] != 1)
-                    out << coeff_[i] << ' ';
-            } else {
-                // This is not the first term being output.
-                if (coeff_[i] == -1) {
-                    if (utf8)
-                        out << " \u2212 ";
-                    else
-                        out << " - ";
-                } else if (coeff_[i] < 0) {
-                    if (utf8)
-                        out << " \u2212 ";
-                    else
-                        out << " - ";
-                    out << (-coeff_[i]) << ' ';
-                } else if (coeff_[i] == 1)
-                    out << " + ";
-                else
-                    out << " + " << coeff_[i] << ' ';
-            }
-            if (variable)
-                out << variable;
-            else
-                out << 'x';
-            if (i != 1) {
-                if (utf8)
-                    out << regina::superscript(i);
-                else
-                    out << '^' << i;
-            }
-        }
-        --i;
-    }
-}
-
-template <CoefficientDomain T>
-inline std::string Polynomial<T>::str(const char* variable) const {
-    std::ostringstream out;
-    writeTextShort(out, false, variable);
-    return std::move(out).str();
-}
-
-template <CoefficientDomain T>
-inline std::string Polynomial<T>::utf8(const char* variable) const {
-    std::ostringstream out;
-    writeTextShort(out, true, variable);
-    return std::move(out).str();
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>::Polynomial(size_t degree, T* coeff) :
-        degree_(degree), coeff_(coeff) {
-}
-
-template <CoefficientDomain T>
-inline void Polynomial<T>::fixDegree() {
-    // The leading coefficient might be zero.
-    while (degree_ > 0 && coeff_[degree_] == 0)
-        --degree_;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T>& Polynomial<T>::subtractFrom(const Polynomial<T>& other) {
-    // This works even if &other == this, since we don't reallocate if
-    // the degrees are equal.
-    size_t i;
-    if (degree_ < other.degree_) {
-        // std::cerr << "Polynomial: deep copy (subtractFrom)" << std::endl;
-        T* copy = new T[other.degree_ + 1];
-        for (i = 0; i <= degree_; ++i)
-            if (coeff_[i] == 0)
-                copy[i] = other.coeff_[i];
-            else
-                copy[i] = other.coeff_[i] - coeff_[i];
-        for ( ; i <= other.degree_; ++i)
-            copy[i] = other.coeff_[i];
-        delete[] coeff_;
-        coeff_ = copy;
-        degree_ = other.degree_;
-    } else {
-        // No need to reallocate.
-        for (i = 0; i <= other.degree_; ++i)
-            if (coeff_[i] == 0)
-                coeff_[i] = other.coeff_[i];
-            else
-                coeff_[i] = other.coeff_[i] - coeff_[i];
-        for ( ; i <= degree_; ++i)
-            if (coeff_[i] != 0)
-                coeff_[i].negate();
-    }
-
-    // We might have zeroed out the leading coefficient.
-    fixDegree();
-
-    return *this;
-}
-
-template <CoefficientDomain T>
-inline void swap(Polynomial<T>& a, Polynomial<T>& b) noexcept {
-    a.swap(b);
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator * (Polynomial<T> poly,
-        const typename Polynomial<T>::Coefficient& scalar) {
-    // When the argument poly is an lvalue reference, we perform a deep copy
-    // due to pass-by-value.  If scalar == 0 then we don't need this deep copy,
-    // since the argument can be ignored.  This special-case optimisation
-    // would require two different lvalue/rvalue implementations of *, and
-    // so we leave it for now.
-    poly *= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T, CppInteger IntType>
-inline Polynomial<T> operator * (Polynomial<T> poly, IntType scalar) {
-    // See the notes above on a possible optimisation for scalar == 0.
-    poly *= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator * (
-        const typename Polynomial<T>::Coefficient& scalar, Polynomial<T> poly) {
-    // See the notes above on a possible optimisation for scalar == 0.
-    poly *= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T, CppInteger IntType>
-inline Polynomial<T> operator * (IntType scalar, Polynomial<T> poly) {
-    // See the notes above on a possible optimisation for scalar == 0.
-    poly *= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator / (Polynomial<T> poly,
-        const typename Polynomial<T>::Coefficient& scalar) {
-    poly /= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T, CppInteger IntType>
-inline Polynomial<T> operator / (Polynomial<T> poly, IntType scalar) {
-    poly /= scalar;
-    return poly;
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator + (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
-    // std::cerr << "Polynomial: deep copy (const +)" << std::endl;
-    if (lhs.degree_ >= rhs.degree_) {
-        T* coeff = new T[lhs.degree_ + 1];
-
-        for (size_t i = 0 ; i <= rhs.degree_; ++i)
-            coeff[i] = lhs.coeff_[i] + rhs.coeff_[i];
-        std::copy(lhs.coeff_ + rhs.degree_ + 1, lhs.coeff_ + lhs.degree_ + 1,
-            coeff + rhs.degree_ + 1);
-
-        // We might have zeroed out the leading coefficient.
-        size_t degree = lhs.degree_;
-        while (degree > 0 && coeff[degree] == 0)
-            --degree;
-        return Polynomial<T>(degree, coeff);
-    } else {
-        T* coeff = new T[rhs.degree_ + 1];
-
-        for (size_t i = 0 ; i <= lhs.degree_; ++i)
-            coeff[i] = lhs.coeff_[i] + rhs.coeff_[i];
-        std::copy(rhs.coeff_ + lhs.degree_ + 1, rhs.coeff_ + rhs.degree_ + 1,
-            coeff + lhs.degree_ + 1);
-
-        return Polynomial<T>(rhs.degree_, coeff);
-    }
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator + (Polynomial<T>&& lhs,
-        const Polynomial<T>& rhs) {
-    // If deg(lhs) < deg(rhs) then a deep copy is unavoidable.
-    return std::move(lhs += rhs);
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator + (const Polynomial<T>& lhs,
-        Polynomial<T>&& rhs) {
-    // If deg(rhs) < deg(lhs) then a deep copy is unavoidable.
-    return std::move(rhs += lhs);
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator + (Polynomial<T>&& lhs, Polynomial<T>&& rhs) {
-    // Add in whichever diretion avoids the deep copy in +=.
-    if (lhs.degree() >= rhs.degree())
-        return std::move(lhs += rhs);
-    else
-        return std::move(rhs += lhs);
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator - (Polynomial<T> arg) {
-    arg.negate();
-    return arg;
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator - (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
-    // std::cerr << "Polynomial: deep copy (const -)" << std::endl;
-    if (lhs.degree_ >= rhs.degree_) {
-        T* coeff = new T[lhs.degree_ + 1];
-
-        for (size_t i = 0 ; i <= rhs.degree_; ++i)
-            if (rhs.coeff_[i] == 0)
-                coeff[i] = lhs.coeff_[i];
-            else
-                coeff[i] = lhs.coeff_[i] - rhs.coeff_[i];
-        std::copy(lhs.coeff_ + rhs.degree_ + 1, lhs.coeff_ + lhs.degree_ + 1,
-            coeff + rhs.degree_ + 1);
-
-        // We might have zeroed out the leading coefficient.
-        size_t degree = lhs.degree_;
-        while (degree > 0 && coeff[degree] == 0)
-            --degree;
-        return Polynomial<T>(degree, coeff);
-    } else {
-        T* coeff = new T[rhs.degree_ + 1];
-
-        size_t i;
-        for (i = 0 ; i <= lhs.degree_; ++i)
-            if (rhs.coeff_[i] == 0)
-                coeff[i] = lhs.coeff_[i];
-            else
-                coeff[i] = lhs.coeff_[i] - rhs.coeff_[i];
-        for ( ; i <= rhs.degree_; ++i)
-            if (rhs.coeff_[i] != 0)
-                coeff[i] = - rhs.coeff_[i];
-
-        return Polynomial<T>(rhs.degree_, coeff);
-    }
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator - (Polynomial<T>&& lhs, const Polynomial<T>& rhs) {
-    return std::move(lhs -= rhs);
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator - (const Polynomial<T>& lhs, Polynomial<T>&& rhs) {
-    return std::move(rhs.subtractFrom(lhs));
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator - (Polynomial<T>&& lhs, Polynomial<T>&& rhs) {
-    // Choose a direction for the subtraction that avoids a
-    // deep copy within -= / subtractFrom.
-    if (lhs.degree_ < rhs.degree_)
-        return std::move(rhs.subtractFrom(lhs));
-    else
-        return std::move(lhs -= rhs);
-}
-
-template <CoefficientDomain T>
-Polynomial<T> operator * (const Polynomial<T>& lhs, const Polynomial<T>& rhs) {
-    if (lhs.isZero() || rhs.isZero())
-        return Polynomial<T>();
-
-    // std::cerr << "Polynomial: deep copy (const *)" << std::endl;
-    size_t i, j;
-    T* coeff = new T[lhs.degree_ + rhs.degree_ + 1];
-    if constexpr (HasAddProduct<T>) {
-        for (i = 0; i <= lhs.degree_; ++i)
-            for (j = 0; j <= rhs.degree_; ++j)
-                coeff[i + j].addProduct(lhs.coeff_[i], rhs.coeff_[j]);
-    } else {
-        for (i = 0; i <= lhs.degree_; ++i)
-            for (j = 0; j <= rhs.degree_; ++j)
-                coeff[i + j] += (lhs.coeff_[i] * rhs.coeff_[j]);
-    }
-
-    // Both leading coefficients are non-zero, so the degree is correct.
-    return Polynomial<T>(lhs.degree_ + rhs.degree_, coeff);
-}
-
-template <CoefficientDomain T>
-inline Polynomial<T> operator / (Polynomial<T> lhs, const Polynomial<T>& rhs) {
-    return std::move(lhs /= rhs);
-}
-
-#endif // not doxygen
 
 } // namespace regina
 
